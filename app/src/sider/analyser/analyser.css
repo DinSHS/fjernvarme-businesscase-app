@@ -118,10 +118,9 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
 .fjv-a-kl th, .fjv-a-kl td { padding-left: 6px; padding-right: 6px; }
 .fjv-a-kl td[data-kolonne="spoergsmaal"] { min-width: 200px; }
 .fjv-a-kl td[data-kolonne="aendringer"] { min-width: 120px; overflow-wrap: anywhere; }
-/* E8 (break-ui): Rolle-kolonnen blev ca. 75 px, og "Scenarie mod «…» (ikke parret endnu)" stod over syv linjer (rækker på 140 px). */
-.fjv-a-kl td[data-kolonne="rolle"] { min-width: 16ch; }
-/* "Vis flere" under listen (E8): antallet og de to knapper på én linje. */
-.fjv-a-kl-flere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding-top: 10px; border-top: 1px solid var(--dash-grid); font-size: var(--t-brod); color: var(--dash-ink-2); }
+/* E8 (break-ui): Rolle-kolonnen blev ca. 75 px, og "Scenarie mod «…» (ikke parret endnu)" stod over syv linjer (rækker på
+   140 px). 16 tegn gav stadig fem linjer (målt i trin 11); 26 tegn giver højst tre. */
+.fjv-a-kl td[data-kolonne="rolle"] { min-width: 26ch; }
 /* Gruppehovedets linje må ombryde (E9: perioden blev skåret ved tabellens kant). */
 .fjv-a-kl-gruppe-tekst { white-space: normal; overflow-wrap: anywhere; }
 .fjv-a-kl td[data-kolonne="objektiv"] { white-space: nowrap; }

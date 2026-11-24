@@ -4,9 +4,9 @@
 // kø-panel: hvad regner nu, hvad venter (FIFO), egne bestillinger, grænserne.
 //-----------------------------------------------------------------------
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { formatDelta } from "@/ibcs";
-import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel } from "@/components/layout";
+import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel, VisFlere } from "@/components/layout";
 import { useKoersler, useKoerselStatus, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { STATUS_TEKST, erAktiv } from "@/lib/data/koersel-status";
 import { tal, tidspunkt } from "@/lib/format";
@@ -44,7 +44,11 @@ export function ReferenceCelle({ r }: { r: Reference | undefined }) {
     }
 }
 
+/** Så mange scenarier tegnes ad gangen (som kørselslisten). */
+const VIS_TRIN = 50;
+
 export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
+    const [vist, setVist] = useState(VIS_TRIN);
     const scenarier = useScenarier();
     const vaerker = useVaerker(true);
     const koersler = useKoersler();
@@ -92,8 +96,9 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                     budskab={rækker ? (rækker.length ? `${rækker.filter((r) => r.seneste).length} af ${rækker.length} er kørt; vælg et for at redigere, køre og sammenligne.` : "Stil et spørgsmål for at få et reference/scenarie-par.") : undefined}
                     fod={OVERSIGT_FOD}>
                     <DataTilstand h={samlet} højde={260}>
-                        {(r) => (
-                            <Tabel stablet rækker={r} nøgle={(x) => x.s.id} onVælg={(x) => gåTil(`scenarier/${x.s.id}`)}
+                        {(r) => (<>
+                            {/* De første VIS_TRIN scenarier (break-ui: 164 scenarier gav 47.684 px på telefon, hvor hver række er et kort). */}
+                            <Tabel stablet rækker={r.slice(0, vist)} nøgle={(x) => x.s.id} onVælg={(x) => gåTil(`scenarier/${x.s.id}`)}
                                 tom="Ingen scenarier endnu."
                                 kolonner={[
                                     { navn: "Værk", vis: (x) => x.vaerk },
@@ -105,7 +110,9 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                     { navn: "ΔRef (t.kr.)", tal: true, vis: (x) => { const d = delta(x); return d !== null ? formatDelta(d, TKR) : "–"; } },
                                     { navn: "Reference", vis: (x) => <ReferenceCelle r={x.reference} /> },
                                 ]} />
-                        )}
+                            <VisFlere vist={Math.min(vist, r.length)} iAlt={r.length} navn="scenarier" trin={VIS_TRIN}
+                                onFlere={() => setVist((v) => v + VIS_TRIN)} onAlle={() => setVist(Number.MAX_SAFE_INTEGER)} />
+                        </>)}
                     </DataTilstand>
                 </Kort>
                 <Kort titel="Kø" afgraensning="én kørsel ad gangen, først modtaget først"

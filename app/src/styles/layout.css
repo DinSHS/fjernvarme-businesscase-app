@@ -342,6 +342,9 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 .fjv-ikonknap[aria-expanded="true"] { background: var(--color-accent); }
 .fjv-ikonknap svg { color: var(--dash-ink-2); }
 
+/* "Vis flere" under en lang liste (VisFlere): antallet og de to knapper på én linje. */
+.fjv-visflere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding-top: 10px; border-top: 1px solid var(--dash-grid); font-size: var(--t-brod); color: var(--dash-ink-2); }
+
 /* ---------------- Segment: ÉN kontrol til "vælg én af få" ---------------- */
 /* components/layout/Segment.tsx. Før: radioknapper i temavælgeren (28 px), en lille segmenteret knap ved tabellernes titel
    (24 px) og to almindelige knapper i kørselslisten (E12, A17). Den ydre højde er kontrolhøjden (32 px; 40 på touch):

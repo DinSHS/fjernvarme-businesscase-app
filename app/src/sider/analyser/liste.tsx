@@ -12,7 +12,7 @@
 //-----------------------------------------------------------------------
 
 import { useMemo, useState } from "react";
-import { DataTilstand, Gitter, Knap, Kort, Segment, Side } from "@/components/layout";
+import { DataTilstand, Gitter, Knap, Kort, Segment, Side, VisFlere } from "@/components/layout";
 import { useKoerselStatus } from "@/lib/data/hooks";
 import { STATUS_TEKST } from "@/lib/data/koersel-status";
 import { KOERSEL_STATUSSER } from "../../../rayfin/data/fjv.constants";
@@ -169,13 +169,8 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                             : <>
                                 <KoerselTabel grupper={delG ? delG.viste : null} raekker={delR.viste} flere={flere} sortering={aktiv}
                                     onSorter={sorterEfter} valgte={valgte} onVaelg={vælg} onAabn={(id) => gåTil(`analyser/${id}`)} levende={levende} />
-                                {skjulte > 0 && (
-                                    <p className="fjv-a-kl-flere" role="status">
-                                        Viser {filtreret.length - skjulte} af {filtreret.length} kørsler.
-                                        <Knap variant="sekundaer" onClick={() => setVist({ noegle: visNoegle, antal: visAntal + VIS_TRIN })}>Vis {Math.min(VIS_TRIN, skjulte)} flere</Knap>
-                                        <Knap variant="stille" onClick={() => setVist({ noegle: visNoegle, antal: Number.MAX_SAFE_INTEGER })}>Vis alle</Knap>
-                                    </p>
-                                )}
+                                <VisFlere vist={filtreret.length - skjulte} iAlt={filtreret.length} navn="kørsler" trin={VIS_TRIN}
+                                    onFlere={() => setVist({ noegle: visNoegle, antal: visAntal + VIS_TRIN })} onAlle={() => setVist({ noegle: visNoegle, antal: Number.MAX_SAFE_INTEGER })} />
                             </>)}
                     </DataTilstand>
                 </Kort>

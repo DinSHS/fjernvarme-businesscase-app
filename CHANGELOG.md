@@ -70,6 +70,11 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   i indholdet ikke skjule et punkt. Fra 900 px ombrydes fanerne til to linjer, når de ikke kan stå på én (målt ved
   1280 og 1366 px, hvor de sidste faner før lå skjult uden tegn på rul); kun på telefon ruller linjen. R6 gælder nu
   fra 900 px.
+- **Scenarielisten viser de første 50 scenarier og resten med *Vis flere*** (runde 17, del D, trin 11), som
+  kørselslisten. Afprøvet mod værst tænkelige data (164 scenarier, 147 kørsler, en værkskode på 60 tegn): scenarielisten
+  10.788 → 4.043 px ved 1440 px, kørselslisten 18.619 → 9.432 px (kronologisk 18.538 → 5.628 px), *Hvad blev ændret*
+  278 → 40 rækker uden "undefined", og *Eksportér* i værkslisten er synlig ved den lange kode. Ingen side har vandret
+  overløb ved 1440, 720 eller 320 px. Skærmbillederne i `doc/skaermbilleder/` er taget om med den nye flade.
 - **Læsevisningen i Dokumentation og Information** (runde 17, del D, trin 10). Overskrifterne har tre trin, der kan
   skelnes ved skimning (20 / 18 / 15 px over 14 px brød; før 16 / 14 / 13 px, den sidste grå i brødstørrelse).
   Læseteksten er 14/22 px på højst 68ch, ca. 78 tegn pr. linje (før 13 px og ca. 96 tegn; målt længste brødlinje på

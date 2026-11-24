@@ -191,6 +191,25 @@ export function UkendtAdresse({ adresse, forklaring, children }: {
     );
 }
 
+/**
+ * Linjen under en lang liste, der kun tegner de første rækker (runde 17; break-ui E8: 147 kørsler gav 18.619 px, og
+ * 164 scenarier 47.684 px på telefon, da hver række blev et kort). Vises kun, når noget er skjult.
+ */
+export function VisFlere({ vist, iAlt, navn, trin, onFlere, onAlle }: {
+    vist: number; iAlt: number;
+    /** Hvad der tælles, i flertal: "kørsler", "scenarier". */
+    navn: string; trin: number; onFlere: () => void; onAlle: () => void;
+}) {
+    if (vist >= iAlt) return null;
+    return (
+        <p className="fjv-visflere" role="status">
+            Viser {vist} af {iAlt} {navn}.
+            <Knap variant="sekundaer" onClick={onFlere}>Vis {Math.min(trin, iAlt - vist)} flere</Knap>
+            <Knap variant="stille" onClick={onAlle}>Vis alle</Knap>
+        </p>
+    );
+}
+
 /** Tom tilstand: viser roligt, hvor indholdet kommer, i stedet for en hvid plet. */
 export function Tom({ children }: { children: ReactNode }) {
     return <div className="fjv-tom"><Inbox size={16} strokeWidth={1.75} aria-hidden="true" /><span>{children}</span></div>;

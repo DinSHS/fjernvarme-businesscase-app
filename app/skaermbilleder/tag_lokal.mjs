@@ -1,6 +1,7 @@
 // Skærmbilleder af alle sidetyper i en KØRENDE app (ingen harness): lyst og mørkt, 1440 px og 390 px med touch, hele siden.
 //   FJV_URL=http://127.0.0.1:8000 node skaermbilleder/tag_lokal.mjs <udmappe> [filter-regex] [--vaerk <kode>]
 //   FJV_TOM=http://127.0.0.1:8001  (valgfri) en tom installation: dens tom-tilstande fotograferes også
+//   FJV_BREDDER=1440,1280,390      (valgfri) andre bredder end 1440 og 390; under 500 px emuleres en telefon med touch
 // Ruterne findes gennem serverens API (lokal-ruter.mjs). Skriver <udmappe>/maal.json: pr. billede sidens højde, vandret
 // overløb, elementer ud over kanten, skeletter der blev stående, og konsolfejl. Exit 1 ved vandret overløb.
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -33,7 +34,9 @@ const maal = [];
 let overloeb = 0;
 const b = await start();
 try {
-    for (const [bredde, hoejde, mobil] of [[1440, 1000, false], [390, 844, true]]) {
+    // Runde 17, del D: bredderne kan vælges (slutbillederne tages også ved 1280 px, den bredde skinnen kostede fanelinjen plads ved).
+    const BREDDER = (process.env.FJV_BREDDER ? process.env.FJV_BREDDER.split(",").map(Number).filter((x) => x >= 240) : [1440, 390]).map((x) => [x, x < 500 ? 844 : 1000, x < 500]);
+    for (const [bredde, hoejde, mobil] of BREDDER) {
         const s = await side(b, { bredde, hoejde, mobil });
         for (const modus of ["lys", "moerk"]) {
             for (const [navn, hash, grund] of RUTER) {
