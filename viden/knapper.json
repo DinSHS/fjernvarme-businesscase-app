@@ -246,11 +246,11 @@
       "anbefaling": {
         "type": "beslutning",
         "kraever_helaar": true,
-        "forventet_fortegn": "≤ 0 mod 'ingen tank' (tanken kan stå urørt hele perioden, så den kan kun hjælpe)",
+        "forventet_fortegn": "≤ 0 mod referencen uden den valgte tank (tanken kan stå urørt hele perioden, så den kan kun hjælpe)",
         "fortegn_betingelse": "Kun når hver tank, parret slår til eller fra, kan stå urørt hele perioden i modellen: self_discharge_per_hour = 0, e_initial_mwh = 0, eller cycle_binding = false med et tab mellem 0 og 1, læst af kørslens frosne input (anbefalingsregler.json → fortegn.tank_kan_staa_uroert). Ellers intet fortegnskrav.",
-        "hvis_billigere": "En tank på {vaerdi} sparer {abs} i perioden mod ingen tank{skaleret}. Tankens annuitet skal holdes op mod besparelsen fra et helt år.",
-        "hvis_dyrere": "Tanken sparer intet mod ingen tank. Det kan ikke passe ud over tolerancen; tjek starttilstand og gab.",
-        "hvis_dyrere_uden_fortegnskrav": "En tank på {vaerdi} gør driften {abs} dyrere i perioden end ingen tank{skaleret}: varmetabet og kravet om samme indhold ved slut som ved start koster her mere, end tanken tjener.",
+        "hvis_billigere": "En tank på {vaerdi} sparer {abs} i perioden{skaleret} mod {reference}. Tankens annuitet skal holdes op mod besparelsen fra et helt år.",
+        "hvis_dyrere": "Tanken sparer intet mod {reference}. Det kan ikke passe ud over tolerancen; tjek starttilstand og gab.",
+        "hvis_dyrere_uden_fortegnskrav": "En tank på {vaerdi} gør driften {abs} dyrere i perioden{skaleret} end {reference}: varmetabet og kravet om samme indhold ved slut som ved start koster her mere, end tanken tjener.",
         "naeste_skridt": [
           "Kør hele rækken 4.000 / 8.000 / 14.000 m³ for at se, hvor værdien mættes",
           "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",
@@ -986,5 +986,5 @@
     },
     "kilde": "src/config.py:597-630; src/config.py:238; doc/BUDSTRATEGI.md:76-86"
   },
-  "anbefaling_om": "Pladsholdere: {abs} = |Δ| afrundet efter anbefalingsregler.json → historie.afrunding; {skaleret} = ' (et helt år)', når perioden selv er mindst 365 døgn, ellers tom — appen skalerer ikke en kortere periode til et år (anbefalingsregler.json → aarstal); {enhed}, {brændsel} = danske navne. type 'beslutning' får en anbefalingskategori; 'foelsomhed' og 'metode' får mærket 'Følsomhed' og kun teksten. forventet_fortegn bruges i beslutningsrækkefølgens trin 4; står der en fortegn_betingelse, gælder kravet kun, når den er opfyldt, og ellers bruges sætningen hvis_billigere_uden_fortegnskrav / hvis_dyrere_uden_fortegnskrav i stedet for den, der kalder tallet umuligt. naeste_skridt: et skridt, der begynder med 'Kør parret igen med balancemarkedet slået til', udelades, når begge parrets kørsler allerede er regnet med balancemarked; skridtet 'Beregn annuiteten …' får et link til afsnittet i appens dokumentation. Et næste skridt henviser til et sted i appen, aldrig til en fil i viden/."
+  "anbefaling_om": "Pladsholdere: {abs} = |Δ| afrundet efter anbefalingsregler.json → historie.afrunding; {skaleret} = ' (et helt år)', når perioden selv er mindst 365 døgn, ellers tom — appen skalerer ikke en kortere periode til et år (anbefalingsregler.json → aarstal); {enhed}, {brændsel} = danske navne; {reference} (tankstørrelsen) = 'referencen uden <den valgte tank>', og er værkets øvrige tanke med i begge kørsler, nævnes de ('… (tank_hoej er stadig med)') — spørgsmålets reference slår kun den valgte tank fra, så differensen er ikke 'mod ingen tank', når værket har flere. type 'beslutning' får en anbefalingskategori; 'foelsomhed' og 'metode' får mærket 'Følsomhed' og kun teksten. forventet_fortegn bruges i beslutningsrækkefølgens trin 4; står der en fortegn_betingelse, gælder kravet kun, når den er opfyldt, og ellers bruges sætningen hvis_billigere_uden_fortegnskrav / hvis_dyrere_uden_fortegnskrav i stedet for den, der kalder tallet umuligt. naeste_skridt: et skridt, der begynder med 'Kør parret igen med balancemarkedet slået til', udelades, når begge parrets kørsler allerede er regnet med balancemarked; skridtet 'Beregn annuiteten …' får et link til afsnittet i appens dokumentation. Et næste skridt henviser til et sted i appen, aldrig til en fil i viden/."
 }

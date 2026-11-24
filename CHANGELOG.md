@@ -53,6 +53,10 @@ dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i
   tanken mod 150.675,81 kr. uden).
 - *Hvor stor skal tanken være?* skrev "En tank på 1 m³ sparer …": volumen blev læst af inputforskellens første række,
   som er tankens til/fra (`true` → 1). Sætningen læser nu volumenrækken.
+- *Hvor stor skal tanken være?* siger, hvad der sammenlignes med (Codex-review af runde 16). Sætningerne sagde "mod
+  ingen tank", men spørgsmålets reference slår kun den valgte tank fra; værkets øvrige tanke er med i begge kørsler.
+  Nu står der "referencen uden tank_lav (tank_hoej er stadig med)". Målt: Andeby 5.–7. januar 2026 med 0,2 % tab pr.
+  time i `tank_lav` koster 1.150.643,06 kr. mod referencens 1.148.826,78 kr., hvor `tank_hoej` er i drift.
 - **Tre tekster** (UX-gennemgangen 3.2). Næste skridt *Beregn annuiteten af investeringen* henviste til
   `anbefalingsregler.json`, som brugeren ikke kan se; det henviser nu til *Dokumentation › Metoden bag modellen*,
   afsnit 6a, med linket *Se formlen*. *Kør parret igen med balancemarkedet slået til* foreslås ikke længere, når begge

@@ -148,6 +148,46 @@ describe("uden slutbinding kan tanken kun stå urørt, når indholdet bliver ind
     });
 });
 
+// Codex-review af runde 16 (P2): sætningen sagde "end ingen tank", men spørgsmålets reference slår kun DEN VALGTE
+// tank fra (viden/knapper.json › tankstoerrelse › reference); værkets øvrige tanke er stadig med i begge kørsler
+// (src/model.py:140). Målt med run_case.py ved 939228a (Andeby 5.–7. januar 2026, tank_lav 10.500 m³ med 0,2 % tab
+// pr. time; begge løst til gab 0): referencen uden tank_lav — med tank_hoej i drift — 1.148.826,78 kr., scenariet
+// 1.150.643,06 kr. (+1.816,28). De tre første tests fejlede før rettelsen ("… dyrere i perioden end ingen tank").
+describe("'Hvor stor skal tanken være?' siger, hvad referencen er", () => {
+    const LAV = { self_discharge_per_hour: "0.002" };
+    const par = (vaerk: InputRække[], udenTank: number, medTank: number) =>
+        ordnPar(side("uden", udenTank, vaerk, [FRA("tank_lav")]), side("stor", medTank, vaerk, [ind("aendring", "storage.tank_lav.volume_m3", "10500")]));
+    const toTanke = [...tank("tank_lav", LAV), ...tank("tank_hoej", { volume_m3: "3000" })];
+    it("Codex' tilfælde: to tanke — referencen er uden tank_lav, og tank_hoej er stadig med", () => {
+        const v = vurder(par(toTanke, 1_148_826.78, 1_150_643.06));
+        expect(v.delta).toBeCloseTo(1816.28, 2);
+        expect(v.kategori).toBe("fraraades");
+        expect(v.saetning).not.toMatch(/ingen tank/);                                  // før: "… ca. 1.800 kr. dyrere i perioden end ingen tank"
+        expect(v.saetning).toMatch(/dyrere i perioden end referencen uden tank_lav \(tank_hoej er stadig med\)/);
+    });
+    it("også når tanken sparer: besparelsen er mod referencen uden den valgte tank", () => {
+        const s = vurder(par(toTanke, 1_155_000, 1_148_826.78)).saetning;
+        expect(s).not.toMatch(/ingen tank/);                                           // før: "sparer … mod ingen tank"
+        expect(s).toMatch(/En tank på 10\.500 m³ sparer .* i perioden mod referencen uden tank_lav \(tank_hoej er stadig med\)/);
+    });
+    it("tre tanke: de to øvrige nævnes; en tank, der er slået fra i værket, tæller ikke med", () => {
+        const tre = [...toTanke, ...tank("tank_ekstra"), ...tank("tank_slukket", { enabled: "false" })];
+        const s = vurder(par(tre, 1_148_826.78, 1_150_643.06)).saetning;
+        expect(s).toMatch(/end referencen uden tank_lav \(tank_ekstra og tank_hoej er stadig med\)/);
+        expect(s).not.toMatch(/tank_slukket/);
+    });
+    it("værkets eneste tank: referencen er uden tanken, og intet andet er med", () => {
+        const s = vurder(par(tank("tank_lav", LAV), 1_148_826.78, 1_150_643.06)).saetning;
+        expect(s).toMatch(/end referencen uden tank_lav:/);
+        expect(s).not.toMatch(/stadig med|ingen tank/);
+    });
+    it("begrundelsen for et umuligt fortegn siger også, hvad der sammenlignes med", () => {
+        const v = vurder(par([...tank("tank_lav", { self_discharge_per_hour: "0" }), ...tank("tank_hoej")], 1_148_826.78, 1_155_000));
+        expect(v.begrundelse).toMatch(/^Fortegnet kan ikke passe: Hvor stor skal tanken være\? forventer ≤ 0 mod referencen uden den valgte tank/);
+        expect(v.begrundelse).not.toMatch(/ingen tank/);
+    });
+});
+
 describe("tankKanStaaUroert: læst af det frosne input, og kun 'ja', når det er bevist", () => {
     const s = (felter: Record<string, string>) => side("x", 1, tank("t", felter), []);
     it("modellens tre tilfælde", () => {

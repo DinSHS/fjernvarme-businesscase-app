@@ -406,6 +406,14 @@ function knapSaetning(p: Par, delta: number, skaleret: string): string {
     // "En tank på 1 m³" (Number(true) = 1). Volumenrækken findes altid, når parret er genkendt som knappen.
     const volRække = p.diff.find((d) => d.sti.endsWith(".volume_m3")) ?? d0;
     const volumen = Number(json(volRække?.b));
+    // {reference}: hvad tankstørrelsens differens er målt imod (Codex-review af runde 16). Spørgsmålets reference slår
+    // kun DEN VALGTE tank fra (knapper.json › tankstoerrelse › reference); værkets øvrige tanke er med i begge kørsler.
+    // Før sagde sætningen "end ingen tank" — også for Andeby, hvor tank_hoej stadig var i drift i referencen.
+    const valgtTank = p.diff.map((d) => /^storage\.([^.]+)\.enabled$/.exec(d.sti)?.[1]).find((x): x is string => !!x);
+    const oevrigeTanke = valgtTank
+        ? [...effektivtInput(p.ref.input).blade.entries()].filter(([s, x]) => /^storage\.[^.]+\.enabled$/.test(s) && x.vaerdi_json === "true")
+            .map(([s]) => s.split(".")[1]).filter((n) => n !== valgtTank).sort()
+        : [];
     const brændsel = d0 ? /^prices\.([^.]+)\./.exec(d0.sti)?.[1] : undefined;
     // P2-5: knappen *Målt varmelast* ændrer ikke en talværdi; dens {pct} er forskellen i forhold til referencens
     // driftsomkostning. Før stod der en tom parentes: "flytter driftsomkostningen 30.000 kr. () —".
@@ -415,6 +423,7 @@ function knapSaetning(p: Par, delta: number, skaleret: string): string {
         abs, skaleret,
         enhed: p.knap === "ny_enhed" ? `${ubestemt} ${unit ?? ""}`.trim() : `${bestemt} ${unit ?? ""}`.trim(),
         vaerdi: Number.isFinite(volumen) ? `${tal(volumen)} m³` : "",
+        reference: valgtTank ? `referencen uden ${valgtTank}${oevrigeTanke.length ? ` (${liste(oevrigeTanke)} er stadig med)` : ""}` : "referencen",
         brændsel: brændsel ? (VISNINGSNAVNE.braendsel?.[brændsel] ?? brændsel) : "",
         pct: p.knap === "maalt_varmelast" ? afReference : Number.isFinite(a) && Number.isFinite(b) && a !== 0 ? procentRund(((b - a) / a) * 100) : "",
         pr_enhed: Number.isFinite(a) && Number.isFinite(b) && b !== a ? tal(Math.abs(delta / (b - a))) : "",
