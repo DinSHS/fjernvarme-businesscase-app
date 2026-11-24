@@ -150,6 +150,10 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   Tab, stod knappen som udvidet uden et panel, og panelet åbnede og tog fokus, når filen kom. Og Tab forbi panelets
   sidste kontrol gav et skjult fokusstop og derefter sidens begyndelse, mens panelet stod åbent. Nu lukker knappen selv,
   mens panelet hentes, og Tab fra sidste kontrol lukker panelet og går til kontrollen efter knappen.
+- **Det valgte punkt i et segment kan ses** (runde 17, review). I temaet Arbejdsbord, lys, var det valgte en hvid flade
+  mod banen (1,13:1) med en svag skygge; intet nåede 3:1. Det valgte har nu altid en ring, og dens farve er afledt i
+  `tema-kerne.ts`: feltkanten, mørknet netop så den står mindst 3:1 mod både det valgte og banen (målt 3,0–3,8:1 i de
+  offentlige temaer; ingen temafarver er ændret). `scripts/kontrast.ts` måler ringen i alle temaer.
 - **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
   fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
   begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster

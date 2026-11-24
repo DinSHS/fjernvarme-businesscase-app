@@ -306,8 +306,11 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
   border-radius: max(0px, calc(var(--r-segment) - 2px)); background: transparent; font: inherit; font-size: var(--t-fodnote); font-weight: 600; white-space: nowrap; color: var(--dash-ink-2); cursor: pointer;
   transition: background-color var(--overgang), color var(--overgang); }
 .fjv-segment button:hover { color: var(--dash-ink); }
-/* Det valgte: kortets flade med temaets skygge — eller, uden en, en ring i feltkantens farve. */
-.fjv-segment button[aria-pressed="true"] { background: var(--color-card); color: var(--dash-ink); box-shadow: var(--fjv-skygge-valgt, 0 0 0 1px var(--fjv-streg-felt)); }
+/* Det valgte: kortets flade med en RING — altid; temaets skygge er et tillæg. Ringen er tilstanden: --fjv-segment-ring er
+   feltkanten, mørknet netop så den står ≥ 3:1 mod både fladen og banen (tema-kerne.ts › segmentRing, målt af
+   scripts/kontrast.ts). Før erstattede skyggen ringen: i Arbejdsbord lys var det valgte en hvid flade mod banen (1,13:1)
+   med en skygge på højst 1,33:1 (runde 17, review). */
+.fjv-segment button[aria-pressed="true"] { background: var(--color-card); color: var(--dash-ink); box-shadow: 0 0 0 1px var(--fjv-segment-ring), var(--fjv-skygge-valgt, 0 0 0 0 transparent); }
 .fjv-segment button:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 1px; }
 .fjv-segment button svg { flex: none; }
 

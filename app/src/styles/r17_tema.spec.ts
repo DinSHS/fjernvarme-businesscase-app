@@ -58,7 +58,8 @@ describe("stilarket læser formen fra temaet", () => {
         expect(regel(/^\.fjv-kort$/)).toMatch(/border:\s*1px solid var\(--fjv-kort-kant\)/);
         expect(regel(/^\.fjv-segment$/)).toMatch(/border-radius:\s*var\(--r-segment\)/);
         expect(regel(/^\.fjv-maerke$/)).toMatch(/border-radius:\s*var\(--r-maerke\)/);
-        expect(regel(/^\.fjv-segment button\[aria-pressed="true"\]$/)).toMatch(/box-shadow:\s*var\(--fjv-skygge-valgt,/);
+        // Runde 17, review: skyggen er et TILLÆG til ringen (r17_segment.spec.ts), ikke en erstatning for den.
+        expect(regel(/^\.fjv-segment button\[aria-pressed="true"\]$/)).toMatch(/box-shadow:\s*0 0 0 1px var\(--fjv-segment-ring\), var\(--fjv-skygge-valgt,/);
     });
     it("har standarder, så de eksisterende temaer ser ud som før", () => {
         // Segmentet fulgte feltets radius, og mærker var piller; det gælder stadig for et tema uden de nye felter.

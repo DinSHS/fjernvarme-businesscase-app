@@ -104,7 +104,7 @@ Et tema behøver kun det, der adskiller det: **mangler en nøgle, arves den fra 
 | `divergerende` (5) | negativ ← neutral → positiv | neutral midte; stigende mod polerne; poler ≥ 3:1 |
 | `signatur` (1–4) | striben øverst, 4-1-1 | — |
 | `skygge_kort` | `box-shadow` på kort, eller `"none"`. Kortets kant er **afledt**: et kort med skygge har ingen kant, et kort uden har `streg` (`--fjv-kort-kant`). I mørk modus ses en skygge ikke; brug en ring, fx `"0 0 0 1px #2a313b"` | — |
-| `skygge_valgt` | valgfri: `box-shadow` på det valgte punkt i et segment. Uden den tegnes en ring i `streg_felt` | — |
+| `skygge_valgt` | valgfri: `box-shadow` på det valgte punkt i et segment, som **tillæg** til ringen. Ringen tegnes altid og er **afledt** (`--fjv-segment-ring`): `streg_felt`, mørknet mod `tekst` netop så den står mod både `flade` og `flade_haevet` (segmentets bane) | ringen ≥ 3:1 mod `flade` og `flade_haevet` |
 
 ## Tjek et tema — altid før det tages i brug
 

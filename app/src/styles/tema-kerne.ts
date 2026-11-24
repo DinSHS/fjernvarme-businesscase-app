@@ -227,6 +227,22 @@ export const ANDEL = { maerke: 0.08, fejl: 0.07, fejl_kant: 0.4, knap_hover: 0.8
 export interface Afledte {
     maerke_ok_bg: string; maerke_advarsel_bg: string; maerke_fejl_bg: string;
     fejl_bg: string; fejl_kant: string; knap_hover: string; knap_aktiv: string;
+    /** Det valgte segments ring (runde 17, review). */
+    segment_ring: string;
+}
+
+/**
+ * Ringen om det valgte segment. Den ER tilstanden og skal kunne ses (WCAG 1.4.11: ≥ 3:1) mod begge de flader, den står
+ * imellem: kortets flade (indeni) og segmentets bane, den hævede flade (udenom). Udgangspunktet er feltkanten; når den
+ * ikke rækker mod banen (målt: 2,74–2,97:1 i fem temaer i lys modus), blandes den mod tekstfarven i skridt på 5 %, til
+ * den gør. Temaets egne farver røres ikke.
+ */
+function segmentRing(v: ModusTokens): string {
+    for (let andel = 1; andel > 0; andel -= 0.05) {
+        const c = bland(v.streg_felt, v.tekst, andel);
+        if (kontrast(c, v.flade) >= GRAFIK && kontrast(c, v.flade_haevet) >= GRAFIK) return c;
+    }
+    return v.tekst;
 }
 
 export function afledte(v: ModusTokens): Afledte {
@@ -241,12 +257,14 @@ export function afledte(v: ModusTokens): Afledte {
         fejl_kant: bland(v.neg, v.flade, ANDEL.fejl_kant),
         knap_hover: bland(v.primaer, vaek, ANDEL.knap_hover),
         knap_aktiv: bland(v.primaer, vaek, ANDEL.knap_aktiv),
+        segment_ring: segmentRing(v),
     };
 }
 
 const AFLEDTE_VARIABLER: Record<keyof Afledte, string> = {
     maerke_ok_bg: "--fjv-maerke-ok-bg", maerke_advarsel_bg: "--fjv-maerke-advarsel-bg", maerke_fejl_bg: "--fjv-maerke-fejl-bg",
     fejl_bg: "--fjv-fejl-bg", fejl_kant: "--fjv-fejl-kant", knap_hover: "--fjv-knap-hover", knap_aktiv: "--fjv-knap-aktiv",
+    segment_ring: "--fjv-segment-ring",
 };
 
 // ---------------------------------------------------------------------------
@@ -389,6 +407,9 @@ export const KOMPOSITKRAV: readonly (readonly [string, Vaelg, string, Vaelg, num
     ["neg", (v) => v.neg, "fejl_bg", (_, a) => a.fejl_bg, TEKST, "fejlboksens overskrift"],
     ["primaer_tekst", (v) => v.primaer_tekst, "knap_hover", (_, a) => a.knap_hover, TEKST, "knap under musen"],
     ["primaer_tekst", (v) => v.primaer_tekst, "knap_aktiv", (_, a) => a.knap_aktiv, TEKST, "knap trykket ned"],
+    // Runde 17, review: det valgte segments tilstand. Før var den en hvid flade mod banen (1,13:1) med en svag skygge.
+    ["segment_ring", (_, a) => a.segment_ring, "flade", (v) => v.flade, GRAFIK, "det valgte segments ring mod det valgte (WCAG 1.4.11)"],
+    ["segment_ring", (_, a) => a.segment_ring, "flade_haevet", (v) => v.flade_haevet, GRAFIK, "det valgte segments ring mod banen (WCAG 1.4.11)"],
 ];
 // Opacity på indhold er forbudt i stedet for målt (tema.spec.ts, "dæmper ikke indhold med opacity"): den laver par,
 // intet token beskriver. Analysernes røgtest-kort brugte opacity 0,8 (tekst_3 3,6:1) og er nu stiplet i stedet.
