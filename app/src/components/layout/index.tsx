@@ -144,7 +144,7 @@ export function Fejl({ titel = "Kunne ikke hente data", children, igen }: { tite
 /** Viser indlæsning/fejl for en hook; børnene får data når det er der. */
 export function DataTilstand<T>({ h, children, højde = 120 }: { h: Hentet<T>; children: (data: T) => ReactNode; højde?: number }) {
     if (h.fejl) return <Fejl igen={h.genindlæs}>{h.fejl.message}</Fejl>;
-    if (h.data === undefined) return <div className="fjv-skelet" style={{ height: højde }} aria-busy="true" aria-label="Henter data" />;
+    if (h.data === undefined) return <div className="fjv-skelet" style={{ height: højde }} role="status" aria-busy="true" aria-label="Henter data" />;
     return <>{children(h.data)}</>;
 }
 

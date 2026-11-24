@@ -55,6 +55,11 @@
 }
 
 /* ---------------- Skal: top, navigation, indhold ---------------- */
+/* Spring til indhold (runde 16): uden for skærmen, til tastaturet når det — så øverst til venstre, over toppen. */
+.fjv-spring { position: absolute; left: -9999px; top: 0; z-index: 30; padding: 8px 12px; background: var(--color-card); color: var(--dash-ink); font-size: var(--t-brod); font-weight: 600; border: 2px solid var(--fjv-fokus); border-radius: var(--r-felt); text-decoration: none; }
+.fjv-spring:focus, .fjv-spring:focus-visible { left: 8px; top: 8px; outline: none; }
+/* <main> får fokus fra linket (tabindex="-1"): ingen fokusramme om hele indholdet. */
+.fjv-indhold:focus { outline: none; }
 .fjv-top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--dash-hairline); background: var(--color-card); }
 .fjv-top-indre { max-width: var(--l-side-max); margin: 0 auto; padding: 10px var(--l-side-pad); display: flex; align-items: center; gap: 24px; }
 .fjv-appnavn { font-family: var(--font-heading); font-size: var(--t-kort-titel); line-height: 18px; font-weight: 700; color: var(--dash-ink); white-space: nowrap; letter-spacing: -0.005em; }

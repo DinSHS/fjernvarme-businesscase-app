@@ -28,7 +28,10 @@ function Navn({ r, indryk }: { r: ListeRaekke; indryk: boolean }) {
     const d = indryk ? r.dybde : 0;
     return (
         <div className="fjv-a-kl-navn" data-dybde={d || undefined} style={{ marginLeft: d ? `${(d - 1) * 12}px` : undefined }}>
-            <span className="fjv-a-kl-titel">{r.scenarie?.navn ?? r.side.navn}</span>
+            {/* Runde 16 (UX-gennemgangen 3.3): rækken kunne kun åbnes med musen (onClick på <tr>). Navnet er nu et link
+                til kørslen — et fokusstop, som Enter åbner, og som en skærmlæser læser som et link. `stop`: linket
+                navigerer selv, så rækkens klik ikke åbner én gang til. */}
+            <a className="fjv-a-kl-titel" href={`#/analyser/${r.k.id}`} onClick={stop}>{r.scenarie?.navn ?? r.side.navn}</a>
             {r.spoergsmaal && <span className="fjv-a-kl-spm">{r.spoergsmaal}</span>}
             {/* Fund 3.3: parflowet giver alle par af samme spørgsmål samme navn — perioden skelner dem, lige ved navnet. */}
             <span className="fjv-a-kl-lille fjv-a-svag">{r.side.vaerkNavn} · {r.periode.datoer}</span>

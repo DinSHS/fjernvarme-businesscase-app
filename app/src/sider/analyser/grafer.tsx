@@ -31,7 +31,9 @@ export interface Serie { navn: string; plads: number }
 
 export function Forklaring({ serier, ekstra }: { serier: readonly Serie[]; ekstra?: ReactNode }) {
     return (
-        <div className="fjv-a-forklaring" aria-label="Forklaring">
+        // role="note": `aria-label` er ikke tilladt på et <div> uden rolle (axe, UX-gennemgangen 18. november 2026) —
+        // attributten blev ikke læst. En note er en sidebemærkning til grafen og må bære et navn.
+        <div className="fjv-a-forklaring" role="note" aria-label="Forklaring">
             {serier.map((s) => (
                 <span key={s.navn}><i className="fjv-a-prik" style={{ background: farve(s.plads) }} />{s.navn}</span>
             ))}

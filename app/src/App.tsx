@@ -66,6 +66,10 @@ function App() {
     const [afstemFejl, setAfstemFejl] = useState<string | undefined>();
     const startet = useRef(false);
     const forældet = useForældet();
+    // Runde 16 (UX-gennemgangen 3.3): "spring til indhold". Hash-ruterne gør et almindeligt #anker til en adresse, der
+    // ikke findes, så linket flytter fokus til <main> og lader adressen være.
+    const indhold = useRef<HTMLElement>(null);
+    const springTilIndhold = (e: React.MouseEvent) => { e.preventDefault(); indhold.current?.focus(); };
 
     const kørAfstem = useCallback(async () => {
         try {
@@ -91,6 +95,8 @@ function App() {
 
     return (
         <div className="min-h-screen bg-background text-foreground">
+            {/* Første fokusstop; skjult, til det får fokus (.fjv-spring). href er den adresse, man står på. */}
+            <a className="fjv-spring" href={rutehref(omraade, ...sti) || "#/"} onClick={springTilIndhold}>Spring til indhold</a>
             <div className="grafisk-linje" />
             <header className="fjv-top">
                 <div className="fjv-top-indre">
@@ -116,7 +122,7 @@ function App() {
                 </div>
             </header>
             {/* data-omraade: områdes-CSS afgrænses med [data-omraade="<id>"] — al CSS ligger i én fil (cssCodeSplit: false). */}
-            <main className="fjv-indhold" data-omraade={valgt.id}>
+            <main className="fjv-indhold" data-omraade={valgt.id} ref={indhold} tabIndex={-1}>
                 {forældet && (
                     <p className="fjv-tilstand" data-tone="fejl" role="status" data-fejl="indlaesning">
                         {GENINDLAES_TEKST}{" "}
