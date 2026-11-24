@@ -4,7 +4,7 @@
 // Serveren startes først (`python -m fjernvarme_app --demo --data <kort mappe>`, se community/README.md); ruterne findes
 // gennem dens API (lokal-ruter.mjs). Måles ved 1440 px og ved 390 px med touch (telefon), temaet Nordisk (eller FJV_TEMA=<id>), lyst.
 //   --mod <før.json>  skriv hvert nøgletal, der har ændret sig siden en tidligere måling
-//   --krav            exit 1, hvis en side bryder K1–K3 (maal-regn.mjs): tekst under 12 px, brudt talcelle, vandret rul
+//   --krav            exit 1, hvis en side bryder K1–K4 (maal-regn.mjs): tekst under 12 px, brudt talcelle, vandret rul, kontrol under 40 px på touch
 // Negativ kontrol: FJV_INJICER='<js>' køres på hver side lige før målingen (et bevidst brud, som --krav SKAL finde), fx
 //   FJV_INJICER='document.querySelector("main h1").style.fontSize="11px"'
 import { readFileSync, writeFileSync } from "node:fs";
@@ -46,7 +46,11 @@ const MAAL = (BREDDE) => `(() => {
         .map((x) => navn(x.e) + " " + Math.round(x.w) + "x" + Math.round(x.h) + " «" + (x.e.innerText || x.e.getAttribute("aria-label") || x.e.type || "").trim().slice(0, 24) + "»");
     const u24 = små(24), u44 = små(44);
     // Kontrollernes højde (knapper, felter, ikonknapper og segmentets knapper): hvor mange er lavere end 40 px (kravet på touch)?
-    const kontroller = [...main.querySelectorAll(".fjv-knap, .fjv-felt, .fjv-ikonknap, .fjv-segment")].filter(synlig).map((e) => Math.round(e.getBoundingClientRect().height));
+    // Runde 17, review: segmentets RAMME (40 px) blev målt i stedet for dets knapper (34 px), og skallens kontroller
+    // (uden for <main>) blev ikke målt. Nu måles hvert klikmål for sig, i hele dokumentet.
+    const kontrolmaal = [...document.querySelectorAll(".fjv-knap, .fjv-felt, .fjv-ikonknap, .fjv-segment button")].filter(synlig).map((e) => { const r = e.getBoundingClientRect(); return { e, w: Math.round(r.width), h: Math.round(r.height) }; });
+    const kontroller = kontrolmaal.map((x) => x.h);
+    const kontrollerUnder40eks = kontrolmaal.filter((x) => x.h < 40).slice(0, 6).map((x) => navn(x.e) + " " + x.w + "x" + x.h + " «" + (x.e.innerText || x.e.getAttribute("aria-label") || x.e.type || "").trim().slice(0, 24) + "»");
 
     // Linjer i et tekststykke: antal forskellige grundlinjer blandt dets tegnkasser.
     const linjer = (range, px) => {
@@ -93,7 +97,7 @@ const MAAL = (BREDDE) => `(() => {
     const linjeEks = linjemaal.slice(0, 3).map((x) => navn(x.e) + " " + x.n + " «" + x.e.innerText.trim().slice(0, 30) + "»");
     const de = document.documentElement;
     return JSON.stringify({ hojde: de.scrollHeight, overloeb: Math.max(0, de.scrollWidth - ${BREDDE}), tegn, skrift, smaaEks, svgskrift,
-        antalMaal: mål.length, under24: u24.length, under24eks: u24.slice(0, 10), under44: u44.length, under44eks: u44.slice(0, 10), kontroller: kontroller.length, kontrollerUnder40: kontroller.filter((h) => h < 40).length,
+        antalMaal: mål.length, under24: u24.length, under24eks: u24.slice(0, 10), under44: u44.length, under44eks: u44.slice(0, 10), kontroller: kontroller.length, kontrollerUnder40: kontroller.filter((h) => h < 40).length, kontrollerUnder40eks,
         brudteCeller, brudteEks, afskaaret, title, tabellerDerRuller: rul, kort: document.querySelectorAll('[data-layout="kort"]').length,
         maksTegnPrLinje: linje.length ? Math.max(...linje) : 0, langeAfsnit: linje.length, linjeEks, skelet: main.querySelectorAll(".fjv-skelet").length,
         tabeller: main.querySelectorAll("table").length });

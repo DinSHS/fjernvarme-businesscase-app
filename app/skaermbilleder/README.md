@@ -15,8 +15,9 @@ Sammenligningssiden kommer kun med, hvis parret *Hvad er tanken værd?* er besti
 | `maal.mjs` | DOM-mål pr. sidetype ved 1440 px og 390 px med touch: andel tekst under 12 px, klikmål under 24 og 44 px, længste læselinje, korte tal-, dato- og kodeceller over flere linjer, vandret rul | `FJV_URL=… node skaermbilleder/maal.mjs <ud.json> [--mod <før.json>] [--krav]` |
 | `tag_lokal.mjs` | Helsidebilleder af alle sidetyper, lyst og mørkt, 1440 og 390 px | `FJV_URL=… [FJV_TOM=…] node skaermbilleder/tag_lokal.mjs <udmappe> [filter-regex]` |
 
-`maal.mjs --krav` slutter med 1, hvis en side bryder et af de tre krav (`maal-regn.mjs`): **K1** ingen tekst under
-12 px uden for grafer, **K2** ingen kort tal-, dato- eller kodecelle over flere linjer, **K3** ingen vandret rul.
+`maal.mjs --krav` slutter med 1, hvis en side bryder et af de fire krav (`maal-regn.mjs`): **K1** ingen tekst under
+12 px uden for grafer, **K2** ingen kort tal-, dato- eller kodecelle over flere linjer, **K3** ingen vandret rul,
+**K4** på touch (390 px) ingen kontrol under 40 px — hver knap i et segment tæller for sig, også i skallen.
 `--mod <før.json>` skriver hvert nøgletal, der har ændret sig siden en tidligere måling. De rene dele testes med
 `node --test skaermbilleder/`.
 

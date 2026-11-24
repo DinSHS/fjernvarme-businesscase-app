@@ -154,6 +154,10 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   mod banen (1,13:1) med en svag skygge; intet nåede 3:1. Det valgte har nu altid en ring, og dens farve er afledt i
   `tema-kerne.ts`: feltkanten, mørknet netop så den står mindst 3:1 mod både det valgte og banen (målt 3,0–3,8:1 i de
   offentlige temaer; ingen temafarver er ændret). `scripts/kontrast.ts` måler ringen i alle temaer.
+- **Segmentets knapper er 40 px høje på touch** (runde 17, review). Kontrolhøjden på touch er 40 px, men hver knap i
+  et segment var 34 px (rammens luft og kant trukket fra), og måleren talte rammen. `maal.mjs` måler nu hvert klikmål
+  for sig, også i skallen, og har fået kravet K4 (ingen kontrol under 40 px på touch): 21 knapper på tre sider før, 0
+  efter.
 - **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
   fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
   begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster

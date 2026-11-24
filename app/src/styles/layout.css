@@ -311,6 +311,8 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
    scripts/kontrast.ts). Før erstattede skyggen ringen: i Arbejdsbord lys var det valgte en hvid flade mod banen (1,13:1)
    med en skygge på højst 1,33:1 (runde 17, review). */
 .fjv-segment button[aria-pressed="true"] { background: var(--color-card); color: var(--dash-ink); box-shadow: 0 0 0 1px var(--fjv-segment-ring), var(--fjv-skygge-valgt, 0 0 0 0 transparent); }
+/* På touch er hver knap SELV kontrolhøjden (40 px); rammen bliver da 46 px. Før: 40 − 6 = 34 px pr. knap (runde 17, review). */
+@media (pointer: coarse) { .fjv-segment button { height: var(--l-kontrol-h); } }
 .fjv-segment button:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 1px; }
 .fjv-segment button svg { flex: none; }
 

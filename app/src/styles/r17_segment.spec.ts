@@ -19,6 +19,17 @@ const fil = (id: string) => JSON.parse(readFileSync(resolve(__dirname, `temaer/$
 const basis = loes(fil("nordisk"), undefined);
 const OFFENTLIGE = ["nordisk", "arbejdsbord", "kontrolrum", "papir", "hoej_kontrast", "varme"];
 
+describe("segmentets klikmål på touch", () => {
+    // Runde 17, review (Codex P3): på touch er kontrolhøjden 40 px, men segmentets knapper var kontrolhøjden minus 6 px
+    // (rammens luft og kant) = 34 px. Måleren talte rammen (40 px) og så intet. Målt med den rettede måler: 21 knapper
+    // på 34 px på tre sider (kørselslisten, en kørsel, en sammenligning). På touch er hver knap nu selv 40 px.
+    it("hver knap er selv kontrolhøjden på touch (rammen bliver højere)", () => {
+        const kilde = readFileSync(resolve(__dirname, "layout.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+        const touch = [...kilde.matchAll(/@media \(pointer: coarse\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)].map((m) => m[1]).join(" ");
+        expect(touch).toMatch(/\.fjv-segment button\s*\{\s*height:\s*var\(--l-kontrol-h\)/);
+    });
+});
+
 describe("segmentets valgte tilstand", () => {
     it("har altid en ring — temaets skygge erstatter den ikke", () => {
         const valgt = regel('.fjv-segment button[aria-pressed="true"]');

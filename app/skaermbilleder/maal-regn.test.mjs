@@ -22,6 +22,14 @@ test("noegletal: mindste skriftstørrelse og andel", () => {
     assert.equal(n.under12, 10);
 });
 
+test("brud K4: en kontrol under 40 px er et brud på touch (390 px), ikke ved 1440 px", () => {
+    // Runde 17, review: tælleren målte segmentets RAMME (40 px) og ikke dets knapper (34 px), så kravet så opfyldt ud.
+    const m = side({ "13.0": 1 }, { kontrollerUnder40: 2, kontrollerUnder40eks: ["button 96x34 «Kronologisk»"] });
+    assert.deepEqual(brud({ "liste@390": m }), ["liste@390: K4 2 kontroller under 40 px på touch, fx button 96x34 «Kronologisk»"]);
+    assert.deepEqual(brud({ "liste@1440": m }), []);
+    assert.deepEqual(brud({ "liste@390": side({ "13.0": 1 }, { kontrollerUnder40: 0 }) }), []);
+});
+
 test("sammenlign: kun ændrede nøgletal, og sider der mangler i den ene fil", () => {
     const foer = { "vaerk@1440": side({ "11.5": 68, "13.0": 32 }), "kun-foer@1440": side({ "13.0": 1 }) };
     const efter = { "vaerk@1440": side({ "12.0": 68, "13.0": 32 }, { hojde: 1100 }) };

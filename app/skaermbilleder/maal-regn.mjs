@@ -44,6 +44,8 @@ export function sammenlign(foer, efter) {
  *   K1 ingen tekst under 12 px uden for grafer
  *   K2 ingen kort tal-, dato- eller kodecelle over flere linjer
  *   K3 ingen vandret rul på siden
+ *   K4 på touch (390 px) er ingen kontrol lavere end 40 px — hver knap i et segment tæller for sig (runde 17, review:
+ *      før blev segmentets ramme på 40 px målt, mens knapperne i den var 34 px)
  */
 export function brud(maaling) {
     const ud = [];
@@ -52,6 +54,8 @@ export function brud(maaling) {
         if (små.length) ud.push(`${side}: K1 tekst under ${MINDSTE_SKRIFT} px (${små.map(([px, n]) => `${px} px: ${n} tegn`).join(", ")})${m.smaaEks?.length ? " fx " + m.smaaEks.slice(0, 3).join(" | ") : ""}`);
         if (m.brudteCeller) ud.push(`${side}: K2 ${m.brudteCeller} korte celler over flere linjer, fx ${(m.brudteEks ?? []).slice(0, 3).join(" | ")}`);
         if (m.overloeb) ud.push(`${side}: K3 vandret rul (${m.overloeb} px bredere end vinduet)`);
+        // K4 gælder touch-målingen (siderne hedder "<navn>@<bredde>"; 390 px er telefonen). Ved mus er kontrolhøjden 32 px.
+        if (/@390$/.test(side) && m.kontrollerUnder40) ud.push(`${side}: K4 ${m.kontrollerUnder40} kontroller under 40 px på touch, fx ${(m.kontrollerUnder40eks ?? []).slice(0, 3).join(" | ")}`);
     }
     return ud;
 }
