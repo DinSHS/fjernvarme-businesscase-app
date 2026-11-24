@@ -134,6 +134,10 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   uændret.
 
 ### Rettet
+- **En hjælpefil, der ikke kan hentes, vælter ikke længere appen** (runde 17, review). Kvitteringernes visning og
+  temapanelet hentes først, når de bruges, og lå uden for områdets fejlgrænse: en 404 på filen (en fane, der stod åben
+  hen over en opdatering) gjorde hele vinduet til "Noget gik galt". Nu har hver sin egen fejlgrænse: navigationen og
+  den faste tekst i kortet bliver stående, og skallen viser "Genindlæs appen".
 - **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
   fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
   begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster

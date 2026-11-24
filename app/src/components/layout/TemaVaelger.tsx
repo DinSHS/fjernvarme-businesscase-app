@@ -2,32 +2,41 @@
 // Temavælgeren i skinnen: knappen. Panelet (tema med farveprøver og lys/mørk/system) er TemaPanel.tsx — base-ui's
 // popover — og hentes første gang, knappen bruges, så biblioteket ikke ligger i startfilen (runde 17, del C, trin 4).
 // Før var panelet håndbygget: Escape og klik udenfor virkede, men fokus blev på knappen, og placeringen var fast.
+//
+// Kan panelet ikke hentes (runde 17, review: en 404 på filen væltede hele appen), lukker knappen igen, og skallen
+// beder om genindlæsning (DovenGraense). Næste tryk prøver importen igen med en ny dovne komponent.
 //-----------------------------------------------------------------------
 
 import { lazy, Suspense, useId, useRef, useState } from "react";
 import { Palette } from "lucide-react";
 import { useTema } from "@/styles/tema";
+import { DovenGraense } from "./DovenGraense";
 
 const hentPanel = () => import("./TemaPanel");
-const TemaPanel = lazy(hentPanel);
 
 export function TemaVaelger() {
     const { tema, modus } = useTema();
     const [aaben, setAaben] = useState(false);
+    const [TemaPanel, setTemaPanel] = useState(() => lazy(hentPanel));
     const knap = useRef<HTMLButtonElement>(null);
     const id = useId();
 
     return (
         <div className="fjv-tema">
-            {/* Panelet hentes allerede, når musen eller fokus rammer knappen, så det er der ved klikket. */}
+            {/* Panelet hentes allerede, når musen eller fokus rammer knappen, så det er der ved klikket. Fejler den
+                forhåndshentning, sker der intet her: fejlen kommer igen, når panelet tegnes, og fanges af grænsen. */}
             <button ref={knap} type="button" className="fjv-ikonknap" aria-expanded={aaben} aria-controls={aaben ? `${id}-panel` : undefined}
                 aria-label={`Tema: ${tema.uofficielt ? "uofficielt" : tema.navn}, ${modus === "moerk" ? "mørk" : "lys"}. Skift tema`}
-                title="Tema og lys/mørk" onPointerEnter={() => void hentPanel()} onFocus={() => void hentPanel()} onClick={() => setAaben((a) => !a)}>
+                title="Tema og lys/mørk" onPointerEnter={() => void hentPanel().catch(() => {})} onFocus={() => void hentPanel().catch(() => {})} onClick={() => setAaben((a) => !a)}>
                 <Palette size={16} strokeWidth={1.75} aria-hidden="true" />
                 {/* Et uofficielt tema må ikke bære organisationens navn i sidehovedet (brief 22). */}
                 <span className="fjv-tema-navn">{tema.uofficielt ? "Tema" : tema.navn}</span>
             </button>
-            {aaben && <Suspense fallback={null}><TemaPanel id={`${id}-panel`} anker={knap} onLuk={() => setAaben(false)} /></Suspense>}
+            {aaben && (
+                <DovenGraense vedFejl={() => { setAaben(false); setTemaPanel(() => lazy(hentPanel)); }}>
+                    <Suspense fallback={null}><TemaPanel id={`${id}-panel`} anker={knap} onLuk={() => setAaben(false)} /></Suspense>
+                </DovenGraense>
+            )}
         </div>
     );
 }
