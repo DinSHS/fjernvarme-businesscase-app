@@ -49,6 +49,10 @@ udgaver (i `privat/` kun i Fabric-udgaven).
 tema eller en liste af temaer. Appen henter den ved start (kun i et produktionsbyg); findes den ikke, sker der
 intet. Et ugyldigt tema afvises med en advarsel i browserkonsollen, og appen kører videre med de andre.
 
+**Samme id som et offentligt tema:** installationens eget tema vinder (det i `privat/` før det i `temaer.json`), så et
+tema, I allerede har, ikke skifter farver, fordi appen senere får et offentligt tema med samme id. Undtagelsen er
+basistemaet `nordisk`, som alle temaer arver fra: det er altid det offentlige.
+
 ## Formatet
 
 Et tema behøver kun det, der adskiller det: **mangler en nøgle, arves den fra Nordisk i samme modus.**
