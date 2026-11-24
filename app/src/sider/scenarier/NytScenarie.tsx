@@ -9,7 +9,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DataTilstand, Gitter, Kort, Knap, LinkKnap, Maerke, Side, Tabel, Tom } from "@/components/layout";
-import { useKoersler, useKoerselInput, useMotor, useVaerker } from "@/lib/data/hooks";
+import { useKoersler, useKoerselInput, useKoerselStatus, useMotor, useVaerker } from "@/lib/data/hooks";
 import { læsÉn } from "@/lib/data/laes";
 import { bestilKoersel, gemScenarieAendringer, opdaterScenarie, opretScenarie } from "@/lib/data/skriv";
 import { erAktiv } from "@/lib/data/koersel-status";
@@ -23,6 +23,8 @@ import { GRAENSER } from "../../../rayfin/data/fjv.constants";
 import type { Koersel } from "../../../rayfin/data/Koersel";
 import type { OmraadeProps } from "../typer";
 import { Felt, Fundliste } from "./faelles";
+import { Forloeb, Trinlinje } from "./forloeb";
+import { nytTrin, trinId } from "./forloeb-logik";
 import { enhedAf, gabProcent, rodKode, stiEtiket, useBlade, useVaerketsTidsserier } from "./hjaelp";
 import {
     aktivSerie, anvendVarmelast, læsVarmelast, maalteMuligheder, standardVarmelastvalg, maaltVarmelastMulig, tjekSolprofil, tjekVarmelast, valgFraNøgle, valgNøgle, varmelastMuligheder, varmelastTekst,
@@ -262,6 +264,19 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     };
 
     const mulige = statusser?.filter((x) => x.st.mulig).length ?? 0;
+    // Trin 9: trinlinjen regnes af det, der er valgt — den styrer intet.
+    const trinNu = nytTrin({ vaerk: !!vaerk, spoergsmaal: !!knap, opsaetning: !!par.par && !blokeret, bestilt: !!færdig });
+    // Spørgsmålene under deres gruppe, i knappernes rækkefølge (før: 16 ens knapper i et gitter med gruppen som småt).
+    const spoergsmaalsgrupper = useMemo(() => {
+        const ud = new Map<string, NonNullable<typeof statusser>>();
+        for (const x of statusser ?? []) ud.set(x.k.gruppe, [...(ud.get(x.k.gruppe) ?? []), x]);
+        return [...ud];
+    }, [statusser]);
+    // Forløbet efter bestilling: de to kørslers egen status, holdt frisk efter reglen for aktive kørsler (hooks.ts).
+    const bestilte = useMemo(() => (færdig ? (vaerkKoersler.data ?? []).filter((k) => k.id === færdig.refKoerselId || k.id === færdig.scenKoerselId) : []),
+        [færdig, vaerkKoersler.data]);
+    const levende = useKoerselStatus(bestilte);
+    const statusAf = (id: string | undefined) => levende.find((k) => k.id === id)?.status;
     // Fund 3.6: teksterne siger, hvad der faktisk bestilles — også efter bestillingen (da kendes det af tilstanden).
     const tekster = parTekster(færdig ? !!færdig.refGenbrugt : !!genbrug.fundet);
     // Runde 17, S1: uden værk hentes der aldrig parametre (hooks.ts: nøgle null = hent ikke), så "henter" og "intet at
@@ -285,7 +300,12 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </Kort>
                 </Gitter>
             ) : <>
-            <Gitter form="4-8">
+            <Trinlinje nu={trinNu} findes={knap && blade && vaerk ? [0, 1, 2, 3] : [0, 1]} />
+            {/* Tre spalter (trin 9): valgene, opsætningen i fuld bredde og et ordrepanel, der bliver stående ved rul (E2: før stod
+                "Bekræft og kør" i et 4/12-kort under folden). Spalterne har egen højde. */}
+            <div className="fs-nyt">
+            <div className="fs-nyt-valg">
+                <div id={trinId(0)} data-maal="true">
                 <Kort titel="1 · Værk" afgraensning="aktive værker"
                     budskab={vaerk ? `${vaerk.navn} (revision ${vaerk.revision}).` : vaerker.data ? "Vælg et værk." : undefined}>
                     <DataTilstand h={vaerker}>
@@ -296,6 +316,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         )}
                     </DataTilstand>
                 </Kort>
+                </div>
+                <div id={trinId(1)} data-maal="true">
                 <Kort titel="2 · Spørgsmål" afgraensning={vaerk?.navn}
                     budskab={statusser ? (knap ? `Valgt: ${knap.spoergsmaal}` : `${mulige} spørgsmål kan stilles; de øvrige kræver noget, værket ikke har.`) : undefined}
                     fod="Én knap ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md).">
@@ -303,23 +325,29 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     {vaerker.data && !vaerk ? <Tom>Vælg et værk først.</Tom> : (
                     <DataTilstand h={{ ...parametre, data: statusser }} højde={220}>
                         {(s) => (
-                            <div className="fs-valg">
-                                {s.map(({ k, st }) => (
-                                    <button key={k.id} type="button" aria-pressed={k.id === knap?.id} disabled={!st.mulig}
-                                        title={st.mulig ? k.forklaring : utilgængeligTekst(k, st).detalje}
-                                        onClick={() => { setKnapId(k.id); setValgt({}); setVærdier({}); nyt(); }}>
-                                        <strong>{k.spoergsmaal}</strong>
-                                        <small>{k.gruppe}{st.mulig ? "" : ` · ${utilgængeligTekst(k, st).tekst}`}</small>
-                                    </button>
+                            <div className="fs-valg" data-antal={s.length}>
+                                {spoergsmaalsgrupper.map(([gruppe, xs]) => (
+                                    <div key={gruppe} className="fs-valg-gruppe" role="group" aria-label={gruppe}>
+                                        <p className="fs-valg-navn" aria-hidden="true">{gruppe}</p>
+                                        {xs.map(({ k, st }) => (
+                                            <button key={k.id} type="button" aria-pressed={k.id === knap?.id} disabled={!st.mulig}
+                                                title={st.mulig ? k.forklaring : utilgængeligTekst(k, st).detalje}
+                                                onClick={() => { setKnapId(k.id); setValgt({}); setVærdier({}); nyt(); }}>
+                                                <strong>{k.spoergsmaal}</strong>
+                                                {!st.mulig && <small>{utilgængeligTekst(k, st).tekst}</small>}
+                                            </button>
+                                        ))}
+                                    </div>
                                 ))}
                             </div>
                         )}
                     </DataTilstand>
                     )}
                 </Kort>
-            </Gitter>
-            {knap && blade && vaerk && (
-                <Gitter form="8-4">
+                </div>
+            </div>
+            {knap && blade && vaerk && (<>
+                <div className="fs-nyt-opsaetning" id={trinId(2)} data-maal="true">
                     <Kort titel="3 · Reference og scenarie" afgraensning={knap.gruppe}
                         budskab={par.par ? parSaetning(par.par, fælles, blade, vaerk.navn, serier) : par.fejl}
                         fod={`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}>
@@ -390,19 +418,25 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                             </div>
                         ) : null}
                     </Kort>
-                    <Kort titel="4 · Bekræft og kør" afgraensning={tekster.afgraensning}
+                </div>
+                <div className="fs-nyt-ordre" id={trinId(3)} data-maal="true">
+                    <Kort klaeb titel="4 · Bekræft og kør" afgraensning={tekster.afgraensning}
                         budskab={færdig ? tekster.bestilt
                             : genbrug.fundet ? "Referencen er allerede regnet; kun scenariet bestilles."
                                 : genbrug.søger ? "Leder efter en referencekørsel, der kan genbruges…" : "Både reference og scenarie bestilles."}
                         fod="Referencen bestilles først, så køen regner den først. Status opdateres på scenariets side.">
                         <dl className="fs-dl">
                             <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
+                            {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
+                                (den nye reference er nu selv en kandidat), og de ville beskrive et andet par. Forløbet nedenfor tager over. */}
+                            {!færdig && <>
                             <dt>Reference</dt>
                             <dd>{genbrug.fundet
                                 ? <>Genbruger kørslen fra {tidspunkt(genbrug.fundet.bestilt)} ({genbrug.fundet.status === "faerdig" ? "færdig" : "i gang"})</>
                                 : par.par ? `Ny kørsel, forventet ${varighed(par.par.reference)}` : "–"}</dd>
                             <dt>Scenarie</dt><dd>{par.par ? `Ny kørsel, forventet ${varighed(par.par.scenarie)}` : "–"}</dd>
                             <dt>Dine pladser i køen</dt><dd>{pladser} af {GRAENSER.ventendePrBruger} ledige; parret bruger {behov}</dd>
+                            </>}
                         </dl>
                         {pladser < behov && !færdig && <Fundliste fund={[{ niveau: "advarsel", tekst: "Du har ikke plads nok i køen til parret; vent, til en af dine kørsler er startet. Ellers afvises den sidste bestilling." }]} />}
                         {!færdig && (
@@ -421,13 +455,20 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                                     {færdig.refGenbrugt && <Maerke>Reference genbrugt</Maerke>}
                                     {færdig.pinsUdskiftet && <Maerke tone="advarsel">Ny reference: df-data skiftede under bestillingen</Maerke>}
                                 </div>
+                                {/* Forløbet (trin 9): de to kørslers vej gennem køen. En genbrugt reference er allerede regnet. */}
+                                {!færdig.refGenbrugt && <Forloeb navn="Reference" status={statusAf(færdig.refKoerselId)} />}
+                                <Forloeb navn="Scenarie" status={statusAf(færdig.scenKoerselId)} />
+                                {færdig.refKoerselId && færdig.scenKoerselId && statusAf(færdig.refKoerselId) === "faerdig" && statusAf(færdig.scenKoerselId) === "faerdig" && (
+                                    <div><LinkKnap href={rutehref("analyser", "sammenlign", færdig.refKoerselId, færdig.scenKoerselId)} variant="primaer">Se sammenligningen</LinkKnap></div>
+                                )}
                                 <a className="fjv-lnk" href={rutehref("scenarier", færdig.scenScenarieId!)}>Følg scenariet</a>
                                 <a className="fjv-lnk" href={rutehref("scenarier", færdig.refScenarieId!)}>Se referencen</a>
                             </div>
                         )}
                     </Kort>
-                </Gitter>
-            )}
+                </div>
+            </>)}
+            </div>
             </>}
         </Side>
     );

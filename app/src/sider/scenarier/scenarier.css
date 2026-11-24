@@ -1,7 +1,17 @@
 /* Scenarier — kun form og afstand; typografi og farver via fundamentets tokens (layout.css, global.css). */
 
-.fs-felter { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 10px 12px; }
+/* Opsætningens felter i fuld bredde (runde 17, trin 9; E3): før tre kontroller i spalter på 190 px — valget
+   "Følg værkets aktive tidsserie (in…" var skåret af, og hjælpen var seks linjer à ca. 30 tegn. Når SPALTEN er mindst
+   30rem bred, står etiketten til venstre og kontrollen med sin hjælp til højre; ellers etiketten over kontrollen.
+   Reglen følger spaltens bredde (container), ikke vinduets: opsætningen er den midterste af tre spalter. */
+.fs-felter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; container-type: inline-size; }
 .fs-felt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+@container (min-width: 30rem) {
+  .fs-felt { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-items: start; }
+  .fs-felt > span { grid-column: 1; grid-row: 1 / span 2; padding-top: 7px; }
+  .fs-felt > :not(span) { grid-column: 2; }
+  .fs-felt > .fjv-felt { max-width: 26rem; }
+}
 .fs-felt > span { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 650; color: var(--dash-ink-2); }
 .fs-felt > small { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3); }
 .fs-felt-bred { grid-column: 1 / -1; }
@@ -19,7 +29,51 @@
 .fs-fund li[data-niveau="advarsel"]::before { background: var(--dash-amber); }
 
 /* Spørgsmålsvalg: et gitter af knapper, hver med spørgsmål, gruppe og hvor den findes. */
-.fs-valg { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
+/* Spørgsmålene er en liste under gruppens navn (trin 9): før 16 ens knapper i et gitter med gruppen som småt. */
+.fs-valg { display: flex; flex-direction: column; gap: 14px; }
+.fs-valg-gruppe { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fs-valg-navn { margin: 0 0 2px; font-size: var(--t-mærke); line-height: 16px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dash-ink-2); }
+/* Tre spalter: valg · opsætning · ordrepanel, fra 1280 px (smallere sidespalter under 1400 px). Fra 900 til 1279 px står
+   ordrepanelet under opsætningen; under 900 px én spalte. */
+.fs-nyt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--l-gap); align-items: start; }
+.fs-nyt-valg, .fs-nyt-opsaetning, .fs-nyt-ordre { display: flex; flex-direction: column; gap: var(--l-gap); min-width: 0; }
+@media (min-width: 900px) {
+  .fs-nyt { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
+  .fs-nyt-valg { grid-row: 1 / span 2; }
+  .fs-nyt-opsaetning, .fs-nyt-ordre { grid-column: 2; }
+}
+@media (min-width: 1280px) {
+  .fs-nyt { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) minmax(0, 18rem); }
+  .fs-nyt-valg { grid-row: auto; }
+  .fs-nyt-ordre { grid-column: 3; grid-row: 1; position: sticky; top: var(--l-rulmargen); }
+}
+@media (min-width: 1400px) {
+  .fs-nyt { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 20rem); }
+}
+/* Værkstabellen i den smalle spalte: to lige brede kolonner, og koden må ombryde (den rullede vandret — set i billedet). */
+.fs-nyt-valg .fjv-tabel { table-layout: fixed; }
+.fs-nyt-valg .fjv-tabel td { overflow-wrap: anywhere; }
+/* Trinlinjen: hvor i bestillingen man er. Tilstanden bæres af nummerets form og af teksten (aria-current), ikke kun farve. */
+.fs-trin ol { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); }
+.fs-trin li { display: inline-flex; align-items: center; gap: 8px; }
+.fs-trin li + li::before { content: "›"; margin-right: 10px; color: var(--dash-ink-3); }
+.fs-trin-nr { display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-maerke); border: 1px solid var(--fjv-streg-felt); font: 600 12px/1 var(--font-numeric); }
+.fs-trin-knap { display: inline-flex; align-items: center; gap: 8px; min-height: var(--l-kontrol-h); padding: 0 6px 0 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r-felt); }
+.fs-trin-knap:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fs-trin-knap:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
+.fs-trin li[data-tilstand="klaret"] { color: var(--dash-ink); }
+.fs-trin li[data-tilstand="klaret"] .fs-trin-nr { border-color: var(--dash-ink-2); border-style: double; border-width: 3px; }
+.fs-trin li[data-tilstand="nu"] { color: var(--dash-ink); font-weight: 650; }
+.fs-trin li[data-tilstand="nu"] .fs-trin-nr { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
+/* Forløbet efter bestilling: I kø › Regner › Færdig for hver kørsel. */
+.fs-forloeb { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; }
+.fs-forloeb-navn { font-weight: 650; color: var(--dash-ink); }
+.fs-forloeb ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3); }
+.fs-forloeb li { padding-top: 5px; border-top: 3px solid var(--dash-grid); }
+.fs-forloeb li[data-tilstand="klaret"] { border-top-color: var(--dash-navy); color: var(--dash-ink-2); }
+.fs-forloeb li[data-tilstand="nu"] { border-top-color: var(--dash-navy); border-top-style: dashed; color: var(--dash-ink); font-weight: 650; }
+.fs-forloeb .fjv-maerke { grid-column: 2; grid-row: 1; }
+.fs-valg-gruppe button { width: 100%; }
 .fs-valg button { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 12px; min-width: 0;
   border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); color: var(--dash-ink); cursor: pointer; }
 .fs-valg button:hover:not(:disabled) { background: var(--color-hover); }

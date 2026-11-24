@@ -70,6 +70,15 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   i indholdet ikke skjule et punkt. Fra 900 px ombrydes fanerne til to linjer, når de ikke kan stå på én (målt ved
   1280 og 1366 px, hvor de sidste faner før lå skjult uden tegn på rul); kun på telefon ruller linjen. R6 gælder nu
   fra 900 px.
+- **Nyt scenarie: trinlinje, grupperede spørgsmål og et ordrepanel, der følger med** (runde 17, del D, trin 9;
+  designgennemgangens fund 7). En linje øverst viser, hvor i bestillingen man er (Værk › Spørgsmål › Opsætning ›
+  Bekræft), og dens punkter ruller til deres kort. Spørgsmålene står som en liste under deres gruppe. Opsætningen har
+  etiketten til venstre og kontrollen med sin hjælp til højre i fuld bredde; før var valget skåret af i en spalte på
+  190 px. *Bekræft og kør* står i en spalte for sig, der bliver stående ved rul (fra 1280 px): knappen står ved
+  y = 523 px ved 1440 px og y = 561 px ved 1280 px; før ca. 1.090 px, under folden. Efter bestillingen viser panelet
+  forløbet for de to kørsler (I kø › Regner › Færdig) og, når begge er færdige, *Se sammenligningen*; linjerne om,
+  hvad der ville blive bestilt, vises ikke længere bagefter. Facit holder gennem den nye flade: et par for Andeby
+  5.–6. januar 2026 bestilt i browseren gav referencen 866.567,72 kr.
 - **Feltlisten: værdien ved etiketten, forklaring bag et fold** (runde 17, del D, trin 8; designgennemgangens fund 3).
   Værdien stod 600–1.050 px fra sit feltnavn, og fire af fem linjer pr. felt var sti, forklaring og kilde. Nu står
   værdien lige ved navnet som rækkens tydeligste tal, og sti, forklaring, kommentar og kilde åbnes med ⓘ ved feltet (i

@@ -154,6 +154,22 @@ describe("en bestilling overlever Tilbage og Frem", () => {
         expect(l.bestillinger.length).toBe(2);
     });
 
+    // Trin 9: efter bestillingen viser ordrepanelet forløbet — ikke længere, hvad der VILLE blive bestilt. Set i browseren
+    // 24. november 2026: panelet regnede "genbrug" om og skrev "Genbruger kørslen … (i gang)" om den kørsel, der lige var bestilt.
+    it("efter bestillingen står forløbet for de to kørsler, ikke linjerne fra før bestillingen", async () => {
+        lager((_nr, k) => ok(k));
+        render(side(SOMMER));
+        expect(screen.getByText(/Dine pladser i køen/)).toBeInTheDocument();
+        fireEvent.click(bestilKnap());
+        await ro();
+        expect(screen.getByText(/Begge er bestilt/)).toBeInTheDocument();
+        expect(screen.getAllByRole("group").filter((g) => g.classList.contains("fs-forloeb")).map((g) => g.getAttribute("aria-label"))).toEqual(["Reference: I kø", "Scenarie: I kø"]);
+        expect(screen.queryByText(/Dine pladser i køen/)).toBeNull();
+        expect(screen.queryByText(/Ny kørsel, forventet|Genbruger kørslen/)).toBeNull();
+        // Perioden står stadig i ordrepanelet.
+        expect([...document.querySelectorAll("#nyt-trin-4 .fs-dl dt")].map((d) => d.textContent)).toEqual(["Periode"]);
+    });
+
     it("et færdigt par vises én gang efter Frem; derefter er siden klar til et nyt par", async () => {
         let slip!: () => void;
         lager((nr, k) => (nr === 1 ? new Promise<Svar>((r) => { slip = () => r(ok(k)); }) : ok(k)));
