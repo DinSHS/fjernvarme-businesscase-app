@@ -279,7 +279,36 @@ export const STRAMT_GAB = { mip_rel_gap: ANBEFALET_GAB.mip_rel_gap, mip_abs_gap:
 
 // ------------------------------------------------------------------ ændringer
 
-export interface Fund { niveau: "fejl" | "advarsel"; tekst: string; sti?: string }
+/** Formularfelter, et fund kan høre til (periodens to datofelter). */
+export type Fundfelt = "periode_start" | "periode_slut";
+
+/** `felt`: det formularfelt, fundet handler om — feltet markeres ugyldigt og peger på teksten (`feltfejl`). */
+export interface Fund { niveau: "fejl" | "advarsel"; tekst: string; sti?: string; felt?: Fundfelt }
+
+/**
+ * Id'et på hvert fund i en `Fundliste`: feltets navn og et løbenummer blandt listens fund for samme felt; `undefined`
+ * for fund uden felt. Samme regel i listen (som sætter id'et) og i feltet (som peger på det).
+ */
+export function fundIder(fund: readonly Fund[]): (string | undefined)[] {
+    const n: Partial<Record<Fundfelt, number>> = {};
+    return fund.map((f) => {
+        if (!f.felt) return undefined;
+        n[f.felt] = (n[f.felt] ?? 0) + 1;
+        return `fs-fund-${f.felt}-${n[f.felt]}`;
+    });
+}
+
+/**
+ * Attributterne til et formularfelt med en FEJL (Codex-review af runde 16, P3): `aria-invalid` og `aria-describedby`
+ * mod fejlteksterne i formularens `Fundliste`. Før stod fejlen for en for tidlig startdato kun i listen; med fokus i
+ * feltet fik en skærmlæserbruger ikke at vide, at datoen var afvist, eller hvorfor. En advarsel markerer ikke feltet.
+ * `fund` skal være DEN liste, formularens `Fundliste` viser (id'erne regnes af den).
+ */
+export function feltfejl(fund: readonly Fund[], felt: Fundfelt): { "aria-invalid"?: true; "aria-describedby"?: string } {
+    const ider = fundIder(fund);
+    const mine = fund.map((f, i) => (f.felt === felt && f.niveau === "fejl" ? ider[i] : undefined)).filter((x): x is string => !!x);
+    return mine.length ? { "aria-invalid": true, "aria-describedby": mine.join(" ") } : {};
+}
 
 /** Stier med egne scenariefelter (periode, gab, tidsgrænse) — `set` på dem afvises (KONTRAKT §6c). */
 const FELTSTI = /^(time|solver)\./;
@@ -406,10 +435,10 @@ export function tjekPeriode(
     if (s || e) {
         if (!s || !e) return { fund: [{ niveau: "fejl", tekst: "Udfyld både start- og slutdato (eller ingen af dem for værkets egen periode)." }] };
         const a = datoMs(s), b = datoMs(e);
-        if (a === undefined) fund.push({ niveau: "fejl", tekst: `Startdatoen "${s}" er ikke en dato (ÅÅÅÅ-MM-DD).` });
-        if (b === undefined) fund.push({ niveau: "fejl", tekst: `Slutdatoen "${e}" er ikke en dato (ÅÅÅÅ-MM-DD).` });
+        if (a === undefined) fund.push({ niveau: "fejl", tekst: `Startdatoen "${s}" er ikke en dato (ÅÅÅÅ-MM-DD).`, felt: "periode_start" });
+        if (b === undefined) fund.push({ niveau: "fejl", tekst: `Slutdatoen "${e}" er ikke en dato (ÅÅÅÅ-MM-DD).`, felt: "periode_slut" });
         if (a === undefined || b === undefined) return { fund };
-        if (b < a) return { fund: [{ niveau: "fejl", tekst: `Slutdatoen (${e}) ligger før startdatoen (${s}).` }] };
+        if (b < a) return { fund: [{ niveau: "fejl", tekst: `Slutdatoen (${e}) ligger før startdatoen (${s}).`, felt: "periode_slut" }] };
         p = { start: s, slut: e, doegn: Math.round((b - a) / DAG) + 1 };
         fraMs = a;                                    // scenariets startdato er kl. 00 UTC (run_case._apply_time_override)
     } else {
@@ -435,7 +464,7 @@ export function tjekPeriode(
         // Klokkeslættet nævnes kun, når perioden ikke begynder ved midnat (værkets egen timeblok).
         const kl = new Date(fraMs).getUTCHours();
         const start = `${datoTilFelt(new Date(fraMs).toISOString())}${fraMs % DAG === 0 ? "" : ` kl. ${kl} UTC`}`;
-        fund.push({ niveau: "fejl", tekst: `Perioden begynder ${start}, men data for spotpriser og vejr begynder 1. januar 2023 dansk tid (31. december 2022 kl. 23 UTC); en kørsel før det kan ikke regnes. Vælg en periode fra ${datoTilFelt(DAEKNING.dfDataFra)} eller senere.` });
+        fund.push({ niveau: "fejl", tekst: `Perioden begynder ${start}, men data for spotpriser og vejr begynder 1. januar 2023 dansk tid (31. december 2022 kl. 23 UTC); en kørsel før det kan ikke regnes. Vælg en periode fra ${datoTilFelt(DAEKNING.dfDataFra)} eller senere.`, felt: "periode_start" });
     }
     if (o.medBalancering && inden(DAEKNING.balanceringFra)) {
         fund.push({ niveau: "advarsel", tekst: `Med balancering skal perioden ligge efter ${DAEKNING.balanceringFra.split("-").reverse().join("-")}: ubalance- og mFRR-data begynder dér, og kørslen stopper på dækningen.` });

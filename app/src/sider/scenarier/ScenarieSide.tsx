@@ -34,7 +34,7 @@ import { modReference, sammenlignHref } from "./koersel-logik";
 import { TidsgraenseMaerke } from "../analyser/dele";
 import { importTekst, useArkivimporter } from "@/lib/arkiv/markering";
 import {
-    bestillingsaftryk, datoTilFelt, effektivTidsgraense, erTil, feltTilDato, forventetVarighed, objekter, parretsReference, tjekPeriode, tjekÆndringer, visBeskrivelse,
+    bestillingsaftryk, datoTilFelt, effektivTidsgraense, erTil, feltfejl, feltTilDato, forventetVarighed, objekter, parretsReference, tjekPeriode, tjekÆndringer, visBeskrivelse,
     type Blade, type Fund, type Scenariefelter, type Ændring,
 } from "./logik";
 import { ANBEFALET_GAB, FASTE_VINDUER } from "./viden.data";
@@ -307,10 +307,10 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                             <textarea className="fjv-felt" value={k.beskrivelse} maxLength={MAKS.beskrivelse - 60} rows={2} onChange={(e) => sæt({ beskrivelse: e.target.value })} />
                         </Felt>
                         <Felt etiket="Fra og med" hjælp={`Værket: ${modelDato(blade.get("time.start")?.replace(/"/g, ""))}`}>
-                            <input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={k.start} onChange={(e) => sæt({ start: e.target.value })} />
+                            <input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={k.start} onChange={(e) => sæt({ start: e.target.value })} {...feltfejl(fund, "periode_start")} />
                         </Felt>
                         <Felt etiket="Til og med" hjælp={`Værket: ${modelDato(blade.get("time.end")?.replace(/"/g, ""))}`}>
-                            <input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={k.slut} onChange={(e) => sæt({ slut: e.target.value })} />
+                            <input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={k.slut} onChange={(e) => sæt({ slut: e.target.value })} {...feltfejl(fund, "periode_slut")} />
                         </Felt>
                         <Felt etiket="Faste vinduer" hjælp={periode.doegn ? `${Math.round(periode.doegn)} døgn` : undefined}>
                             <select className="fjv-felt" value="" onChange={(e) => {

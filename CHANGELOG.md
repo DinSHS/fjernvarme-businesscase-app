@@ -79,6 +79,8 @@ dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i
   i regnemotoren. Grænsen holdes op mod periodens første time, ikke dens dato (Codex-review af runde 16): værkets
   egen timeblok bruges med klokkeslæt, og et værk, der begynder 31. december 2022 kl. 23 UTC, kan regnes (målt:
   49 timer, 102.790,20 kr.; én time tidligere stopper modellen på manglende vejr) og afvises ikke længere.
+  Fejlen er knyttet til feltet *Fra og med* (`aria-invalid`, `aria-describedby`) i begge formularer, så en
+  skærmlæser læser den med feltet; det samme gælder de øvrige datofejl og deres felt.
 
 ## [Ikke udgivet] — 0.5.0
 

@@ -29,7 +29,7 @@ import {
 } from "./varmelast";
 import {
     bygPar, erTil, forventetFrosset, forventetInput, forventetVarighed, frosset, knapStatus, pinsAf, pinsPasser, knapStyrerBalancering, knapStyrerVarmelast,
-    datoTilFelt, feltTilDato, sammeKort, STRAMT_GAB, tjekPeriode, tjekÆndringer, utilgængeligTekst, varighedTekst, visningsnavn, værdifelter,
+    datoTilFelt, feltfejl, feltTilDato, sammeKort, STRAMT_GAB, tjekPeriode, tjekÆndringer, utilgængeligTekst, varighedTekst, visningsnavn, værdifelter,
     type Blade, type Forslag, type Fund, type Pins, type Scenariefelter,
 } from "./logik";
 import { saetningFørKørsel } from "./historie";
@@ -327,8 +327,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                             </Felt>
                             {periode.type === "egen" && (
                                 <>
-                                    <Felt etiket="Fra og med" hjælp="dd-mm-åååå"><input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={periode.start} onChange={(e) => { setPeriode({ ...periode, start: e.target.value }); nyt(); }} /></Felt>
-                                    <Felt etiket="Til og med" hjælp="dd-mm-åååå"><input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={periode.slut} onChange={(e) => { setPeriode({ ...periode, slut: e.target.value }); nyt(); }} /></Felt>
+                                    <Felt etiket="Fra og med" hjælp="dd-mm-åååå"><input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={periode.start} onChange={(e) => { setPeriode({ ...periode, start: e.target.value }); nyt(); }} {...feltfejl(fund, "periode_start")} /></Felt>
+                                    <Felt etiket="Til og med" hjælp="dd-mm-åååå"><input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={periode.slut} onChange={(e) => { setPeriode({ ...periode, slut: e.target.value }); nyt(); }} {...feltfejl(fund, "periode_slut")} /></Felt>
                                 </>
                             )}
                             {!knapStyrerBalancering(knap) && (
