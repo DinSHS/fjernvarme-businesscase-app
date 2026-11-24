@@ -65,7 +65,8 @@ dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i
   for et helt år den årlige.
 - **Tilgængelighed** (UX-gennemgangen afsnit 2 og 3.3). ⓘ-linkene i kørselslistens overskrifter har et klikmål på
   mindst 24 × 24 px (WCAG 2.5.8; før 11,5 × 16 px) uden at rykke overskriften. Rækkerne i kørselslisten kan åbnes med
-  tastaturet: navnet er et link til kørslen (før kun et klik på rækken). `aria-label` står ikke længere på et element
+  tastaturet: navnet er et link til kørslen (før kun et klik på rækken), og linkets tilgængelige navn bærer værk og
+  periode, så to kørsler af samme spørgsmål kan skelnes i en skærmlæsers linkliste (Codex-review). `aria-label` står ikke længere på et element
   uden rolle: grafernes forklaring er en `note`, og skelettet *Henter data* en `status`. Skallen har fået *Spring til
   indhold* som første fokusstop; det flytter fokus til indholdet og lader adressen være (hash-ruterne gør et
   almindeligt anker til en adresse, der ikke findes). Klikmålet er sat i stilarket og ikke målt i en browser.

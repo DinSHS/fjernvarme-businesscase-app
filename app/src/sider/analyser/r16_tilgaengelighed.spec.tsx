@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InputRække } from "@/lib/data/afflad";
 import { DataTilstand } from "@/components/layout";
@@ -25,8 +25,8 @@ afterEach(cleanup);
 
 const ind = (kilde: InputRække["kilde"], sti: string, vaerdi_json: string): InputRække => ({ kilde, sti, vaerdi_json });
 const scenarier = new Map<string, Scenarie>();
-function side(id: string, navn: string, objektiv: number, uden = false, refId?: string): Side {
-    const input = [ind("vaerk", "storage.tank.enabled", "true"), ind("scenarie", "_koersel.start", "\"2026-01-05\""), ind("scenarie", "_koersel.slut", "\"2026-01-06\""),
+function side(id: string, navn: string, objektiv: number, uden = false, refId?: string, periode: [string, string] = ["2026-01-05", "2026-01-06"]): Side {
+    const input = [ind("vaerk", "storage.tank.enabled", "true"), ind("scenarie", "_koersel.start", JSON.stringify(periode[0])), ind("scenarie", "_koersel.slut", JSON.stringify(periode[1])),
         ind("scenarie", "_koersel.med_balancering", "false"), ...(uden ? [ind("aendring", "storage.tank.enabled", "false")] : [])];
     const k = {
         id, scenarie_id: `s-${id}`, vaerk_id: "v", vaerk_revision: 1, status: "faerdig", kilde: "app", bestilt: new Date("2026-11-24T09:00:00Z"), bestilt_af: "a@example.org",
@@ -80,6 +80,40 @@ describe("(b) aria-label står kun, hvor attributten er tilladt", () => {
     });
     it("kørselslisten har ingen aria-label på et element uden rolle", () => {
         expect(uden_rolle(tabel().container)).toEqual([]);
+    });
+});
+
+// Codex-review af runde 16 (P3): linkets tekst var kun scenariets navn. Parflowet giver alle par af samme spørgsmål
+// samme navne, så det samme Andeby-spørgsmål kørt 5.–7. januar og 8.–10. juni 2026 gav to links med samme navn i
+// skærmlæserens linkliste. Værk og periode stod ved siden af linket, ikke i dets navn. Fejlede før rettelsen.
+describe("(c) kørselslinkene kan skelnes i en linkliste: navnet bærer værk og periode", () => {
+    const VINTER: [string, string] = ["2026-01-05", "2026-01-07"], SOMMER: [string, string] = ["2026-06-08", "2026-06-10"];
+    const to = [side("vinter", "Tank · reference", 1_148_826.78, false, undefined, VINTER), side("sommer", "Tank · reference", 212_000, false, undefined, SOMMER)];
+    const vis = () => {
+        const rk = listeRaekker({ sider: to, scenarier, koder: new Map([["v", "andeby"]]), bekraeft: new Map() });
+        const r = render(<KoerselTabel grupper={grupper(rk)} raekker={[]} flere={false} sortering={null} onSorter={() => {}} valgte={[]} onVaelg={() => {}} onAabn={() => {}} levende={new Map()} />);
+        return { ...r, datoer: Object.fromEntries(rk.map((x) => [x.k.id, x.periode.datoer])) as Record<string, string> };
+    };
+    it("to kørsler med samme scenarienavn har hvert sit tilgængelige navn — i tabellen", () => {
+        const { container, datoer } = vis();
+        const tabel = container.querySelector<HTMLElement>("table")!;
+        const navne = within(tabel).getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("#/analyser/")).map((a) => [a.getAttribute("href"), a.getAttribute("aria-label")]);
+        expect(new Set(navne.map(([, n]) => n)).size).toBe(2);                         // før: begge uden aria-label, samme tekst
+        for (const id of ["vinter", "sommer"]) {
+            const navn = navne.find(([h]) => h === `#/analyser/${id}`)![1]!;
+            expect(navn.startsWith("Tank · reference")).toBe(true);                    // den synlige tekst står først (WCAG 2.5.3)
+            expect(navn).toContain("Andeby");
+            expect(navn).toContain(datoer[id]);
+        }
+        expect(datoer.vinter).not.toBe(datoer.sommer);
+        // Skærmlæserens opslag: linket findes på sit fulde navn.
+        expect(within(tabel).getByRole("link", { name: `Tank · reference — Andeby, ${datoer.sommer}` }).getAttribute("href")).toBe("#/analyser/sommer");
+    });
+    it("… og i kortene på smal skærm", () => {
+        const { container, datoer } = vis();
+        const kort = [...container.querySelectorAll<HTMLAnchorElement>("a.fjv-a-kl-kort-navn")];
+        expect(kort).toHaveLength(2);
+        expect(kort.map((a) => a.getAttribute("aria-label")).sort()).toEqual([`Tank · reference — Andeby, ${datoer.vinter}`, `Tank · reference — Andeby, ${datoer.sommer}`].sort());
     });
 });
 

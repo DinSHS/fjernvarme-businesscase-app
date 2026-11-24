@@ -23,6 +23,13 @@ import { TidsgraenseMaerke } from "./dele";
 
 const stop = (e: React.MouseEvent) => e.stopPropagation();
 
+/**
+ * Kørselslinkets tilgængelige navn: scenariets navn, værket og perioden (Codex-review af runde 16). Linkets synlige
+ * tekst er kun navnet, og parflowet giver alle par af samme spørgsmål samme navne — i en skærmlæsers linkliste stod
+ * samme spørgsmål for januar og juni som to ens links. Den synlige tekst står først i navnet (WCAG 2.5.3).
+ */
+const linknavn = (r: ListeRaekke) => `${r.scenarie?.navn ?? r.side.navn} — ${r.side.vaerkNavn}, ${r.periode.datoer}`;
+
 /** `indryk`: dybden i familiens træ vises kun, når rækkerne står i træets rækkefølge. */
 function Navn({ r, indryk }: { r: ListeRaekke; indryk: boolean }) {
     const d = indryk ? r.dybde : 0;
@@ -31,7 +38,7 @@ function Navn({ r, indryk }: { r: ListeRaekke; indryk: boolean }) {
             {/* Runde 16 (UX-gennemgangen 3.3): rækken kunne kun åbnes med musen (onClick på <tr>). Navnet er nu et link
                 til kørslen — et fokusstop, som Enter åbner, og som en skærmlæser læser som et link. `stop`: linket
                 navigerer selv, så rækkens klik ikke åbner én gang til. */}
-            <a className="fjv-a-kl-titel" href={`#/analyser/${r.k.id}`} onClick={stop}>{r.scenarie?.navn ?? r.side.navn}</a>
+            <a className="fjv-a-kl-titel" href={`#/analyser/${r.k.id}`} onClick={stop} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
             {r.spoergsmaal && <span className="fjv-a-kl-spm">{r.spoergsmaal}</span>}
             {/* Fund 3.3: parflowet giver alle par af samme spørgsmål samme navn — perioden skelner dem, lige ved navnet. */}
             <span className="fjv-a-kl-lille fjv-a-svag">{r.side.vaerkNavn} · {r.periode.datoer}</span>
@@ -153,7 +160,7 @@ export function KoerselTabel({ grupper, raekker, flere, sortering, onSorter, val
                 aria-selected={valgte.includes(r.k.id) ? true : undefined}>
                 <div className="fjv-a-kl-kort-top">
                     <input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)} onChange={() => onVaelg(r.k.id)} />
-                    <a className="fjv-a-kl-kort-navn" href={`#/analyser/${r.k.id}`}>{r.scenarie?.navn ?? r.side.navn}</a>
+                    <a className="fjv-a-kl-kort-navn" href={`#/analyser/${r.k.id}`} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
                 </div>
                 {r.spoergsmaal && <p className="fjv-a-kl-spm">{r.spoergsmaal}</p>}
                 <div className="fjv-a-raekke">
