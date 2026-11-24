@@ -32,7 +32,7 @@
 /* Spørgsmålene er en liste under gruppens navn (trin 9): før 16 ens knapper i et gitter med gruppen som småt. */
 .fs-valg { display: flex; flex-direction: column; gap: 14px; }
 .fs-valg-gruppe { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.fs-valg-navn { margin: 0 0 2px; font-size: var(--t-mærke); line-height: 16px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dash-ink-2); }
+.fs-valg-navn { margin: 0 0 2px; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink-2); }
 /* Tre spalter: valg · opsætning · ordrepanel, fra 1280 px (smallere sidespalter under 1400 px). Fra 900 til 1279 px står
    ordrepanelet under opsætningen; under 900 px én spalte. */
 .fs-nyt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--l-gap); align-items: start; }
@@ -88,7 +88,7 @@
 .fs-dl dt { color: var(--dash-ink-2); }
 .fs-dl dd { margin: 0; color: var(--dash-ink); min-width: 0; overflow-wrap: anywhere; }
 
-.fs-overskrift { font-size: var(--t-tabelhoved); font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dash-ink-3); }
+.fs-overskrift { font-size: var(--t-tabelhoved); font-weight: 650; color: var(--dash-ink-3); }
 .fs-tekst { font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); white-space: pre-line; }
 .fs-lille { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3); }
 /* Ændret (runde 17, S2 og E4): tekstfarven med vægt og en lille firkant foran — ikke linkfarven. Før stod "tank_lav",

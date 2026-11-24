@@ -160,7 +160,8 @@ describe("analysernes form (analyser.css)", () => {
 });
 
 describe("ruten bærer sektionen videre til sammenligningssiden", () => {
-    it("#/analyser/sammenlign/<a>/<b>/<sektion>", async () => {
+    // Prøven henter hele analyseområdet på ny (resetModules): under fuld suite tog det over 5 s i Fabric-udgaven (målt).
+    it("#/analyser/sammenlign/<a>/<b>/<sektion>", { timeout: 30_000 }, async () => {
         vi.resetModules();
         vi.doMock("./liste", () => ({ default: () => <p>LISTE</p> }));
         vi.doMock("./sammenlign", () => ({ default: ({ a, b, sektion }: { a: string; b: string; sektion?: string }) => <p>SAMMENLIGN {a} {b} {sektion ?? "–"}</p> }));

@@ -16,6 +16,9 @@ import type { Blad } from "./gruppering";
 import { RedigerSvar } from "./RedigerKnapper";
 import { useRedigering } from "./useRedigering";
 
+// Visningen hentes dovent; under fuld suite kan den første hentning tage flere sekunder (målt i trin 10: tidsudløb ved 5 s).
+vi.setConfig({ testTimeout: 20_000 });
+
 vi.mock("@/lib/data/skriv", async (original) => ({
     ...(await original<typeof import("@/lib/data/skriv")>()),
     gemVaerksaendringer: vi.fn(async () => ({ ok: true, status: "udfoert", svar: "1 ændring er udført.", revision: 2 })),

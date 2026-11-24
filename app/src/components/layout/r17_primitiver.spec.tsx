@@ -6,10 +6,13 @@
 // (Temavælgerens panel er samme popover og har sin egen tastaturtest i TemaVaelger.spec.tsx.)
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Hjaelp } from "./Hjaelp";
 import { Kvitteringer } from "./Kvitteringer";
 import { kvitter, nulstilKvitteringer } from "@/lib/kvittering";
+
+// Visningen hentes dovent; under fuld suite kan den første hentning tage flere sekunder (målt i trin 10: tidsudløb ved 5 s).
+vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(() => { cleanup(); nulstilKvitteringer(); });
 

@@ -24,6 +24,39 @@ export function useMinBredde(px = 900): boolean {
 }
 
 /**
+ * Det afsnit, man læser (runde 17, trin 10; I8: indholdslisten viste ikke, hvor i dokumentet man var): det sidste,
+ * hvis overskrift er nået `graense` px fra vinduets top (under kontekstlinjen). Før første overskrift: den første.
+ */
+export function aktivtAfsnit(toppe: readonly { id: string; top: number }[], graense: number): string | undefined {
+    let ud = toppe[0]?.id;
+    for (const t of toppe) if (t.top <= graense) ud = t.id;
+    return ud;
+}
+
+/** Følger rullet og giver id'et på det afsnit, man læser. Overskrifterne findes på `prefix + id`. */
+export function useAktivtAfsnit(ider: readonly string[], klar: boolean, prefix: string = ANKER_PREFIX): string | undefined {
+    const [aktivt, setAktivt] = useState<string | undefined>(undefined);
+    const noegle = ider.join("\n");
+    useEffect(() => {
+        if (!klar || !noegle || typeof window === "undefined") return;
+        const liste = noegle.split("\n");
+        let ramme = 0;
+        const maal = () => {
+            ramme = 0;
+            const toppe = liste.flatMap((id) => { const el = document.getElementById(prefix + id); return el ? [{ id, top: el.getBoundingClientRect().top }] : []; });
+            // 76 px = kontekstlinjen (44) + rulmargenen (16) + lidt luft, så et afsnit, der lige er rullet til, er det aktuelle.
+            setAktivt(aktivtAfsnit(toppe, 76));
+        };
+        const ved = () => { if (!ramme) ramme = window.requestAnimationFrame(maal); };
+        ved();
+        window.addEventListener("scroll", ved, { passive: true });
+        window.addEventListener("resize", ved);
+        return () => { window.removeEventListener("scroll", ved); window.removeEventListener("resize", ved); if (ramme) window.cancelAnimationFrame(ramme); };
+    }, [noegle, klar, prefix]);
+    return aktivt;
+}
+
+/**
  * Ruller til et anker (eller til toppen), når teksten er klar. Hash-routing bruger sit eget `#`, så browseren
  * ruller ikke af sig selv til et `#anker` efter ruten — det gør vi.
  */

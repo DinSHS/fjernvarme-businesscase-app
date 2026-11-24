@@ -10,7 +10,11 @@ export interface ListePunkt { id: string; tekst: ReactNode; href: string; niveau
 export interface ListeGruppe { navn?: string; punkter: ListePunkt[] }
 
 /** Indholdsfortegnelse eller emneliste. På smal skærm foldes den sammen, så teksten ikke havner under en lang liste. */
-export function Indholdsliste({ grupper, etiket }: { grupper: ListeGruppe[]; etiket: string }) {
+export function Indholdsliste({ grupper, etiket, aktueltAfsnit }: {
+    grupper: ListeGruppe[]; etiket: string;
+    /** Id'et på det afsnit, man læser (en indholdsfortegnelse): punktet markeres som "location". */
+    aktueltAfsnit?: string;
+}) {
     const bred = useMinBredde();
     const antal = grupper.reduce((n, g) => n + g.punkter.length, 0);
     const liste = (
@@ -21,7 +25,7 @@ export function Indholdsliste({ grupper, etiket }: { grupper: ListeGruppe[]; eti
                     <ul>
                         {g.punkter.map((p) => (
                             <li key={p.id} data-niveau={p.niveau ?? 1}>
-                                <a href={p.href} aria-current={p.aktiv ? "page" : undefined}>{p.tekst}</a>
+                                <a href={p.href} aria-current={p.aktiv ? "page" : aktueltAfsnit !== undefined && p.id === aktueltAfsnit ? "location" : undefined}>{p.tekst}</a>
                             </li>
                         ))}
                     </ul>

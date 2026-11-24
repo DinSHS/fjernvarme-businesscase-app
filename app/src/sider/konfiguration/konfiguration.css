@@ -62,7 +62,7 @@
   border-left: 2px solid var(--dash-hairline); padding-left: 6px; max-width: 70ch; }
 .kf-kilde { font-size: var(--t-fodnote); color: var(--dash-ink-3); }
 .kf-maerker { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-left: 6px; vertical-align: middle; }
-.kf-gruppe td { font-size: var(--t-tabelhoved); font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dash-ink-3);
+.kf-gruppe td { font-size: var(--t-tabelhoved); font-weight: 650; color: var(--dash-ink-3);
   padding-top: 14px; }
 .kf-vaerdi { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kf-vaerdi[data-lang="true"] { white-space: normal; word-break: break-word; font-family: var(--font-monospace); font-size: var(--t-fodnote); }

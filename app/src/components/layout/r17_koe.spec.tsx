@@ -4,10 +4,13 @@
 // være set. Nu sendes højst tre til visningen ad gangen; resten venter, til der er plads, og vises i den rækkefølge,
 // de kom.
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
 import { Kvitteringer } from "./Kvitteringer";
 import { kvitter, nulstilKvitteringer } from "@/lib/kvittering";
+
+// Visningen hentes dovent; under fuld suite kan den første hentning tage flere sekunder (målt i trin 10: tidsudløb ved 5 s).
+vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(() => { act(() => { toast.dismiss(); }); cleanup(); nulstilKvitteringer(); });
 

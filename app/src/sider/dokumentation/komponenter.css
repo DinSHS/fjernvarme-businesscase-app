@@ -1,14 +1,14 @@
 /* Indholdslister og linkknapper — kun tokens. */
 .fjv-liste { font-size: var(--t-brod); line-height: var(--t-brod-lh); }
 .fjv-liste-gruppe + .fjv-liste-gruppe { margin-top: 14px; }
-.fjv-liste-navn { font-size: var(--t-mærke); font-weight: 650; text-transform: uppercase; letter-spacing: 0.12em; color: var(--dash-ink-3); margin-bottom: 4px; }
+.fjv-liste-navn { font-size: var(--t-mærke); font-weight: 650; color: var(--dash-ink-3); margin-bottom: 4px; }
 .fjv-liste ul { list-style: none; padding: 0; }
 .fjv-liste li + li { margin-top: 2px; }
 .fjv-liste a { display: block; padding: 3px 8px; border-radius: var(--r-felt); color: var(--dash-ink-2); text-decoration: none; overflow-wrap: anywhere; }
 .fjv-liste a:hover { color: var(--dash-ink); background: var(--dash-elevated); }
 /* Det aktive punkt (runde 17, I13): en flade med en streg i venstre side, som en valgt tabelrække — ikke primærknappens
    udfyldte farve. Stregen står i tekstfarven (primærfarven mod den valgte flade er kun 2,2:1 i mørk modus, målt). */
-.fjv-liste a[aria-current="page"] { color: var(--dash-ink); background: var(--color-accent); box-shadow: inset 3px 0 0 var(--dash-ink); }
+.fjv-liste a[aria-current="page"], .fjv-liste a[aria-current="location"] { color: var(--dash-ink); background: var(--color-accent); box-shadow: inset 3px 0 0 var(--dash-ink); }
 .fjv-liste li[data-niveau="2"] a { padding-left: 22px; font-size: var(--t-tabel); }
 /* .fjv-liste-fast klæbede før selv — men dens ramme (kortets indhold) var ikke højere end listen, så den rullede væk efter
    første skærm (E6). Nu klæber KORTET (Kort klaeb i et gitter med egen højde, layout.css). */

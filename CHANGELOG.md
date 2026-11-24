@@ -70,6 +70,13 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   i indholdet ikke skjule et punkt. Fra 900 px ombrydes fanerne til to linjer, når de ikke kan stå på én (målt ved
   1280 og 1366 px, hvor de sidste faner før lå skjult uden tegn på rul); kun på telefon ruller linjen. R6 gælder nu
   fra 900 px.
+- **Læsevisningen i Dokumentation og Information** (runde 17, del D, trin 10). Overskrifterne har tre trin, der kan
+  skelnes ved skimning (20 / 18 / 15 px over 14 px brød; før 16 / 14 / 13 px, den sidste grå i brødstørrelse).
+  Læseteksten er 14/22 px på højst 68ch, ca. 78 tegn pr. linje (før 13 px og ca. 96 tegn; målt længste brødlinje på
+  *Information* 86 → 73 tegn). Indholdslisten markerer det afsnit, man læser. **Ordlisten** læses ned ad to spalter
+  (før løb alfabetet på tværs) og har et bogstavregister; opslagsordene er klikmål på mindst 24 px (43 → 1 under
+  24 px). **Ingen versaler:** gruppenavne og tabelhoveder står ikke længere i versaler (husets regel i `layout.css`);
+  i markdown-tabeller ændrede versalerne også teksten, så et commit-id stod som "939228A" og "kr." som "KR.".
 - **Nyt scenarie: trinlinje, grupperede spørgsmål og et ordrepanel, der følger med** (runde 17, del D, trin 9;
   designgennemgangens fund 7). En linje øverst viser, hvor i bestillingen man er (Værk › Spørgsmål › Opsætning ›
   Bekræft), og dens punkter ruller til deres kort. Spørgsmålene står som en liste under deres gruppe. Opsætningen har

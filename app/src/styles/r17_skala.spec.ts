@@ -102,8 +102,9 @@ describe("linjemål (K18, I12)", () => {
 describe("linjemål i sidernes egne stilark", () => {
     const fil = (navn: string) => alleCss.find((f) => f.sti.endsWith(navn))!.regler;
     it("dokumenternes afsnit og lister følger brødtekstens læselinje", () => {
-        // Før: 100ch, målt til ca. 108 tegn pr. linje i 13 px.
-        expect(fil("markdown.css").some((r) => /\.fjv-md p/.test(r.vaelger) && /max-width:\s*var\(--l-tekst-maks\)/.test(r.krop))).toBe(true);
+        // Før: 100ch, målt til ca. 108 tegn pr. linje i 13 px. Trin 1 satte brødtekstens 80ch; trin 10 strammer læsevisningen
+        // til sit eget, kortere mål (68ch ≈ 78 tegn i 14 px, r17_trin10.spec.tsx).
+        expect(fil("markdown.css").some((r) => /\.fjv-md p/.test(r.vaelger) && /max-width:\s*var\(--l-laese-maks\)/.test(r.krop))).toBe(true);
     });
     it("scenariernes fundliste har en læselinje", () => {
         // Målt: et punkt på 135 tegn pr. linje under Nyt scenarie ("En tank kan skjule en urealistisk antagelse …").

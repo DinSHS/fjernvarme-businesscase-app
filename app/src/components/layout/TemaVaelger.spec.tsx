@@ -4,9 +4,12 @@
 // når det åbner (før blev fokus stående på knappen, og panelet lå fast i højre side).
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TemaVaelger } from "./TemaVaelger";
 import { alleTemaer } from "@/styles/tema";
+
+// Visningen hentes dovent; under fuld suite kan den første hentning tage flere sekunder (målt i trin 10: tidsudløb ved 5 s).
+vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(cleanup);
 

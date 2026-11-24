@@ -8,7 +8,7 @@ import { Inl } from "../dokumentation/markdown/Markdown";
 import { useRulTilAnker } from "../dokumentation/hjaelp";
 import { EmneRamme } from "./EmneRamme";
 import type { Emne } from "./emner";
-import { filtrer, linkKursiveHenvisninger, postForAnker, type Ordpost } from "./ordliste";
+import { bogstavregister, filtrer, linkKursiveHenvisninger, postForAnker, type Ordpost } from "./ordliste";
 import { useOrdposter } from "./useOrdposter";
 import { flertal } from "./tal";
 
@@ -33,6 +33,7 @@ export function OrdlisteSide({ emne, emner, anker }: { emne: Emne; emner: readon
     const alle = useMemo(() => poster.data ?? [], [poster.data]);
     const synlige = useMemo(() => filtrer(alle, soeg), [alle, soeg]);
     const maal = postForAnker(alle, anker);
+    const register = useMemo(() => bogstavregister(synlige), [synlige]);
     useRulTilAnker(anker, "ordliste", poster.data !== undefined, ORD_PREFIX);
 
     const budskab = poster.data
@@ -51,6 +52,14 @@ export function OrdlisteSide({ emne, emner, anker }: { emne: Emne; emner: readon
                         <input id="ordliste-soeg" className="fjv-felt" type="search" value={soeg} placeholder="fx gab, tank, aFRR …"
                             onChange={(e) => setSoeg(e.target.value)} autoComplete="off" />
                     </div>
+                    {/* Bogstavregistret (I11): 43 ord over to skærme uden andet end rul. Følger søgningen. */}
+                    {register.length > 1 && (
+                        <nav aria-label="Bogstaver">
+                            <ul className="fjv-ord-register">
+                                {register.map((r) => <li key={r.bogstav}><a href={`#/information/ordliste#${r.anker}`} aria-label={`Ord på ${r.bogstav}`}>{r.bogstav}</a></li>)}
+                            </ul>
+                        </nav>
+                    )}
                     <DataTilstand h={poster} højde={240}>
                         {() => synlige.length === 0
                             ? <p className="fjv-tilstand">Ingen fagord passer på «{soeg.trim()}». Prøv et kortere ord.</p>

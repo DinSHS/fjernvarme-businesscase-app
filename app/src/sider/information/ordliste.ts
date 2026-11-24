@@ -52,6 +52,19 @@ export function filtrer(poster: readonly Ordpost[], soeg: string): Ordpost[] {
     return ord.length === 0 ? [...poster] : poster.filter((p) => ord.every((o) => p.soegetekst.includes(o)));
 }
 
+/**
+ * Bogstavregistret (runde 17, trin 10; I11): ét punkt pr. begyndelsesbogstav, i ordlistens rækkefølge, med ankeret
+ * til bogstavets første ord. "aFRR" står under A.
+ */
+export function bogstavregister(poster: readonly Ordpost[]): { bogstav: string; anker: string }[] {
+    const ud: { bogstav: string; anker: string }[] = [];
+    for (const p of poster) {
+        const b = p.ord.trim().charAt(0).toLocaleUpperCase("da");
+        if (b && !ud.some((x) => x.bogstav === b)) ud.push({ bogstav: b, anker: p.ankre[0] });
+    }
+    return ud;
+}
+
 /** Post for et anker (til markering), eller undefined. */
 export function postForAnker(poster: readonly Ordpost[], anker: string | undefined): Ordpost | undefined {
     return anker ? poster.find((p) => p.ankre.includes(anker)) : undefined;

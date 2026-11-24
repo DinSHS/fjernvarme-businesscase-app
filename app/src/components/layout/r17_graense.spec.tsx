@@ -15,6 +15,9 @@ import { TemaVaelger } from "./TemaVaelger";
 import { kvitter, nulstilKvitteringer } from "@/lib/kvittering";
 import { nulstilForældet, useForældet } from "@/lib/genindlaes";
 
+// Visningen hentes dovent; under fuld suite kan den første hentning tage flere sekunder (målt i trin 10: tidsudløb ved 5 s).
+vi.setConfig({ testTimeout: 20_000 });
+
 vi.mock("./KvitteringsVisning", () => ({
     default: () => { throw new TypeError("Failed to fetch dynamically imported module: http://127.0.0.1/assets/KvitteringsVisning-x.js"); },
 }));

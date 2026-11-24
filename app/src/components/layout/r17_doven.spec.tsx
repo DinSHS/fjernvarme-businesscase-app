@@ -8,6 +8,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Kvitteringer } from "./Kvitteringer";
 import { kvitter, nulstilKvitteringer } from "@/lib/kvittering";
 
+// Visningen hentes dovent; under fuld suite kan den første hentning tage flere sekunder (målt i trin 10: tidsudløb ved 5 s).
+vi.setConfig({ testTimeout: 20_000 });
+
 const hentet = vi.hoisted(() => ({ visning: 0, sonner: 0 }));
 vi.mock("./KvitteringsVisning", async (original) => { hentet.visning++; return await original<typeof import("./KvitteringsVisning")>(); });
 vi.mock("sonner", async (original) => { hentet.sonner++; return await original<typeof import("sonner")>(); });

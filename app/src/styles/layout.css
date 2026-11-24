@@ -39,6 +39,7 @@
   --l-kontrol-h: 32px;        /* knapper, felter, segmenter: én højde (40 px på touch, se nedenfor) */
   --l-tekst-maks: 80ch;       /* læselinjens længde for brødtekst og budskaber */
   --l-fod-maks: 90ch;         /* fodnotens læselinje: mindre skrift, lidt flere tegn — ca. 100 tegn pr. linje */
+  --l-laese-maks: 68ch;       /* læsevisningens linje (dokumenter og emner): ca. 78 tegn. 80ch er nullets bredde ≈ 96 tegn */
   --l-skinne: 208px;          /* skinnens bredde fra 1180 px (derunder folder den til en top) */
   --l-top-h: 44px;            /* den klæbende kontekstlinjes højde; 0 under 900 px, hvor den ikke klæber */
   --l-rulmargen: calc(var(--l-top-h) + 16px); /* et anker lander under kontekstlinjen, ikke bag den */
@@ -48,6 +49,12 @@
   --t-kort-titel: 14px;   --t-kort-titel-lh: 20px;
   --t-kort-budskab: 13px; --t-kort-budskab-lh: 19px;
   --t-brod: 13px;         --t-brod-lh: 20px;
+  /* Læsevisningen (runde 17, trin 10): lang tekst læses i 14/22 med tre overskriftstrin, der kan skelnes ved skimning.
+     Før var dokumentets H1 16 px, H2 14 px og H3 13 px grå — brødtekstens størrelse. */
+  --t-laes: 14px;         --t-laes-lh: 22px;
+  --t-dokument: 20px;     --t-dokument-lh: 26px;
+  --t-afsnit: 18px;       --t-afsnit-lh: 24px;
+  --t-underafsnit: 15px;  --t-underafsnit-lh: 22px;
   --t-tabel: 13px;        --t-tabel-lh: 19px;
   --t-tabelhoved: 12px;
   --t-akse: 11px;
