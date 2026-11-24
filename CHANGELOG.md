@@ -32,6 +32,12 @@ i bestillingen.
   betingelse, og begrundelsen nævner det spørgsmål, parret er genkendt som.
 - *Hvor stor skal tanken være?* skrev "En tank på 1 m³ sparer …": volumen blev læst af inputforskellens første række,
   som er tankens til/fra (`true` → 1). Sætningen læser nu volumenrækken.
+- **Tre tekster** (UX-gennemgangen 3.2). Næste skridt *Beregn annuiteten af investeringen* henviste til
+  `anbefalingsregler.json`, som brugeren ikke kan se; det henviser nu til *Dokumentation › Metoden bag modellen*,
+  afsnit 6a, med linket *Se formlen*. *Kør parret igen med balancemarkedet slået til* foreslås ikke længere, når begge
+  parrets kørsler er bestilt med balancemarked (det frosne flag afgør det). Spørgsmålet *Hvad er en ny enhed værd?*
+  kaldte differensen "den årlige driftsbesparelse" uanset periode; forklaringen siger nu, at den er periodens, og kun
+  for et helt år den årlige.
 
 ## [Ikke udgivet] — 0.5.0
 

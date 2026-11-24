@@ -216,6 +216,12 @@ export function ordnPar(a: Side, b: Side, relation: Retning | null = null): Par 
 
 // ================================================================= vurdering
 
+/** Næste skridt, der kun giver mening for et par UDEN balancemarked (viden/knapper.json › anbefaling_om). */
+const MED_BALANCE_SKRIDT = /^Kør parret igen med balancemarkedet slået til/;
+/** Næste skridt om investeringens annuitet — og stedet i appen, hvor formlen står (METODE §6a, *Investeringer*). */
+export const ANNUITET_SKRIDT = /^Beregn annuiteten/;
+export const ANNUITET_HREF = "#/dokumentation/appens_metode%236a-fra-differens-til-anbefaling";
+
 export interface Forbehold { id: string; virkning: string; tekst: string }
 
 export interface Vurdering {
@@ -468,7 +474,12 @@ export function vurder(p: Par, bekraeft: ReadonlySet<string> = new Set()): Vurde
     // Det afgørende forbehold først: nedgrader_begge (trin 6) før nedgrader (trin 8).
     const nedgrader = [...fb.filter((f) => f.virkning === "nedgrader_begge"), ...fb.filter((f) => f.virkning === "nedgrader")];
     const noter = fb.filter((f) => f.virkning === "note");
-    const næste = ((anb?.naeste_skridt as string[] | undefined) ?? []).length ? (anb!.naeste_skridt as string[]) : ["Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab"];
+    // Runde 16, punkt 2b (UX-gennemgangen 18. november 2026, 3.2): "Kør parret igen med balancemarkedet slået til" blev
+    // foreslået for et par, der var regnet med balancemarked. Det frosne flag afgør det — det, der blev bestilt.
+    const medBalance = (s: Side) => blad(s, `${KOERSEL_PRAEFIKS}med_balancering`) === true;
+    const alleredeMedBalance = medBalance(ref) && medBalance(scen);
+    const næste = (((anb?.naeste_skridt as string[] | undefined) ?? []).length ? (anb!.naeste_skridt as string[]) : ["Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab"])
+        .filter((s) => !(alleredeMedBalance && MED_BALANCE_SKRIDT.test(s)));
     const d = doegn(scen.profil);
     const delta = ref.k.objektiv_dkk != null && scen.k.objektiv_dkk != null ? scen.k.objektiv_dkk - ref.k.objektiv_dkk : null;
     const ga = absolutGab(ref.k).kr, gb = absolutGab(scen.k).kr;

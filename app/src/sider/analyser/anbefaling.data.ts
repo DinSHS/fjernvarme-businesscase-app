@@ -214,7 +214,7 @@ export const KNAPPER: Readonly<Record<string, { spoergsmaal: string; anbefaling:
    "naeste_skridt": [
     "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",
     "Kør parret igen med balancemarkedet slået til (hvis enheden er el og kan prækvalificeres)",
-    "Beregn annuiteten af investeringen (se anbefalingsregler.json → investering)"
+    "Beregn annuiteten af investeringen (formlen står i Dokumentation › Metoden bag modellen, afsnit 6a)"
    ]
   }
  },

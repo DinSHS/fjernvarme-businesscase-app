@@ -364,7 +364,7 @@ export const KNAPPER: readonly Knap[] = [
   "id": "ny_enhed",
   "spoergsmaal": "Hvad er en ny enhed værd (investering)?",
   "gruppe": "Enheder",
-  "forklaring": "Enheden skal stå i værket med enabled: false (læg den ind som værksændring). Slå den til i scenariet. Differensen er den årlige driftsbesparelse, som investeringen skal betale sig mod.",
+  "forklaring": "Enheden skal stå i værket med enabled: false (læg den ind som værksændring). Slå den til i scenariet. Differensen er driftsbesparelsen i perioden; kun for et helt år er den den årlige besparelse, som investeringen skal betale sig mod.",
   "valg": [
    {
     "pladsholder": "<enhed>",
@@ -430,7 +430,7 @@ export const KNAPPER: readonly Knap[] = [
    "naeste_skridt": [
     "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",
     "Kør parret igen med balancemarkedet slået til (hvis enheden er el og kan prækvalificeres)",
-    "Beregn annuiteten af investeringen (se anbefalingsregler.json → investering)"
+    "Beregn annuiteten af investeringen (formlen står i Dokumentation › Metoden bag modellen, afsnit 6a)"
    ]
   }
  },

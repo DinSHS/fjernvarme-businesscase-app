@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Knap, Kort, Maerke } from "@/components/layout";
 import { rutehref } from "@/lib/rute";
 import { tal } from "@/lib/format";
-import { HELAAR_DOEGN, type Par, type Vurdering } from "./anbefaling";
+import { ANNUITET_HREF, ANNUITET_SKRIDT, HELAAR_DOEGN, type Par, type Vurdering } from "./anbefaling";
 import { AARSTAL, KATEGORIER } from "./anbefaling.data";
 
 /**
@@ -20,6 +20,8 @@ export function NaesteSkridt({ skridt, vaerkKode, knap, tidsgraense }: { skridt:
         <ol className="fjv-a-liste">
             {skridt.map((s) => (
                 <li key={s}>{s}{/^Kør helåret/.test(s) && <> — <a className="fjv-a-link" href={href}>Bestil helårskørsel</a></>}
+                    {/* Runde 16, punkt 2a: før henviste skridtet til en fil i viden/, som brugeren ikke kan se. */}
+                    {ANNUITET_SKRIDT.test(s) && <> — <a className="fjv-a-link" href={ANNUITET_HREF}>Se formlen</a></>}
                     {tidsgraense && s === tidsgraense.tekst && tidsgraense.scenarieIder.map((id, i) => (
                         <span key={id}> — <a className="fjv-a-link" href={rutehref("scenarier", id)}>Sæt tidsgrænsen på {tidsgraense.roller[i]}</a></span>
                     ))}</li>
