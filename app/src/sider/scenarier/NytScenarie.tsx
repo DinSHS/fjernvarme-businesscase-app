@@ -7,7 +7,7 @@
 // der en sammenlignelig referencekørsel af samme værksrevision, genbruges den.
 //-----------------------------------------------------------------------
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DataTilstand, Gitter, Kort, Knap, LinkKnap, Maerke, Side, Tabel, Tom } from "@/components/layout";
 import { useKoersler, useKoerselInput, useMotor, useVaerker } from "@/lib/data/hooks";
 import { læsÉn } from "@/lib/data/laes";
@@ -35,7 +35,8 @@ import {
 } from "./logik";
 import { saetningFørKørsel } from "./historie";
 import { periodeFelter, periodeFraRute, type Periodevalg } from "./nyt-rute";
-import { opretOgBestilPar, parTekster, type ParTilstand } from "./par";
+import { opretOgBestilPar, parTekster } from "./par";
+import { glemParbestilling, parbestilling, parplads, saetParbestilling, useParbestilling, type Parbestilling } from "./parbestilling";
 import type { Knap as KnapT } from "./viden";
 import { ANBEFALET_GAB, FASTE_VINDUER, KNAPPER } from "./viden.data";
 
@@ -95,7 +96,12 @@ function useGenbrugeligReference(
 
 export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const vaerker = useVaerker();
-    const [vaerkKode, setVaerkKode] = useState<string | undefined>(sti[1]);
+    // Bestillingen (nøgle, fremskridt, status) bor uden for komponenten (parbestilling.ts): ruten er sidens nøgle, så
+    // Tilbage og Frem monterer siden på ny — og en bestilling undervejs skal stadig spærre knappen og bruge samme nøgle.
+    // Står der en bestilling for denne adresse, begynder formularen, som den stod, da bestillingen blev sendt.
+    const plads = parplads(bruger, sti);
+    const [husket] = useState(() => parbestilling(plads).form);
+    const [vaerkKode, setVaerkKode] = useState<string | undefined>(husket ? husket.vaerkKode : sti[1]);
     const vaerk = vaerker.data?.find((v) => v.kode === vaerkKode) ?? (vaerkKode ? undefined : vaerker.data?.[0]);
     const { blade, ...parametre } = useBlade(vaerk?.id);
     const rod = rodKode(vaerk, vaerker.data);
@@ -106,29 +112,25 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const motorPins: Pins | undefined = motor.data ? { model: motor.data.model_commit, data: motor.data.data_commit } : undefined;
     const motorUkendt = motor.data === undefined && !motor.fejl;
 
-    const [knapId, setKnapId] = useState<string | undefined>(sti[2]);
-    const [valgt, setValgt] = useState<Record<string, string>>({});
-    const [værdier, setVærdier] = useState<Record<string, string>>({});
+    const [knapId, setKnapId] = useState<string | undefined>(husket ? husket.knapId : sti[2]);
+    const [valgt, setValgt] = useState<Record<string, string>>(husket?.valgt ?? {});
+    const [værdier, setVærdier] = useState<Record<string, string>>(husket?.værdier ?? {});
     const [rutePeriode] = useState(() => startPeriode(sti[3]));
-    const [periode, setPeriode] = useState<Periodevalg>(rutePeriode.valg);
+    const [periode, setPeriode] = useState<Periodevalg>(husket?.periode ?? rutePeriode.valg);
     /** Brugerens valg; undefined = modelrepoets kørsel af casen (runde 8: modelrepoet er standarden). */
-    const [medBal, setMedBal] = useState<boolean | undefined>(undefined);
+    const [medBal, setMedBal] = useState<boolean | undefined>(husket?.medBal);
     /** Varmelast for begge kørsler (nøgle fra varmelast.ts; "" = standarden: aktiv serie eller syntetisk). */
-    const [varmelast, setVarmelast] = useState<string>("");
+    const [varmelast, setVarmelast] = useState<string>(husket?.varmelast ?? "");
     /** "Målt varmelast"-knappens målte serie/fil for scenariet ("" = den første mulighed). */
-    const [maalt, setMaalt] = useState<string>("");
-    const [skridt, setSkridt] = useState<string | undefined>();
-    const [fejl, setFejl] = useState<string | undefined>();
-    const [færdig, setFærdig] = useState<ParTilstand | undefined>();
-    const [sender, setSender] = useState(false);
-    /** Er parret delvist oprettet (så knappen fortsætter i stedet for at starte forfra)? */
-    const [påbegyndt, setPåbegyndt] = useState(false);
-    // Én klientnøgle pr. brugerhandling og ét fremskridt pr. par: "Prøv igen" fortsætter.
-    const nøgle = useRef<string | null>(null);
-    const tilstand = useRef<ParTilstand>({});
+    const [maalt, setMaalt] = useState<string>(husket?.maalt ?? "");
+    // Én klientnøgle pr. brugerhandling og ét fremskridt pr. par: "Prøv igen" fortsætter — også efter Tilbage og Frem.
+    const { skridt, fejl, færdig, sender, påbegyndt } = useParbestilling(plads);
 
     /** Ethvert nyt valg starter et nyt par. */
-    const nyt = () => { nøgle.current = null; tilstand.current = {}; setFejl(undefined); setFærdig(undefined); setPåbegyndt(false); };
+    const nyt = () => glemParbestilling(plads);
+    // Et færdigt par vises på siden, til den forlades: derefter er adressen klar til et nyt par (som før, hvor svaret
+    // forsvandt med komponenten). Et par, der blev færdigt, mens siden var forladt, vises ved næste besøg.
+    useEffect(() => () => { const b = parbestilling(plads); if (b.færdig && !b.sender) glemParbestilling(plads); }, [plads]);
 
     const ts = useVaerketsTidsserier(vaerk?.id);
     const serier = ts.data ?? INGEN_SERIER;
@@ -223,36 +225,39 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
 
     const bekræft = async () => {
         if (!knap || !par.par || !vaerk) return;
-        nøgle.current ??= crypto.randomUUID();
-        setSender(true);
-        setFejl(undefined);
+        const nu = parbestilling(plads);
+        // Spærringen læses af lageret, ikke af denne tegning: et kald undervejs fra en tidligere montering af siden tæller.
+        if (nu.sender) return;
+        const nøgle = nu.nøgle ?? crypto.randomUUID();
+        const tilstand = nu.nøgle ? nu.tilstand : {};
+        // Svaret hører til NØGLEN: har brugeren valgt noget nyt imens (et nyt par), må et sent svar ikke skrive i det.
+        const saet = (ændring: Partial<Parbestilling>) => { if (parbestilling(plads).nøgle === nøgle) saetParbestilling(plads, ændring); };
+        saetParbestilling(plads, { nøgle, tilstand, sender: true, fejl: undefined, form: { vaerkKode, knapId, valgt, værdier, periode, medBal, varmelast, maalt } });
         try {
             const svar = await opretOgBestilPar({
                 vaerkId: vaerk.id, spørgsmål: knap.spoergsmaal, forklaring: knap.forklaring, fælles,
                 reference: par.par.reference, scenarie: par.par.scenarie,
-                genbrug: genbrug.fundet && !tilstand.current.refScenarieId ? { scenarie_id: genbrug.fundet.scenarie_id, koersel_id: genbrug.fundet.id, pins: genbrug.pins } : undefined,
-            }, bruger, nøgle.current, tilstand.current, {
+                genbrug: genbrug.fundet && !tilstand.refScenarieId ? { scenarie_id: genbrug.fundet.scenarie_id, koersel_id: genbrug.fundet.id, pins: genbrug.pins } : undefined,
+            }, bruger, nøgle, tilstand, {
                 opretScenarie, gemScenarieAendringer, bestilKoersel,
                 // Efter bestilling: hvilke pins fik scenariet faktisk frosset (startBestilling skriver dem på Koersel)?
                 frosnePins: async (id) => { const k = await læsÉn("Koersel", id); return { model: k?.model_commit, data: k?.data_commit }; },
                 sætReference: async (id, ref) => { await opdaterScenarie(id, { reference_scenarie_id: ref }); },
                 // Fund 3.2: et scenarie, parret selv oprettede, og hvis bestilling blev afvist, skal ikke stå tilbage som "ikke kørt".
                 arkivérScenarie: async (id) => { await opdaterScenarie(id, { arkiveret: true }); },
-            }, setSkridt);
+            }, (tekst) => saet({ skridt: tekst }));
             if (svar.ok) {
-                setFærdig({ ...svar.tilstand }); nøgle.current = null; tilstand.current = {};
+                saet({ færdig: { ...svar.tilstand } });
                 // Runde 17: knappen står under folden; kvitteringen ses, hvor end brugeren står, og fører til scenariet.
                 const scenarieId = svar.tilstand.scenScenarieId;
                 kvitter({ titel: "Parret er bestilt", tekst: `${knap.spoergsmaal} ${vaerk.navn}.`, handling: scenarieId ? { navn: "Følg kørslerne", klik: () => gåTil(`scenarier/${scenarieId}`) } : undefined });
             }
-            else setFejl(svar.afvist);
+            else saet({ fejl: svar.afvist });
             opdaterAlt();
         } catch (e) {
-            setFejl(e instanceof Error ? e.message : String(e));
+            saet({ fejl: e instanceof Error ? e.message : String(e) });
         } finally {
-            setPåbegyndt(!!tilstand.current.refScenarieId);
-            setSender(false);
-            setSkridt(undefined);
+            saet({ påbegyndt: !!tilstand.refScenarieId, sender: false, skridt: undefined });
         }
     };
 

@@ -138,6 +138,11 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   temapanelet hentes først, når de bruges, og lå uden for områdets fejlgrænse: en 404 på filen (en fane, der stod åben
   hen over en opdatering) gjorde hele vinduet til "Noget gik galt". Nu har hver sin egen fejlgrænse: navigationen og
   den faste tekst i kortet bliver stående, og skallen viser "Genindlæs appen".
+- **En bestilling overlever browserens Tilbage og Frem** (runde 17, review). *Nyt scenarie* monteres på ny, når
+  adressen skifter, og bestillingens spærring, klientnøgle og delvise resultat lå i siden selv: mens et par var
+  undervejs, stod knappen klar igen efter Tilbage og Frem, og et tryk sendte en ny nøgle — ekstra scenarier og kørsler.
+  Bestillingen huskes nu pr. bruger og adresse sammen med formularen, som den stod: knappen er stadig spærret, svaret
+  lander på siden, og *Prøv igen* sender samme nøgle. Et nyt valg på siden er som før et nyt par.
 - **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
   fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
   begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster
