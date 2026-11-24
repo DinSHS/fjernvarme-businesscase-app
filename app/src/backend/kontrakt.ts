@@ -50,6 +50,12 @@ export interface TemaModul {
     UDGAVETEMAER: readonly TemaFil[];
 }
 
+export interface InstallationModul {
+    /** Kapacitetens navn og udløbsdag (ÅÅÅÅ-MM-DD), som installationen har oplyst dem; tom = ikke oplyst. Fabric = påført lokalt af scripts/installation.py, rest = altid tom. */
+    KAPACITET_NAVN: string;
+    KAPACITET_UDLOEB: string;
+}
+
 export interface FejlModul {
     /** Gør en læsefejl brugbar for brugeren (Rayfin: sessionsfejl og pluralis-diagnose; rest: uændret). */
     berigFejl(fejl: unknown): Promise<Error>;

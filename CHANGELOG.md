@@ -15,7 +15,19 @@ Model **`939228a`**, df-data **`106b9fc`** (begge uændrede). Runde 16, del 1: d
 18. november 2026. Ingen beregning er ændret; det er anbefalingens regler og tekster, tilgængelighed og nogle små ting
 i bestillingen.
 
-**Det kræver af en installation.** Intet skemaskift og ingen migrering.
+**Det kræver af en installation.** Intet skemaskift og ingen migrering. En Fabric-installation, der vil vise, hvornår
+dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i `config/installation.json` og kører
+`scripts/installation.py paafoer` før `rayfin-up`; uden nøglen siger appen intet om et udløb (se *Ændret*).
+
+### Ændret
+- **Kapacitetens udløb er installationens egen oplysning.** *Information › Hvor regnes der*, emneteksten og
+  dokumentet *Arkitektur* fortalte enhver, der hentede appen, at regnekapaciteten udløber en bestemt dag — én
+  installations prøvekapacitet (UX-gennemgangen 3.2). Navn og dag er nu valgfri installationsværdier
+  (`config/installation.json` › `kapacitet.navn`, `kapacitet.udloeb` som `ÅÅÅÅ-MM-DD`), som `paafoer` skriver ind i
+  Fabric-udgavens `app/src/backend/rayfin/installation.ts` lokalt (skip-worktree, som `konfig.ts`); `fjern` ruller
+  tilbage. Uden en dag vises hverken kortet eller en nedtælling, og teksterne taler kun om kapaciteter i almindelighed.
+  En dag, der ikke er en dato, afviser `paafoer`. Den lokale udgave har sin egen, altid tomme fil (aliaset
+  `@/backend/installation`), så en wheel aldrig bærer en installations oplysninger. Startdatoen vises ikke længere.
 
 ### Rettet
 - **Fortegnstjekket for tanke kalder kun fortegnet umuligt, når det er det** (UX-gennemgangen 3.1). Reglen "uden tank er

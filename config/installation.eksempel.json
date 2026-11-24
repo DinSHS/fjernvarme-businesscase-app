@@ -14,5 +14,10 @@
   },
   "app": {
     "redirect_uris": ["https://<din-app>.webapp.fabricapps.net"]
+  },
+  "kapacitet": {
+    "_om": "Valgfri. Udløber workspacets kapacitet (en prøvekapacitet gør), så skriv dagen som ÅÅÅÅ-MM-DD i 'udloeb' og evt. kapacitetens navn i 'navn'. 'paafoer' skriver dem ind i Fabric-udgavens brugerflade, som viser dem under Information › Hvor regnes der. Tom = appen siger intet om et udløb.",
+    "navn": "",
+    "udloeb": ""
   }
 }

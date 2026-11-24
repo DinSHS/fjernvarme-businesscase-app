@@ -23,5 +23,5 @@ export function valgtBackend(mode?: string): Backend {
 
 /** Aliaset; skal stå FØR `@`-aliaset, ellers vinder det generelle. */
 export function backendAlias(rod: string, backend: Backend) {
-    return { find: /^@\/backend\/(data|auth|fejl|temaer)$/, replacement: resolve(rod, `src/backend/${backend}/$1.ts`) };
+    return { find: /^@\/backend\/(data|auth|fejl|temaer|installation)$/, replacement: resolve(rod, `src/backend/${backend}/$1.ts`) };
 }

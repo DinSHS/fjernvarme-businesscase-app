@@ -25,6 +25,7 @@
       "@/backend/auth": ["./src/backend/rayfin/auth.ts"],
       "@/backend/fejl": ["./src/backend/rayfin/fejl.ts"],
       "@/backend/temaer": ["./src/backend/rayfin/temaer.ts"],
+      "@/backend/installation": ["./src/backend/rayfin/installation.ts"],
       "@/*": [
         "./src/*"
       ]

@@ -2,17 +2,18 @@
 """scripts/installation.py - bind repoet til din egen installation (workspace, lakehouse, database, app) uden at committe noget af det.
 
     python scripts/installation.py vis                 # vis installationen (id'er forkortet)
-    python scripts/installation.py paafoer             # skriv vaerdierne ind i konfig.ts og rayfin.yml (lokalt, skip-worktree)
-    python scripts/installation.py fjern               # rul konfig.ts og rayfin.yml tilbage til det committede
+    python scripts/installation.py paafoer             # skriv vaerdierne ind i konfig.ts, rayfin.yml og brugerfladens installation.ts (lokalt, skip-worktree)
+    python scripts/installation.py fjern               # rul de tre filer tilbage til det committede
     python scripts/installation.py rayfin-up [--tor]   # paafoer + `npx rayfin up --workspace-id <id> --yes` i app/
     python scripts/installation.py rayfin-db-apply [--tor]   # `npx rayfin up db apply` i app/
 
 Alt organisationsspecifikt staar i `config/installation.json` (git-ignoreret; skabelon `config/installation.eksempel.json`) - eller i den
-fil, `FJV_INSTALLATION` / `--config` peger paa. De to sporede filer, Rayfin bygger fra, har tomme vaerdier/pladsholdere i repoet:
+fil, `FJV_INSTALLATION` / `--config` peger paa. De sporede filer, Rayfin og Fabric-udgavens brugerflade bygger fra, har tomme vaerdier/pladsholdere i repoet:
 `paafoer` skriver installationens vaerdier ind LOKALT og saetter `git update-index --skip-worktree`, saa de ikke kan committes ved en
 fejl; `scripts/tjek.py` (pre-commit) er bagstopperen. Se doc/FABRIC.md. Kun standardbibliotek.
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -24,6 +25,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 KONFIG = "app/rayfin/functions/src/konfig.ts"
 YML = "app/rayfin/rayfin.yml"
+#: Fabric-udgavens brugerflade (aliaset `@/backend/installation`). Den lokale udgaves fil (src/backend/rest/) roeres ALDRIG: en wheel
+#: bygget fra en arbejdskopi med paafoerte vaerdier maa ikke baere installationens oplysninger med ud.
+FRONTEND = "app/src/backend/rayfin/installation.ts"
 PLADSHOLDER_URI = "<din-app>"
 #: (konstant i konfig.ts, sti i installationen, paakraevet)
 KONSTANTER = [
@@ -34,6 +38,13 @@ KONSTANTER = [
     ("ARBEJDER_NOTEBOOK_ID", ("notebooks", "koer_scenarie"), False),
     ("IMPORTER_NOTEBOOK_ID", ("notebooks", "importer_vaerksark"), False),
 ]
+#: (konstant i installation.ts, sti i installationen) - brugerfladens VALGFRI vaerdier (runde 16: kapacitetens udloeb er installationens
+#: forhold og stod foer som en fast dato i koden). Tom eller udeladt = konstanten er tom, og brugerfladen tier om emnet.
+FRONTEND_KONSTANTER = [
+    ("KAPACITET_NAVN", ("kapacitet", "navn")),
+    ("KAPACITET_UDLOEB", ("kapacitet", "udloeb")),
+]
+DATO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 #: Filer, `rayfin up` kraever, og som derfor er committet (runde 7c: host.json var git-ignoreret, saa en frisk klon
 #: udrullede den statiske app og stoppede ved functions - med exitkode 0, se RAYFIN_FEJL).
 PAAKRAEVEDE_FILER = ("app/rayfin/functions/host.json",)
@@ -85,16 +96,40 @@ def kraev(d: dict, felter) -> None:
         raise Stop(f"config/installation.json mangler eller har pladsholdere i: {', '.join(mangler)} (se doc/FABRIC.md)")
 
 
-def konfig_tekst(tekst: str, d: dict) -> str:
-    for navn, sti, _p in KONSTANTER:
+def _konstanter(tekst: str, d: dict, konstanter, rel: str) -> str:
+    """Skriver hver vaerdi ind i sin `export const NAVN = "...";` (praecis een pr. navn); en pladsholder eller tom vaerdi bliver ""."""
+    for navn, sti in konstanter:
         v = hent(d, sti)
         if '"' in v or "\\" in v or "\n" in v:
             raise Stop(f"{'.'.join(sti)} indeholder tegn, der ikke kan skrives som en TypeScript-streng")
         mon = re.compile(r'^(export const ' + navn + r' = )"[^"\n]*";', re.M)
         if len(mon.findall(tekst)) != 1:
-            raise Stop(f"{KONFIG}: forventede praecis een 'export const {navn} = \"...\";'")
+            raise Stop(f"{rel}: forventede praecis een 'export const {navn} = \"...\";'")
         tekst = mon.sub(lambda m: f'{m.group(1)}"{v if udfyldt(v) else ""}";', tekst)
     return tekst
+
+
+def konfig_tekst(tekst: str, d: dict) -> str:
+    return _konstanter(tekst, d, [(n, s) for n, s, _p in KONSTANTER], KONFIG)
+
+
+def er_dato(v: str) -> bool:
+    if not DATO.match(v):
+        return False
+    try:
+        datetime.date.fromisoformat(v)
+    except ValueError:
+        return False
+    return True
+
+
+def frontend_tekst(tekst: str, d: dict) -> str:
+    """Brugerfladens valgfri vaerdier. En udloebsdag, der ikke er en dato, afvises her: brugerfladen ville tie om den, og saa ser en
+    skrivefejl ud som 'ikke oplyst'."""
+    udloeb = hent(d, ("kapacitet", "udloeb"))
+    if udfyldt(udloeb) and not er_dato(udloeb):
+        raise Stop(f"kapacitet.udloeb skal vaere en dato paa formen AAAA-MM-DD (en dag, der findes), ikke {udloeb!r} - eller tom, hvis kapaciteten ikke udloeber")
+    return _konstanter(tekst, d, FRONTEND_KONSTANTER, FRONTEND)
 
 
 def yml_tekst(tekst: str, d: dict) -> str:
@@ -141,14 +176,16 @@ def paafoer(sti: Path) -> int:
     d = laes(sti)
     kraev(d, [s for _n, s, p in KONSTANTER if p])
     nyt = {}
-    for rel, fn in ((KONFIG, konfig_tekst), (YML, yml_tekst)):
+    for rel, fn in ((KONFIG, konfig_tekst), (YML, yml_tekst), (FRONTEND, frontend_tekst)):
         nyt[rel] = fn((REPO / rel).read_bytes().decode("utf-8").replace("\r\n", "\n"), d)   # alt beregnes foer noget skrives
     for rel, tekst in nyt.items():
         skriv_fil(rel, tekst)
         if er_git():
             git("update-index", "--skip-worktree", rel)
     tomme = [".".join(s) for _n, s, p in KONSTANTER if not p and not udfyldt(hent(d, s))]
-    print(f"paafoert: {KONFIG} og {YML} (lokalt{', skip-worktree' if er_git() else ''}). Fjern igen med: python scripts/installation.py fjern")
+    print(f"paafoert: {KONFIG}, {YML} og {FRONTEND} (lokalt{', skip-worktree' if er_git() else ''}). Fjern igen med: python scripts/installation.py fjern")
+    if not udfyldt(hent(d, ("kapacitet", "udloeb"))):
+        print("bemaerk: kapacitet.udloeb er ikke sat - brugerfladen viser intet om kapacitetens udloeb")
     if tomme:
         print(f"bemaerk: tomme felter ({', '.join(tomme)}) giver tomme konstanter - en tom arbejder-notebook betyder, at ingen arbejder startes automatisk")
     return 0
@@ -156,13 +193,13 @@ def paafoer(sti: Path) -> int:
 
 def fjern() -> int:
     if not er_git():
-        raise Stop("ikke et git-repo: gendan konfig.ts og rayfin.yml fra en frisk kopi")
-    for rel in (KONFIG, YML):
+        raise Stop("ikke et git-repo: gendan konfig.ts, rayfin.yml og installation.ts fra en frisk kopi")
+    for rel in (KONFIG, YML, FRONTEND):
         git("update-index", "--no-skip-worktree", rel)
         r = git("checkout", "--", rel)
         if r.returncode != 0:
             raise Stop(f"git checkout {rel} fejlede: {r.stderr.strip()[-200:]}")
-    print(f"fjernet: {KONFIG} og {YML} er tilbage til det committede")
+    print(f"fjernet: {KONFIG}, {YML} og {FRONTEND} er tilbage til det committede")
     return 0
 
 
@@ -252,7 +289,7 @@ def main(argv=None) -> int:
             kraev(d, [s for _n, s, p in KONSTANTER if p])
             tjek_filer()
             if a.tor:
-                print("[TOER] ville foerst paafoere konfig.ts og rayfin.yml (python scripts/installation.py paafoer)")
+                print("[TOER] ville foerst paafoere konfig.ts, rayfin.yml og installation.ts (python scripts/installation.py paafoer)")
             else:
                 paafoer(sti)
             return npx(["rayfin", "up", "--workspace-id", hent(d, ("workspace_id",)), "--yes"], a.tor)

@@ -1,21 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { FjvSchema } from "../../../rayfin/data/schema";
-import { dageTilUdloeb, koeoversigt, udloebsTekst, versioner } from "./drift";
+import { koeoversigt, versioner } from "./drift";
 
 type Koersel = FjvSchema["Koersel"];
 const k = (o: Partial<Koersel>) => o as Koersel;
 
-describe("prøvekapacitet", () => {
-    it("tæller døgn til 7. december 2026", () => {
-        expect(dageTilUdloeb(new Date("2026-10-16T08:00:00Z"))).toBe(52);
-        expect(udloebsTekst(new Date("2026-10-16T08:00:00Z"))).toBe("Prøvekapaciteten udløber om 52 dage (omkring 7. december 2026).");
-    });
-    it("i morgen, i dag og udløbet", () => {
-        expect(udloebsTekst(new Date("2026-12-06T00:00:00Z"))).toMatch(/i morgen/);
-        expect(udloebsTekst(new Date("2026-12-07T00:00:00Z"))).toMatch(/i dag/);
-        expect(udloebsTekst(new Date("2026-12-09T00:00:00Z"))).toMatch(/udløb for 2 dage siden.*kan ikke regnes/);
-    });
-});
+// Kapacitetens udløb er fra runde 16 en installationsværdi: r16_kapacitet.spec.tsx (med opdigtede datoer).
 
 describe("versioner og kø", () => {
     it("grupperer på modelcommit + df-data-commit, nyeste først, og springer kørsler uden versioner over", () => {

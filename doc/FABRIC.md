@@ -47,6 +47,7 @@ cp config/installation.eksempel.json config/installation.json
 | `notebooks.koer_scenarie`, `.importer_vaerksark` (`.importer_vaerker`, `.selvtest`) | notebook-id'erne | efter `deploy.py notebook` (se trin 3) |
 | `sql_server`, `sql_database` | appens SQL-database (servernavn **uden** port; databasenavn) | portalen: SQL-databasen, `rayfin up` oprettede — *Indstillinger → Forbindelsesstrenge* (trin 4) |
 | `app.redirect_uris` | appens adresse efter første udrulning | `hostingUrl` i `app/rayfin/.deployments.json` (trin 4) |
+| `kapacitet.udloeb`, `kapacitet.navn` (valgfri) | dagen, workspacets kapacitet udløber (`ÅÅÅÅ-MM-DD`), og kapacitetens navn. Sat: appen viser nedtællingen under *Information › Hvor regnes der*. Tom: appen siger intet om et udløb | Fabric-administratoren (en prøvekapacitet udløber; en betalt gør ikke) |
 
 `python scripts/installation.py vis` viser, hvad der er udfyldt (id'er forkortet). Vil du drive flere installationer fra samme kopi, så peg på en anden
 fil med miljøvariablen `FJV_INSTALLATION` (eller `--config`).
@@ -148,7 +149,7 @@ stopper resten. Er skemaet uændret (`app/rayfin/data/` er den samme som ved sid
 hver for sig, fra `app/`:
 
 ```
-python ../scripts/installation.py paafoer     # installationens værdier i konfig.ts og rayfin.yml
+python ../scripts/installation.py paafoer     # installationens værdier i konfig.ts, rayfin.yml og brugerfladens installation.ts
 npx rayfin up switch <deployment>             # kun hvis app/rayfin/.env mangler RAYFIN_PUBLIC_API_URL (se nedenfor)
 npx rayfin up functions deploy                # bygger og udruller Functions
 npx rayfin up staticapp deploy                # bygger (build:fabric) og udruller brugerfladen
