@@ -19,7 +19,7 @@ import type { Knap, KnapAendring, KnapSide, KnapValg } from "./viden";
 import { ANBEFALET_GAB, VISNINGSNAVNE } from "./viden.data";
 import { DEMO_KOERSLER, DEMO_PAR } from "../analyser/sammensaetning.data";
 import { FROSSET_SYNTETISK } from "../../../rayfin/functions/src/frysning";
-import { frosneSerier, frossetTidsserie, type TidsserieInfo } from "./varmelast";
+import { frosneSerier, frossetTidsserie, modeltid, type TidsserieInfo } from "./varmelast";
 
 /** Værkets blade som opslag sti -> vaerdi_json. */
 export type Blade = ReadonlyMap<string, string>;
@@ -370,12 +370,17 @@ export interface Periodesvar { fund: Fund[]; start?: string; slut?: string; doeg
 /** Dækningsdatoer fra viden/validering.md §2 og knapper.json. */
 export const DAEKNING = {
     /**
-     * Første hele dato, en kørsel kan begynde: spotpriser og DMI-vejr i df-data begynder 31. december 2022 kl. 23 UTC
-     * (viden/data_krav.json › maalt_daekning: spot/DK1, spot/DK2 og dmi/* — bundet af r16_periode.spec.ts), og
-     * scenariets datoer begynder kl. 00 UTC. Målt med run_case.py ved 939228a og df-data 106b9fc (billund_idag,
-     * 24. november 2026): 5.–6. januar 2020 stopper på "Ingen CSV'er fundet for dmi/karup", 31. december 2022 –
-     * 1. januar 2023 på CoverageError (23 af 48 timer uden vejr), og 1.–2. januar 2023 regner.
+     * Dækningens begyndelse: spotpriser og DMI-vejr i df-data begynder 31. december 2022 kl. 23 UTC (den seneste
+     * `fra_utc` blandt spot/* og dmi/* i viden/data_krav.json › maalt_daekning — bundet af r16_periode.spec.ts).
+     * Periodens FØRSTE TIME holdes op mod dette tidsstempel (Codex-review af runde 16): scenariets datoer begynder
+     * kl. 00 UTC, men værkets egen timeblok bruges præcis, med klokkeslæt. Målt med run_case.py ved 939228a og df-data
+     * 106b9fc (billund_idag, 24. november 2026): 5.–6. januar 2020 stopper på "Ingen CSV'er fundet for dmi/karup",
+     * 31. december 2022 – 1. januar 2023 på CoverageError (23 af 48 timer uden vejr), og 1.–2. januar 2023 regner;
+     * med værkets timeblok fra 31. december 2022 kl. 23 UTC regner modellen (49 timer, 102.790,20 kr.), og fra kl. 22
+     * stopper den (1 af 50 timer uden vejr).
      */
+    dfDataFraUtc: "2022-12-31T23:00:00Z",
+    /** Første hele dato (UTC), et scenaries egen periode kan begynde — `dfDataFraUtc` rundet op; til beskeden. */
     dfDataFra: "2023-01-01",
     balanceringFra: "2025-03-04",
     picasso: "2025-04-01",
@@ -396,6 +401,8 @@ export function tjekPeriode(
     const fund: Fund[] = [];
     const s = start?.trim() || null, e = slut?.trim() || null;
     let p: { start: string; slut: string; doegn: number } | undefined;
+    /** Periodens første time (ms, UTC), som modellen bruger den — til dækningens nedre grænse. */
+    let fraMs: number;
     if (s || e) {
         if (!s || !e) return { fund: [{ niveau: "fejl", tekst: "Udfyld både start- og slutdato (eller ingen af dem for værkets egen periode)." }] };
         const a = datoMs(s), b = datoMs(e);
@@ -404,9 +411,13 @@ export function tjekPeriode(
         if (a === undefined || b === undefined) return { fund };
         if (b < a) return { fund: [{ niveau: "fejl", tekst: `Slutdatoen (${e}) ligger før startdatoen (${s}).` }] };
         p = { start: s, slut: e, doegn: Math.round((b - a) / DAG) + 1 };
+        fraMs = a;                                    // scenariets startdato er kl. 00 UTC (run_case._apply_time_override)
     } else {
         p = værksperiode(blade);
         if (!p) return { fund: [{ niveau: "fejl", tekst: "Værket har ingen gyldig time-blok, og scenariet har ingen periode." }] };
+        // Værkets egen timeblok bruges PRÆCIS, med klokkeslæt: naivt = UTC, en bar dato = midnat (samme grammatik som
+        // arbejderens `_modeltid`). Før blev klokkeslættet skåret af, og 31. december 2022 kl. 23 UTC blev afvist.
+        fraMs = modeltid(jsonTekst(blade.get("time.start")) ?? "");
     }
     const opl = jsonTekst(blade.get("time.resolution")) ?? "1h";
     if (opl !== "1h") fund.push({ niveau: "fejl", tekst: `Værket regner i opløsningen ${opl}; appens version 1 kører kun 1h.` });
@@ -418,8 +429,13 @@ export function tjekPeriode(
     // Runde 16 (UX-gennemgangen 18. november 2026, top 10 nr. 9): en periode i 2020 blev accepteret og fejlede først i
     // regnemotoren. Før df-datas begyndelse findes hverken spotpriser eller vejr, så det er en fejl, ikke en advarsel
     // (i modsætning til periodens SLUTNING, som flytter sig hver mandag og derfor kun advares om nedenfor).
-    if (inden(DAEKNING.dfDataFra)) {
-        fund.push({ niveau: "fejl", tekst: `Perioden begynder ${datoTilFelt(p.start)}, men data for spotpriser og vejr begynder 1. januar 2023; en kørsel før det kan ikke regnes. Vælg en periode fra ${datoTilFelt(DAEKNING.dfDataFra)} eller senere.` });
+    // Sammenlignet på TIDSSTEMPLET (Codex-review af runde 16): en periode, modellen kan regne, må ikke afvises. Kan
+    // værkets start ikke læses som et tidspunkt (NaN), afgør tjekket intet — det er ikke en dækningsfejl.
+    if (fraMs < Date.parse(DAEKNING.dfDataFraUtc)) {
+        // Klokkeslættet nævnes kun, når perioden ikke begynder ved midnat (værkets egen timeblok).
+        const kl = new Date(fraMs).getUTCHours();
+        const start = `${datoTilFelt(new Date(fraMs).toISOString())}${fraMs % DAG === 0 ? "" : ` kl. ${kl} UTC`}`;
+        fund.push({ niveau: "fejl", tekst: `Perioden begynder ${start}, men data for spotpriser og vejr begynder 1. januar 2023 dansk tid (31. december 2022 kl. 23 UTC); en kørsel før det kan ikke regnes. Vælg en periode fra ${datoTilFelt(DAEKNING.dfDataFra)} eller senere.` });
     }
     if (o.medBalancering && inden(DAEKNING.balanceringFra)) {
         fund.push({ niveau: "advarsel", tekst: `Med balancering skal perioden ligge efter ${DAEKNING.balanceringFra.split("-").reverse().join("-")}: ubalance- og mFRR-data begynder dér, og kørslen stopper på dækningen.` });

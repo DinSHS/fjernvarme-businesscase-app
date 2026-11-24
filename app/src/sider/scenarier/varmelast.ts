@@ -188,7 +188,7 @@ export function tjekVarmelast(valg: Varmelastvalg, serier: readonly TidsserieInf
 export const SOLPROFIL_MARKOER = "tidsserie:solprofil";
 
 /** Et tidsstempel, som modellen læser det (backendens `modeltid`): naivt = UTC, en bar dato = midnat. NaN, hvis det ikke kan læses. */
-function modeltid(s: string): number {
+export function modeltid(s: string): number {
     const x = s.trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(x)) return Date.parse(`${x}T00:00:00Z`);
     return Date.parse(/(Z|[+-]\d{2}:?\d{2})$/i.test(x) ? x : `${x}Z`);

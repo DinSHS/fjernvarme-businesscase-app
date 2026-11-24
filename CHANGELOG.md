@@ -68,7 +68,9 @@ dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i
   regnemotoren. Målt med `run_case.py` ved `939228a` og df-data `106b9fc`: 5.–6. januar 2020 og 31. december 2022 –
   1. januar 2023 stopper på manglende data, 1.–2. januar 2023 regner. Periodens slutning advares der stadig kun om
   (den flytter sig hver mandag). Den betroede logik er ikke ændret: en bestilling uden om formularen stopper som før
-  i regnemotoren.
+  i regnemotoren. Grænsen holdes op mod periodens første time, ikke dens dato (Codex-review af runde 16): værkets
+  egen timeblok bruges med klokkeslæt, og et værk, der begynder 31. december 2022 kl. 23 UTC, kan regnes (målt:
+  49 timer, 102.790,20 kr.; én time tidligere stopper modellen på manglende vejr) og afvises ikke længere.
 
 ## [Ikke udgivet] — 0.5.0
 

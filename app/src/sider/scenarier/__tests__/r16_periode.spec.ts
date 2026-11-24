@@ -43,6 +43,45 @@ describe("en periode før df-datas begyndelse afvises i formularen", () => {
     });
 });
 
+// Codex-review af runde 16 (P2): tjekket sammenlignede KALENDERDATOEN, også for værkets egen periode — som modellen
+// bruger præcis, med klokkeslæt (run_case.py: uden --start/--end er cfg.time uændret; src/data_loader.py ›
+// make_time_index). Et værk, hvis timeblok begynder 31. december 2022 kl. 23 UTC, blev afvist, selv om modellen regner
+// det. Målt med run_case.py ved 939228a og df-data 106b9fc (billund_idag med timeblokken rettet, uden balancering):
+//   time.start 2022-12-31T23:00:00Z … 2023-01-02T23:00:00Z   exit 0, 49 timer, objektiv 102.790,20 kr.
+//   time.start 2022-12-31T22:00:00Z … (én time før)          exit 1, CoverageError: 1 af 50 timer uden vejr
+// De to første tests fejlede før rettelsen.
+describe("værkets egen periode sammenlignes på tidsstemplet, ikke på datoen", () => {
+    const vaerk = (start: string, slut = "2023-01-02T23:00:00Z") => fejl(null, null, blade({ "time.start": JSON.stringify(start), "time.end": JSON.stringify(slut) }));
+    it("Codex' tilfælde: start 31. december 2022 kl. 23 UTC er dækningens første time og afvises ikke", () => {
+        expect(vaerk("2022-12-31T23:00:00Z")).toEqual([]);                             // før: en blokerende fejl
+    });
+    it("samme tidspunkt skrevet naivt (modellen læser det som UTC) og med offset", () => {
+        expect(vaerk("2022-12-31T23:00:00")).toEqual([]);
+        expect(vaerk("2023-01-01T00:00:00+01:00")).toEqual([]);
+    });
+    it("én time før dækningen er en fejl, og beskeden nævner klokkeslættet", () => {
+        const f = vaerk("2022-12-31T22:00:00Z");
+        expect(f).toHaveLength(1);
+        expect(f[0]).toMatch(/31-12-2022 kl\. 22 UTC/);
+        expect(f[0]).toMatch(/31\. december 2022 kl\. 23 UTC/);
+    });
+    it("en bar dato i timeblokken er midnat UTC: 31. december afvises, 1. januar gør ikke", () => {
+        expect(vaerk("2022-12-31", "2023-01-02")).toHaveLength(1);
+        expect(vaerk("2023-01-01", "2023-01-02")).toEqual([]);
+    });
+    it("scenariets egne datoer begynder kl. 00 UTC og er uændrede", () => {
+        expect(fejl("2022-12-31", "2023-01-01")).toHaveLength(1);
+        expect(fejl("2023-01-01", "2023-01-02")).toEqual([]);
+    });
+    it("DAEKNING.dfDataFraUtc er den seneste begyndelse blandt spot- og vejrserierne i viden/data_krav.json", () => {
+        const rod = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../..");
+        const d = JSON.parse(readFileSync(resolve(rod, "viden/data_krav.json"), "utf8")) as { maalt_daekning: { datasaet: Record<string, { fra_utc: string }> } };
+        const fra = Object.entries(d.maalt_daekning.datasaet).filter(([navn]) => /^(spot|dmi)\//.test(navn)).map(([, v]) => Date.parse(v.fra_utc));
+        expect(Date.parse(DAEKNING.dfDataFraUtc)).toBe(Math.max(...fra));
+        expect(DAEKNING.dfDataFraUtc).toBe("2022-12-31T23:00:00Z");
+    });
+});
+
 describe("grænsen er appens egen viden, ikke et tal skrevet i hånden", () => {
     it("DAEKNING.dfDataFra = første hele UTC-dato, hvor både spot og vejr findes (viden/data_krav.json › maalt_daekning)", () => {
         const rod = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../..");
