@@ -292,10 +292,46 @@ function blad(s: Pick<Side, "input">, sti: string): unknown {
 const harBalance = (s: Side) => s.samlet.balance !== null;
 const gabTekstKort = (k: Koersel) => `${k.oensket_rel_gap != null ? `${dec(k.oensket_rel_gap * 100, 3)} %` : "?"} / ${k.oensket_abs_gap != null ? `${tal(k.oensket_abs_gap)} kr.` : "?"}`;
 
+/**
+ * Kan lageret stå URØRT hele perioden i modellen — ingen ladning, ingen afladning? Kun da er løsningen uden tanken
+ * også en gyldig løsning med tanken, og kun da kan tanken ikke gøre driften dyrere (runde 16, punkt 1).
+ *
+ * Modellen ved 939228a: indholdet er mellem 0 og e_max (src/model.py:224-228; ingen anden nedre grænse), det falder
+ * med (1 − self_discharge_per_hour) pr. interval (:255-260), og med cycle_binding skal sidste interval være
+ * e_initial_mwh (:276-282). En urørt tank ender derfor på e_initial × (1 − tab)^N og opfylder kun bindingen, når
+ * tabet er 0, tanken er tom ved start, eller der ingen binding er. Ellers skal tabet lades ind igen.
+ *
+ * Målt med run_case.py uændret (Andeby 5.–7. januar 2026, tank_lav 0,05 %/h, 122 MWh ved start, cycle_binding; alle
+ * løst til gab 0): uden tank_lav 1.148.826,78 kr., med 1.149.877,73 kr. (+1.050,95 — UX-gennemgangen 18. november
+ * 2026 kaldte det "fortegnet kan ikke passe"); uden cyklusbinding 1.045.158,56, uden tab 1.148.733,07, tom ved start
+ * 1.148.826,78. Reglen står i viden/anbefalingsregler.json › fortegn.tank_kan_staa_uroert.
+ *
+ * Læst af det frosne input, og kun `true`, når det er BEVIST: et felt, der mangler eller ikke er et tal, beviser
+ * intet. Mangler cycle_binding, er modellens standard true (src/config.py:565). Et startindhold over kapaciteten
+ * sætter modellen til halvfuld (src/config.py:580-594), aldrig til nul, så 0 er det eneste "tom".
+ */
+export function tankKanStaaUroert(s: Pick<Side, "input">, lager: string): boolean {
+    const felt = (navn: string) => blad(s, `storage.${lager}.${navn}`);
+    if (felt("cycle_binding") === false) return true;
+    return felt("self_discharge_per_hour") === 0 || felt("e_initial_mwh") === 0;
+}
+
+/** Gælder tankknappens fortegnskrav for parret? Kun når HVER tank, parret slår til eller fra, kan stå urørt. */
+function tankeKanStaaUroert(p: Par): boolean {
+    const lagre = p.diff.map((d) => /^storage\.([^.]+)\.enabled$/.exec(d.sti)?.[1]).filter((x): x is string => !!x);
+    // Tankens øvrige felter er ens i de to kørsler (ellers var parret ikke genkendt som knappen); læs den med tanken.
+    const med = p.knap === "tankens_vaerdi" ? p.ref : p.scen;
+    return lagre.length > 0 && lagre.every((l) => tankKanStaaUroert(med, l));
+}
+
 /** Forventet fortegn for knappens Δ (scenarie − reference); null = intet krav. */
 function forventetFortegn(p: Par): "≥0" | "≤0" | null {
     switch (p.knap) {
-        case "tankens_vaerdi": case "enhedens_vaerdi": return "≥0";
+        // Tankknapperne har kun et krav, når tanken kan stå urørt (knapper.json › anbefaling.fortegn_betingelse). Før
+        // runde 16: "≥0" ubetinget for tankens_vaerdi — og intet tjek for tankstoerrelse, selv om regelfilen havde et.
+        case "tankens_vaerdi": return tankeKanStaaUroert(p) ? "≥0" : null;
+        case "tankstoerrelse": return tankeKanStaaUroert(p) ? "≤0" : null;
+        case "enhedens_vaerdi": return "≥0";
         case "balancemarkedets_vaerdi": case "ny_enhed": case "praekvalifikation": case "robust_reservation": return "≤0";
         case "braendselspris": case "co2_pris": case "elafgift": {
             const d = p.diff[0];
@@ -350,6 +386,11 @@ function knapSaetning(p: Par, delta: number, skaleret: string): string {
     const type = unit ? (blad(p.ref, `units.${unit}.type`) as string | undefined) : undefined;
     const [bestemt, ubestemt] = type && TYPENAVN[type] ? TYPENAVN[type] : ["enheden", "enhed"];
     const a = Number(json(d0?.a)), b = Number(json(d0?.b));
+    // {vaerdi} er tankens volumen i scenariet. Før runde 16 blev den læst af diffets FØRSTE række, og diffet er
+    // sorteret efter sti: for tankstørrelsesknappen er det `…enabled` (false → true), så sætningen sagde
+    // "En tank på 1 m³" (Number(true) = 1). Volumenrækken findes altid, når parret er genkendt som knappen.
+    const volRække = p.diff.find((d) => d.sti.endsWith(".volume_m3")) ?? d0;
+    const volumen = Number(json(volRække?.b));
     const brændsel = d0 ? /^prices\.([^.]+)\./.exec(d0.sti)?.[1] : undefined;
     // P2-5: knappen *Målt varmelast* ændrer ikke en talværdi; dens {pct} er forskellen i forhold til referencens
     // driftsomkostning. Før stod der en tom parentes: "flytter driftsomkostningen 30.000 kr. () —".
@@ -358,14 +399,20 @@ function knapSaetning(p: Par, delta: number, skaleret: string): string {
     const v: Record<string, string> = {
         abs, skaleret,
         enhed: p.knap === "ny_enhed" ? `${ubestemt} ${unit ?? ""}`.trim() : `${bestemt} ${unit ?? ""}`.trim(),
-        vaerdi: Number.isFinite(b) ? `${tal(b)} m³` : "",
+        vaerdi: Number.isFinite(volumen) ? `${tal(volumen)} m³` : "",
         brændsel: brændsel ? (VISNINGSNAVNE.braendsel?.[brændsel] ?? brændsel) : "",
         pct: p.knap === "maalt_varmelast" ? afReference : Number.isFinite(a) && Number.isFinite(b) && a !== 0 ? procentRund(((b - a) / a) * 100) : "",
         pr_enhed: Number.isFinite(a) && Number.isFinite(b) && b !== a ? tal(Math.abs(delta / (b - a))) : "",
         a: d0 ? visJson(d0.a) : "", b: d0 ? visJson(d0.b) : "",
     };
     let t: string | undefined;
-    if (anb?.type === "beslutning") t = (delta < 0 ? anb.hvis_billigere : anb.hvis_dyrere) as string | undefined;
+    if (anb?.type === "beslutning") {
+        // Runde 16: har knappen en fortegnsbetingelse, og er den ikke opfyldt (en tank med varmetab, startindhold og
+        // slut-som-start), er "den forkerte retning" et resultat — ikke noget, der "ikke kan passe".
+        const frit = forventetFortegn(p) === null;
+        t = ((delta < 0 ? (frit && anb.hvis_billigere_uden_fortegnskrav) || anb.hvis_billigere
+            : (frit && anb.hvis_dyrere_uden_fortegnskrav) || anb.hvis_dyrere) || undefined) as string | undefined;
+    }
     else if (anb) t = anb.tekst as string | undefined;
     // P2-5: knappens sætning gælder dens egen retning (syntese → måling). De to andre retninger har hver sin, valgt
     // af SAMME klassifikation, som sætning 1 fortæller varmelasten efter (`varmelastskift`).

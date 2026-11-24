@@ -9,6 +9,30 @@ Hver version siger, hvilken model- og df-data-commit den er pinnet til, og hvilk
 skal køre ([`doc/FABRIC.md`](doc/FABRIC.md#opdatér-en-eksisterende-installation)). Tal fra før en ny modelpin kan ikke
 sammenlignes med tal efter.
 
+## [Ikke udgivet] — 0.6.0
+
+Model **`939228a`**, df-data **`106b9fc`** (begge uændrede). Runde 16, del 1: de små fund fra UX-gennemgangen
+18. november 2026. Ingen beregning er ændret; det er anbefalingens regler og tekster, tilgængelighed og nogle små ting
+i bestillingen.
+
+**Det kræver af en installation.** Intet skemaskift og ingen migrering.
+
+### Rettet
+- **Fortegnstjekket for tanke kalder kun fortegnet umuligt, når det er det** (UX-gennemgangen 3.1). Reglen "uden tank er
+  der færre muligheder" så bort fra varmetabet og kravet om samme indhold ved slut som ved start: en tank med tab og et
+  startindhold over nul skal lades op igen inden periodens slut, og det kan koste mere, end tanken tjener i en kort
+  periode. Genmålt med `run_case.py` uændret ved `939228a`: Andeby 5.–7. januar 2026 koster 1.149.877,73 kr. med
+  `tank_lav` og 1.148.826,78 kr. uden (+1.050,95 kr., begge løst til gab 0) — appen svarede "Fortegnet kan ikke passe".
+  Nu stilles kravet kun, når kørslens frosne input beviser, at tanken kan stå urørt hele perioden
+  (`self_discharge_per_hour = 0`, `e_initial_mwh = 0` eller `cycle_binding = false`; målt: 1.148.733,07, 1.148.826,78 og
+  1.045.158,56 kr.). Ellers er differensen et resultat, og sætningen siger hvorfor ("varmetabet og kravet om samme
+  indhold ved slut som ved start koster her mere, end tanken tjener") i stedet for "det kan ikke passe". Reglen står i
+  `viden/anbefalingsregler.json` › `fortegn`, i METODE §6a og som *egen antagelse* i `doc/TROFASTHED.md` §5.
+  *Hvor stor skal tanken være?* havde et fortegnskrav i regelfilen, som koden aldrig prøvede; det prøves nu på samme
+  betingelse, og begrundelsen nævner det spørgsmål, parret er genkendt som.
+- *Hvor stor skal tanken være?* skrev "En tank på 1 m³ sparer …": volumen blev læst af inputforskellens første række,
+  som er tankens til/fra (`true` → 1). Sætningen læser nu volumenrækken.
+
 ## [Ikke udgivet] — 0.5.0
 
 Model **`939228a`** (modelrepoets v0.11.0; før `90fb16e`), df-data **`106b9fc`** (uændret). **Tallene er de samme som ved

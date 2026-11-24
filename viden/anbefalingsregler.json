@@ -37,7 +37,7 @@
      "begrundelse": "Scenariet ændrer flere ting på én gang ({antal} ændringer); bidragene kan ikke skilles ad (doc/KOERSEL.md:43-44)."},
     {"trin": 3, "hvis": "T ukendt.", "kategori": "kan_ikke_afgoeres",
      "begrundelse": "Solverens tolerance kendes ikke for begge kørsler, så forskellen kan ikke vurderes."},
-    {"trin": 4, "hvis": "Knappens forventede fortegn (knapper.json → anbefaling.forventet_fortegn) er brudt med mere end T.", "kategori": "kan_ikke_afgoeres",
+    {"trin": 4, "hvis": "Knappens forventede fortegn (knapper.json → anbefaling.forventet_fortegn) er brudt med mere end T. Har knappen en fortegn_betingelse (de to tankknapper), gælder trinnet kun, når betingelsen er opfyldt (fortegn.tank_kan_staa_uroert); begrundelsen nævner det spørgsmål, parret er genkendt som.", "kategori": "kan_ikke_afgoeres",
      "begrundelse": "Fortegnet kan ikke passe: {forklaring}. Tjek gab, starttilstand og første interval, før tallet bruges."},
     {"trin": 5, "hvis": "|Δ| ≤ 2 × T eller |Δ| ≤ V. Begrundelsen siger, hvilken af de to regler der binder (runde 15, fund 3.4); {T} skrives '< 1 kr.', når tolerancen er over 0 og under 1 kr.", "kategori": "kan_ikke_afgoeres",
      "begrundelse": {
@@ -54,6 +54,15 @@
     {"trin": 9, "hvis": "Ellers (Δ < 0).", "kategori": "anbefalet",
      "begrundelse": "Scenariet gør driften {delta} kr. billigere — {n} gange solverens tolerance, uden blokerende forbehold."}
   ],
+
+  "fortegn": {
+    "tank_kan_staa_uroert": {
+      "regel": "'En tank kan kun hjælpe' gælder kun, når løsningen uden tanken også er en gyldig løsning med tanken — altså når tanken kan stå urørt (ingen ladning, ingen afladning) hele perioden. Det kan den i modellen, når mindst én af tre ting gælder for tanken: self_discharge_per_hour = 0 (indholdet står stille), e_initial_mwh = 0 (en tom tank taber intet) eller cycle_binding = false (tanken må slutte lavere, end den startede). Har tanken både varmetab, et startindhold over nul og cyklusbinding, skal tabet lades ind igen inden periodens slut, og det kan koste mere, end tanken tjener i en kort periode. Så er der intet fortegnskrav, og en tank, der gør perioden dyrere, er et resultat.",
+      "laeses_af": "Kørslens frosne input: storage.<lager>.self_discharge_per_hour, .e_initial_mwh og .cycle_binding for hver tank, parret slår til eller fra. Mangler cycle_binding, er modellens standard true (src/config.py:565). Et felt, der mangler eller ikke er et tal, beviser intet: intet fortegnskrav.",
+      "kilde": "src/model.py:224-228 (indholdet er mellem 0 og e_max; ingen anden nedre grænse); src/model.py:255-260 (lagerdynamikken med tab); src/model.py:262-271 (startbetingelsen); src/model.py:276-282 (cyklusbindingen: indholdet i sidste interval = e_initial_mwh); src/config.py:580-594 (et startindhold over kapaciteten sættes til halvfuld — aldrig til nul)",
+      "maalt": "Egen måling med run_case.py uændret ved 939228a (df-data 106b9fc, highspy 1.15.1, gab 0,02 % / 100 kr., alle løst til gab 0), 24.11.2026; står ikke i modelrepoet. Andeby 5.–7. januar 2026, tank_lav (7.000 m³, 0,05 %/h, 122 MWh ved start, cycle_binding): uden tank_lav 1.148.826,78 kr.; med 1.149.877,73 kr. (1.050,95 kr. dyrere — tallet fra UX-gennemgangen 18.11.2026); med tanken uden cyklusbinding 1.045.158,56 kr.; uden varmetab 1.148.733,07 kr.; tom ved start 1.148.826,78 kr. (præcis som uden tanken)."
+    }
+  },
 
   "forbehold": [
     {"id": "faa_doegn", "virkning": "nedgrader", "betingelse": "Perioden er under 14 døgn.",

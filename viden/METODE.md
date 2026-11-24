@@ -275,10 +275,20 @@ tydelig, når den er mere end to gange tolerancen og mere end 0,1 % af reference
 (mindst 1.000 kr.). Faktoren to dækker solverstøj mellem miljøer og at gabet er et loft.
 (Kilde: anbefalingsregler.json; KONTRAKT §6b)
 
-**Fortegnet skal kunne passe.** At fjerne en enhed eller en tank kan ikke gøre driften billigere, og
+**Fortegnet skal kunne passe.** At fjerne en enhed kan ikke gøre driften billigere, og
 at tilføje en enhed eller hæve et loft kan ikke gøre den dyrere — mulighederne bliver kun færre eller
 flere. Brydes det med mere end tolerancen, er tallet ikke til at stole på. Det var præcis sådan, et
 for løst gab blev opdaget: en ekstra elkedel gjorde driften 1.262 kr. dyrere. (Kilde: cases/andeby.yaml:122-126)
+
+**En tank er kun omfattet, når den kan stå urørt.** "En tank kan kun hjælpe" forudsætter, at driften
+uden tanken også er lovlig med tanken — at tanken kan stå hele perioden uden at blive ladet eller
+afladet. Det kan den i modellen, når den ikke har varmetab, er tom ved start eller ikke skal slutte med
+samme indhold, som den startede med. Har den alle tre ting, som Andebys tanke, skal tabet lades ind
+igen inden periodens slut, og i en kort periode kan det koste mere, end tanken tjener: Andeby
+5.–7. januar 2026 blev 1.051 kr. dyrere med det lave lag end uden (egen måling ved 939228a; uden
+varmetab, uden slutkravet eller med tom tank var den billigere eller ens). Det er et resultat, ikke en
+fejl, og appen stiller da intet fortegnskrav. (Kilde: anbefalingsregler.json; src/model.py:255-260;
+src/model.py:276-282)
 
 **Forbehold, der nedgraderer "Anbefalet" til "Undersøg nærmere":** under 14 døgn; en investering
 regnet på under et år; Spor A (øvre grænse); at modellen kender aktiveringerne; [BEKRÆFT]-værdier i
