@@ -10,6 +10,7 @@ import { CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import type { Hentet } from "@/lib/data/hooks";
 import { STATUS_TEKST, STATUS_TONE } from "@/lib/data/koersel-status";
 import type { KoerselStatus } from "../../../rayfin/data/fjv.constants";
+import { erUdelt } from "@/lib/format";
 
 // Temaet anvendes, så snart layoutet importeres (src/styles/tema.ts kører ved import).
 export { TemaVaelger } from "./TemaVaelger";
@@ -83,6 +84,8 @@ export interface Kolonne<T> {
     vis: (r: T) => ReactNode;
     /** Højrestillet tal-kolonne. */
     tal?: boolean;
+    /** Cellen deles ikke over to linjer (datoer, tidspunkter). Talkolonner er det altid. */
+    fast?: boolean;
     /** Cellens farve efter tabellens farvevalg (src/lib/tabelfarve.ts); tom = som før. */
     farve?: (r: T) => Farvning;
 }
@@ -112,7 +115,7 @@ export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ing
                                 {kolonner.map((k) => {
                                     const f = k.farve?.(r);
                                     return (
-                                        <td key={k.navn} className={k.tal ? "fjv-h" : undefined} data-heat={f?.heat}
+                                        <td key={k.navn} className={k.tal ? "fjv-h" : k.fast ? "fjv-fast" : undefined} data-heat={f?.heat}
                                             style={f?.baggrund || f?.tekst ? { background: f.baggrund, color: f.tekst } : undefined}>{k.vis(r)}</td>
                                     );
                                 })}
@@ -123,6 +126,14 @@ export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ing
             </table>
         </div>
     );
+}
+
+/**
+ * En værdi af ukendt slags (en forhåndsvisning, et frosset input): er den kort og kun tal, dato eller periode, holdes den
+ * på én linje; al anden tekst ombrydes som før. Reglen står i `erUdelt` (lib/format.ts).
+ */
+export function Udelt({ children }: { children: string }) {
+    return erUdelt(children) ? <span className="fjv-fast">{children}</span> : <>{children}</>;
 }
 
 /** Tom tilstand: viser roligt, hvor indholdet kommer, i stedet for en hvid plet. */

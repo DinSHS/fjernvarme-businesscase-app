@@ -20,7 +20,7 @@
 .fjv-soeg .fjv-felt { max-width: 420px; }
 .fjv-ordliste { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 32px; }
 @media (min-width: 900px) { .fjv-ordliste { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.fjv-ord { padding: 10px 8px; border-top: 1px solid var(--dash-hairline); font-size: var(--t-brod); line-height: var(--t-brod-lh); scroll-margin-top: 16px; }
+.fjv-ord { padding: 10px 8px; border-top: 1px solid var(--dash-hairline); font-size: var(--t-brod); line-height: var(--t-brod-lh); scroll-margin-top: var(--l-rulmargen); }
 .fjv-ord[data-maal="true"] { background: var(--color-accent); border-radius: var(--r-felt); }
 .fjv-ord dt { font-weight: 650; color: var(--dash-ink); }
 .fjv-ord dt a { color: inherit; text-decoration: none; }

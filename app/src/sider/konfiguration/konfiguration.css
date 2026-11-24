@@ -49,7 +49,7 @@
 .kf-liste-gitter label { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-fodnote); color: var(--dash-ink-3); }
 
 /* ---- tarifskema ---- */
-.kf-uge { display: grid; grid-template-columns: 120px repeat(24, minmax(0, 1fr)); gap: 1px; font-size: var(--t-akse); }
+.kf-uge { display: grid; grid-template-columns: 120px repeat(24, minmax(0, 1fr)); gap: 1px; font-size: var(--t-fodnote); }
 .kf-uge > div { min-width: 0; }
 .kf-uge-etiket { color: var(--dash-ink-2); padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: center; }
 .kf-uge-time { color: var(--dash-ink-3); text-align: center; }

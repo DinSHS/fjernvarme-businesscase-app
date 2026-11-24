@@ -51,6 +51,16 @@ export function modelDato(v: string | null | undefined): string {
     return m ? `${m[3]}-${m[2]}-${m[1]}` : "–";
 }
 
+/**
+ * Er værdien en kort tekst, der kun er et tal, en dato eller en periode (evt. med enhed)? Så må den ikke deles over to
+ * linjer: "0,109" og "%" på hver sin linje kan læses som to tal (målt i Referencetal, runde 17). Samme regel som
+ * DOM-målets krav K2 (skaermbilleder/maal.mjs). Over 28 tegn er det løbende tekst, som skal kunne ombrydes.
+ */
+const UDELT = /^(ca\. )?[\d\s.,:%+−–/-]*\d[\d\s.,:%+−–/-]*( ?[%a-zA-ZæøåÆØÅ³°./]{1,8}){0,2}$/;
+export function erUdelt(v: string): boolean {
+    return v.length > 0 && v.length <= 28 && UDELT.test(v);
+}
+
 /** Tidspunkt fra databasen (UTC med zone) vist i brugerens lokale tid, fx "13-10-2026 09.12". */
 export function tidspunkt(v: Date | string | null | undefined): string {
     if (!v) return "–";

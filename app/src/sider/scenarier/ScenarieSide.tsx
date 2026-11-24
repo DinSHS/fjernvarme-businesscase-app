@@ -5,7 +5,7 @@
 //-----------------------------------------------------------------------
 
 import { useCallback, useMemo, useState } from "react";
-import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel } from "@/components/layout";
+import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel, Udelt } from "@/components/layout";
 import { useKoersler, useKoerselInput, useKoerselStatus, useScenarie, useScenarieAendringer, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { gemScenarieAendringer, opdaterScenarie, type ÆndringUdkast } from "@/lib/data/skriv";
 import { STATUS_TEKST, erAktiv } from "@/lib/data/koersel-status";
@@ -410,8 +410,8 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                     <Tabel rækker={forhåndsrækker(k, fSvar.felter, æSvar.ændringer, blade, serier, modelKoersel(rod))} nøgle={(r) => r.hvad}
                         kolonner={[
                             { navn: "Hvad", vis: (r) => r.hvad },
-                            { navn: "Værket", vis: (r) => <span className="fs-gammel">{r.vaerk}</span> },
-                            { navn: "Scenariet", vis: (r) => <span className={r.ændret ? "fs-ny" : undefined}>{r.scen}</span> },
+                            { navn: "Værket", vis: (r) => <span className="fs-gammel"><Udelt>{r.vaerk}</Udelt></span> },
+                            { navn: "Scenariet", vis: (r) => <span className={r.ændret ? "fs-ny" : undefined}><Udelt>{r.scen}</Udelt></span> },
                         ]} />
                 </Kort>
             </Gitter>
@@ -422,7 +422,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                         {() => (
                             <Tabel rækker={levende} nøgle={(x) => x.id} tom="Scenariet er ikke kørt endnu."
                                 kolonner={[
-                                    { navn: "Bestilt", vis: (x) => tidspunkt(x.bestilt) },
+                                    { navn: "Bestilt", fast: true, vis: (x) => tidspunkt(x.bestilt) },
                                     { navn: "Status", vis: (x) => { const i = importer.data?.get(x.id); return <><StatusMaerke status={x.status} /> <TidsgraenseMaerke k={x} />{i && <> <Maerke>{importTekst(i)}</Maerke></>}</>; } },
                                     { navn: "Revision", tal: true, vis: (x) => x.vaerk_revision },
                                     { navn: "Driftsomkostning (t.kr.)", tal: true, vis: (x) => tkr(x.objektiv_dkk) },

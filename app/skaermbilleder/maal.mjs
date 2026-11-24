@@ -57,7 +57,8 @@ const MAAL = (BREDDE) => `(() => {
         if (!synlig(c)) continue;
         const px = parseFloat(getComputedStyle(c).fontSize);
         const t = c.innerText.trim();
-        if (t && t.length <= 28 && TAL.test(t)) {
+        // En celle med egne linjer (tal over enhed, stablet med vilje) er ikke brudt: kun ombrydning af løbende tekst tæller.
+        if (t && t.length <= 28 && !/[\\r\\n]/.test(t) && TAL.test(t)) {
             const r = document.createRange(); r.selectNodeContents(c); const n = linjer(r, px);
             if (n > 1) { brudteCeller++; if (brudteEks.length < 8) brudteEks.push("«" + t.replace(/\\s+/g, " ") + "» " + n + " linjer"); }
         }
@@ -75,13 +76,19 @@ const MAAL = (BREDDE) => `(() => {
     const afskaaret = [...main.querySelectorAll("*")].filter((e) => synlig(e) && e.children.length === 0 && e.scrollWidth > e.clientWidth + 1 && ["hidden", "clip"].includes(getComputedStyle(e).overflowX)).slice(0, 8).map((e) => navn(e) + " «" + e.innerText.slice(0, 30) + "»");
     const title = [...main.querySelectorAll("[title]")].filter(synlig).length;
     const rul = [...main.querySelectorAll(".fjv-tabelrul, .kf-tabelramme")].filter((e) => e.scrollWidth > e.clientWidth + 1).length;
-    // Læselinjen: bredden i tegn (0,5 em pr. tegn) for tekststykker over 200 tegn.
-    const linje = [...main.querySelectorAll("p, li, .fjv-fod, td")].filter((e) => synlig(e) && e.innerText.length > 200).map((e) => Math.round(e.getBoundingClientRect().width / (parseFloat(getComputedStyle(e).fontSize) * 0.5)));
+    // Læselinjen: INDHOLDETS bredde i tegn (0,5 em pr. tegn) for tekststykker over 200 tegn. Polstring trækkes fra:
+    // fodnotens læselinje er sat med luft i højre side, ikke med en smallere boks.
+    // Et punkt eller en celle, der er en RAMME om blokke (et kort i en liste), er ikke en læselinje: kun løbende tekst måles.
+    const ramme = (e) => [...e.children].some((c) => !["inline", "inline-block", "contents"].includes(getComputedStyle(c).display));
+    const linjemaal = [...main.querySelectorAll("p, li, .fjv-fod, td")].filter((e) => synlig(e) && e.innerText.length > 200 && !ramme(e)).map((e) => { const cs = getComputedStyle(e);
+        return { e, n: Math.round((e.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / (parseFloat(cs.fontSize) * 0.5)) }; }).sort((a, b) => b.n - a.n);
+    const linje = linjemaal.map((x) => x.n);
+    const linjeEks = linjemaal.slice(0, 3).map((x) => navn(x.e) + " " + x.n + " «" + x.e.innerText.trim().slice(0, 30) + "»");
     const de = document.documentElement;
     return JSON.stringify({ hojde: de.scrollHeight, overloeb: Math.max(0, de.scrollWidth - ${BREDDE}), tegn, skrift, smaaEks, svgskrift,
         antalMaal: mål.length, under24: u24.length, under24eks: u24.slice(0, 10), under44: u44.length, under44eks: u44.slice(0, 10),
         brudteCeller, brudteEks, afskaaret, title, tabellerDerRuller: rul, kort: document.querySelectorAll('[data-layout="kort"]').length,
-        maksTegnPrLinje: linje.length ? Math.max(...linje) : 0, langeAfsnit: linje.length, skelet: main.querySelectorAll(".fjv-skelet").length,
+        maksTegnPrLinje: linje.length ? Math.max(...linje) : 0, langeAfsnit: linje.length, linjeEks, skelet: main.querySelectorAll(".fjv-skelet").length,
         tabeller: main.querySelectorAll("table").length });
 })()`;
 

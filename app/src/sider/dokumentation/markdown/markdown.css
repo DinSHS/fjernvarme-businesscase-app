@@ -1,7 +1,7 @@
 /* Markdown i kort: kun tokens fra layout.css/global.css — ingen egne størrelser eller farver. */
 .fjv-md { min-width: 0; overflow-wrap: anywhere; }
 .fjv-md > * + * { margin-top: 10px; }
-.fjv-md p, .fjv-md li { max-width: 100ch; }
+.fjv-md p, .fjv-md li { max-width: var(--l-tekst-maks); }
 .fjv-md ul, .fjv-md ol { padding-left: 22px; }
 .fjv-md ul { list-style: disc; }
 .fjv-md ol { list-style: decimal; }
@@ -10,7 +10,7 @@
 .fjv-md a { color: var(--dash-series); text-decoration: underline; text-underline-offset: 2px; }
 .fjv-md a:hover { color: var(--dash-navy); }
 .fjv-md strong { font-weight: 650; }
-.fjv-md-h { color: var(--dash-ink); font-weight: 700; line-height: var(--t-kort-titel-lh); scroll-margin-top: 16px; }
+.fjv-md-h { color: var(--dash-ink); font-weight: 700; line-height: var(--t-kort-titel-lh); scroll-margin-top: var(--l-rulmargen); }
 .fjv-md > .fjv-md-h { margin-top: 20px; }
 .fjv-md > .fjv-md-h:first-child { margin-top: 0; }
 .fjv-md-h[data-niveau="1"] { font-size: var(--t-budskab); line-height: var(--t-budskab-lh); }
@@ -26,4 +26,3 @@
 .fjv-md-tabel th, .fjv-md-tabel td { vertical-align: top; text-transform: none; letter-spacing: normal; }
 .fjv-md-tabel th { font-size: var(--t-tabelhoved); text-transform: uppercase; letter-spacing: 0.06em; }
 .fjv-md-tabel td { min-width: 6ch; }
-.fjv-md :target, .fjv-md [data-maal="true"] { scroll-margin-top: 16px; }

@@ -132,7 +132,7 @@ function EksportérFamilie({ scenarieId, bruger }: { scenarieId: string; bruger:
                                 { navn: "Med", vis: (k) => <input type="checkbox" aria-label="Med i arkivet" disabled={!afsluttet(k.status)} checked={afsluttet(k.status) && !fravalgt.has(k.id)}
                                     onChange={(e) => setFravalgt((f) => { const n = new Set(f); if (e.target.checked) n.delete(k.id); else n.add(k.id); return n; })} /> },
                                 { navn: "Scenarie", vis: (k) => navn(k.scenarie_id) },
-                                { navn: "Bestilt", vis: (k) => tidspunkt(k.bestilt) },
+                                { navn: "Bestilt", fast: true, vis: (k) => tidspunkt(k.bestilt) },
                                 { navn: "Status", vis: (k) => <StatusMaerke status={k.status} /> },
                             ]} />
                         <div className="fs-raekke">

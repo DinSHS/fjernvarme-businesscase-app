@@ -46,7 +46,7 @@ export function DatadaekningSide({ emne, emner, anker }: Props) {
                                         {v.map((x) => (
                                             <tr key={`${x.model}|${x.data}`}>
                                                 <td className="fjv-mono">{kortSha(x.data)}</td><td className="fjv-mono">{kortSha(x.model)}</td>
-                                                <td className="fjv-h">{x.antal}</td><td>{tidspunkt(x.seneste)}</td>
+                                                <td className="fjv-h">{x.antal}</td><td className="fjv-fast">{tidspunkt(x.seneste)}</td>
                                             </tr>
                                         ))}
                                     </tbody>

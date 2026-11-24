@@ -256,7 +256,7 @@ export function GenereltAfsnit({ id, g, rt, visAlle, vaerk }: Fælles & {
                     </Kort>
                     <Kort titel="Historik" afgraensning="oprettet og ændret" budskab={`Oprettet ${tidspunkt(vaerk.oprettet)}; senest ændret ${tidspunkt(vaerk.aendret)}.`} fod="Hele historikken står i revisionsloggen.">
                         <Tabel rækker={[["Oprettet", tidspunkt(vaerk.oprettet), vaerk.oprettet_af], ["Senest ændret", tidspunkt(vaerk.aendret), vaerk.aendret_af]]}
-                            nøgle={(r) => r[0]} kolonner={[{ navn: "Hvad", vis: (r) => r[0] }, { navn: "Hvornår", vis: (r) => r[1] }, { navn: "Af", vis: (r) => r[2] }]} />
+                            nøgle={(r) => r[0]} kolonner={[{ navn: "Hvad", vis: (r) => r[0] }, { navn: "Hvornår", fast: true, vis: (r) => r[1] }, { navn: "Af", vis: (r) => r[2] }]} />
                     </Kort>
                 </Gitter>
             )}

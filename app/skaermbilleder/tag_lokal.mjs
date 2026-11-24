@@ -11,7 +11,7 @@ import { alle, data, TOMME } from "./lokal-ruter.mjs";
 const arg = process.argv.slice(2);
 const iVaerk = arg.indexOf("--vaerk");
 const vaerk = iVaerk < 0 ? "andeby" : arg[iVaerk + 1];
-const frie = arg.filter((a, i) => !a.startsWith("--") && i !== iVaerk + 1);
+const frie = arg.filter((a, i) => !a.startsWith("--") && (iVaerk < 0 || i !== iVaerk + 1));
 const GRUND = (process.env.FJV_URL ?? "").replace(/\/+$/, "");
 if (!frie[0] || !GRUND) { console.error("Brug: FJV_URL=<adresse> node skaermbilleder/tag_lokal.mjs <udmappe> [filter-regex] [--vaerk <kode>]"); process.exit(2); }
 const ud = resolve(frie[0]);

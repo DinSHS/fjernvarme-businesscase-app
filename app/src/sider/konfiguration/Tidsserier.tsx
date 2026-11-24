@@ -68,7 +68,7 @@ export function TidsserieFane({ vaerk, blade, valg, gåTil, bruger }: {
                                     { navn: "Opl.", vis: (r) => r.oploesning ?? "–" },
                                     { navn: "Huller", vis: (r) => (r.antal_huller ?? null) === null ? "–" : dkFri(r.antal_huller!), tal: true },
                                     { navn: "Status", vis: (r) => <Maerke tone={r.status === "gyldig" ? "ok" : r.status === "afvist" ? "fejl" : "advarsel"}>{STATUS_NAVN[r.status] ?? r.status}</Maerke> },
-                                    { navn: "Uploadet", vis: (r) => tidspunkt(r.uploadet) },
+                                    { navn: "Uploadet", fast: true, vis: (r) => tidspunkt(r.uploadet) },
                                 ]} />
                         )}
                     </DataTilstand>

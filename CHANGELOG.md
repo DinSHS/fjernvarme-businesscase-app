@@ -32,6 +32,19 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   negativ kontrol). Se `app/skaermbilleder/README.md`.
 
 ### Ændret
+- **Ingen tekst under 12 px, og fodnoter med en læselinje** (runde 17, trin 1; designgennemgangens fund 2). Skalaens
+  bund er løftet ét trin i `app/src/styles/layout.css`: fodnote, tabelhoved og mærke 12 px (før 11,5 og 11), tabel 13
+  (før 12,5), sidens budskab 16 (før 15). Målt i DOM på 18 sidetyper ved 1440 og 390 px: andelen af tekst under 12 px
+  faldt fra 4–77 % til 0 på alle 36 målinger. Grafernes tekst (`--t-akse`, `--t-datalabel`, 11 px) er ikke rørt; den
+  følger IBCS-notationen. Fodnoter løb i kortets fulde bredde, op til 236 tegn pr. linje; de holder nu ca. 97, og
+  stregen over kortets fodnote går stadig fra kant til kant. Dokumenternes afsnit følger brødtekstens 80ch (før 100ch).
+- **Tal, datoer og perioder deles ikke over to linjer.** Talceller (`.fjv-h`) brydes aldrig; tabellen ruller i stedet
+  vandret i sit kort. Datokolonner er mærket (`fast` på `Kolonne`), og en værdi af ukendt slags holdes samlet, når den
+  er kort og kun tal, dato eller periode (`erUdelt`, `Udelt`). Før stod fx "24.11.2026, 11.25" og
+  "05-01-2026 – 16-01-2026" over to linjer ved 390 px.
+- **Et anker lander under topbjælken** (`scroll-margin-top` fra ét token, `--l-rulmargen`): før lå den valgte
+  overskrift ved y = 16 px bag en topbjælke på 55 px. **Kontroller er 40 px høje på touch** (`pointer: coarse`); med
+  mus er de 32 px som før.
 - **Kapacitetens udløb er installationens egen oplysning.** *Information › Hvor regnes der*, emneteksten og
   dokumentet *Arkitektur* fortalte enhver, der hentede appen, at regnekapaciteten udløber en bestemt dag — én
   installations prøvekapacitet (UX-gennemgangen 3.2). Navn og dag er nu valgfri installationsværdier

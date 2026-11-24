@@ -12,17 +12,20 @@
    fodnote står nederst. Tal i tal-fonten med faste cifre. Ingen VERSALER:
    hierarki bæres af vægt, størrelse og farve.
 
-   Typografisk skala (forhold ≈ 1,125 omkring brødteksten 13 px):
+   Typografisk skala. INGEN tekst under 12 px uden for graferne (runde 17, trin 1): før stod tabelhoved og
+   fodnote i 11,5 og mærker i 11 px, og 41–77 % af arbejdssidernes tekst var under 12 px (målt i DOM med
+   skaermbilleder/maal.mjs). Tre trin bærer nu hierarkiet under titlerne: 12 (fodnote, tabelhoved, mærke),
+   13 (tabel, brødtekst), 16 (budskab). r17_skala.spec.ts og `maal.mjs --krav` holder bunden.
      --t-sidetitel             24 / 30  650   sidens h1
-     --t-budskab               15 / 22        sidens budskab (én sætning, IBCS SAY)
+     --t-budskab               16 / 24        sidens budskab (én sætning, IBCS SAY)
      --t-kort-titel            14 / 20  650   kortets titel, linje 1 (hvad + afgrænsning)
      --t-kort-budskab          13 / 19        kortets titel, linje 2 (budskab regnet af data)
      --t-brod                  13 / 20        brødtekst og formularer
-     --t-tabel                 12.5 / 18      tabeller
-     --t-tabelhoved            11.5 / 16 600  tabelhoveder
-     --t-akse / --t-datalabel  11             grafer
-     --t-fodnote               11.5 / 16      fodnoter, kilder
-     --t-mærke                 11 / 16  600   mærker og områdenavn
+     --t-tabel                 13 / 19        tabeller
+     --t-tabelhoved            12 / 16  600   tabelhoveder
+     --t-fodnote               12 / 17        fodnoter, kilder
+     --t-mærke                 12 / 16  600   mærker og områdenavn
+     --t-akse / --t-datalabel  11             KUN tekst i grafer (SVG): skaleres med grafen og følger IBCS-notationen
 
    Stabile hooks til et layout-tjek (brug dem, ikke tilfældige klassenavne):
      data-layout="side" | "kort" | "kort-titel" | "kort-budskab" | "fodnote" | "tabel"
@@ -33,26 +36,34 @@
   --l-kort-pad: 16px;         /* kortets indre luft */
   --l-side-max: 1440px;       /* sidens maksbredde */
   --l-side-pad: 24px;
-  --l-kontrol-h: 32px;        /* knapper, felter, segmenter: én højde */
+  --l-kontrol-h: 32px;        /* knapper, felter, segmenter: én højde (40 px på touch, se nedenfor) */
   --l-tekst-maks: 80ch;       /* læselinjens længde for brødtekst og budskaber */
+  --l-fod-maks: 90ch;         /* fodnotens læselinje: mindre skrift, lidt flere tegn — ca. 100 tegn pr. linje */
+  --l-top-h: 56px;            /* den klæbende topbjælkes højde (målt: 55–56 px); 0 under 900 px, hvor den ikke klæber */
+  --l-rulmargen: calc(var(--l-top-h) + 16px); /* et anker lander under topbjælken, ikke bag den */
 
   --t-sidetitel: 24px;    --t-sidetitel-lh: 30px;
-  --t-budskab: 15px;      --t-budskab-lh: 22px;
+  --t-budskab: 16px;      --t-budskab-lh: 24px;
   --t-kort-titel: 14px;   --t-kort-titel-lh: 20px;
   --t-kort-budskab: 13px; --t-kort-budskab-lh: 19px;
   --t-brod: 13px;         --t-brod-lh: 20px;
-  --t-tabel: 12.5px;      --t-tabel-lh: 18px;
-  --t-tabelhoved: 11.5px;
+  --t-tabel: 13px;        --t-tabel-lh: 19px;
+  --t-tabelhoved: 12px;
   --t-akse: 11px;
   --t-datalabel: 11px;
-  --t-fodnote: 11.5px;    --t-fodnote-lh: 16px;
-  --t-mærke: 11px;
+  --t-fodnote: 12px;      --t-fodnote-lh: 17px;
+  --t-mærke: 12px;
 
   --r-kort: 10px;
   --r-felt: 6px;
 
   --overgang: 120ms ease-out;  /* kun på svar på brugerens handling (hover, tryk) */
 }
+/* Touch: kontrollerne er 40 px høje (knapper, felter, ikonknapper læser alle --l-kontrol-h). En mus beholder 32 px. */
+@media (pointer: coarse) { :root { --l-kontrol-h: 40px; } }
+/* Et anker (indholdslistens overskrift, et opslag i ordlisten) lander under den klæbende topbjælke. Målt før: overskriften
+   lå ved y = 16 px, topbjælkens bund ved 55 px. Siderne bruger tokenet; ingen har sin egen faste margen. */
+:target, [data-maal="true"] { scroll-margin-top: var(--l-rulmargen); }
 
 /* ---------------- Skal: top, navigation, indhold ---------------- */
 /* Spring til indhold (runde 16): uden for skærmen, til tastaturet når det — så øverst til venstre, over toppen. */
@@ -75,7 +86,7 @@
 /* Smal skærm: toppen brydes om, og navigationen får sin egen vandret rullende linje. Siden må aldrig blive
    bredere end skærmen — kun en tabel må rulle, inde i sit kort (.fjv-tabelrul). */
 @media (max-width: 899px) {
-  :root { --l-side-pad: 16px; }
+  :root { --l-side-pad: 16px; --l-top-h: 0px; }
   .fjv-top { position: static; }
   .fjv-top-indre { flex-wrap: wrap; gap: 8px 16px; }
   .fjv-top-hoejre { margin-left: auto; }
@@ -125,11 +136,18 @@
 .fjv-kort-budskab { font-size: var(--t-kort-budskab); line-height: var(--t-kort-budskab-lh); color: var(--dash-ink); margin-top: 2px; max-width: var(--l-tekst-maks); text-wrap: pretty; }
 .fjv-kort-indhold { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .fjv-kort > .fjv-fod { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--dash-grid); }
-.fjv-fod, [data-layout="fodnote"] { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3); }
+/* Fodnotens læselinje (K18, I12): før løb den i kortets fulde bredde, op til 236 tegn pr. linje. Linjen begrænses med luft
+   i højre side og ikke med max-width, så stregen over kortets fodnote stadig går fra kant til kant. */
+.fjv-fod, [data-layout="fodnote"] { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3);
+  padding-inline-end: max(0px, calc(100% - var(--l-fod-maks))); text-wrap: pretty; }
 
 /* ---------------- Tekst ---------------- */
 .fjv-brod { font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); }
 .fjv-brod p + p { margin-top: 8px; }
+/* Læselinjen gælder TEKSTEN: .fjv-brod bruges også som ramme om formularer og knapper, som ikke må klemmes. */
+p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
+/* Tekst, der ikke må deles over to linjer: datoer, perioder, tal med enhed. Talceller (.fjv-h) er det altid. */
+.fjv-fast { white-space: nowrap; }
 .fjv-tal { font-family: var(--font-numeric); font-variant-numeric: tabular-nums lining-nums; }
 .fjv-mono { font-family: var(--font-monospace); font-size: 12px; }
 
@@ -141,7 +159,9 @@
   text-align: left; vertical-align: bottom; padding: 6px 10px 7px; border-bottom: 1.5px solid var(--dash-ink); white-space: nowrap; }
 .fjv-tabel td { padding: 7px 10px; border-bottom: 1px solid var(--dash-grid); color: var(--dash-ink); vertical-align: baseline; }
 .fjv-tabel tbody tr:last-child td { border-bottom: 0; } /* kortets fodnote har sin egen skillelinje — ingen dobbeltstreg */
-.fjv-tabel th.fjv-h, .fjv-tabel td.fjv-h { text-align: right; font-family: var(--font-numeric); font-variant-numeric: tabular-nums lining-nums; }
+/* Et tal brydes aldrig ("0,109" og "%" på hver sin linje kan læses som to tal — målt i Referencetal): tabellen ruller i
+   stedet vandret i .fjv-tabelrul, når den er bredere end kortet. */
+.fjv-tabel th.fjv-h, .fjv-tabel td.fjv-h { text-align: right; font-family: var(--font-numeric); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .fjv-tabel th.fjv-h { font-family: var(--font-base); }
 .fjv-tabel tr[data-valgbar="true"] { cursor: pointer; }
 .fjv-tabel tr[data-valgbar="true"] td { transition: background-color var(--overgang); }
