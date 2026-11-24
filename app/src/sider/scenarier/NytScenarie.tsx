@@ -35,7 +35,7 @@ import {
 } from "./logik";
 import { saetningFørKørsel } from "./historie";
 import { periodeFelter, periodeFraRute, type Periodevalg } from "./nyt-rute";
-import { opretOgBestilPar, parTekster } from "./par";
+import { opretOgBestilPar, parKvittering, parTekster } from "./par";
 import { glemParbestilling, parbestilling, parplads, saetParbestilling, useParbestilling, type Parbestilling } from "./parbestilling";
 import type { Knap as KnapT } from "./viden";
 import { ANBEFALET_GAB, FASTE_VINDUER, KNAPPER } from "./viden.data";
@@ -250,7 +250,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 saet({ færdig: { ...svar.tilstand } });
                 // Runde 17: knappen står under folden; kvitteringen ses, hvor end brugeren står, og fører til scenariet.
                 const scenarieId = svar.tilstand.scenScenarieId;
-                kvitter({ titel: "Parret er bestilt", tekst: `${knap.spoergsmaal} ${vaerk.navn}.`, handling: scenarieId ? { navn: "Følg kørslerne", klik: () => gåTil(`scenarier/${scenarieId}`) } : undefined });
+                kvitter({ ...parKvittering(svar.tilstand, knap.spoergsmaal, vaerk.navn), handling: scenarieId ? { navn: "Følg kørslerne", klik: () => gåTil(`scenarier/${scenarieId}`) } : undefined });
             }
             else saet({ fejl: svar.afvist });
             opdaterAlt();

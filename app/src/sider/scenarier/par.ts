@@ -99,7 +99,18 @@ export function parTekster(referenceGenbruges: boolean): { knap: string; afgraen
         : { knap: "Bekræft og kør begge", afgraensning: "to kørsler", bestilt: "Begge er bestilt — følg dem på scenariets side." };
 }
 
-export type ParSvar = { ok: true; tilstand: ParTilstand } | { ok: false; tilstand: ParTilstand; afvist: string };
+/**
+ * Kvitteringen efter en bestilling (runde 17, review): den sagde "Parret er bestilt", også når referencen blev genbrugt,
+ * og kun scenariet blev bestilt. Afgøres af parrets TILSTAND — det, der faktisk skete — ikke af det, siden forventede
+ * (genbruget kan være droppet undervejs, fordi df-data skiftede; da er begge bestilt).
+ */
+export function parKvittering(tilstand: ParTilstand, spørgsmål: string, vaerkNavn: string): { titel: string; tekst: string } {
+    return tilstand.refGenbrugt
+        ? { titel: "Scenariet er bestilt", tekst: `${spørgsmål} ${vaerkNavn}. Referencen er genbrugt.` }
+        : { titel: "Parret er bestilt", tekst: `${spørgsmål} ${vaerkNavn}.` };
+}
+
+export type ParSvar ={ ok: true; tilstand: ParTilstand } | { ok: false; tilstand: ParTilstand; afvist: string };
 
 /** Scenariets beskrivelse: spørgsmålet og knappens forklaring. Referencen står i `reference_scenarie_id`. */
 export function scenarieBeskrivelse(spørgsmål: string, forklaring: string): string {

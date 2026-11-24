@@ -161,6 +161,8 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
 - **En afkortet sammenligningsadresse siger *Adressen findes ikke*** (runde 17, review). `#/analyser/sammenlign/<én
   kørsel>` viste kørselslisten uden et ord om adressen. Nu står der, at en sammenligning har to kørsler, med en knap til
   kørselslisten.
+- **Kvitteringen siger *Scenariet er bestilt*, når referencen genbruges** (runde 17, review). Før stod der *Parret er
+  bestilt*, også når kun én kørsel blev bestilt.
 - **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
   fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
   begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster
