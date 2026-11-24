@@ -89,7 +89,7 @@ export function KpiCard(p: KpiCardProps) {
         <span style={{ fontWeight: tokens.typography.weight.emphasis, fontSize: 13.5 }}>{p.label}</span>
         {p.definition && (
           <button type="button" aria-expanded={open} aria-controls={defId} aria-label={`Om ${p.label}`} onClick={() => setOpen(!open)}
-            style={{ ...(align === "center" ? { position: "absolute", top: 14, right: 16 } : {}), border: `1px solid ${C.text.secondary}`, color: C.text.secondary, borderRadius: "50%", width: 18, height: 18, fontSize: 12, lineHeight: "16px", padding: 0, background: "transparent", cursor: "pointer" }}>
+            style={{ ...(align === "center" ? { position: "absolute", top: 14, right: 16 } : {}), border: `1px solid ${C.text.secondary}`, color: C.text.secondary, borderRadius: "50%", width: 18, height: 18, flexShrink: 0, fontSize: 12, lineHeight: "16px", padding: 0, background: "transparent", cursor: "pointer" }}>
             i
           </button>
         )}
