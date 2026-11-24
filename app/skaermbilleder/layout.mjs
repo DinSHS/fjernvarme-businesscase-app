@@ -7,7 +7,14 @@
 //   R3 intet kort går ud over viewportens højre kant
 //   R4 ingen tom side: mindst ét kort eller én tilstandstekst i <main>
 //   R5 ingen ubehandlet fejl: intet fejlkort fra områdets fejlgrænse ("Siden kunne ikke vises")
-// Negativ kontrol: FJV_INJICER='<js>' node skaermbilleder/layout.mjs konfiguration/andeby — skal give brud.
+// Negativ kontrol: FJV_INJICER='<js>' node skaermbilleder/layout.mjs konfiguration/andeby — skal give brud. Indsæt et stilark
+// (ikke en stil på ét element, som React kan tegne om), fx:
+//   FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-layout=kort]{min-width:1900px}"}))'
+//
+// Uden harness (runde 17): FJV_URL=<adresse> måler en KØRENDE app, fx den lokale udgave med `--demo`:
+//   FJV_URL=http://127.0.0.1:8000 node skaermbilleder/layout.mjs [rute …]
+// Så kræves hverken .byg eller harness/fixtures.json. FJV_BREDDER=1440,390 vælger andre bredder; under 500 px
+// emuleres en telefon (se BREDDER nedenfor).
 import { createServer } from "node:http";
 import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
@@ -18,8 +25,11 @@ import { fileURLToPath } from "node:url";
 const her = fileURLToPath(new URL(".", import.meta.url));
 // FJV_BYG=<mappe>: samme mappe som `FJV_BYG=<mappe> npx vite build --config vite.skaerm.config.ts`.
 const byg = process.env.FJV_BYG ? resolve(process.env.FJV_BYG) : join(her, ".byg");
-if (!existsSync(join(byg, "index.html"))) { console.error("Byg først: npx vite build --config vite.skaerm.config.ts"); process.exit(2); }
-const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+// Med FJV_URL måles en kørende app: harness-bygget er ikke nødvendigt. Før runde 17 stoppede scriptet her alligevel
+// ("Byg først"), så R1–R5 ikke kunne køres uden et databaseudtræk.
+const KOERENDE = process.env.FJV_URL ? process.env.FJV_URL.replace(/\/+$/, "") : null;
+if (!KOERENDE && !existsSync(join(byg, "index.html"))) { console.error("Byg først: npx vite build --config vite.skaerm.config.ts — eller mål en kørende app med FJV_URL=<adresse>"); process.exit(2); }
+const CHROME = process.env.FJV_CHROME ?? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const TYPER = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
 
 // Ruter gives UDEN "#/" (`konfiguration/andeby`): Git Bash omskriver et argument der starter med "/" til en
@@ -32,7 +42,9 @@ const argRuter = rå.map((r) => "#/" + r.replace(/^#?\/?/, "").replace(/^.*\/Git
 const RUTER = argRuter.length ? argRuter : [
     "#/dokumentation", "#/information", "#/konfiguration", "#/konfiguration/andeby", "#/analyser", "#/scenarier",
 ];
-const BREDDER = [1440, 500];
+// Headless Chrome kan ikke få et VINDUE smallere end 500 px, men den emulerede skærm kan (Emulation.
+// setDeviceMetricsOverride med mobile: true — målt 2026-11-24: innerWidth = 390). Under 500 px emuleres derfor en telefon.
+const BREDDER = process.env.FJV_BREDDER ? process.env.FJV_BREDDER.split(",").map(Number).filter((b) => b >= 240) : [1440, 500];
 
 const server = createServer((req, res) => {
     const sti = decodeURIComponent((req.url ?? "/").split("?")[0]);
@@ -41,11 +53,10 @@ const server = createServer((req, res) => {
     res.writeHead(200, { "content-type": TYPER[extname(fil)] ?? "application/octet-stream" });
     res.end(readFileSync(fil));
 });
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const port = server.address().port;
 // FJV_URL=<adresse>: mål en KØRENDE app i stedet for harness-bygget (fx community-serveren med dist-rest: rest-udgaven
 // med rigtige data). Uden den serveres FJV_BYG/.byg lokalt som før.
-const grund = process.env.FJV_URL ? process.env.FJV_URL.replace(/\/+$/, "") : `http://127.0.0.1:${port}`;
+if (!KOERENDE) await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const grund = KOERENDE ?? `http://127.0.0.1:${server.address().port}`;
 
 const dport = 9500 + Math.floor(Math.random() * 400);
 const profil = mkdtempSync(join(tmpdir(), "fjv-layout-"));
@@ -63,10 +74,12 @@ const venter = new Map();
 ws.addEventListener("message", (e) => { const m = JSON.parse(e.data); if (m.id && venter.has(m.id)) { venter.get(m.id)(m); venter.delete(m.id); } });
 const send = (method, params = {}, sessionId) => new Promise((r) => { const i = ++id; venter.set(i, r); ws.send(JSON.stringify({ id: i, method, params, ...(sessionId ? { sessionId } : {}) })); });
 
-const TJEK = `(() => {
+// W er den EMULEREDE bredde, ikke window.innerWidth: på en emuleret telefon zoomer Chrome ud, når indholdet er bredere end
+// skærmen, og innerWidth vokser med (målt 2026-11-24: et kort på 900 px ved 390 px gav innerWidth = 916 og intet brud).
+const TJEK = (W) => `(() => {
   const brud = [];
   const detalje = [];
-  const W = window.innerWidth;
+  const W = ${W};
   if (document.documentElement.scrollWidth > W + 1) brud.push("R1 vandret scroll: scrollWidth " + document.documentElement.scrollWidth + " > " + W);
   for (const g of document.querySelectorAll(".fjv-gitter")) {
     const kort = [...g.children].filter((c) => c.getBoundingClientRect().height > 0);
@@ -96,7 +109,8 @@ for (const rute of RUTER) {
     for (const b of BREDDER) {
         const { result: { targetId } } = await send("Target.createTarget", { url: "about:blank" });
         const { result: { sessionId } } = await send("Target.attachToTarget", { targetId, flatten: true });
-        await send("Emulation.setDeviceMetricsOverride", { width: b, height: 1000, deviceScaleFactor: 1, mobile: false }, sessionId);
+        await send("Emulation.setDeviceMetricsOverride", { width: b, height: 1000, deviceScaleFactor: 1, mobile: b < 500 }, sessionId);
+        if (b < 500) await send("Emulation.setTouchEmulationEnabled", { enabled: true }, sessionId);
         await send("Page.enable", {}, sessionId);
         await send("Page.navigate", { url: `${grund}/${rute}` }, sessionId);
         // Vent til <main> har indhold (højst 10 s), ikke en fast tid: under fuld last (156 sider) nåede en side
@@ -108,8 +122,10 @@ for (const rute of RUTER) {
         }
         await sov(800); // indlæsning efter første kort (data, grafer) må falde på plads før målingen
         // Negativ kontrol: FJV_INJICER=<js> køres lige før tjekket (fx et bevidst brud, som tjekket SKAL finde).
-        if (process.env.FJV_INJICER) await send("Runtime.evaluate", { expression: process.env.FJV_INJICER }, sessionId);
-        const r = await send("Runtime.evaluate", { expression: TJEK, returnByValue: true }, sessionId);
+        // Efter injektionen ventes 400 ms: headless Chrome regner ikke altid layoutet om i samme øjeblik i en fane uden fokus
+        // (målt 2026-11-24: 3 af 8 gange stod scrollWidth uændret lige efter et indsat stilark, og rigtigt 1,5 s senere).
+        if (process.env.FJV_INJICER) { await send("Runtime.evaluate", { expression: process.env.FJV_INJICER }, sessionId); await sov(400); }
+        const r = await send("Runtime.evaluate", { expression: TJEK(b), returnByValue: true }, sessionId);
         const v = r.result?.result?.value ?? { brud: ["tjekket kunne ikke køre: " + JSON.stringify(r.result?.exceptionDetails ?? r).slice(0, 200)] };
         fejl += v.brud.length;
         console.log(`${v.brud.length ? "BRUD" : "ok  "} ${b}px ${rute}  (${v.kort ?? 0} kort, ${v.hoejde ?? 0} px)`);
@@ -118,7 +134,7 @@ for (const rute of RUTER) {
         await send("Target.closeTarget", { targetId });
     }
 }
-ws.close(); chrome.kill(); server.close();
+ws.close(); chrome.kill(); if (!KOERENDE) server.close();
 try { rmSync(profil, { recursive: true, force: true }); } catch { /* Chrome kan stadig holde filer */ }
 console.log(fejl ? `${fejl} brud` : "0 brud");
 process.exit(fejl ? 1 : 0);

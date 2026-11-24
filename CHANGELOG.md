@@ -19,6 +19,18 @@ i bestillingen.
 dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i `config/installation.json` og kører
 `scripts/installation.py paafoer` før `rayfin-up`; uden nøglen siger appen intet om et udløb (se *Ændret*).
 
+Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og linjemål, én linkstil, én knapfamilie og
+ét segment) og to fejl fra designgennemgangen 24. november 2026. Ingen tal, grafer eller faglige tekster er ændret.
+
+### Tilføjet
+- **Layouttjek og DOM-mål uden harness** (runde 17, trin 0). `app/skaermbilleder/layout.mjs` kunne i forvejen pege på
+  en kørende app med `FJV_URL`, men stoppede alligevel med "Byg først", når harness-bygget manglede; nu måler den en
+  kørende lokal udgave direkte, også ved telefonbredde (`FJV_BREDDER=1440,390`). Nye: `maal.mjs` (andel tekst under
+  12 px, klikmål, læselinje, brudte tal- og kodeceller, vandret rul; `--krav` og `--mod <før.json>`) og `tag_lokal.mjs`
+  (helsidebilleder af alle sidetyper, lyst og mørkt). Vandret overløb måles mod den emulerede bredde: på en emuleret
+  telefon vokser `window.innerWidth` med indholdet, så et kort på 900 px ved 390 px gav intet brud (målt med en
+  negativ kontrol). Se `app/skaermbilleder/README.md`.
+
 ### Ændret
 - **Kapacitetens udløb er installationens egen oplysning.** *Information › Hvor regnes der*, emneteksten og
   dokumentet *Arkitektur* fortalte enhver, der hentede appen, at regnekapaciteten udløber en bestemt dag — én
