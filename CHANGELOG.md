@@ -70,6 +70,17 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   i indholdet ikke skjule et punkt. Fra 900 px ombrydes fanerne til to linjer, når de ikke kan stå på én (målt ved
   1280 og 1366 px, hvor de sidste faner før lå skjult uden tegn på rul); kun på telefon ruller linjen. R6 gælder nu
   fra 900 px.
+- **Svaret står øverst på sammenligningssiden** (runde 17, del D, trin 7; designgennemgangens fund 1 og 10). Før var
+  sidens største tal scenariets niveau, differensen stod i 12,5 px, og anbefalingen kom først 1.200 px nede. Nu
+  begynder siden med et svarkort: Δ driftsomkostning i 32 px med tolerancen og den relative ændring, og ved siden af
+  anbefalingens mærke og sætning (målt: anbefalingen ved y = 396 px ved 1440 px; før y ≈ 1.190). Reglerne er Δ-kortets:
+  et par, der ikke kan sammenlignes, får intet svar. Siden er delt i seks sektioner (Svar, Forklaring, Grundlag,
+  Produktion, Balancemarked og lager, Dispatch) med en linje *På siden* og adresser, der kan deles
+  (`#/analyser/sammenlign/<a>/<b>/<sektion>`). Nøgletallene er en stribe i stedet for kort i kortet. Graferne er
+  uændrede (62 grafer på 18 sider sammenlignet før og efter: samme markup ved samme bredde). **Kørselslisten** tegner
+  de første 50 kørsler (hele grupper) og resten med *Vis flere*; et filter følger ikke længere sin længste
+  valgmulighed, og Rolle-kolonnen brydes ikke over syv linjer. Mangler en kørsel sit frosne input, viser *Hvad blev
+  ændret* én sætning i stedet for en tabel med "undefined".
 - **Tabeller på telefon og kort med egen højde** (runde 17, del D, trin 6; designgennemgangens fund 4 og 8).
   En tabel, der er bredere end sit kort, viser nu en skygge i den kant, hvor der er mere, og første kolonne bliver
   stående ved vandret rul. Tre tabeller, hvor dommen står i en af de sidste kolonner (*Kan de to kørsler

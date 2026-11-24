@@ -7,6 +7,26 @@ import { tal } from "@/lib/format";
 import { gabPct } from "./fmt";
 import { deltaOrd, type ListeRaekke, type Sortering } from "./sammensaetning";
 
+/**
+ * Kørselslisten tegner ikke alt på én gang (runde 17, trin 7; E8: 147 kørsler gav 18.619 px og 7.585 DOM-elementer).
+ * `begraens` skærer en kronologisk liste ved antallet; `begraensGrupper` viser HELE grupper — et par (reference,
+ * scenarier, gentagelser) deles ikke midt over — og altid mindst én.
+ */
+export function begraens<T>(raekker: readonly T[], antal: number): { viste: T[]; skjulte: number } {
+    return { viste: raekker.slice(0, antal), skjulte: Math.max(0, raekker.length - antal) };
+}
+
+export function begraensGrupper<G extends { raekker: readonly unknown[] }>(grupper: readonly G[], antal: number): { viste: G[]; skjulte: number } {
+    const viste: G[] = [];
+    let n = 0;
+    for (const g of grupper) {
+        if (viste.length > 0 && n >= antal) break;
+        viste.push(g);
+        n += g.raekker.length;
+    }
+    return { viste, skjulte: grupper.slice(viste.length).reduce((a, g) => a + g.raekker.length, 0) };
+}
+
 export interface Kol {
     id: string;
     navn: string;

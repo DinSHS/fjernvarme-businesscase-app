@@ -9,7 +9,10 @@
 //-----------------------------------------------------------------------
 
 import { useMemo } from "react";
-import { DataTilstand, FarveValg, Gitter, HeatSkalaProvider, Knap, Kort, Maerke, Side, StatusMaerke, Tabel, useFarvesaet, useHeatMaks, useVisning } from "@/components/layout";
+import { rutehref } from "@/lib/rute";
+import { useRulTilAnker } from "../dokumentation/hjaelp";
+import { PaaSiden, Sektion, SEKTION_PREFIX, type SektionDef } from "./sektioner";
+import { DataTilstand, FarveValg, Gitter, HeatSkalaProvider, Knap, Kort, Maerke, Side, StatusMaerke, Tabel, Tom, useFarvesaet, useHeatMaks, useVisning } from "@/components/layout";
 import { FARVENAVNE, farverTeksten, farvning, forklaring, grafFarve, skalaMaks } from "@/lib/tabelfarve";
 import { useVaerkParametre, type Hentet } from "@/lib/data/hooks";
 import { tal, tidspunkt } from "@/lib/format";
@@ -55,7 +58,7 @@ function begge(a: Hentet<Pakke | null>, b: Hentet<Pakke | null>): Hentet<[Pakke 
     };
 }
 
-export default function Sammenlign({ a, b, gåTil }: { a: string; b: string; gåTil: OmraadeProps["gåTil"] }) {
+export default function Sammenlign({ a, b, sektion, gåTil }: { a: string; b: string; sektion?: string; gåTil: OmraadeProps["gåTil"] }) {
     const pa = usePakke(a);
     const pb = usePakke(b);
     const h = begge(pa, pb);
@@ -84,7 +87,7 @@ export default function Sammenlign({ a, b, gåTil }: { a: string; b: string; gå
                     ? <Kort titel="Kørslen findes ikke" budskab={`${!da ? "Den første" : "Den anden"} kørsel i linket findes ikke — linket kan være forkert.`} />
                     : da.k.status !== "faerdig" || db.k.status !== "faerdig" || !roller
                         ? <IkkeKlar a={da} b={db} />
-                        : <Indhold a={roller.ref} b={roller.scen} byttet={roller.byttet} grund={roller.grund} />}
+                        : <Indhold a={roller.ref} b={roller.scen} byttet={roller.byttet} grund={roller.grund} sektion={sektion} href={(id) => rutehref("analyser", "sammenlign", a, b, id)} />}
             </DataTilstand>
         </Side>
     );
@@ -123,7 +126,7 @@ function IkkeKlar({ a, b }: { a: Pakke; b: Pakke }) {
 const koerselNavn = (p: Pakke) => `«${p.scenarie?.navn ?? `Kørsel ${p.k.id.slice(0, 8)}`}» (${periodeTekst(p.profil.periode_start, p.profil.periode_slut)}, kørsel bestilt ${tidspunkt(p.k.bestilt)})`;
 
 /** `a` = referencen, `b` = scenariet — allerede i sidens roller (sideRoller); `byttet` = omvendt af linkets rækkefølge. */
-function Indhold({ a, b, byttet, grund }: { a: Pakke; b: Pakke; byttet: boolean; grund: "par" | "aendring" | "valg" }) {
+function Indhold({ a, b, byttet, grund, sektion, href }: { a: Pakke; b: Pakke; byttet: boolean; grund: "par" | "aendring" | "valg"; sektion?: string; href: (sektion: string) => string }) {
     const pladser = useMemo(() => farvepladser([...a.objekter.enheder, ...b.objekter.enheder, ...a.samlet.enheder.map((e) => e.navn), ...b.samlet.enheder.map((e) => e.navn)]),
         [a.objekter.enheder, b.objekter.enheder, a.samlet.enheder, b.samlet.enheder]);
     const vp = useVaerkParametre(a.k.vaerk_id);
@@ -143,8 +146,16 @@ function Indhold({ a, b, byttet, grund }: { a: Pakke; b: Pakke; byttet: boolean;
     // Runde 15 (mail 1): kan parret ikke sammenlignes direkte, står grunden FØRST — ikke som sjette kort under grønne tal.
     const status = sammenlignelighedsDom(a.profil, b.profil).status;
     const sammenlignelige = status === "ja";
+    // Runde 17, trin 7: siden var 14 ens kort uden sektioner. Sektionerne er navngivne områder; "På siden" linker til dem
+    // med adresser, der kan deles. Kortenes rækkefølge og bredder er de samme som før (graferne tegnes for samme bredde).
+    const sektioner: SektionDef[] = [
+        { id: "svar", navn: sammenlignelige ? "Svar" : "Nøgletal" }, { id: "forklaring", navn: "Forklaring" }, { id: "grundlag", navn: "Grundlag" },
+        { id: "produktion", navn: "Produktion" }, { id: "balance-og-lager", navn: "Balancemarked og lager" }, { id: "dispatch", navn: "Dispatch" },
+    ];
+    useRulTilAnker(sektioner.some((s) => s.id === sektion) ? sektion : undefined, `${a.k.id}/${b.k.id}`, true, SEKTION_PREFIX);
     return (
         <HeatSkalaProvider>
+            <PaaSiden sektioner={sektioner} href={href} aktiv={sektion} />
             {byttet && (
                 <Gitter>
                     {/* Gennemgangens fund 5: kortet siger, HVAD der fastlagde rollerne — parret går forud for, hvem der bærer ændringen. */}
@@ -157,29 +168,46 @@ function Indhold({ a, b, byttet, grund }: { a: Pakke; b: Pakke; byttet: boolean;
                 </Gitter>
             )}
             {!sammenlignelige && <Gitter><Sammenlignelighed a={a} b={b} /></Gitter>}
-            {/* Nøgletal og vandfald over folden ved 1280 px (sidekvalitet, K7; orkestratorens beslutning 2026-10-26), så
-                historien og anbefalingen — begge regnet af data (brief 15 A2/A). */}
-            <Gitter><Noegletal a={a} b={b} /></Gitter>
-            <Gitter form="4-8">
-                <DeltaObjektiv a={a} b={b} />
-                <Vandfald a={a} b={b} />
-            </Gitter>
-            {anbefaling && <>
-                <Gitter><HistorieKort par={anbefaling.par} historie={anbefaling.h} koersler={`Scenarie: ${koerselNavn(b)}. Reference: ${koerselNavn(a)}.`} /></Gitter>
-                <Gitter><AnbefalingKort v={anbefaling.v} vaerkKode={b.vaerkKode} kopiTekst={anbefaling.kopi} /></Gitter>
-            </>}
-            {sammenlignelige && <Gitter><Sammenlignelighed a={a} b={b} /></Gitter>}
-            <Gitter><ToKoersler a={a} b={b} /></Gitter>
-            <Gitter><InputForskel a={a} b={b} /></Gitter>
-            <Gitter><Produktion a={a} b={b} /></Gitter>
-            {/* Niveau før differens (runde 11): sammensætningen pr. måned i Ref og Scen, derefter ΔRef pr. måned. */}
-            <Gitter><SammensaetningMaaned a={a} b={b} pladser={pladser} /></Gitter>
-            <Gitter><MaanedDelta a={a} b={b} /></Gitter>
-            <Gitter form="6-6">
-                <BalanceDelta a={a} b={b} />
-                <LagerDelta a={a} b={b} />
-            </Gitter>
-            <Gitter><DispatchKort a={a} b={b} pladser={pladser} /></Gitter>
+            <Sektion id="svar" navn={sektioner[0].navn}>
+                {/* Svaret først (designgennemgangens fund 1): Δ, tolerance og anbefaling i ét kort. Kun for et par, der kan
+                    sammenlignes; ellers står grunden lige ovenfor. */}
+                <Svarkort a={a} b={b} anbefaling={anbefaling?.v} />
+                {/* Nøgletal og vandfald over folden ved 1280 px (sidekvalitet, K7; orkestratorens beslutning 2026-10-26), så
+                    historien og anbefalingen — begge regnet af data (brief 15 A2/A). */}
+                <Gitter><Noegletal a={a} b={b} /></Gitter>
+            </Sektion>
+            <Sektion id="forklaring" navn="Forklaring">
+                <Gitter form="4-8">
+                    {/* Tallet og tolerancemærket står i svarkortet; her kun det præcise. */}
+                    <DeltaObjektiv a={a} b={b} udenTal={sammenlignelige} />
+                    <Vandfald a={a} b={b} />
+                </Gitter>
+                {anbefaling && <>
+                    <Gitter><HistorieKort par={anbefaling.par} historie={anbefaling.h} koersler={`Scenarie: ${koerselNavn(b)}. Reference: ${koerselNavn(a)}.`} /></Gitter>
+                    <Gitter><AnbefalingKort v={anbefaling.v} vaerkKode={b.vaerkKode} kopiTekst={anbefaling.kopi} /></Gitter>
+                </>}
+            </Sektion>
+            <Sektion id="grundlag" navn="Grundlag">
+                {sammenlignelige && <Gitter><Sammenlignelighed a={a} b={b} /></Gitter>}
+                <Gitter><ToKoersler a={a} b={b} /></Gitter>
+                <Gitter><InputForskel a={a} b={b} /></Gitter>
+            </Sektion>
+            <Sektion id="produktion" navn="Produktion">
+                <Gitter><Produktion a={a} b={b} /></Gitter>
+                {/* Niveau før differens (runde 11): sammensætningen pr. måned i Ref og Scen, derefter ΔRef pr. måned. */}
+                <Gitter><SammensaetningMaaned a={a} b={b} pladser={pladser} /></Gitter>
+                <Gitter><MaanedDelta a={a} b={b} /></Gitter>
+            </Sektion>
+            <Sektion id="balance-og-lager" navn="Balancemarked og lager">
+                {/* Egen højde (leads afgørelse 1, B): uden balancemarked er det ene kort én linje — strakt til naboens 340 px. */}
+                <Gitter form="6-6" hoejde="egen">
+                    <BalanceDelta a={a} b={b} />
+                    <LagerDelta a={a} b={b} />
+                </Gitter>
+            </Sektion>
+            <Sektion id="dispatch" navn="Dispatch">
+                <Gitter><DispatchKort a={a} b={b} pladser={pladser} /></Gitter>
+            </Sektion>
         </HeatSkalaProvider>
     );
 }
@@ -258,7 +286,54 @@ export function Sammenlignelighed({ a, b }: { a: Pakke; b: Pakke }) {
 
 // ---------------------------------------------------------------- Δ objektiv
 
-export function DeltaObjektiv({ a, b }: { a: Pakke; b: Pakke }) {
+/** Tolerancens mærke — ét sted, så svarkortet og Δ-kortet aldrig siger noget forskelligt. */
+function ToleranceMaerke({ d }: { d: NonNullable<ReturnType<typeof difference>> }) {
+    return {
+        nul: <Maerke>Ingen forskel</Maerke>,
+        inden: <Maerke tone="advarsel">Inden for solverens tolerance</Maerke>,
+        lig: <Maerke tone="advarsel">Præcis på tolerancen</Maerke>,
+        ukendt: <Maerke tone="advarsel">Tolerance ukendt</Maerke>,
+        // Neutralt (runde 17, A8): mærket siger kun, at forskellen kan skelnes fra nul. Som grønt mærke stod det
+        // lige under et rødt "+23,5 t.kr." og læstes som en godkendelse af scenariet.
+        stoerre: <Maerke>Større end tolerancen</Maerke>,
+    }[toleranceKlasse(d)];
+}
+
+/**
+ * Svaret øverst på sammenligningssiden (runde 17, trin 7; designgennemgangens fund 1): før var det største tal på siden
+ * scenariets NIVEAU (24 px), mens differensen stod i 12,5 px, og anbefalingen kom først ved y ≈ 1190.
+ *
+ * Kortet viser Δ driftsomkostning med samme regler som Δ-kortet nedenfor (virkningsfarve kun uden for tolerancen, samme
+ * tolerancemærke, samme relative ændring) og anbefalingens mærke og sætning (anbefaling.ts › vurder). Kan parret ikke
+ * sammenlignes direkte, er der INTET svar: da står grunden øverst på siden, og tallene vises neutralt i deres egne kort.
+ */
+export function Svarkort({ a, b, anbefaling }: { a: Pakke; b: Pakke; anbefaling?: { maerke: string; tone: "ok" | "fejl" | "neutral" | "advarsel"; saetning: string } }) {
+    const d = difference(a.k, b.k);
+    if (!d || sammenlignelighedsDom(a.profil, b.profil).status !== "ja") return null;
+    const rel = relativAfvigelse(a.k.objektiv_dkk, b.k.objektiv_dkk);
+    return (
+        <section className="fjv-kort fjv-a-svar" data-layout="kort" aria-label="Svaret">
+            <div className="fjv-a-svar-delta">
+                <p className="fjv-a-svar-navn">Δ driftsomkostning · ΔRef</p>
+                <div className="fjv-a-svar-linje">
+                    <span className="fjv-a-svar-tal">{d.indenForTolerance ? <span className="fjv-a-svag">{medFortegn(d.delta / 1000, (v) => dec(v, 1))}</span> : <DeltaTal v={d.delta} polaritet={-1} />}</span>
+                    <span className="fjv-a-svar-enhed">t.kr.</span>
+                    <ToleranceMaerke d={d} />
+                    {rel != null && <Maerke>{`${medFortegn(rel * 100, (v) => dec(v, 2))} %`}</Maerke>}
+                </div>
+            </div>
+            {anbefaling && (
+                <div className="fjv-a-svar-anbefaling">
+                    <Maerke tone={anbefaling.tone}>{anbefaling.maerke}</Maerke>
+                    <p className="fjv-a-svar-saetning">{anbefaling.saetning}</p>
+                </div>
+            )}
+        </section>
+    );
+}
+
+/** `udenTal`: svarkortet øverst på siden bærer tallet og tolerancemærket; kortet viser da kun det præcise (trin 7). */
+export function DeltaObjektiv({ a, b, udenTal = false }: { a: Pakke; b: Pakke; udenTal?: boolean }) {
     const d = difference(a.k, b.k);
     // Samme regel som KPI-kortet: fortegnsbærende reference, N/A ved Ref ≤ 0 (Codex K7 F4).
     const rel = relativAfvigelse(a.k.objektiv_dkk, b.k.objektiv_dkk);
@@ -297,18 +372,10 @@ export function DeltaObjektiv({ a, b }: { a: Pakke; b: Pakke }) {
         <Kort titel="Δ driftsomkostning" afgraensning="ΔRef = scenarie − reference, t.kr." budskab={d ? differenceTekst(d) : "Mindst én af kørslerne mangler et objektiv."}
             fod="Differens i omkostning, ikke indtægt. Hvert objektiv kan kun være for højt (højst sit gab over det bedst mulige), så det sande Δ ligger i [Δ − scenariets gab; Δ + referencens gab]. |Δ| under summen af de to gab kan ikke skelnes fra nul.">
             {d && <>
-                <div className="fjv-a-helt">{d.indenForTolerance ? <span className="fjv-a-svag">{medFortegn(d.delta / 1000, (v) => dec(v, 1))}</span> : <DeltaTal v={d.delta} polaritet={-1} />}<small>t.kr. ΔRef</small></div>
-                <div className="fjv-a-raekke">
-                    {{
-                        nul: <Maerke>Ingen forskel</Maerke>,
-                        inden: <Maerke tone="advarsel">Inden for solverens tolerance</Maerke>,
-                        lig: <Maerke tone="advarsel">Præcis på tolerancen</Maerke>,
-                        ukendt: <Maerke tone="advarsel">Tolerance ukendt</Maerke>,
-                        // Neutralt (runde 17, A8): mærket siger kun, at forskellen kan skelnes fra nul. Som grønt mærke stod det
-                        // lige under et rødt "+23,5 t.kr." og læstes som en godkendelse af scenariet.
-                        stoerre: <Maerke>Større end tolerancen</Maerke>,
-                    }[toleranceKlasse(d)]}
-                </div>
+                {!udenTal && <>
+                    <div className="fjv-a-helt">{d.indenForTolerance ? <span className="fjv-a-svag">{medFortegn(d.delta / 1000, (v) => dec(v, 1))}</span> : <DeltaTal v={d.delta} polaritet={-1} />}<small>t.kr. ΔRef</small></div>
+                    <div className="fjv-a-raekke"><ToleranceMaerke d={d} /></div>
+                </>}
                 <Fakta par={[
                     ["Præcist", `${medFortegn(d.delta)} kr.`],
                     ["Tolerance", d.tolerance === null ? "ukendt" : `${toleranceKr(d.tolerance)} (summen af de to gab)`],
@@ -436,7 +503,20 @@ function ToKoersler({ a, b }: { a: Pakke; b: Pakke }) {
 
 // ---------------------------------------------------------------- hvad ændrede sig
 
-function InputForskel({ a, b }: { a: Pakke; b: Pakke }) {
+export function InputForskel({ a, b }: { a: Pakke; b: Pakke }) {
+    // E10 (break-ui): mangler en kørsel sit frosne input, blev hver værdi i den anden en "forskel" — 238 rækker med
+    // "Modelversion (frosset): undefin" og "Periodens slut: undefined". Tilstanden bør ikke opstå (arbejderen skriver
+    // inputtet), men gør den det, er den ÉN tilstand, ikke en tabel.
+    const uden = [!a.input?.length ? "Referencen" : null, !b.input?.length ? "Scenariet" : null].filter((x): x is string => x !== null);
+    if (uden.length) {
+        return (
+            <Kort titel="Hvad blev ændret" afgraensning="frosset input, reference → scenarie"
+                budskab={`${uden.join(" og ")} har intet frosset input, så det kan ikke vises, hvad der blev ændret.`}
+                fod="Det frosne input skrives, når kørslen bestilles. En kørsel uden er fra før det blev gemt, eller dens input er ikke læst.">
+                <Tom>Ingen sammenligning af input.</Tom>
+            </Kort>
+        );
+    }
     const diff = inputDiff(a.input, b.input);
     const tanke = diff.some((x) => /^storage\.[^.]+\.enabled$/.test(x.sti));
     const budskab = diff.length === 0 ? "Det frosne input er ens — forskelle i resultatet er solverstøj eller miljø."

@@ -21,7 +21,10 @@ import { useAnbefalingsData } from "./anbefaling-data";
 import { sammenligningsRaekkefoelge, type Koersel } from "./beregn";
 import { SammensaetningForklaring } from "./forklaring";
 import { KoerselTabel } from "./liste-tabel";
-import { FØRST_FALDENDE, KOLONNER, sorteringsRute } from "./liste-visning";
+import { begraens, begraensGrupper, FØRST_FALDENDE, KOLONNER, sorteringsRute } from "./liste-visning";
+
+/** Så mange kørsler tegnes ad gangen (hele grupper i den grupperede visning). */
+const VIS_TRIN = 50;
 import {
     eksempel, filtrer, grupper, listeRaekker, OPRINDELSE_ETIKET, sorter, sorterGrupper, titelOpslag,
     type Filtre, type ListeRaekke, type OprindelseType, type Sortering,
@@ -38,6 +41,9 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     const [visRoegtest, setVisRoegtest] = useState(false);
     const [flere, setFlere] = useState(læsFlere);
     const [valgte, setValgte] = useState<string[]>([]);
+    // Runde 17, trin 7 (E8): listen tegner de første VIS_TRIN kørsler; resten kommer med "Vis flere". Antallet hører til
+    // det, der vises lige nu (filtre, visning, sortering): skifter det, begynder listen forfra.
+    const [vist, setVist] = useState<{ noegle: string; antal: number }>({ noegle: "", antal: VIS_TRIN });
 
     const h = useAnbefalingsData(true);
     const levendeListe = useKoerselStatus(useMemo(() => h.data?.sider.map((s) => s.k), [h.data]));
@@ -52,6 +58,11 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     const visteGrupper = useMemo(() => (kronologisk ? null : sorterGrupper(gs, aktiv)), [kronologisk, gs, aktiv]);
     const visteRækker = useMemo(() => (kronologisk ? sorter(filtreret, aktiv ?? KRONOLOGISK, titelOpslag(gs)) : []), [kronologisk, filtreret, aktiv, gs]);
     const ek = useMemo(() => (alle ? eksempel(alle.filter((r) => r.oprindelse.type !== "roegtest")) : null), [alle]);
+    const visNoegle = JSON.stringify([filtre, kronologisk, aktiv, visRoegtest]);
+    const visAntal = vist.noegle === visNoegle ? vist.antal : VIS_TRIN;
+    const delG = useMemo(() => (visteGrupper ? begraensGrupper(visteGrupper, visAntal) : null), [visteGrupper, visAntal]);
+    const delR = useMemo(() => begraens(visteRækker as ListeRaekke[], visAntal), [visteRækker, visAntal]);
+    const skjulte = delG ? delG.skjulte : delR.skjulte;
 
     const setSortering = (s: Sortering | null) => gåTil(sorteringsRute(kronologisk, s));
     const sorterEfter = (kolonne: string) => setSortering(aktiv?.kolonne === kolonne
@@ -155,8 +166,17 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                     <DataTilstand h={h} højde={260}>
                         {() => (filtreret.length === 0
                             ? <p className="fjv-tilstand">{erFiltreret ? "Ingen kørsler passer til filtrene." : "Ingen kørsler endnu."}</p>
-                            : <KoerselTabel grupper={visteGrupper} raekker={visteRækker as ListeRaekke[]} flere={flere} sortering={aktiv}
-                                onSorter={sorterEfter} valgte={valgte} onVaelg={vælg} onAabn={(id) => gåTil(`analyser/${id}`)} levende={levende} />)}
+                            : <>
+                                <KoerselTabel grupper={delG ? delG.viste : null} raekker={delR.viste} flere={flere} sortering={aktiv}
+                                    onSorter={sorterEfter} valgte={valgte} onVaelg={vælg} onAabn={(id) => gåTil(`analyser/${id}`)} levende={levende} />
+                                {skjulte > 0 && (
+                                    <p className="fjv-a-kl-flere" role="status">
+                                        Viser {filtreret.length - skjulte} af {filtreret.length} kørsler.
+                                        <Knap variant="sekundaer" onClick={() => setVist({ noegle: visNoegle, antal: visAntal + VIS_TRIN })}>Vis {Math.min(VIS_TRIN, skjulte)} flere</Knap>
+                                        <Knap variant="stille" onClick={() => setVist({ noegle: visNoegle, antal: Number.MAX_SAFE_INTEGER })}>Vis alle</Knap>
+                                    </p>
+                                )}
+                            </>)}
                     </DataTilstand>
                 </Kort>
             </Gitter>
