@@ -12,7 +12,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ErrorBoundary, type FallbackProps } from "react-error-boundary";
 import { useAuth } from "@/hooks/auth.context";
-import { Knap, Kvitteringer, LinkKnap, Sidefod, TemaVaelger } from "@/components/layout";
+import { Knap, Kvitteringer, LinkKnap, Sidefod, TemaVaelger, UkendtAdresse } from "@/components/layout";
 import { useRute, rutehref } from "@/lib/rute";
 import { afstem } from "@/lib/data/skriv";
 import { UDGAVETEKSTER, genindlaesApp } from "@/backend/auth";
@@ -176,22 +176,12 @@ function App() {
                     {ukendtRute ? (
                         // Runde 17 (I15): en adresse, der ikke findes, er sin egen tilstand med vejene videre. Før (runde 15) stod
                         // der en advarsel over Konfiguration, som blev vist i stedet — med fanen Konfiguration som den aktive.
-                        <article className="fjv-kort" data-layout="kort" data-fejl="ukendt-rute" role="status">
-                            <div className="fjv-kort-hoved">
-                                <div className="fjv-kort-titelblok">
-                                    <h1 className="fjv-kort-titel">Adressen findes ikke</h1>
-                                    <p className="fjv-kort-budskab">
-                                        <span className="fjv-mono">{ukendtRute}</span> findes ikke i appen. Linket kan være forkert eller forældet.
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="fjv-kort-indhold">
-                                <div><LinkKnap href={rutehref(valgt.id)} variant="primaer">Til {valgt.navn}</LinkKnap></div>
-                                <ul className="fjv-ukendt-veje">
-                                    {[...TRIN, ...OPSLAG].map((o) => <li key={o.id}><a href={rutehref(o.id)}>{o.navn}</a><span> — {o.beskrivelse}</span></li>)}
-                                </ul>
-                            </div>
-                        </article>
+                        <UkendtAdresse adresse={ukendtRute}>
+                            <div><LinkKnap href={rutehref(valgt.id)} variant="primaer">Til {valgt.navn}</LinkKnap></div>
+                            <ul className="fjv-ukendt-veje">
+                                {[...TRIN, ...OPSLAG].map((o) => <li key={o.id}><a href={rutehref(o.id)}>{o.navn}</a><span> — {o.beskrivelse}</span></li>)}
+                            </ul>
+                        </UkendtAdresse>
                     ) : (
                         <ErrorBoundary FallbackComponent={OmraadeFejl} resetKeys={[valgt.id, sti.join("/")]}>
                             <Suspense fallback={<div className="fjv-skelet" style={{ height: 240 }} aria-busy="true" />}>

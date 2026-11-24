@@ -147,6 +147,34 @@ export function Udelt({ children }: { children: string }) {
     return erUdelt(children) ? <span className="fjv-fast">{children}</span> : <>{children}</>;
 }
 
+/**
+ * En adresse, der ikke findes, er sin egen tilstand med vejene videre (runde 17, I15). Skallen bruger den for et ukendt
+ * område; et område bruger den for en adresse under sig, det ikke kan vise (review: #/analyser/sammenlign/abc faldt
+ * stille tilbage til kørselslisten).
+ */
+export function UkendtAdresse({ adresse, forklaring, children }: {
+    /** Adressen, som den står i adresselinjen (fra #). */
+    adresse: string;
+    /** Hvad der er galt med netop denne adresse; uden den den almindelige sætning. */
+    forklaring?: ReactNode;
+    /** Vejene videre: en knap og eventuelt en liste. */
+    children: ReactNode;
+}) {
+    return (
+        <article className="fjv-kort" data-layout="kort" data-fejl="ukendt-rute" role="status">
+            <div className="fjv-kort-hoved">
+                <div className="fjv-kort-titelblok">
+                    <h1 className="fjv-kort-titel">Adressen findes ikke</h1>
+                    <p className="fjv-kort-budskab">
+                        <span className="fjv-mono">{adresse}</span> findes ikke i appen. {forklaring ?? "Linket kan være forkert eller forældet."}
+                    </p>
+                </div>
+            </div>
+            <div className="fjv-kort-indhold">{children}</div>
+        </article>
+    );
+}
+
 /** Tom tilstand: viser roligt, hvor indholdet kommer, i stedet for en hvid plet. */
 export function Tom({ children }: { children: ReactNode }) {
     return <div className="fjv-tom"><Inbox size={16} strokeWidth={1.75} aria-hidden="true" /><span>{children}</span></div>;
