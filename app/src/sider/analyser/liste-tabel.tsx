@@ -14,6 +14,7 @@ import { Maerke, StatusMaerke } from "@/components/layout";
 import { tal, tidspunkt } from "@/lib/format";
 import { absolutGab, koerselsVarighed, modtaget, type Koersel } from "./beregn";
 import { gabPct, varighed } from "./fmt";
+import { Hjaelp } from "@/components/layout/Hjaelp";
 import { ANKRE, KOLONNE_FORKLARING, ordHref } from "./liste-tekster";
 import { KOLONNER, type Kol } from "./liste-visning";
 import { deltaOrd, OPRINDELSE_ETIKET, type Gruppe, type ListeRaekke, type Sortering } from "./sammensaetning";
@@ -130,9 +131,8 @@ function Overskrift({ k, sortering, onSorter }: { k: Kol; sortering: Sortering |
                     title={`Sortér efter ${k.navn.toLowerCase()}${aktiv ? (sortering!.retning === 1 ? " (faldende)" : " (stigende)") : ""}`}>
                     {k.navn}<span className="fjv-a-kl-pil" aria-hidden="true">{aktiv ? (sortering!.retning === 1 ? " ▲" : " ▼") : " ↕"}</span>
                 </button>
-                {f && (f.href
-                    ? <a className="fjv-a-kl-info" href={f.href} title={f.tekst} aria-label={`Forklaring: ${k.navn}`}>ⓘ</a>
-                    : <span className="fjv-a-kl-info" title={f.tekst} aria-label={`Forklaring: ${k.navn}`} role="img">ⓘ</span>)}
+                {/* Runde 17: forklaringen i en popover (før kun som title på et link — ulæselig på touch og tastatur). */}
+                {f && <Hjaelp navn={`Forklaring: ${k.navn}`}><p>{f.tekst}</p>{f.href && <p><a href={f.href}>Læs mere i ordlisten</a></p>}</Hjaelp>}
             </span>
         </th>
     );

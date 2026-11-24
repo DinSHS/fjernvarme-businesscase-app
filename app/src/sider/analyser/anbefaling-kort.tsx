@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { Knap, Kort, Maerke } from "@/components/layout";
+import { kvitter } from "@/lib/kvittering";
 import { rutehref } from "@/lib/rute";
 import { tal } from "@/lib/format";
 import { ANNUITET_HREF, ANNUITET_SKRIDT, HELAAR_DOEGN, type Par, type Vurdering } from "./anbefaling";
@@ -30,21 +31,25 @@ export function NaesteSkridt({ skridt, vaerkKode, knap, tidsgraense }: { skridt:
     );
 }
 
-/** Kopiér tekst til udklipsholderen; viser "Kopieret" et øjeblik. Uden clipboard-API: markér teksten selv. */
+/**
+ * Kopiér tekst til udklipsholderen. Det lykkedes: en kvittering (runde 17 — før skiftede knappens tekst et øjeblik, og det
+ * blev ikke læst op). Det mislykkedes (intet clipboard-API): beskeden bliver ved knappen, hvor brugeren kan markere teksten selv.
+ */
 export function KopierKnap({ tekst, etiket = "Kopiér som tekst" }: { tekst: string; etiket?: string }) {
-    const [status, setStatus] = useState<"" | "ok" | "fejl">("");
+    const [status, setStatus] = useState<"" | "fejl">("");
     const kopiér = async () => {
         try {
             await navigator.clipboard.writeText(tekst);
-            setStatus("ok");
+            setStatus("");
+            kvitter({ titel: "Kopieret", tekst: "Teksten ligger i udklipsholderen." });
         } catch {
             setStatus("fejl");
+            window.setTimeout(() => setStatus(""), 4000);
         }
-        window.setTimeout(() => setStatus(""), 2500);
     };
     return (
         <Knap variant="sekundaer" onClick={kopiér} title="Til en mail eller et bestyrelsesnotat">
-            {status === "ok" ? "Kopieret" : status === "fejl" ? "Kunne ikke kopiere — markér teksten" : etiket}
+            {status === "fejl" ? "Kunne ikke kopiere — markér teksten" : etiket}
         </Knap>
     );
 }

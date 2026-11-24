@@ -10,7 +10,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ErrorBoundary, type FallbackProps } from "react-error-boundary";
 import { useAuth } from "@/hooks/auth.context";
-import { Knap, Sidefod, TemaVaelger } from "@/components/layout";
+import { Knap, Kvitteringer, Sidefod, TemaVaelger } from "@/components/layout";
 import { useRute, rutehref } from "@/lib/rute";
 import { afstem } from "@/lib/data/skriv";
 import { UDGAVETEKSTER, genindlaesApp } from "@/backend/auth";
@@ -147,6 +147,7 @@ function App() {
             </main>
             {/* Brief 21 §8: fast kreditlinje på alle sider, uden for områdets fejlgrænse (data-layout="kreditlinje"). */}
             <Sidefod />
+            <Kvitteringer />
         </div>
     );
 }

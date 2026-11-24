@@ -6,6 +6,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { gemVaerksaendringer, type Parameterændring } from "@/lib/data/skriv";
 import { opdaterAlt } from "@/lib/data/opdatering";
+import { kvitter } from "@/lib/kvittering";
 import { opslag, type Blad } from "./gruppering";
 import { validerVaerk, type Fund } from "./validering";
 import { anmodningsLængde, anvend, ændringerFraUdkast, MAKS_ANMODNING, type Kladde } from "./redigering";
@@ -50,6 +51,8 @@ export function useRedigering(vaerk: { id: string; revision: number } | undefine
             const r = await gemVaerksaendringer(vaerk, æ, bruger);
             if (r.ok && r.status === "udfoert") {
                 setSvar({ tone: "ok", tekst: `${r.svar}${r.revision ? ` Værket er nu revision ${r.revision}.` : ""}` });
+                // Runde 17: feltlisten er lang (værkssiden er over 3.000 px), og svaret i kortets fod ses ikke altid.
+                kvitter({ titel: r.revision ? `Gemt som revision ${r.revision}` : "Gemt", tekst: `${æ.length} ${æ.length === 1 ? "ændring" : "ændringer"} er gemt.` });
                 opdaterAlt();
                 return true;
             }

@@ -94,11 +94,7 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
 .fjv-a-kl-sort:focus-visible { outline: 2px solid var(--dash-series); outline-offset: 2px; border-radius: 2px; }
 .fjv-a-kl th[aria-sort="ascending"], .fjv-a-kl th[aria-sort="descending"] { color: var(--dash-ink); }
 .fjv-a-kl-pil { color: var(--dash-ink-3); }
-/* Runde 16 (WCAG 2.5.8, axe target-size): ⓘ var 11,5 × 16 px. Boksen er nu mindst 24 × 24 px; den negative lodrette
-   margen lader overskriftsrækken beholde sin højde (tegnet står, hvor det stod — kun klikmålet er større). */
-.fjv-a-kl-info { color: var(--dash-ink-3); text-decoration: none; text-transform: none; letter-spacing: 0; cursor: help; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; margin-block: -4px; border-radius: 2px; }
-a.fjv-a-kl-info:focus-visible { outline: 2px solid var(--dash-series); outline-offset: -2px; }
-a.fjv-a-kl-info:hover { color: var(--color-brand-foreground); }
+/* ⓘ i overskrifterne er layoutets Hjaelp (.fjv-hjaelp i layout.css, 24 × 24 px klikmål) fra runde 17. */
 .fjv-a-kl td { vertical-align: top; }
 .fjv-a-kl th, .fjv-a-kl td { padding-left: 6px; padding-right: 6px; }
 .fjv-a-kl td[data-kolonne="spoergsmaal"] { min-width: 200px; }

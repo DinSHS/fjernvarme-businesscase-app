@@ -31,6 +31,17 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   (et hævet kort har ingen kant). Nordisk er stadig basistemaet, som de andre arver fra, og kan stadig vælges; et lokalt
   tema med højere `standard` er stadig standard i en Fabric-installation. IBCS-notationens farver er uændrede i alle
   temaer. `node scripts/kontrast.ts`: 9 temaer × 2 modi, 0 brud. Se `app/TEMAER.md`.
+- **Kvitteringer og forklaringer, der også virker på touch og tastatur** (runde 17, del C, trin 4; designgennemgangens
+  E13 og E14). *Kvittering:* kopiering, gem og bestilling af et par giver en kvittering nederst i vinduet, som en
+  skærmlæser får læst op (Sonner); en fejl står stadig ved det felt eller den knap, den handler om. Ved kopiering
+  skiftede knappens tekst før et øjeblik; ved gem og bestilling står beskeden også stadig i kortet. *Forklaring:* ⓘ i
+  kørselslistens kolonnehoveder åbner en forklaring med link til ordlisten (base-ui Popover); før stod den kun som
+  `title` og kunne ikke læses på touch eller med tastaturet. *Temavælgeren* bruger samme popover: fokus flyttes ind i
+  panelet, og det holder sig inden for vinduet. Bibliotekerne hentes først, når de bruges: startfilen er uændret
+  (92,4 → 92,8 kB gzip inkl. dens statiske importer), og alle filer tilsammen er vokset fra 536,0 til 582,0 kB gzip i
+  den lokale udgave. `THIRD_PARTY_NOTICES.txt` har fået otte MIT-licenser (`@base-ui/react`, `@base-ui/utils`, fire
+  `@floating-ui`-pakker, `use-sync-external-store`, `sonner`). Nye udviklingsafhængighed: `@testing-library/user-event`
+  til tastaturtestene.
 - **Layouttjek og DOM-mål uden harness** (runde 17, trin 0). `app/skaermbilleder/layout.mjs` kunne i forvejen pege på
   en kørende app med `FJV_URL`, men stoppede alligevel med "Byg først", når harness-bygget manglede; nu måler den en
   kørende lokal udgave direkte, også ved telefonbredde (`FJV_BREDDER=1440,390`). Nye: `maal.mjs` (andel tekst under

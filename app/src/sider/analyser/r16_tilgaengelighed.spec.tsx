@@ -8,7 +8,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanup, fireEvent, render, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InputRække } from "@/lib/data/afflad";
 import { DataTilstand } from "@/components/layout";
@@ -45,23 +46,43 @@ function tabel(onAabn = vi.fn()) {
     return { ...r, onAabn };
 }
 
-/** Deklarationerne i den første regel, hvis selektor er præcis `selektor`. */
-function regel(selektor: string): Record<string, string> {
-    const m = new RegExp(`(?:^|\\})\\s*${selektor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`, "m").exec(css);
+/** Deklarationerne i den første regel, hvis selektor er præcis `selektor` (i områdets stilark, eller i `kilde`). */
+function regel(selektor: string, kilde = css): Record<string, string> {
+    const m = new RegExp(`(?:^|\\})\\s*${selektor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`, "m").exec(kilde);
     if (!m) return {};
     return Object.fromEntries(m[1].split(";").map((d) => d.split(":").map((x) => x.trim())).filter((d) => d.length === 2));
 }
 const px = (v: string | undefined) => (v && /^\d+(\.\d+)?px$/.test(v) ? Number.parseFloat(v) : 0);
 
-describe("(a) ⓘ i tabeloverskrifterne: klikmål på mindst 24 × 24 px (WCAG 2.5.8)", () => {
-    it("overskriften har et forklaringslink", () => {
+// Runde 17 (del C, trin 4): forklaringen stod kun som `title` på et link til ordlisten — den kunne ikke læses på touch
+// eller med tastaturet (designgennemgangens E14). ⓘ er nu en knap med en popover (components/layout/Hjaelp.tsx); linket
+// til ordlisten står inde i forklaringen. Klikmålet på 24 × 24 px er popoverknappens (.fjv-hjaelp i layout.css).
+describe("(a) ⓘ i tabeloverskrifterne: en forklaring, der kan læses uden mus, i et klikmål på mindst 24 × 24 px (WCAG 2.5.8)", () => {
+    it("overskriften har en forklaringsknap — og forklaringen står ikke længere kun i en title", () => {
         const { container } = tabel();
-        expect(container.querySelectorAll("thead a.fjv-a-kl-info").length).toBeGreaterThan(0);
+        const knapper = [...container.querySelectorAll<HTMLElement>("thead button.fjv-hjaelp")];
+        expect(knapper.length).toBeGreaterThan(5);
+        expect(knapper.every((k) => /^Forklaring: /.test(k.getAttribute("aria-label") ?? ""))).toBe(true);
+        expect(container.querySelectorAll("thead .fjv-a-kl-info").length).toBe(0);      // før: <a class="fjv-a-kl-info" title="…">ⓘ</a>
     });
-    it("klassen giver linket en mindste bredde og højde på 24 px og en boks, de gælder for", () => {
-        const r = regel(".fjv-a-kl-info");
-        expect(px(r["min-width"]), "min-width").toBeGreaterThanOrEqual(24);            // før: ingen (11,5 px bred)
-        expect(px(r["min-height"]), "min-height").toBeGreaterThanOrEqual(24);          // før: ingen (16 px høj)
+    it("tastatur: Enter på ⓘ viser forklaringen med link til ordlisten; Escape lukker og giver fokus tilbage", async () => {
+        const bruger = userEvent.setup();
+        tabel();
+        const knap = screen.getByRole("button", { name: "Forklaring: Rolle" });
+        knap.focus();
+        await bruger.keyboard("{Enter}");
+        const dialog = await screen.findByRole("dialog", { name: "Forklaring: Rolle" });
+        expect(dialog).toHaveTextContent(/Reference eller scenarie i et par/);
+        expect(within(dialog).getByRole("link", { name: /ordlisten/i })).toHaveAttribute("href", expect.stringContaining("#/information/ordliste"));
+        await bruger.keyboard("{Escape}");
+        await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+        expect(knap).toHaveFocus();
+    });
+    it("knappen har en mindste bredde og højde på 24 px og en boks, de gælder for", () => {
+        const layout = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../styles/layout.css"), "utf8");
+        const r = regel(".fjv-hjaelp", layout);
+        expect(px(r["min-width"]), "min-width").toBeGreaterThanOrEqual(24);
+        expect(px(r["min-height"]), "min-height").toBeGreaterThanOrEqual(24);
         expect(r.display).toMatch(/^inline-(flex|block)$/);                            // min-* virker ikke på et inline-element
     });
 });

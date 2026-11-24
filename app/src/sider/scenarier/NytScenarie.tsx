@@ -16,6 +16,7 @@ import { erAktiv } from "@/lib/data/koersel-status";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { visVaerdi } from "@/lib/data/vaerdi";
 import { modelDato, tal, tidspunkt } from "@/lib/format";
+import { kvitter } from "@/lib/kvittering";
 import { koerselskilde, modelKoersel, type Modelkoersel } from "@/lib/modelspejl";
 import { rutehref } from "@/lib/rute";
 import { GRAENSER } from "../../../rayfin/data/fjv.constants";
@@ -238,7 +239,12 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 // Fund 3.2: et scenarie, parret selv oprettede, og hvis bestilling blev afvist, skal ikke stå tilbage som "ikke kørt".
                 arkivérScenarie: async (id) => { await opdaterScenarie(id, { arkiveret: true }); },
             }, setSkridt);
-            if (svar.ok) { setFærdig({ ...svar.tilstand }); nøgle.current = null; tilstand.current = {}; }
+            if (svar.ok) {
+                setFærdig({ ...svar.tilstand }); nøgle.current = null; tilstand.current = {};
+                // Runde 17: knappen står under folden; kvitteringen ses, hvor end brugeren står, og fører til scenariet.
+                const scenarieId = svar.tilstand.scenScenarieId;
+                kvitter({ titel: "Parret er bestilt", tekst: `${knap.spoergsmaal} ${vaerk.navn}.`, handling: scenarieId ? { navn: "Følg kørslerne", klik: () => gåTil(`scenarier/${scenarieId}`) } : undefined });
+            }
             else setFejl(svar.afvist);
             opdaterAlt();
         } catch (e) {

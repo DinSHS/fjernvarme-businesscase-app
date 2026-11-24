@@ -18,6 +18,9 @@ export { Sidefod } from "./Sidefod";
 export { FarveValg, HeatSkalaProvider, useFarvesaet, useHeatMaks, useVisning } from "./Tabelfarve";
 export { MaalValg, useMaal } from "./Maalvalg";
 export { Segment, type SegmentValg } from "./Segment";
+// Kvitteringernes plads (henter først Sonner, når der er noget at vise). Hjaelp eksporteres IKKE herfra: den
+// bruger base-ui og importeres direkte af de områder, der bruger den, så biblioteket ikke havner i startfilen.
+export { Kvitteringer } from "./Kvitteringer";
 
 /**
  * IBCS-titlen i tre linjer (UN 2.2, app/IBCS.md §4): hvem (værk + alle afgrænsninger), **hvad** (mål i fed + enhed),
