@@ -19,7 +19,9 @@ git-ignorerede filer. Det er dét, der gør, at samme repo kan deles med modelle
 
 `python scripts/installation.py paafoer` skriver installationens værdier ind i `konfig.ts`, `rayfin.yml` og Fabric-udgavens
 `app/src/backend/rayfin/installation.ts` (kapacitetens udløb, valgfri) **lokalt** og sætter `skip-worktree`, så de tre
-filer aldrig står som ændrede. `fjern` ruller tilbage. Se [`FABRIC.md`](FABRIC.md).
+filer aldrig står som ændrede. Beskyttelsen sættes og kontrolleres, før der skrives: kan den ikke sættes (et låst indeks), stopper
+`paafoer` uden at skrive. Ligger installationsfilen uden for `config/` (`--config`, `FJV_INSTALLATION`), lægger `paafoer` de påførte
+værdier i `config/installation.paafoert.json` (git-ignoreret), så gaten kender dem. `fjern` ruller tilbage. Se [`FABRIC.md`](FABRIC.md).
 
 ## 2. Gaten — intet organisationsspecifikt kan committes ved en fejl
 

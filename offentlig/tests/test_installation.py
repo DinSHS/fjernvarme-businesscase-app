@@ -17,6 +17,8 @@ from pathlib import Path
 ROD = Path(__file__).resolve().parents[2]
 SCRIPT = ROD / "scripts" / "installation.py"
 GIT = subprocess.run(["git", "--version"], capture_output=True).returncode == 0
+sys.path.insert(0, str(ROD))
+import tjek_offentlig as T  # noqa: E402  (gaten: laeser installationens vaerdier og scanner det stagede)
 
 WS = "abcdef12-3456-4789-8abc-" + "def012345678"
 LH = "12345abc-6789-4def-8012-" + "3456789abcde"
@@ -280,6 +282,134 @@ class KapacitetensUdloeb(Grundlag):
         self.assertEqual(self.kor("paafoer").returncode, 0)
         self.assertIn('export const KAPACITET_NAVN = "";', self.frontend())
         self.assertIn('export const KAPACITET_UDLOEB = "";', self.frontend())
+
+
+@unittest.skipUnless(GIT, "git findes ikke")
+class BeskyttelsenSkalHolde(Grundlag):
+    """Codex-review af runde 16, del 1 (P2): en installationsdato kunne blive staget og passere gaten.
+
+    `paafoer` skrev vaerdierne i de sporede filer FOER `skip-worktree` blev sat og saa ikke paa gits returkode: med en
+    indekslaas under paafoerslen meldte scriptet succes uden beskyttelse, og `git add` lagde datoen i indekset. Og gaten
+    kendte kun installationsfilerne i config/ (og FJV_INSTALLATION): med `--config <fil uden for repoet>` var den stagede
+    dato ikke paa forbudslisten. Genskabt her FOER rettelsen. Datoerne er opdigtede (2031)."""
+    DATO = "2031-03-15"
+    SPOR = "config/installation.paafoert.json"
+    FILER = (KONFIG, YML, FRONTEND)
+
+    def setUp(self):
+        super().setUp()
+        # Repoets EGEN .gitignore, saa sporet proeves mod den regel, der faktisk gaelder; og gatens generiske liste.
+        (self.rod / ".gitignore").write_bytes((ROD / ".gitignore").read_bytes())
+        d = self.rod / "offentlig" / "forbud.generisk.json"
+        d.parent.mkdir(parents=True, exist_ok=True)
+        d.write_bytes((ROD / "offentlig" / "forbud.generisk.json").read_bytes())
+        git(self.rod, "add", "-A")
+        git(self.rod, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "gitignore")
+        self.gemt = os.environ.pop("FJV_INSTALLATION", None)       # gaten maa ikke kende filen ad den vej i testen
+        self.addCleanup(lambda: self.gemt is not None and os.environ.__setitem__("FJV_INSTALLATION", self.gemt))
+
+    def indhold(self):
+        return {rel: (self.rod / rel).read_bytes() for rel in self.FILER}
+
+    def med_dato(self, sti=None):
+        (sti or self.cfg).write_text(json.dumps(dict(INST, kapacitet={"navn": "Proeve 64", "udloeb": self.DATO})), encoding="utf-8")
+
+    def ekstern(self):
+        """En installationsfil UDEN FOR repoet (som `--config` tillader); repoets egen findes ikke."""
+        p = Path(self._t.name) / "andetsteds" / "min-installation.json"
+        p.parent.mkdir()
+        self.med_dato(p)
+        self.cfg.unlink()
+        return p
+
+    def flag(self, rel):
+        return git(self.rod, "ls-files", "-v", rel)[:1]
+
+    # ---------------------------------------------------------------- beskyttelsen foer skrivningen
+
+    def test_kan_skip_worktree_ikke_saettes_skrives_intet(self):
+        self.med_dato()
+        foer = self.indhold()
+        laas = self.rod / ".git" / "index.lock"                    # Codex' forloeb: indekset er laast under paafoerslen
+        laas.write_bytes(b"")
+        try:
+            r = self.kor("paafoer")
+        finally:
+            laas.unlink()
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)     # foer: 0, "paafoert"
+        self.assertIn("skip-worktree", r.stdout + r.stderr)
+        self.assertEqual(self.indhold(), foer)                     # intet skrevet
+        git(self.rod, "add", "-A")                                 # ... saa der er intet at stage, naar laasen er vaek
+        self.assertEqual(git(self.rod, "diff", "--cached", "--name-only"), "")
+
+    def test_fejler_beskyttelsen_for_een_fil_er_intet_skrevet_og_intet_flag_tilbage(self):
+        self.med_dato()
+        foer = self.indhold()
+        spec = importlib.util.spec_from_file_location("installation_r16", self.rod / "scripts" / "installation.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        aegte = m.git
+
+        def git_der_fejler(*a, **kw):                              # den TREDJE fil kan ikke beskyttes
+            if a[:2] == ("update-index", "--skip-worktree") and a[2] == FRONTEND:
+                return subprocess.CompletedProcess(a, 128, "", "fatal: Unable to create index.lock")
+            return aegte(*a, **kw)
+        m.git = git_der_fejler
+        with self.assertRaises(m.Stop) as e:
+            m.paafoer(self.cfg)
+        self.assertIn(FRONTEND, str(e.exception))
+        self.assertEqual(self.indhold(), foer)
+        self.assertEqual([self.flag(rel) for rel in self.FILER], ["H", "H", "H"])   # de to, der blev sat, er taget af igen
+
+    def test_naar_alt_gaar_godt_er_hver_fil_beskyttet(self):
+        self.med_dato()
+        self.assertEqual(self.kor("paafoer").returncode, 0)
+        self.assertEqual([self.flag(rel) for rel in self.FILER], ["S", "S", "S"])
+        self.assertIn(self.DATO, (self.rod / FRONTEND).read_text(encoding="utf-8"))
+        self.assertEqual(git(self.rod, "status", "--porcelain"), "")
+
+    # ---------------------------------------------------------------- gaten kender en fil givet med --config
+
+    def test_en_ekstern_config_efterlader_et_spor_som_gaten_laeser(self):
+        p = self.ekstern()
+        self.assertEqual(T.installation_vaerdier(self.rod), set())  # udgangspunktet: gaten kender intet
+        r = self.kor("--config", str(p), "paafoer")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        v = T.installation_vaerdier(self.rod)
+        for vaerdi in (self.DATO, "Proeve 64", WS, LH, INST["sql_server"], INST["sql_database"], INST["app"]["redirect_uris"][0]):
+            self.assertIn(vaerdi, v)                                # foer: set() - gaten kendte ikke filen
+        self.assertNotIn("fjv_lakehouse", v)                       # en offentlig standard er stadig ikke forbudt
+        self.assertTrue((self.rod / self.SPOR).is_file())
+        self.assertEqual(git(self.rod, "status", "--porcelain"), "")   # sporet er git-ignoreret (repoets egen .gitignore)
+
+    def test_gaten_finder_datoen_hvis_den_alligevel_bliver_staget(self):
+        p = self.ekstern()
+        self.assertEqual(self.kor("--config", str(p), "paafoer").returncode, 0)
+        git(self.rod, "update-index", "--no-skip-worktree", FRONTEND)   # beskyttelsen er vaek (Codex: den blev aldrig sat)
+        git(self.rod, "add", FRONTEND)
+        self.assertIn(self.DATO, git(self.rod, "show", ":" + FRONTEND))
+        regler = json.loads((ROD / "offentlig" / "regler.json").read_text(encoding="utf-8"))
+        kredit = json.loads((ROD / "offentlig" / "kredit.json").read_text(encoding="utf-8"))
+        fund = [(f.regel, f.fil) for f in T.koer_repo(self.rod, regler, kredit, staged=True).funde if f.niveau == "fejl"]
+        self.assertIn(("installation", FRONTEND), fund)            # foer: nul fund
+
+    def test_repoets_egen_installationsfil_behoever_intet_spor(self):
+        self.med_dato()
+        self.assertEqual(self.kor("paafoer").returncode, 0)
+        self.assertFalse((self.rod / self.SPOR).exists())          # gaten laeser config/installation.json selv
+        self.assertIn(self.DATO, T.installation_vaerdier(self.rod))
+
+    def test_fjern_fjerner_sporet(self):
+        p = self.ekstern()
+        self.kor("--config", str(p), "paafoer")
+        self.assertEqual(self.kor("fjern").returncode, 0)
+        self.assertFalse((self.rod / self.SPOR).exists())
+        self.assertEqual(T.installation_vaerdier(self.rod), set())
+
+    def test_sporet_er_git_ignoreret_i_repoet(self):
+        if not (ROD / ".git").exists():
+            self.skipTest("kraever git-arbejdskopien")
+        self.assertEqual(subprocess.run(["git", "-C", str(ROD), "check-ignore", "-q", self.SPOR]).returncode, 0)
 
 
 class RayfinFejlSignaturer(unittest.TestCase):

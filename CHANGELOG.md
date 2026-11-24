@@ -28,6 +28,12 @@ dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i
   tilbage. Uden en dag vises hverken kortet eller en nedtælling, og teksterne taler kun om kapaciteter i almindelighed.
   En dag, der ikke er en dato, afviser `paafoer`. Den lokale udgave har sin egen, altid tomme fil (aliaset
   `@/backend/installation`), så en wheel aldrig bærer en installations oplysninger. Startdatoen vises ikke længere.
+- **`paafoer` beskytter, før den skriver** (Codex-review af runde 16). Før blev de sporede filer skrevet først, og gits
+  returkode blev ikke læst: med et låst indeks meldte scriptet succes uden `skip-worktree`, og `git add` kunne lægge
+  installationens værdier i indekset. Nu sættes og kontrolleres flaget på hver fil først; kan det ikke sættes, stopper
+  `paafoer` med exitkode 2 uden at have skrevet noget. En installationsfil uden for `config/` (`--config`,
+  `FJV_INSTALLATION`) kendte gaten ikke; `paafoer` lægger derfor de påførte værdier i
+  `config/installation.paafoert.json` (git-ignoreret), som gaten læser, og `fjern` sletter den.
 
 ### Rettet
 - **Fortegnstjekket for tanke kalder kun fortegnet umuligt, når det er det** (UX-gennemgangen 3.1). Reglen "uden tank er
