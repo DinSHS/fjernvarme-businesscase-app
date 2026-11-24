@@ -4,7 +4,7 @@
 //   kvitter()  én kvitteringskanal (Sonner) til "kopieret", "gemt", "bestilt" (E13)
 // base-ui tegner popoveren i en portal i document.body: den findes på rolle i hele dokumentet, ikke inden for kortet.
 // (Temavælgerens panel er samme popover og har sin egen tastaturtest i TemaVaelger.spec.tsx.)
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { Hjaelp } from "./Hjaelp";
@@ -77,17 +77,20 @@ describe("kvitter(): én kvitteringskanal", () => {
         expect(await screen.findByText("Gemt som revision 2", undefined, { timeout: 4000 })).toBeInTheDocument();
     });
 
-    it("tastatur: en kvittering med en handling har en rigtig knap, der kan aktiveres", async () => {
+    // Runde 17, review: testen sendte før et syntetisk klik direkte til knappen og bestod derfor også, hvis knappen
+    // aldrig kunne få fokus. Nu nås den med Tab og aktiveres med Enter, som en tastaturbruger gør det.
+    it("tastatur: handlingen i en kvittering nås med Tab og aktiveres med Enter", async () => {
         let fulgt = 0;
-        render(<Kvitteringer />);
+        const bruger = userEvent.setup();
+        render(<><button type="button">Før</button><Kvitteringer /></>);
         act(() => { kvitter({ titel: "Parret er bestilt", handling: { navn: "Følg kørslerne", klik: () => { fulgt++; } } }); });
         const knap = await screen.findByRole("button", { name: "Følg kørslerne" }, { timeout: 4000 });
-        fireEvent.click(knap);
+        screen.getByRole("button", { name: "Før" }).focus();
+        for (let i = 0; i < 4 && document.activeElement !== knap; i++) await bruger.tab();
+        expect(knap).toHaveFocus();
+        await bruger.keyboard("{Enter}");
         expect(fulgt).toBe(1);
     });
-
-    it("uden kvitteringer er biblioteket ikke hentet: visningen tegner intet", () => {
-        const { container } = render(<Kvitteringer />);
-        expect(container.querySelector("section")).toBeNull();
-    });
+    // At visningen og Sonner først hentes ved den første kvittering, prøves i r17_doven.spec.tsx (en fil for sig: her er
+    // modulet allerede hentet af testene ovenfor, så en DOM-prøve ville bestå også med en statisk import).
 });
