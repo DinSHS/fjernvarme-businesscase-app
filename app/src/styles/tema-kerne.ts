@@ -440,6 +440,13 @@ export function maal(t: Tema): Fund[] {
             const k = kontrast(fg(v, af), bg(v, af));
             if (k < min) fund("kontrast", `${fgNavn} på ${bgNavn} (${hvorfor})`, k, min);
         }
+        // Links på en række under musen og på en valgt række (runde 17, review): kørselslistens navne er links, og rækken
+        // skifter flade. Målt som ADVARSEL — kombinationen var ikke et krav, da temaerne blev lavet, og ét installeret tema
+        // står på 4,11:1 og 4,38:1; et nyt tema bør holde 4,5:1 (de offentlige gør).
+        for (const [bg, hvor] of [["flade_hover", "link på en række under musen"], ["flade_valgt", "link på en valgt række"]] as const) {
+            const k = kontrast(v.accent, v[bg]);
+            if (k < TEKST) fund("kontrast", `accent på ${bg} (${hvor})`, k, TEKST, "advarsel");
+        }
         // Analysernes lagdelte flader (grafer.tsx: opacity 0,85): seriefarven, som den faktisk står på kortet.
         [...v.serie, v.serie_oevrige].forEach((c, i) => {
             const k = kontrast(bland(c, v.flade, ANDEL.graf_flade), v.flade);

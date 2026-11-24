@@ -122,6 +122,9 @@ tonede baggrund, fejlboksen og knapper under mus/tryk. De beregnes i `tema-kerne
 tokens (`--fjv-maerke-ok-bg` …), så CSS'en aldrig blander bag tekst med `color-mix`, og måling og skærm bruger samme hex.
 Opacity på indhold er forbudt (kun deaktiverede kontroller) — en test håndhæver det.
 
+Som **advarsel** (ikke brud) måles `accent` på `flade_hover` og `flade_valgt`: et link på en række under musen og på en
+valgt række (kørselslisten). Et nyt tema bør holde 4,5:1 også dér; de offentlige temaer gør.
+
 Exit 0 = 0 brud. Scriptet måler hver regel i tabellen ovenfor i begge modi, og farveblindhed med
 Machado-Oliveira-Fernandes (2009) ved fuld styrke. Det er ikke et skøn: tallene står i outputtet. `npx vitest run`
 kører de samme mål på alle bundtede temaer.
