@@ -98,6 +98,11 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   spørgsmål og periode blev kun læst fra adressen, da siden blev åbnet: et link til et andet spørgsmål (fx *Bestil
   helårskørsel*) og browserens frem og tilbage viste den gamle tilstand. Målt i browseren før: fire adresser gav
   samme side; nu vælger hver adresse sit værk, spørgsmål og vindue. Brugerens egne valg nulstilles kun af et link.
+- **En tom installation venter ikke længere for evigt under Nyt scenarie** (runde 17, designgennemgangens S1). Uden
+  værker blev der aldrig hentet parametre, så kortet *2 · Spørgsmål* viste et indlæsningsskelet, der ikke forsvandt
+  (målt: det stod der efter 12 s), og kort 1 bad brugeren vælge i en tom liste. Nu vises én tom-tilstand med en knap
+  til Konfiguration. Et link med en værkskode, der ikke findes, ramte samme fejl; det siger nu, at koden ikke findes,
+  og beder om et valg. Mens værker eller parametre faktisk hentes, vises skelettet som før.
 - **Referencen er kun markeret som ændret, når den afviger fra værket** (runde 17, designgennemgangens E4). I tabellen
   over parrets forskelle under *Nyt scenarie* stod referencens "Uden" markeret, selv om den var værkets værdi: teksten
   blev sammenlignet med "Uden (modelrepoet)". Markeringen følger nu værdien.

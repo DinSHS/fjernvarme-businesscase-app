@@ -8,7 +8,7 @@
 //-----------------------------------------------------------------------
 
 import { useMemo, useRef, useState } from "react";
-import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, Tabel } from "@/components/layout";
+import { DataTilstand, Gitter, Kort, Knap, LinkKnap, Maerke, Side, Tabel, Tom } from "@/components/layout";
 import { useKoersler, useKoerselInput, useMotor, useVaerker } from "@/lib/data/hooks";
 import { læsÉn } from "@/lib/data/laes";
 import { bestilKoersel, gemScenarieAendringer, opdaterScenarie, opretScenarie } from "@/lib/data/skriv";
@@ -253,13 +253,27 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const mulige = statusser?.filter((x) => x.st.mulig).length ?? 0;
     // Fund 3.6: teksterne siger, hvad der faktisk bestilles — også efter bestillingen (da kendes det af tilstanden).
     const tekster = parTekster(færdig ? !!færdig.refGenbrugt : !!genbrug.fundet);
-    const budskab = !vaerk ? undefined
+    // Runde 17, S1: uden værk hentes der aldrig parametre (hooks.ts: nøgle null = hent ikke), så "henter" og "intet at
+    // hente" må skilles ad her. To tilfælde: installationen har ingen værker, eller linket peger på en kode, der ikke findes.
+    const ingenVaerker = vaerker.data?.length === 0;
+    const ukendtKode = vaerker.data && !vaerk && vaerkKode ? vaerkKode : undefined;
+    const budskab = ingenVaerker ? "Der er ingen værker endnu, så der er intet at stille et spørgsmål til."
+        : ukendtKode ? `Der er intet værk med koden "${ukendtKode}". Vælg et værk nedenfor.`
+        : !vaerk ? undefined
         : !knap ? `${mulige} af ${KNAPPER.length} spørgsmål kan stilles til ${vaerk.navn}. Vælg et — appen foreslår både reference og scenarie.`
             : `${knap.spoergsmaal} ${vaerk.navn}, ${periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}: reference og scenarie regnes med samme periode og gab, så kun knappen er forskellig.`;
 
     return (
         <Side omraade="Scenarier" titel="Nyt scenarie fra et spørgsmål" budskab={budskab}
             handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
+            {ingenVaerker ? (
+                // Én tom-tilstand med en vej videre i stedet for et skelet, der aldrig forsvinder, og en tom liste at vælge i.
+                <Gitter>
+                    <Kort titel="Ingen værker endnu" budskab="Et scenarie stilles til et værk. Upload et værksark, eller opret et værk, under Konfiguration.">
+                        <div><LinkKnap href={rutehref("konfiguration")} variant="primaer">Til Konfiguration</LinkKnap></div>
+                    </Kort>
+                </Gitter>
+            ) : <>
             <Gitter form="4-8">
                 <Kort titel="1 · Værk" afgraensning="aktive værker"
                     budskab={vaerk ? `${vaerk.navn} (revision ${vaerk.revision}).` : vaerker.data ? "Vælg et værk." : undefined}>
@@ -274,6 +288,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 <Kort titel="2 · Spørgsmål" afgraensning={vaerk?.navn}
                     budskab={statusser ? (knap ? `Valgt: ${knap.spoergsmaal}` : `${mulige} spørgsmål kan stilles; de øvrige kræver noget, værket ikke har.`) : undefined}
                     fod="Én knap ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md).">
+                    {/* Værkerne er hentet, men intet er valgt (linkets kode findes ikke): der er intet at vente på. */}
+                    {vaerker.data && !vaerk ? <Tom>Vælg et værk først.</Tom> : (
                     <DataTilstand h={{ ...parametre, data: statusser }} højde={220}>
                         {(s) => (
                             <div className="fs-valg">
@@ -288,6 +304,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                             </div>
                         )}
                     </DataTilstand>
+                    )}
                 </Kort>
             </Gitter>
             {knap && blade && vaerk && (
@@ -400,6 +417,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </Kort>
                 </Gitter>
             )}
+            </>}
         </Side>
     );
 }
