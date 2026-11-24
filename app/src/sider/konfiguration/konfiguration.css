@@ -15,7 +15,46 @@
 .kf-faner a[aria-current="page"] { color: var(--dash-ink); border-bottom-color: var(--dash-navy); }
 .kf-faner .kf-antal { font-weight: 400; color: var(--dash-ink-3); margin-left: 4px; }
 
-/* ---- feltliste ---- */
+/* ---- feltliste ----
+   Værdien står VED etiketten (runde 17, trin 8; K1): tabellen strækkes ikke til kortets bredde — før stod værdien
+   600–1050 px fra sit navn. Værdien er rækkens tydeligste tal. Sti, forklaring og kilde står i rækken .kf-mere under
+   feltet, når foldet (ⓘ) er åbent. */
+.kf-felter { width: auto; min-width: min(100%, 26rem); }
+.kf-felter td:first-child { max-width: 46ch; }
+.kf-felter td.fjv-h { padding-left: 28px; }
+.kf-felter .kf-vaerdi { font-weight: 650; }
+.kf-mere-knap { margin-left: 4px; vertical-align: middle; }
+.kf-felter tr:has(+ .kf-mere) td { border-bottom-color: transparent; }
+.kf-mere td { padding-top: 0; max-width: 80ch; white-space: normal; }
+/* E7 (break-ui): lange koder og navne ombrydes i stedet for at skubbe handlingen ud af kortet. Mindstebredden hører
+   med: uden den gør "anywhere" kolonnen så smal, den kan blive ("billund_sporA" stod over fem linjer — set i billedet). */
+.kf-bryd { display: inline-block; min-width: min(18ch, 60vw); overflow-wrap: anywhere; }
+/* ---- inspektør: enhedens felter ved siden af enhedstabellen ---- */
+.kf-spalte { display: flex; flex-direction: column; gap: var(--l-gap); min-width: 0; }
+/* I den smalle spalte er hver række ét gitter: navnet (må ombryde), værdien og enheden — som i prototypen. En tabel med
+   tre kolonner blev bredere end spalten og rullede (set i billedet, 24. november 2026). */
+@media (min-width: 640px) {
+  .kf-inspektoer .kf-felter, .kf-inspektoer .kf-felter tbody { display: block; width: 100%; min-width: 0; }
+  .kf-inspektoer .kf-felter thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kf-inspektoer .kf-felter tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 6px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--dash-grid); }
+  .kf-inspektoer .kf-felter td, .kf-inspektoer .kf-felter td.fjv-h { padding: 0; border: 0; position: static; max-width: none; }
+  .kf-inspektoer .kf-felter tr > td:last-child { color: var(--dash-ink-2); font-size: var(--t-fodnote); }
+  .kf-inspektoer .kf-felter tr.kf-mere, .kf-inspektoer .kf-felter tr.kf-gruppe { display: block; }
+  .kf-inspektoer .kf-felter tr:has(+ .kf-mere) { border-bottom: 0; padding-bottom: 2px; }
+}
+@media (max-width: 639px) {
+  /* Telefon (K2): tabellen havde tre kolonner i 358 px, og måleenheden blev skåret af ("4,462" uden MW). Hvert felt er nu
+     en blok: navnet, og under det værdien med sin enhed. Hovedet skjules for øjet, ikke for skærmlæseren. */
+  .kf-felter, .kf-felter tbody { display: block; width: 100%; min-width: 0; }
+  .kf-felter thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kf-felter tr { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--dash-grid); }
+  .kf-felter td, .kf-felter td.fjv-h { padding: 1px 0; border: 0; position: static; max-width: none; text-align: left; white-space: normal; }
+  .kf-felter tr > td:first-child { grid-column: 1 / -1; max-width: none; }
+  .kf-felter tr > td:last-child { color: var(--dash-ink-2); }
+  .kf-felter tr.kf-mere, .kf-felter tr.kf-gruppe { display: block; }
+  .kf-felter tr:has(+ .kf-mere) { border-bottom: 0; padding-bottom: 2px; }
+}
+/* ---- feltlistens indhold ---- */
 .kf-feltnavn { font-weight: 650; color: var(--dash-ink); }
 .kf-sti { font-family: var(--font-monospace); font-size: var(--t-fodnote); color: var(--dash-ink-3); word-break: break-all; }
 .kf-forklaring { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); margin-top: 2px; max-width: 70ch; }

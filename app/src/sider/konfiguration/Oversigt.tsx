@@ -47,11 +47,12 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                     fod="Klik på et værk for at se og redigere det. Enheder = slået til / i alt.">
                     <DataTilstand h={vaerker}>
                         {(rækker) => (
-                            <Tabel rækker={rækker} nøgle={(v) => v.kode} onVælg={(v) => gåTil(`konfiguration/${v.kode}`)}
+                            <Tabel stablet rækker={rækker} nøgle={(v) => v.kode} onVælg={(v) => gåTil(`konfiguration/${v.kode}`)}
                                 tom="Ingen værker endnu — de importeres af notebooken fjv_importer_vaerker."
                                 kolonner={[
-                                    { navn: "Kode", vis: (v) => <span className="fjv-mono">{v.kode}</span> },
-                                    { navn: "Navn", vis: (v) => <>{v.navn}{v.arkiveret && <> <Maerke>arkiveret</Maerke></>}</> },
+                                    // E7 (break-ui): en kode på 60 tegn og et navn på 200 gjorde tabellen bredere end kortet, så "Eksportér" var skåret af.
+                                    { navn: "Kode", vis: (v) => <span className="fjv-mono kf-bryd">{v.kode}</span> },
+                                    { navn: "Navn", vis: (v) => <span className="kf-bryd">{v.navn}{v.arkiveret && <> <Maerke>arkiveret</Maerke></>}</span> },
                                     { navn: "Kilde", vis: (v) => <Maerke>{v.kilde === "repo" ? "Modelrepo" : "Appen"}</Maerke> },
                                     { navn: "Rev.", vis: (v) => v.revision, tal: true },
                                     { navn: "Enheder", vis: (v) => { const t = tal.get(v.id); return t ? `${t.enhederTil}/${t.enheder}` : "–"; }, tal: true },

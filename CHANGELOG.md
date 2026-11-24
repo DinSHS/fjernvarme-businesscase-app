@@ -70,6 +70,15 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   i indholdet ikke skjule et punkt. Fra 900 px ombrydes fanerne til to linjer, når de ikke kan stå på én (målt ved
   1280 og 1366 px, hvor de sidste faner før lå skjult uden tegn på rul); kun på telefon ruller linjen. R6 gælder nu
   fra 900 px.
+- **Feltlisten: værdien ved etiketten, forklaring bag et fold** (runde 17, del D, trin 8; designgennemgangens fund 3).
+  Værdien stod 600–1.050 px fra sit feltnavn, og fire af fem linjer pr. felt var sti, forklaring og kilde. Nu står
+  værdien lige ved navnet som rækkens tydeligste tal, og sti, forklaring, kommentar og kilde åbnes med ⓘ ved feltet (i
+  redigering er de åbne). Fejl og advarsler er altid synlige. På telefon er hvert felt en blok med værdien og enheden
+  under navnet; før var enheden skåret af ("4,462" uden MW). **Enhedsfanen** viser den valgte enheds felter og
+  COP-kurven som en inspektør ved siden af enhedstabellen; tabellen har derfor otte kolonner (startomkostning og min.
+  op-/nedetid står i enhedens felter). Målt: værkets side 3.412 → 1.929 px ved 1440 px og 6.280 → 3.391 px ved
+  390 px; *El og tarif* 4.503 → 2.574 og 9.041 → 3.972 px. **Værkslisten** er ét kort pr. værk på telefon, og lange
+  koder og navne ombrydes i stedet for at skubbe *Eksportér* ud af kortet.
 - **Svaret står øverst på sammenligningssiden** (runde 17, del D, trin 7; designgennemgangens fund 1 og 10). Før var
   sidens største tal scenariets niveau, differensen stod i 12,5 px, og anbefalingen kom først 1.200 px nede. Nu
   begynder siden med et svarkort: Δ driftsomkostning i 32 px med tolerancen og den relative ændring, og ved siden af
