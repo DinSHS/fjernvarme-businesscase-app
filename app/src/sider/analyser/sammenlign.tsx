@@ -304,7 +304,9 @@ export function DeltaObjektiv({ a, b }: { a: Pakke; b: Pakke }) {
                         inden: <Maerke tone="advarsel">Inden for solverens tolerance</Maerke>,
                         lig: <Maerke tone="advarsel">Præcis på tolerancen</Maerke>,
                         ukendt: <Maerke tone="advarsel">Tolerance ukendt</Maerke>,
-                        stoerre: <Maerke tone="ok">Større end tolerancen</Maerke>,
+                        // Neutralt (runde 17, A8): mærket siger kun, at forskellen kan skelnes fra nul. Som grønt mærke stod det
+                        // lige under et rødt "+23,5 t.kr." og læstes som en godkendelse af scenariet.
+                        stoerre: <Maerke>Større end tolerancen</Maerke>,
                     }[toleranceKlasse(d)]}
                 </div>
                 <Fakta par={[

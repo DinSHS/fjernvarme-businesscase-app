@@ -81,10 +81,12 @@ describe("mail 1: et par, der ikke er direkte sammenligneligt, er aldrig et godt
         expect(container.textContent).toMatch(/kan ikke sammenlignes direkte/i);
     });
 
-    it("kontrol: det sammenlignelige par (samme alt, kun tanken slået fra) beholder farve og mærke", () => {
+    it("kontrol: det sammenlignelige par (samme alt, kun tanken slået fra) beholder tallets farve og mærket", () => {
         const { container } = render(<DeltaObjektiv a={ref()} b={pakke("scen", 3_464_520.18, UDEN_TANK)} />);
         expect(container.querySelectorAll("[data-impact='bad']").length).toBeGreaterThan(0);   // dyrere uden tank = rød
-        expect(groenneMaerker(container)).toEqual(["Større end tolerancen"]);
+        // Runde 17 (A8): mærket er nu neutralt — det siger, at forskellen kan skelnes fra nul, ikke at scenariet er godt.
+        expect(groenneMaerker(container)).toEqual([]);
+        expect([...container.querySelectorAll(".fjv-maerke[data-tone='neutral']")].map((x) => x.textContent)).toEqual(["Større end tolerancen"]);
         expect(container.textContent).not.toMatch(/kan ikke sammenlignes direkte/i);
     });
 

@@ -68,6 +68,9 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
 - **Den aktive fane er en flade med en streg**, ikke primærknappens udfyldte farve (topbjælken og indholdslisten i
   Dokumentation og Information). Stregen står i tekstfarven: primærfarven mod den valgte flade er kun 2,2:1 i mørk
   modus (målt i alle temaer).
+- **Mærket *Større end tolerancen* er neutralt** (runde 17, designgennemgangens A8). Som grønt mærke stod det lige under
+  et rødt "+23,5 t.kr. ΔRef" og læstes som en godkendelse af scenariet; det siger kun, at forskellen kan skelnes fra
+  nul. Advarslerne (*Inden for solverens tolerance*, *Præcis på tolerancen*, *Tolerance ukendt*) er uændrede.
 - **Et anker lander under topbjælken** (`scroll-margin-top` fra ét token, `--l-rulmargen`): før lå den valgte
   overskrift ved y = 16 px bag en topbjælke på 55 px. **Kontroller er 40 px høje på touch** (`pointer: coarse`); med
   mus er de 32 px som før.
