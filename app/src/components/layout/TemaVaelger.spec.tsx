@@ -15,7 +15,8 @@ describe("TemaVaelger", () => {
     const aabn = async () => {
         const knap = screen.getByRole("button", { name: /Tema:/ });
         fireEvent.click(knap);
-        return { knap, dialog: await screen.findByRole("dialog", { name: "Tema" }) };
+        // Panelet hentes som sin egen fil første gang (lazy): giv det tid, når hele suiten kører samtidig.
+        return { knap, dialog: await screen.findByRole("dialog", { name: "Tema" }, { timeout: 8000 }) };
     };
 
     it("skifter tema og modus og lukker på Escape", async () => {
@@ -49,7 +50,7 @@ describe("TemaVaelger", () => {
         const knap = screen.getByRole("button", { name: /Tema:/ });
         expect(knap).toHaveFocus();
         await bruger.keyboard("{Enter}");
-        const dialog = await screen.findByRole("dialog", { name: "Tema" });
+        const dialog = await screen.findByRole("dialog", { name: "Tema" }, { timeout: 8000 });
         await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));          // før: fokus blev på knappen
         await bruger.click(knap);
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());        // og åbner ikke igen af samme klik

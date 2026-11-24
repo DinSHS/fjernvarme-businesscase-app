@@ -4,13 +4,14 @@
 // tokens (src/styles/temaer/*.json, se app/TEMAER.md).
 //-----------------------------------------------------------------------
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { Farvning } from "@/lib/tabelfarve";
 import { CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import type { Hentet } from "@/lib/data/hooks";
 import { STATUS_TEKST, STATUS_TONE } from "@/lib/data/koersel-status";
 import type { KoerselStatus } from "../../../rayfin/data/fjv.constants";
 import { erUdelt } from "@/lib/format";
+import { rydSidekontekst, saetSidekontekst } from "@/lib/sidekontekst";
 
 // Temaet anvendes, så snart layoutet importeres (src/styles/tema.ts kører ved import).
 export { TemaVaelger } from "./TemaVaelger";
@@ -32,6 +33,12 @@ export interface Titelblok { hvem: ReactNode; hvad: ReactNode; hvornaar: ReactNo
 export function Side({ omraade, titel, budskab, titelblok, handlinger, children }: {
     omraade: string; titel: string; budskab?: ReactNode; titelblok?: Titelblok; handlinger?: ReactNode; children: ReactNode;
 }) {
+    // Skallens kontekstlinje viser, hvor man er (runde 17): siden melder sit område og sin titel (lib/sidekontekst.ts).
+    useEffect(() => {
+        const k = { omraade, titel };
+        saetSidekontekst(k);
+        return () => rydSidekontekst(k);
+    }, [omraade, titel]);
     return (
         <section className="fjv-side" data-layout="side">
             <header className="fjv-side-hoved">

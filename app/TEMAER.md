@@ -1,7 +1,7 @@
 # Temaer
 
 Appens farver, skrift og form (runding og skygger) er et **tema**: én JSON-fil med en `lys` og en `moerk` udgave. Brugeren vælger
-tema og lys/mørk/system i topbjælken (palet-knappen); valget huskes i browseren. Uden et gemt valg følger
+tema og lys/mørk/system i skinnen (palet-knappen); valget huskes i browseren. Uden et gemt valg følger
 lys/mørk styresystemets indstilling (`prefers-color-scheme`).
 
 ## De medfølgende temaer
@@ -81,7 +81,7 @@ Et tema behøver kun det, der adskiller det: **mangler en nøgle, arves den fra 
 | Token | Bruges til | Målt krav (WCAG AA) |
 |---|---|---|
 | `baggrund` | sidens baggrund | — |
-| `flade` | kort, topbjælke, felter | — |
+| `flade` | kort, skinne og kontekstlinje, felter | — |
 | `flade_haevet` | mærker, segmenter, tom-tilstand | — |
 | `flade_hover`, `flade_valgt` | række under musen / valgt række | tekst ≥ 4,5:1 på begge |
 | `tekst`, `tekst_2` | brødtekst, sekundær tekst | ≥ 4,5:1 på alle flader |

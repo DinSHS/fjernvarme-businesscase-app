@@ -144,8 +144,9 @@ describe("ét segment (E12, A17)", () => {
 });
 
 describe("her er du er ikke tryk her (I13)", () => {
-    it("viser den aktive fane som en flade med streg, ikke i primærknappens farve", () => {
-        const nav = krop(/^\.fjv-nav a\[aria-current="page"\]$/);
+    it("viser det aktive punkt som en flade, ikke i primærknappens farve", () => {
+        // Trin 5: navigationen er skinnen (.fjv-skinne); i trin 2 var den topbjælkens faner (.fjv-nav).
+        const nav = krop(/^\.fjv-skinne nav a\[aria-current="page"\]$/);
         expect(nav).not.toMatch(/--dash-navy|--color-primary-foreground/);
         expect(nav).toMatch(/background:\s*var\(--color-accent\)/);
         expect(nav).toMatch(/color:\s*var\(--dash-ink\)/);

@@ -39,8 +39,9 @@
   --l-kontrol-h: 32px;        /* knapper, felter, segmenter: én højde (40 px på touch, se nedenfor) */
   --l-tekst-maks: 80ch;       /* læselinjens længde for brødtekst og budskaber */
   --l-fod-maks: 90ch;         /* fodnotens læselinje: mindre skrift, lidt flere tegn — ca. 100 tegn pr. linje */
-  --l-top-h: 56px;            /* den klæbende topbjælkes højde (målt: 55–56 px); 0 under 900 px, hvor den ikke klæber */
-  --l-rulmargen: calc(var(--l-top-h) + 16px); /* et anker lander under topbjælken, ikke bag den */
+  --l-skinne: 208px;          /* skinnens bredde fra 1180 px (derunder folder den til en top) */
+  --l-top-h: 44px;            /* den klæbende kontekstlinjes højde; 0 under 900 px, hvor den ikke klæber */
+  --l-rulmargen: calc(var(--l-top-h) + 16px); /* et anker lander under kontekstlinjen, ikke bag den */
 
   --t-sidetitel: 24px;    --t-sidetitel-lh: 30px;
   --t-budskab: 16px;      --t-budskab-lh: 24px;
@@ -64,40 +65,93 @@
 }
 /* Touch: kontrollerne er 40 px høje (knapper, felter, ikonknapper læser alle --l-kontrol-h). En mus beholder 32 px. */
 @media (pointer: coarse) { :root { --l-kontrol-h: 40px; } }
-/* Et anker (indholdslistens overskrift, et opslag i ordlisten) lander under den klæbende topbjælke. Målt før: overskriften
-   lå ved y = 16 px, topbjælkens bund ved 55 px. Siderne bruger tokenet; ingen har sin egen faste margen. */
+/* Et anker (indholdslistens overskrift, et opslag i ordlisten) lander under den klæbende linje øverst. Målt før runde 17:
+   overskriften lå ved y = 16 px, topbjælkens bund ved 55 px. Siderne bruger tokenet; ingen har sin egen faste margen. */
 :target, [data-maal="true"] { scroll-margin-top: var(--l-rulmargen); }
 
-/* ---------------- Skal: top, navigation, indhold ---------------- */
+/* ---------------- Skal: skinne, kontekstlinje, indhold ---------------- */
+/* Runde 17, del C, trin 5 (ejerens valg: retning 1's opbygning). Skinnen bærer ARBEJDSGANGEN (værk → scenarie →
+   analyse, med trinnummer) og opslagene for sig; før var det fem ligestillede faner med Dokumentation først.
+     ≥ 1180 px   fast venstre spalte (--l-skinne), der bliver stående ved rul
+     900–1179    skinnen folder til en top i én eller to rækker, så indholdet får hele bredden (Fabric-iframen)
+     < 900       toppen i tre rækker: navnet, arbejdsgangens tre trin i lige store felter, opslagene med knapperne.
+                 Intet ruller vandret: før lå navigationen i en rullende linje, og det aktive punkt kunne ligge uden
+                 for skærmen (I3, S20).
+   Kontekstlinjen siger, hvor man er (område › underområde › sidens titel) og klæber øverst fra 900 px. */
 /* Spring til indhold (runde 16): uden for skærmen, til tastaturet når det — så øverst til venstre, over toppen. */
 .fjv-spring { position: absolute; left: -9999px; top: 0; z-index: 30; padding: 8px 12px; background: var(--color-card); color: var(--dash-ink); font-size: var(--t-brod); font-weight: 600; border: 2px solid var(--fjv-fokus); border-radius: var(--r-felt); text-decoration: none; }
 .fjv-spring:focus, .fjv-spring:focus-visible { left: 8px; top: 8px; outline: none; }
 /* <main> får fokus fra linket (tabindex="-1"): ingen fokusramme om hele indholdet. */
 .fjv-indhold:focus { outline: none; }
-.fjv-top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--dash-hairline); background: var(--color-card); }
-.fjv-top-indre { max-width: var(--l-side-max); margin: 0 auto; padding: 10px var(--l-side-pad); display: flex; align-items: center; gap: 24px; }
+
+.fjv-app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
+.fjv-app > .grafisk-linje { grid-column: 1 / -1; }
+.fjv-skinne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 8px var(--l-side-pad); background: var(--color-card); border-bottom: 1px solid var(--dash-hairline); }
 .fjv-appnavn { font-family: var(--font-heading); font-size: var(--t-kort-titel); line-height: 18px; font-weight: 700; color: var(--dash-ink); white-space: nowrap; letter-spacing: -0.005em; }
 .fjv-appnavn small { display: block; font-family: var(--font-base); font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 400; color: var(--dash-ink-2); letter-spacing: 0; }
-.fjv-nav { display: flex; gap: 2px; flex: 1; flex-wrap: wrap; }
-.fjv-nav a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 12px; border-radius: var(--r-felt); text-decoration: none;
-  transition: background-color var(--overgang), color var(--overgang); }
-.fjv-nav a:hover { color: var(--dash-ink); background: var(--color-hover); }
-/* Den aktive fane er en FLADE med en streg — ikke primærknappens udfyldte farve (I13: "her er du" og "tryk her" så ens ud,
-   og øjet landede på navigationen). Stregen står i tekstfarven: primærfarven mod den valgte flade er kun 2,2:1 i mørk modus
-   (målt i alle temaer), tekstfarven mindst 10:1. */
-.fjv-nav a[aria-current="page"] { color: var(--dash-ink); background: var(--color-accent); border-radius: var(--r-felt) var(--r-felt) 0 0; box-shadow: inset 0 -2px 0 var(--dash-ink); }
-.fjv-top-hoejre { display: flex; align-items: center; gap: 8px; }
-.fjv-indhold { max-width: var(--l-side-max); margin: 0 auto; padding: 24px var(--l-side-pad) 48px; display: flex; flex-direction: column; gap: var(--l-gap); }
+.fjv-skinne nav { min-width: 0; }
+.fjv-skinne-gruppe { display: none; font-size: var(--t-mærke); line-height: 16px; font-weight: 600; color: var(--dash-ink-3); padding: 0 10px 4px; }
+.fjv-skinne-trin, .fjv-skinne-opslag { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.fjv-skinne nav a { display: flex; align-items: center; gap: 8px; min-height: var(--l-kontrol-h); padding: 0 10px; border-radius: var(--r-felt); font-size: var(--t-brod); line-height: 18px; font-weight: 600;
+  color: var(--dash-ink-2); text-decoration: none; white-space: nowrap; transition: background-color var(--overgang), color var(--overgang); }
+.fjv-skinne nav a:hover { color: var(--dash-ink); background: var(--color-hover); }
+/* Det aktive punkt er en FLADE — ikke primærknappens udfyldte farve (I13: "her er du" og "tryk her" så ens ud). Teksten er
+   tekstfarven på den valgte flade (målt ≥ 10:1 i alle temaer); trinnummeret er udfyldt i primærfarven. */
+.fjv-skinne nav a[aria-current="page"] { color: var(--dash-ink); background: var(--color-accent); }
+.fjv-skinne-nr { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-maerke); border: 1px solid var(--fjv-streg-felt); font: 600 12px/1 var(--font-numeric); color: var(--dash-ink-2); }
+.fjv-skinne nav a[aria-current="page"] .fjv-skinne-nr { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
+.fjv-skinne-fod { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.fjv-hoved { min-width: 0; min-height: 100vh; display: flex; flex-direction: column; }
+.fjv-kontekst { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; min-height: var(--l-top-h); padding: 6px var(--l-side-pad); background: var(--color-card); border-bottom: 1px solid var(--dash-hairline);
+  font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); }
+.fjv-kontekst ol { display: flex; align-items: baseline; gap: 8px; min-width: 0; width: 100%; max-width: calc(var(--l-side-max) - 2 * var(--l-side-pad)); margin: 0 auto; padding: 0; list-style: none; }
+.fjv-kontekst li { flex: none; white-space: nowrap; }
+.fjv-kontekst li + li::before { content: "›"; margin-right: 8px; color: var(--dash-ink-3); }
+/* Sidens titel må forkortes i linjen: den står i fuld længde som sidens overskrift lige under. */
+.fjv-kontekst li[aria-current="page"] { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--dash-ink); font-weight: 650; }
+.fjv-kontekst a { color: inherit; text-decoration: none; }
+.fjv-kontekst a:hover { color: var(--dash-ink); text-decoration: underline; text-underline-offset: 2px; }
+/* Kontekstlinjen bærer området; sidens egen områdelinje over titlen ville sige det samme én gang til. */
+.fjv-app .fjv-side-omraade { display: none; }
+
+/* Indholdet fylder resten af højden, så sidefoden står nederst i vinduet, også på en kort side (I26). */
+.fjv-indhold { flex: 1 0 auto; width: 100%; max-width: var(--l-side-max); margin: 0 auto; padding: 24px var(--l-side-pad) 48px; display: flex; flex-direction: column; gap: var(--l-gap); }
 .fjv-indhold > * { min-width: 0; }
-/* Smal skærm: toppen brydes om, og navigationen får sin egen vandret rullende linje. Siden må aldrig blive
-   bredere end skærmen — kun en tabel må rulle, inde i sit kort (.fjv-tabelrul). */
+/* Ukendt adresse: områderne som en liste af veje videre. */
+.fjv-ukendt-veje { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--t-brod); line-height: var(--t-brod-lh); }
+.fjv-ukendt-veje span { color: var(--dash-ink-2); }
+
+@media (min-width: 1180px) {
+  .fjv-app { grid-template-columns: var(--l-skinne) minmax(0, 1fr); }
+  /* Skinnen: en flade i kortets farve. Temaets skygge (eller, uden skygge, en streg) skiller den fra indholdet. */
+  .fjv-skinne { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 20px; padding: 16px 12px;
+    border-bottom: 0; border-right: 1px solid var(--fjv-kort-kant); box-shadow: var(--fjv-skygge-kort); z-index: 21; }
+  .fjv-appnavn { padding: 0 10px; white-space: normal; }
+  .fjv-skinne-gruppe { display: block; }
+  .fjv-skinne-trin, .fjv-skinne-opslag { flex-direction: column; }
+  .fjv-skinne nav a { min-height: 36px; }
+  .fjv-skinne-fod { margin: auto 0 0; flex-direction: column; align-items: stretch; }
+  .fjv-skinne-fod .fjv-knap, .fjv-skinne-fod .fjv-ikonknap { width: 100%; justify-content: center; }
+  .fjv-skinne-fod .fjv-tema { display: block; }
+}
+/* Smal skærm: siden må aldrig blive bredere end skærmen — kun en tabel må rulle, inde i sit kort (.fjv-tabelrul). */
 @media (max-width: 899px) {
   :root { --l-side-pad: 16px; --l-top-h: 0px; }
-  .fjv-top { position: static; }
-  .fjv-top-indre { flex-wrap: wrap; gap: 8px 16px; }
-  .fjv-top-hoejre { margin-left: auto; }
-  .fjv-nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .fjv-nav a { white-space: nowrap; }
+  /* Tre rækker i samme rækkefølge som i koden (ingen `order`), så tastaturets rækkefølge er den, øjet ser:
+     navnet · arbejdsgangens tre trin · opslagene med Opdatér og tema. */
+  .fjv-skinne { gap: 8px; }
+  .fjv-appnavn { flex: 1 0 100%; min-width: 0; }
+  .fjv-skinne nav { flex: 1 0 100%; }
+  .fjv-skinne nav + nav { flex: 1 1 0; }
+  .fjv-skinne-fod { flex: none; margin-left: 0; }
+  .fjv-skinne-trin { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .fjv-skinne-opslag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .fjv-skinne nav a { justify-content: center; min-height: 44px; padding: 0 4px; gap: 6px; }
+  .fjv-skinne-opslag a { min-height: var(--l-kontrol-h); }
+  .fjv-kontekst { position: static; min-height: 0; padding-block: 8px; }
+  .fjv-kontekst li { white-space: normal; }
+  .fjv-kontekst ol { flex-wrap: wrap; row-gap: 0; }
   .fjv-indhold { padding-top: 16px; }
 }
 

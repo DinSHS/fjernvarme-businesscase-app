@@ -1,5 +1,5 @@
 //-----------------------------------------------------------------------
-// Temavælgerens panel: base-ui's popover (MIT), forankret til knappen i topbjælken. Hentes af TemaVaelger.tsx første
+// Temavælgerens panel: base-ui's popover (MIT), forankret til knappen i skinnen. Hentes af TemaVaelger.tsx første
 // gang, panelet åbnes. base-ui flytter fokus ind i panelet, lukker på Escape og klik udenfor, giver fokus tilbage til
 // knappen og holder panelet inden for vinduet (før: `right: 0` og en maksbredde).
 //

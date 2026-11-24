@@ -1,5 +1,5 @@
 //-----------------------------------------------------------------------
-// Temavælgeren i topbjælken: knappen. Panelet (tema med farveprøver og lys/mørk/system) er TemaPanel.tsx — base-ui's
+// Temavælgeren i skinnen: knappen. Panelet (tema med farveprøver og lys/mørk/system) er TemaPanel.tsx — base-ui's
 // popover — og hentes første gang, knappen bruges, så biblioteket ikke ligger i startfilen (runde 17, del C, trin 4).
 // Før var panelet håndbygget: Escape og klik udenfor virkede, men fokus blev på knappen, og placeringen var fast.
 //-----------------------------------------------------------------------

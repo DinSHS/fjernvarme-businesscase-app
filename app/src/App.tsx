@@ -1,6 +1,8 @@
 //-----------------------------------------------------------------------
-// App-skal — Fjernvarme Businesscase. Top med de fem områder, "Opdatér" og
-// tema; indholdet er det valgte område (src/sider/<område>/).
+// App-skal — Fjernvarme Businesscase. En SKINNE med arbejdsgangen (værk → scenarie → analyse), opslagene, "Opdatér"
+// og tema; en KONTEKSTLINJE, der siger, hvor man er; og indholdet: det valgte område (src/sider/<område>/).
+// Skinnen er en fast venstre spalte fra 1180 px og folder til en top derunder (runde 17, del C, trin 5; ejerens valg
+// af opbygning). Før var det fem ligestillede faner i en topbjælke med Dokumentation først.
 //
 // Ved åbning kaldes Function `afstem` én gang (KONTRAKT §6): døde jobs bliver
 // til `fejl`, og en kø uden arbejder får startet en. "Opdatér" gør det samme
@@ -10,13 +12,24 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ErrorBoundary, type FallbackProps } from "react-error-boundary";
 import { useAuth } from "@/hooks/auth.context";
-import { Knap, Kvitteringer, Sidefod, TemaVaelger } from "@/components/layout";
+import { Knap, Kvitteringer, LinkKnap, Sidefod, TemaVaelger } from "@/components/layout";
 import { useRute, rutehref } from "@/lib/rute";
 import { afstem } from "@/lib/data/skriv";
 import { UDGAVETEKSTER, genindlaesApp } from "@/backend/auth";
 import { erIndlaesningsfejl, markérForældet, useForældet } from "@/lib/genindlaes";
 import { opdaterAlt } from "@/lib/data/opdatering";
+import { useSidekontekst } from "@/lib/sidekontekst";
 import { OMRAADER, STANDARD_OMRAADE } from "@/sider/omraader";
+
+/**
+ * Arbejdsgangen i den rækkefølge, arbejdet har: et værk sættes op, et scenarie bestilles, resultatet læses. Områdelisten
+ * (omraader.ts) har en anden rækkefølge og er ikke ændret. Resten er opslag, man slår op i undervejs.
+ */
+const ARBEJDSGANG: readonly string[] = ["konfiguration", "scenarier", "analyser"];
+const OPSLAG_FOERST: readonly string[] = ["information", "dokumentation"];
+const plads = (liste: readonly string[], id: string) => (liste.indexOf(id) < 0 ? liste.length : liste.indexOf(id));
+const TRIN = ARBEJDSGANG.flatMap((id) => OMRAADER.filter((o) => o.id === id));
+const OPSLAG = OMRAADER.filter((o) => !ARBEJDSGANG.includes(o.id)).sort((a, b) => plads(OPSLAG_FOERST, a.id) - plads(OPSLAG_FOERST, b.id));
 
 const GENINDLAES_TEKST = "Appen har været åben længe, eller den er blevet opdateret, så en del af den kunne ikke hentes. " +
     "Genindlæs appen — dit arbejde i databasen er gemt.";
@@ -70,6 +83,17 @@ function App() {
     // ikke findes, så linket flytter fokus til <main> og lader adressen være.
     const indhold = useRef<HTMLElement>(null);
     const springTilIndhold = (e: React.MouseEvent) => { e.preventDefault(); indhold.current?.focus(); };
+    // Kontekstlinjen: området kender skallen; underområde og titel melder siden selv (layoutets Side, lib/sidekontekst.ts).
+    const kontekst = useSidekontekst();
+    const aktiv = ukendtRute ? undefined : valgt.id;
+    const punkt = (o: (typeof OMRAADER)[number], nr?: number) => (
+        <li key={o.id}>
+            <a href={rutehref(o.id)} title={o.beskrivelse} aria-current={o.id === aktiv ? "page" : undefined}>
+                {/* Trinnummeret er til øjet; linkets navn er områdets. */}
+                {nr !== undefined && <><span className="fjv-skinne-nr" aria-hidden="true">{nr}</span>{" "}</>}{o.navn}
+            </a>
+        </li>
+    );
 
     const kørAfstem = useCallback(async () => {
         try {
@@ -94,59 +118,84 @@ function App() {
     };
 
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="fjv-app bg-background text-foreground">
             {/* Første fokusstop; skjult, til det får fokus (.fjv-spring). href er den adresse, man står på. */}
             <a className="fjv-spring" href={rutehref(omraade, ...sti) || "#/"} onClick={springTilIndhold}>Spring til indhold</a>
             <div className="grafisk-linje" />
-            <header className="fjv-top">
-                <div className="fjv-top-indre">
-                    <div className="fjv-appnavn">
-                        Fjernvarme Businesscase
-                        <small>Driftsmodel for fjernvarmeværker</small>
-                    </div>
-                    <nav className="fjv-nav" aria-label="Områder">
-                        {OMRAADER.map((o) => (
-                            <a key={o.id} href={rutehref(o.id)} title={o.beskrivelse}
-                                aria-current={o.id === valgt.id ? "page" : undefined}>
-                                {o.navn}
-                            </a>
-                        ))}
-                    </nav>
-                    <div className="fjv-top-hoejre">
-                        <Knap variant="sekundaer" onClick={opdater} disabled={opdaterer}
-                            title={UDGAVETEKSTER.opdaterTitel}>
-                            {opdaterer ? "Opdaterer…" : "Opdatér"}
-                        </Knap>
-                        <TemaVaelger />
-                    </div>
+            <header className="fjv-skinne">
+                <div className="fjv-appnavn">
+                    Fjernvarme Businesscase
+                    <small>Driftsmodel for fjernvarmeværker</small>
+                </div>
+                <nav aria-label="Arbejdsgang">
+                    <p className="fjv-skinne-gruppe" aria-hidden="true">Arbejdsgang</p>
+                    <ol className="fjv-skinne-trin">{TRIN.map((o, i) => punkt(o, i + 1))}</ol>
+                </nav>
+                <nav aria-label="Opslag">
+                    <p className="fjv-skinne-gruppe" aria-hidden="true">Opslag</p>
+                    <ul className="fjv-skinne-opslag">{OPSLAG.map((o) => punkt(o))}</ul>
+                </nav>
+                <div className="fjv-skinne-fod">
+                    <Knap variant="sekundaer" onClick={opdater} disabled={opdaterer}
+                        title={UDGAVETEKSTER.opdaterTitel}>
+                        {opdaterer ? "Opdaterer…" : "Opdatér"}
+                    </Knap>
+                    <TemaVaelger />
                 </div>
             </header>
-            {/* data-omraade: områdes-CSS afgrænses med [data-omraade="<id>"] — al CSS ligger i én fil (cssCodeSplit: false). */}
-            <main className="fjv-indhold" data-omraade={valgt.id} ref={indhold} tabIndex={-1}>
-                {forældet && (
-                    <p className="fjv-tilstand" data-tone="fejl" role="status" data-fejl="indlaesning">
-                        {GENINDLAES_TEKST}{" "}
-                        <button type="button" className="fjv-knap" onClick={genindlaesApp}>Genindlæs appen</button>
-                    </p>
+            <div className="fjv-hoved">
+                {!ukendtRute && (
+                    <nav className="fjv-kontekst" aria-label="Hvor er du">
+                        <ol>
+                            <li><a href={rutehref(valgt.id)}>{valgt.navn}</a></li>
+                            {kontekst?.omraade.split(" · ").slice(1).map((d) => <li key={d}>{d}</li>)}
+                            {kontekst && <li aria-current="page">{kontekst.titel}</li>}
+                        </ol>
+                    </nav>
                 )}
-                {afstemFejl && (
-                    <p className="fjv-tilstand" data-tone="fejl" role="status">
-                        {UDGAVETEKSTER.afstemFejl}: {afstemFejl}
-                    </p>
-                )}
-                {ukendtRute && (
-                    <p className="fjv-tilstand" data-tone="advarsel" role="status" data-fejl="ukendt-rute">
-                        Adressen <span className="fjv-mono">{ukendtRute}</span> findes ikke i appen — linket kan være forkert eller forældet. Her vises {valgt.navn} i stedet.
-                    </p>
-                )}
-                <ErrorBoundary FallbackComponent={OmraadeFejl} resetKeys={[valgt.id, sti.join("/")]}>
-                    <Suspense fallback={<div className="fjv-skelet" style={{ height: 240 }} aria-busy="true" />}>
-                        <valgt.Komponent sti={omraade === valgt.id ? sti : []} gåTil={gåTil} bruger={bruger} />
-                    </Suspense>
-                </ErrorBoundary>
-            </main>
-            {/* Brief 21 §8: fast kreditlinje på alle sider, uden for områdets fejlgrænse (data-layout="kreditlinje"). */}
-            <Sidefod />
+                {/* data-omraade: områdes-CSS afgrænses med [data-omraade="<id>"] — al CSS ligger i én fil (cssCodeSplit: false). */}
+                <main className="fjv-indhold" data-omraade={aktiv} ref={indhold} tabIndex={-1}>
+                    {forældet && (
+                        <p className="fjv-tilstand" data-tone="fejl" role="status" data-fejl="indlaesning">
+                            {GENINDLAES_TEKST}{" "}
+                            <button type="button" className="fjv-knap" onClick={genindlaesApp}>Genindlæs appen</button>
+                        </p>
+                    )}
+                    {afstemFejl && (
+                        <p className="fjv-tilstand" data-tone="fejl" role="status">
+                            {UDGAVETEKSTER.afstemFejl}: {afstemFejl}
+                        </p>
+                    )}
+                    {ukendtRute ? (
+                        // Runde 17 (I15): en adresse, der ikke findes, er sin egen tilstand med vejene videre. Før (runde 15) stod
+                        // der en advarsel over Konfiguration, som blev vist i stedet — med fanen Konfiguration som den aktive.
+                        <article className="fjv-kort" data-layout="kort" data-fejl="ukendt-rute" role="status">
+                            <div className="fjv-kort-hoved">
+                                <div className="fjv-kort-titelblok">
+                                    <h1 className="fjv-kort-titel">Adressen findes ikke</h1>
+                                    <p className="fjv-kort-budskab">
+                                        <span className="fjv-mono">{ukendtRute}</span> findes ikke i appen. Linket kan være forkert eller forældet.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="fjv-kort-indhold">
+                                <div><LinkKnap href={rutehref(valgt.id)} variant="primaer">Til {valgt.navn}</LinkKnap></div>
+                                <ul className="fjv-ukendt-veje">
+                                    {[...TRIN, ...OPSLAG].map((o) => <li key={o.id}><a href={rutehref(o.id)}>{o.navn}</a><span> — {o.beskrivelse}</span></li>)}
+                                </ul>
+                            </div>
+                        </article>
+                    ) : (
+                        <ErrorBoundary FallbackComponent={OmraadeFejl} resetKeys={[valgt.id, sti.join("/")]}>
+                            <Suspense fallback={<div className="fjv-skelet" style={{ height: 240 }} aria-busy="true" />}>
+                                <valgt.Komponent sti={omraade === valgt.id ? sti : []} gåTil={gåTil} bruger={bruger} />
+                            </Suspense>
+                        </ErrorBoundary>
+                    )}
+                </main>
+                {/* Brief 21 §8: fast kreditlinje på alle sider, uden for områdets fejlgrænse (data-layout="kreditlinje"). */}
+                <Sidefod />
+            </div>
             <Kvitteringer />
         </div>
     );
