@@ -6,6 +6,9 @@
    2 px mellemrum og 10 px luft fyldte de 1196 px, og sidste fane (Kildefil) var afskåret uden tegn på rul. Uden
    mellemrum og med 8 px luft fylder de 1126 px. `layout.mjs` R6 holder øje med det. */
 .kf-faner { display: flex; overflow-x: auto; border-bottom: 1px solid var(--dash-hairline); }
+/* Fra 900 px ombrydes fanerne til to linjer i stedet for at rulle (del D, leads afgørelse 7): mellem 1180 og 1381 px
+   skjulte linjen de sidste faner uden tegn på rul (ved 1280 px manglede 102 px). Kun på telefon ruller den. */
+@media (min-width: 900px) { .kf-faner { flex-wrap: wrap; overflow-x: visible; } }
 .kf-faner a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 8px; white-space: nowrap;
   text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .kf-faner a:hover { color: var(--dash-ink); }
