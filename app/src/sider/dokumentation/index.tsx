@@ -42,7 +42,7 @@ function DokPost({ d }: { d: Dok }) {
     const eksternt = !erLaesbar(d);
     return (
         <li className="fjv-dok-post">
-            <a className="fjv-dok-titel" href={dokHref(d.id)}>{d.titel}</a>
+            <a className="fjv-lnk fjv-dok-titel" href={dokHref(d.id)}>{d.titel}</a>
             {eksternt && <> <Maerke>{d.format === "pdf" ? "PDF på GitHub" : "Excel · download"}</Maerke></>}
             {d.valgfri && <> <Maerke>valgfri</Maerke></>}
             <span className="fjv-dok-hvad">{d.beskrivelse}</span>
@@ -178,7 +178,7 @@ function Eksternt({ dok }: { dok: Dok }) {
                     fod={<>{KILDELINJE}{dok.note && <> · {dok.note}</>}</>}>
                     <div className="fjv-brod">
                         <p>{dok.beskrivelse}</p>
-                        <p><LinkKnap href={href} ekstern sekundaer={false}>{pdf ? "Åbn PDF på GitHub" : "Hent regnearket"}</LinkKnap></p>
+                        <p><LinkKnap href={href} ekstern variant="primaer">{pdf ? "Åbn PDF på GitHub" : "Hent regnearket"}</LinkKnap></p>
                         {dok.id === "vaerksdata_skabelon" && (
                             <p>Skal arket uploades i appen, så hent i stedet skabelonen med appens faner (Læs først, Start og drift, Balancemarked og Øvrige felter) — de bærer det, modellens faner ikke kan, fx tændt ved start og balancemarkedet. <TomSkabelonKnap /></p>
                         )}

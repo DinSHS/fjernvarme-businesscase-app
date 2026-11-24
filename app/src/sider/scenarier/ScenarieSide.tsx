@@ -57,7 +57,7 @@ export default function ScenarieSide({ sti, gåTil, bruger }: OmraadeProps) {
     if (s.data === null) {
         return (
             <Side omraade="Scenarier" titel="Scenariet findes ikke" budskab="Det kan være arkiveret eller slettet i databasen."
-                handlinger={<Knap sekundaer onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
+                handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
                 <Kort titel="Ingen data" budskab={`Intet scenarie med id ${id}.`} />
             </Side>
         );
@@ -280,14 +280,14 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
         <Side omraade="Scenarier" titel={s.navn} budskab={budskab}
             handlinger={<>
                 <Knap onClick={gem} disabled={!ændret || blokeret || gemmer}>{gemmer ? "Gemmer…" : ændret ? "Gem ændringer" : "Gemt"}</Knap>
-                {ændret && <Knap sekundaer onClick={() => setK(start)}>Fortryd</Knap>}
-                <Knap sekundaer onClick={() => gåTil("scenarier")}>Oversigten</Knap>
-                <Knap sekundaer onClick={() => gåTil(`scenarier/arkiv/${s.id}`)} title="Scenariet, dets reference og kørslerne som Excel-arkiv (backup og flytning)">Eksportér til Excel</Knap>
+                {ændret && <Knap variant="sekundaer" onClick={() => setK(start)}>Fortryd</Knap>}
+                <Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Oversigten</Knap>
+                <Knap variant="sekundaer" onClick={() => gåTil(`scenarier/arkiv/${s.id}`)} title="Scenariet, dets reference og kørslerne som Excel-arkiv (backup og flytning)">Eksportér til Excel</Knap>
                 {s.arkiveret
-                    ? <Knap sekundaer onClick={() => arkivér(false)}>Genskab</Knap>
+                    ? <Knap variant="sekundaer" onClick={() => arkivér(false)}>Genskab</Knap>
                     : arkivTrin
-                        ? <><Knap sekundaer onClick={() => arkivér(true)}>Bekræft arkivering</Knap><Knap sekundaer onClick={() => setArkivTrin(false)}>Annullér</Knap></>
-                        : <Knap sekundaer onClick={() => setArkivTrin(true)} title="Skjuler scenariet i oversigten; kørslerne bevares">Arkivér</Knap>}
+                        ? <><Knap variant="sekundaer" onClick={() => arkivér(true)}>Bekræft arkivering</Knap><Knap variant="sekundaer" onClick={() => setArkivTrin(false)}>Annullér</Knap></>
+                        : <Knap variant="sekundaer" onClick={() => setArkivTrin(true)} title="Skjuler scenariet i oversigten; kørslerne bevares">Arkivér</Knap>}
                 {s.arkiveret && <Maerke>Arkiveret</Maerke>}
                 {gemSvar && <span className="fs-tekst" role="status" style={{ color: gemSvar.ok ? "var(--dash-pos)" : "var(--dash-neg)" }}>{gemSvar.tekst}</span>}
             </>}>
@@ -371,7 +371,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                             <span className="fs-overskrift">Reference</span>
                             <div className="fs-raekke">
                                 {reference ? <StatusMaerke status={reference.status} /> : <span className="fs-lille">ikke kørt</span>}
-                                <a className="fs-link" href={rutehref("scenarier", refId)}>Gå til referencen</a>
+                                <a className="fjv-lnk" href={rutehref("scenarier", refId)}>Gå til referencen</a>
                             </div>
                         </div>
                     )}
@@ -445,8 +445,8 @@ function KørselsLinks({ k, reference }: { k: Koersel; reference?: Koersel }) {
     if (k.status !== "faerdig") return null;
     return (
         <span className="fs-raekke">
-            <a className="fs-link" href={rutehref("analyser", k.id)}>Se</a>
-            {reference?.status === "faerdig" && reference.id !== k.id && <a className="fs-link" href={sammenlignHref(reference.id, k.id)}>Sammenlign</a>}
+            <a className="fjv-lnk" href={rutehref("analyser", k.id)}>Se</a>
+            {reference?.status === "faerdig" && reference.id !== k.id && <a className="fjv-lnk" href={sammenlignHref(reference.id, k.id)}>Sammenlign</a>}
         </span>
     );
 }
@@ -482,14 +482,14 @@ function SætListe({ rækker, blade, onChange }: { rækker: readonly SætRække[
                             hjælp={r.sti ? `Værket: ${visVaerdi(blade.get(r.sti))}` : undefined}>
                             <span className="fs-raekke">
                                 <input className="fjv-felt" style={{ flex: 1, width: "auto", minWidth: 0 }} value={r.input} disabled={!r.sti} onChange={(e) => ret(i, { input: e.target.value })} />
-                                <Knap sekundaer onClick={() => onChange(rækker.filter((_, j) => j !== i))} title="Fjern ændringen">Fjern</Knap>
+                                <Knap variant="sekundaer" onClick={() => onChange(rækker.filter((_, j) => j !== i))} title="Fjern ændringen">Fjern</Knap>
                             </span>
                         </Felt>
                     </div>
                 );
             })}
             <div className="fs-raekke">
-                <Knap sekundaer onClick={() => onChange([...rækker, { nøgle: `ny-${rækker.length}-${Math.random().toString(36).slice(2)}`, sti: "", input: "" }])}>Tilføj ændring</Knap>
+                <Knap variant="sekundaer" onClick={() => onChange([...rækker, { nøgle: `ny-${rækker.length}-${Math.random().toString(36).slice(2)}`, sti: "", input: "" }])}>Tilføj ændring</Knap>
             </div>
         </div>
     );

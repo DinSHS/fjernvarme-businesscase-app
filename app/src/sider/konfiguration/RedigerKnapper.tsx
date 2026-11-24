@@ -4,7 +4,7 @@ import { opdaterAlt } from "@/lib/data/opdatering";
 import type { RedigeringsTilstand } from "./useRedigering";
 
 export function RedigerKnapper({ rt }: { rt: RedigeringsTilstand }) {
-    if (!rt.red.aktiv) return <Knap sekundaer onClick={rt.start}>Redigér</Knap>;
+    if (!rt.red.aktiv) return <Knap variant="sekundaer" onClick={rt.start}>Redigér</Knap>;
     const n = rt.ændringer.length;
     const blokeret = rt.blokerende.length > 0 || rt.inputFejl.length > 0;
     return (
@@ -13,7 +13,7 @@ export function RedigerKnapper({ rt }: { rt: RedigeringsTilstand }) {
                 title={blokeret ? "Ret fejlene først" : n === 0 ? "Ingen ændringer endnu" : undefined}>
                 {rt.sender ? "Gemmer…" : n === 0 ? "Gem" : `Gem ${n} ${n === 1 ? "ændring" : "ændringer"}`}
             </Knap>
-            <Knap sekundaer onClick={rt.fortryd} disabled={rt.sender}>Fortryd</Knap>
+            <Knap variant="sekundaer" onClick={rt.fortryd} disabled={rt.sender}>Fortryd</Knap>
         </span>
     );
 }

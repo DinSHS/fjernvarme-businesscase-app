@@ -39,7 +39,7 @@ export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod }
         <Kort titel="Scenariet fortalt" afgraensning={fase === "før" ? "hvad vi ændrer" : "hvad det gav"}
             budskab={saetninger[0]}
             handling={<span className="fs-fast">
-                <Knap sekundaer onClick={kopiér} disabled={!tekst} title="Kopiér hele teksten til udklipsholderen">
+                <Knap variant="sekundaer" onClick={kopiér} disabled={!tekst} title="Kopiér hele teksten til udklipsholderen">
                     {kopieret === "ja" ? "Kopieret" : "Kopiér som tekst"}
                 </Knap>
             </span>}
@@ -49,7 +49,7 @@ export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod }
                     {saetninger.slice(1).map((s, i) => <p key={i} className="fs-tekst">{s}</p>)}
                     <div className="fs-raekke">
                         {kategori && <Maerke tone={kategori.tone}>{kategori.tekst}</Maerke>}
-                        {sammenlignHref && <a className="fs-link" href={sammenlignHref}>Se hele sammenligningen</a>}
+                        {sammenlignHref && <a className="fjv-lnk" href={sammenlignHref}>Se hele sammenligningen</a>}
                     </div>
                 </div>
             )}

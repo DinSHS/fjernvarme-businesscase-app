@@ -57,8 +57,6 @@
 .fjv-a-filtre label { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-fodnote); color: var(--dash-ink-2); min-width: 0; }
 .fjv-a-filtre select { min-width: 140px; max-width: 100%; }
 .fjv-a-vaelg { width: 16px; height: 16px; accent-color: var(--dash-navy); cursor: pointer; }
-.fjv-a-link { color: var(--color-brand-foreground); text-decoration: none; font-weight: 600; }
-.fjv-a-link:hover { text-decoration: underline; }
 .fjv-a-tag { font-family: var(--font-monospace); font-size: var(--t-fodnote); color: var(--dash-ink-2); }
 .fjv-a-tal { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; }
 .fjv-a-pos { color: var(--dash-pos); }
@@ -110,11 +108,10 @@ a.fjv-a-kl-info:hover { color: var(--color-brand-foreground); }
 .fjv-a-kl-navn[data-dybde] { border-left: 2px solid var(--dash-grid); padding-left: 8px; }
 .fjv-a-kl-navn { display: flex; flex-direction: column; gap: 1px; }
 .fjv-a-kl-titel { font-weight: 650; }
-/* Runde 16: navnet er et link (rækken kan åbnes med tastaturet). Det ligner navnet, som det stod; understregningen
-   kommer ved mus og fokus. */
-a.fjv-a-kl-titel { color: inherit; text-decoration: none; align-self: flex-start; }
-a.fjv-a-kl-titel:hover { text-decoration: underline; }
-a.fjv-a-kl-titel:focus-visible { outline: 2px solid var(--dash-series); outline-offset: 2px; border-radius: 2px; text-decoration: underline; }
+/* Runde 16: navnet er et link (rækken kan åbnes med tastaturet). Runde 17 (A26): det SER også ud som et link — appens
+   ene linkstil (.fjv-lnk i layout.css) — i stedet for sort fed tekst, der først fik en streg under musen. */
+a.fjv-a-kl-titel { align-self: flex-start; }
+a.fjv-a-kl-titel:focus-visible { outline: 2px solid var(--dash-series); outline-offset: 2px; border-radius: 2px; }
 .fjv-a-kl-spm { color: var(--dash-ink); font-style: italic; margin: 0; }
 .fjv-a-kl-lille { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); }
 .fjv-a-kl-fil { overflow-wrap: anywhere; max-width: 160px; }
@@ -125,7 +122,6 @@ a.fjv-a-kl-titel:focus-visible { outline: 2px solid var(--dash-series); outline-
 .fjv-a-kl tr[data-oprindelse="roegtest"] td { color: var(--dash-ink-2); }
 .fjv-a-kl tbody[data-gruppe="roegtest"] .fjv-a-kl-titel { font-weight: 400; }
 .fjv-a-visuelt-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.fjv-a-kl-visning { display: inline-flex; gap: 4px; }
 .fjv-a-kl-afkryds { flex-direction: row !important; align-items: center; gap: 6px !important; color: var(--dash-ink) !important; font-size: var(--t-brod) !important; }
 
 .fjv-a-kl-kortliste { display: none; list-style: none; margin: 0; padding: 0; flex-direction: column; gap: 8px; }
@@ -134,8 +130,7 @@ a.fjv-a-kl-titel:focus-visible { outline: 2px solid var(--dash-series); outline-
 .fjv-a-kl-kort[data-oprindelse="roegtest"] { border-style: dashed; border-color: var(--fjv-streg-felt); background: var(--dash-elevated); }
 .fjv-a-kl-kort[aria-selected="true"] { background: var(--color-accent); }
 .fjv-a-kl-kort-top { display: flex; align-items: flex-start; gap: 8px; }
-.fjv-a-kl-kort-navn { font-weight: 650; color: var(--dash-ink); text-decoration: none; overflow-wrap: anywhere; font-size: var(--t-brod); }
-.fjv-a-kl-kort-navn:hover { text-decoration: underline; }
+.fjv-a-kl-kort-navn { font-weight: 650; overflow-wrap: anywhere; font-size: var(--t-brod); }
 .fjv-a-kl-kort-fakta { font-size: var(--t-tabel); }
 .fjv-a-kl-kort-gruppe { font-size: var(--t-tabel); padding: 8px 2px 0; border-top: 1px solid var(--dash-ink); }
 @media (max-width: 699px) {

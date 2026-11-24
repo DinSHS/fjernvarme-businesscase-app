@@ -38,7 +38,7 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
         <>
             <Gitter>
                 <Kort titel="Enheder" afgraensning={`${enheder.length} i værket`} budskab={enhederBudskab(enheder)}
-                    handling={<Knap sekundaer onClick={() => gåTil(`konfiguration/${kode}/ny-enhed`)}>Ny enhed</Knap>}
+                    handling={<Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/ny-enhed`)}>Ny enhed</Knap>}
                     fod="Klik på en enhed for at se og redigere alle dens felter. Virkn. = virkningsgrad η (brændsel → varme). Effekt i MW varme; solvarmens maks. er nameplate — loftet er profilen. Balance: kun aktive el-enheder byder (doc/BALANCEMARKED.md:7-8); grå flag har ingen virkning.">
                     <Tabel rækker={enheder} nøgle={(x) => x.navn} valgt={valgtObj?.navn}
                         onVælg={(x) => gåTil(`konfiguration/${kode}/enheder/${x.navn}`)}
@@ -120,7 +120,7 @@ function FjernEnhed({ navn, blade, rt, scenarieAendringer, scenarier, efter }: {
     const plan = useMemo(() => fjernObjekt("units", navn, blade), [navn, blade]);
     const refs = scenarieAendringer ? [...scenarieReferencer("units", navn, scenarieAendringer)] : undefined;
     const navne = (refs ?? []).map((id) => scenarier.find((s) => s.id === id)?.navn ?? id);
-    if (!åben) return <div className="kf-handlinger"><Knap sekundaer onClick={() => setÅben(true)}>Fjern enheden…</Knap></div>;
+    if (!åben) return <div className="kf-handlinger"><Knap variant="sekundaer" onClick={() => setÅben(true)}>Fjern enheden…</Knap></div>;
     return (
         <div className="fjv-brod" role="group" aria-label="Fjern enhed">
             <p><strong>Fjern {navn}?</strong> {plan.ændringer.length - plan.medslettes.length} felter slettes
@@ -129,9 +129,9 @@ function FjernEnhed({ navn, blade, rt, scenarieAendringer, scenarier, efter }: {
             {navne.length > 0 && <p className="kf-svar" data-tone="fejl">Kan ikke fjernes: scenarierne {navne.join(", ")} bruger enheden. Ret eller arkivér dem først.</p>}
             {plan.nævnt.length > 0 && <p className="kf-svar" data-tone="fejl">Enheden er nævnt i {plan.nævnt.join(", ")} — ret dem først, ellers afviser modellen casen.</p>}
             <div className="kf-handlinger">
-                <Knap disabled={refs === undefined || navne.length > 0 || plan.nævnt.length > 0 || rt.sender}
+                <Knap variant="fare" disabled={refs === undefined || navne.length > 0 || plan.nævnt.length > 0 || rt.sender}
                     onClick={async () => { if (await rt.send(plan.ændringer)) { rt.fortryd(); efter(); } }}>Fjern {navn}</Knap>
-                <Knap sekundaer onClick={() => setÅben(false)}>Annullér</Knap>
+                <Knap variant="sekundaer" onClick={() => setÅben(false)}>Annullér</Knap>
             </div>
         </div>
     );

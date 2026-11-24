@@ -10,6 +10,7 @@ import {
     abonner, FARVESAET, laesFarvesaet, laesVisning, saetFarvesaet, saetVisning, STANDARD_FARVESAET, VALG,
     type Farvesaet, type Tabelslags, type Visning,
 } from "@/lib/tabelfarve";
+import { Segment } from "./Segment";
 
 /** Det aktuelle valg for en slags tabel; alle tabeller af samme slags følger med, når én knap trykkes. */
 export function useVisning(slags: Tabelslags): Visning {
@@ -45,19 +46,11 @@ export function FarveValg({ slags }: { slags: Tabelslags }) {
     const saet = useFarvesaet();
     return (
         <div className="fjv-farvevalg-raekke">
-            <div className="fjv-farvevalg" role="group" aria-label="Farver i tabellen" data-slags={slags}>
-                {VALG[slags].map((x) => (
-                    <button key={x} type="button" aria-pressed={v === x} title={FORKLARING[x]}
-                        onClick={() => saetVisning(slags, x)}>{ETIKET[x]}</button>
-                ))}
-            </div>
+            <Segment navn="Farver i tabellen" data={{ "data-slags": slags }} valgt={v} onVælg={(x) => saetVisning(slags, x)}
+                valg={VALG[slags].map((x) => ({ v: x, navn: ETIKET[x], title: FORKLARING[x] }))} />
             {slags === "delta" && v !== "ingen" && (
-                <div className="fjv-farvevalg" role="group" aria-label="Farvesæt" data-farvesaet={saet}>
-                    {FARVESAET.map((x) => (
-                        <button key={x} type="button" aria-pressed={saet === x} title={SAET_FORKLARING[x]}
-                            onClick={() => saetFarvesaet(x)}>{SAET_ETIKET[x]}</button>
-                    ))}
-                </div>
+                <Segment navn="Farvesæt" data={{ "data-farvesaet": saet }} valgt={saet} onVælg={saetFarvesaet}
+                    valg={FARVESAET.map((x) => ({ v: x, navn: SAET_ETIKET[x], title: SAET_FORKLARING[x] }))} />
             )}
         </div>
     );

@@ -7,8 +7,6 @@
 .fjv-md ol { list-style: decimal; }
 .fjv-md li + li { margin-top: 4px; }
 .fjv-md li > * + * { margin-top: 6px; }
-.fjv-md a { color: var(--dash-series); text-decoration: underline; text-underline-offset: 2px; }
-.fjv-md a:hover { color: var(--dash-navy); }
 .fjv-md strong { font-weight: 650; }
 .fjv-md-h { color: var(--dash-ink); font-weight: 700; line-height: var(--t-kort-titel-lh); scroll-margin-top: var(--l-rulmargen); }
 .fjv-md > .fjv-md-h { margin-top: 20px; }

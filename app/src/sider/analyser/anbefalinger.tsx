@@ -35,7 +35,7 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
     return (
         <Side omraade="Analyser" titel="Anbefalinger — hvad bør vi gøre?" budskab={budskab}
             handlinger={<>
-                <Knap sekundaer onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
+                <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
                 {rækker && rækker.length > 0 && <KopierKnap tekst={alt} etiket="Kopiér alle som tekst" />}
             </>}>
             {rækker && rækker.some((x) => x.v.delta !== null) && (

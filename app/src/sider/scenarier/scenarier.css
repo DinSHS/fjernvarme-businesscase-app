@@ -37,9 +37,12 @@
 .fs-overskrift { font-size: var(--t-tabelhoved); font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dash-ink-3); }
 .fs-tekst { font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); white-space: pre-line; }
 .fs-lille { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3); }
-.fs-link { color: var(--dash-series); font-weight: 600; text-decoration: none; font-size: var(--t-brod); }
-.fs-link:hover { text-decoration: underline; }
-.fs-ny { color: var(--dash-series); font-weight: 650; }
+/* Ændret (runde 17, S2 og E4): tekstfarven med vægt og en lille firkant foran — ikke linkfarven. Før stod "tank_lav",
+   "0,02 %" og "fra" i samme blå, fede skrift som linkene "Se" og "Sammenlign" ved siden af. Linkstilen står i layout.css. */
+.fs-ny { color: var(--dash-ink); font-weight: 650; }
+/* Firkanten er et TEGN fulgt af et hårdt mellemrum, ikke en boks: en boks giver et linjeskift mellem mærke og værdi, så
+   mærket blev stående alene på første linje i en smal celle (målt ved 390 px: "▪" / "05-01-2026 – 16-01-2026"). */
+.fs-ny::before { content: "\25AA\00A0"; font-weight: 400; }
 .fs-gammel { color: var(--dash-ink-3); }
 .fs-blok { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fs-skillelinje { border: 0; border-top: 1px solid var(--dash-grid); margin: 2px 0; }

@@ -38,12 +38,5 @@ export function Indholdsliste({ grupper, etiket }: { grupper: ListeGruppe[]; eti
     );
 }
 
-/** Et link, der ser ud som en knap (en rigtig `<a>`, så det virker uden JavaScript og kan åbnes i ny fane). */
-export function LinkKnap({ href, children, ekstern, sekundaer = true }: { href: string; children: ReactNode; ekstern?: boolean; sekundaer?: boolean }) {
-    return (
-        <a className="fjv-knap fjv-linkknap" data-variant={sekundaer ? "sekundaer" : undefined} href={href}
-            {...(ekstern ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-            {children}
-        </a>
-    );
-}
+// LinkKnap hører til knapfamilien i layoutlaget (runde 17); eksporteres herfra, så Dokumentations og Informations import står uændret.
+export { LinkKnap } from "@/components/layout";

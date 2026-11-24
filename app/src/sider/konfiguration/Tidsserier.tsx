@@ -155,7 +155,7 @@ function Detalje({ vaerk, r, blade, bruger, alle, genindlæs }: {
                     {r.status === "gyldig" && (
                         <div className="kf-handlinger">
                             {r.aktiv
-                                ? <Knap sekundaer onClick={() => skift(false)} disabled={sender || !bruger}>{sender ? "Gemmer…" : r.rolle === "varmelast" ? "Deaktivér (brug varmelastmodellen)" : "Deaktivér"}</Knap>
+                                ? <Knap variant="sekundaer" onClick={() => skift(false)} disabled={sender || !bruger}>{sender ? "Gemmer…" : r.rolle === "varmelast" ? "Deaktivér (brug varmelastmodellen)" : "Deaktivér"}</Knap>
                                 : <Knap onClick={() => skift(true)} disabled={sender || !bruger}>{sender ? "Gemmer…" : `Gør til værkets ${rolleNavn}`}</Knap>}
                             {!r.aktiv && andenAktiv && <span className="kf-kilde">Erstatter "{andenAktiv.navn}".</span>}
                         </div>

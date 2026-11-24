@@ -259,7 +259,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
 
     return (
         <Side omraade="Scenarier" titel="Nyt scenarie fra et spørgsmål" budskab={budskab}
-            handlinger={<Knap sekundaer onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
+            handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
             <Gitter form="4-8">
                 <Kort titel="1 · Værk" afgraensning="aktive værker"
                     budskab={vaerk ? `${vaerk.navn} (revision ${vaerk.revision}).` : vaerker.data ? "Vælg et værk." : undefined}>
@@ -393,8 +393,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                                     {færdig.refGenbrugt && <Maerke>Reference genbrugt</Maerke>}
                                     {færdig.pinsUdskiftet && <Maerke tone="advarsel">Ny reference: df-data skiftede under bestillingen</Maerke>}
                                 </div>
-                                <a className="fs-link" href={rutehref("scenarier", færdig.scenScenarieId!)}>Følg scenariet</a>
-                                <a className="fs-link" href={rutehref("scenarier", færdig.refScenarieId!)}>Se referencen</a>
+                                <a className="fjv-lnk" href={rutehref("scenarier", færdig.scenScenarieId!)}>Følg scenariet</a>
+                                <a className="fjv-lnk" href={rutehref("scenarier", færdig.refScenarieId!)}>Se referencen</a>
                             </div>
                         )}
                     </Kort>
@@ -411,14 +411,21 @@ function parSaetning(par: { reference: Forslag; scenarie: Forslag }, fælles: Pi
 }
 
 /** Tabel: hvad er forskelligt — værkets værdi, referencens og scenariets. */
-function Parforskel({ par, blade, serier, mk, standardVarmelast }: { par: { reference: Forslag; scenarie: Forslag }; blade: Blade; serier: readonly TidsserieInfo[]; mk: Modelkoersel | undefined; standardVarmelast: Varmelastvalg }) {
-    type Række = { hvad: string; vaerk: string; ref: string; scen: string };
+export function Parforskel({ par, blade, serier, mk, standardVarmelast }: { par: { reference: Forslag; scenarie: Forslag }; blade: Blade; serier: readonly TidsserieInfo[]; mk: Modelkoersel | undefined; standardVarmelast: Varmelastvalg }) {
+    /**
+     * `refAendret`: afviger referencen fra værket? Sat, hvor kolonnernes tekst ikke kan sammenlignes ("Uden" mod
+     * "Uden (modelrepoet)", "værkets" mod metodens navn) — ellers sammenlignes teksten (runde 17, E4: referencens "Uden"
+     * stod markeret som ændret, selv om den var værkets værdi).
+     */
+    type Række = { hvad: string; vaerk: string; ref: string; scen: string; refAendret?: boolean };
     const rækker: Række[] = [];
     const bal = (b: boolean) => (b ? "Med" : "Uden");
     // "Værket"-kolonnen er standarden: modelrepoets kørsel af casen, ellers appens egen antagelse (uden).
-    rækker.push({ hvad: "Balancemarked", vaerk: mk ? `${bal(mk.med_balancering)} (modelrepoet)` : "Uden (egen antagelse)", ref: bal(par.reference.felter.med_balancering), scen: bal(par.scenarie.felter.med_balancering) });
+    rækker.push({ hvad: "Balancemarked", vaerk: mk ? `${bal(mk.med_balancering)} (modelrepoet)` : "Uden (egen antagelse)", ref: bal(par.reference.felter.med_balancering), scen: bal(par.scenarie.felter.med_balancering),
+        refAendret: par.reference.felter.med_balancering !== (mk?.med_balancering ?? false) });
     if (par.reference.felter.balancing_method || par.scenarie.felter.balancing_method) {
-        rækker.push({ hvad: "Indtægtsmetode", vaerk: visVaerdi(blade.get("balancing.method")), ref: par.reference.felter.balancing_method ?? "værkets", scen: par.scenarie.felter.balancing_method ?? "værkets" });
+        rækker.push({ hvad: "Indtægtsmetode", vaerk: visVaerdi(blade.get("balancing.method")), ref: par.reference.felter.balancing_method ?? "værkets", scen: par.scenarie.felter.balancing_method ?? "værkets",
+            refAendret: !!par.reference.felter.balancing_method && par.reference.felter.balancing_method !== visVaerdi(blade.get("balancing.method")) });
     }
     const vl = (f: Forslag) => varmelastTekst(læsVarmelast(f.aendringer, f.felter.heat_csv, serier), serier);
     const vVl = varmelastTekst(standardVarmelast, serier);
@@ -449,7 +456,7 @@ function Parforskel({ par, blade, serier, mk, standardVarmelast }: { par: { refe
             kolonner={[
                 { navn: "Hvad", vis: (r) => r.hvad },
                 { navn: "Værket", vis: (r) => <span className="fs-gammel">{r.vaerk}</span> },
-                { navn: "Reference", vis: (r) => <span className={r.vaerk !== "–" && r.ref !== r.vaerk ? "fs-ny" : undefined}>{r.ref}</span> },
+                { navn: "Reference", vis: (r) => <span className={(r.refAendret ?? (r.vaerk !== "–" && r.ref !== r.vaerk)) ? "fs-ny" : undefined}>{r.ref}</span> },
                 { navn: "Scenarie", vis: (r) => <span className={r.scen !== r.ref ? "fs-ny" : undefined}>{r.scen}</span> },
             ]} />
     );

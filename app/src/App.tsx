@@ -113,7 +113,7 @@ function App() {
                         ))}
                     </nav>
                     <div className="fjv-top-hoejre">
-                        <Knap sekundaer onClick={opdater} disabled={opdaterer}
+                        <Knap variant="sekundaer" onClick={opdater} disabled={opdaterer}
                             title={UDGAVETEKSTER.opdaterTitel}>
                             {opdaterer ? "Opdaterer…" : "Opdatér"}
                         </Knap>

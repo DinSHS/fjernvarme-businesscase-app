@@ -33,7 +33,7 @@ export default function Arkiv({ sti, gåTil, bruger }: OmraadeProps) {
     return (
         <Side omraade="Scenarier" titel="Backup og flytning"
             budskab="Gem scenarier og kørsler som Excel-arkiv, og importér arkivet igen — i samme eller en anden installation. Tallene flyttes uændret; intet køres om."
-            handlinger={<Knap sekundaer onClick={() => gåTil(scenarieId ? `scenarier/${scenarieId}` : "scenarier")}>{scenarieId ? "Tilbage til scenariet" : "Oversigten"}</Knap>}>
+            handlinger={<Knap variant="sekundaer" onClick={() => gåTil(scenarieId ? `scenarier/${scenarieId}` : "scenarier")}>{scenarieId ? "Tilbage til scenariet" : "Oversigten"}</Knap>}>
             <Gitter form="6-6">
                 {scenarieId ? <EksportérFamilie scenarieId={scenarieId} bruger={bruger} gåTil={gåTil} /> : <EksportérAlt bruger={bruger} gåTil={gåTil} />}
                 <Importér bruger={bruger} />
@@ -81,7 +81,7 @@ function EksportérAlt({ bruger, gåTil }: { bruger: string | undefined; gåTil:
                 {() => (
                     <div className="fs-blok">
                         <label className="fs-tekst"><input type="checkbox" checked={medArkiverede} onChange={(e) => setMedArkiverede(e.target.checked)} /> Medtag arkiverede scenarier</label>
-                        <p className="fs-lille">Ét scenarie og dets reference: åbn scenariet og vælg <em>Eksportér til Excel</em>, eller vælg i <a className="fs-link" href="#/scenarier" onClick={(e) => { e.preventDefault(); gåTil("scenarier"); }}>oversigten</a>.</p>
+                        <p className="fs-lille">Ét scenarie og dets reference: åbn scenariet og vælg <em>Eksportér til Excel</em>, eller vælg i <a className="fjv-lnk" href="#/scenarier" onClick={(e) => { e.preventDefault(); gåTil("scenarier"); }}>oversigten</a>.</p>
                         <div className="fs-raekke">
                             <Knap onClick={eksportér} disabled={status.arbejder || !bruger || !valgte?.length}>{status.arbejder ? "Eksporterer …" : "Eksportér arkiv (.zip)"}</Knap>
                         </div>

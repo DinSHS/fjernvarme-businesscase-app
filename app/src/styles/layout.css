@@ -79,7 +79,10 @@
 .fjv-nav a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 12px; border-radius: var(--r-felt); text-decoration: none;
   transition: background-color var(--overgang), color var(--overgang); }
 .fjv-nav a:hover { color: var(--dash-ink); background: var(--color-hover); }
-.fjv-nav a[aria-current="page"] { color: var(--color-primary-foreground); background: var(--dash-navy); }
+/* Den aktive fane er en FLADE med en streg — ikke primærknappens udfyldte farve (I13: "her er du" og "tryk her" så ens ud,
+   og øjet landede på navigationen). Stregen står i tekstfarven: primærfarven mod den valgte flade er kun 2,2:1 i mørk modus
+   (målt i alle temaer), tekstfarven mindst 10:1. */
+.fjv-nav a[aria-current="page"] { color: var(--dash-ink); background: var(--color-accent); border-radius: var(--r-felt) var(--r-felt) 0 0; box-shadow: inset 0 -2px 0 var(--dash-ink); }
 .fjv-top-hoejre { display: flex; align-items: center; gap: 8px; }
 .fjv-indhold { max-width: var(--l-side-max); margin: 0 auto; padding: 24px var(--l-side-pad) 48px; display: flex; flex-direction: column; gap: var(--l-gap); }
 .fjv-indhold > * { min-width: 0; }
@@ -134,7 +137,9 @@
 .fjv-kort-titel { font-family: var(--font-heading); font-size: var(--t-kort-titel); line-height: var(--t-kort-titel-lh); font-weight: 650; color: var(--dash-ink); }
 .fjv-kort-titel .fjv-afgraensning { font-family: var(--font-base); font-weight: 400; color: var(--dash-ink-2); }
 .fjv-kort-budskab { font-size: var(--t-kort-budskab); line-height: var(--t-kort-budskab-lh); color: var(--dash-ink); margin-top: 2px; max-width: var(--l-tekst-maks); text-wrap: pretty; }
-.fjv-kort-indhold { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* Løs tekst i et kort står i brødtekstens størrelse. Før arvede den sidens 16 px og blev større end kortets titel
+   (K3: "Til værksoversigten"; A26: "Til alle kørsler"; eksportfanens tabel). Kun størrelsen: linjehøjden arves som før. */
+.fjv-kort-indhold { display: flex; flex-direction: column; gap: 10px; min-width: 0; font-size: var(--t-brod); }
 .fjv-kort > .fjv-fod { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--dash-grid); }
 /* Fodnotens læselinje (K18, I12): før løb den i kortets fulde bredde, op til 236 tegn pr. linje. Linjen begrænses med luft
    i højre side og ikke med max-width, så stregen over kortets fodnote stadig går fra kant til kant. */
@@ -150,6 +155,15 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 .fjv-fast { white-space: nowrap; }
 .fjv-tal { font-family: var(--font-numeric); font-variant-numeric: tabular-nums lining-nums; }
 .fjv-mono { font-family: var(--font-monospace); font-size: 12px; }
+
+/* ---------------- Links: ÉN stil ---------------- */
+/* Linkfarve + understregning betyder "kan trykkes på" — og kun det (runde 17, trin 2; fund 5). Før fandtes fem udtryk:
+   blå halvfed uden streg, blå understreget, blå fed, sort uden streg og links, der lignede brødtekst; blå fed skrift
+   betød desuden "ændret værdi". Et link uden klasse inde i indholdet får stilen med specificitet 0 (:where), så
+   navigation, faner og indholdslister, der har deres eget udtryk, beholder det. Farven er temaets accent (≥ 4,5:1 som
+   tekst, målt); under musen ændres kun stregens tykkelse, så der ikke opstår et nyt farvepar. */
+:where(.fjv-indhold) a:where(:not([class])), .fjv-lnk { color: var(--dash-series); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+:where(.fjv-indhold) a:where(:not([class])):hover, .fjv-lnk:hover { text-decoration-thickness: 2px; }
 
 /* ---------------- Tabel ---------------- */
 /* IBCS: kraftig linje under hovedet, hårfine linjer mellem rækker, tal højrestillet i tal-fonten. */
@@ -185,13 +199,28 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 .fjv-knap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--l-kontrol-h); border-radius: var(--r-felt); padding: 0 12px;
   font: inherit; font-size: var(--t-brod); line-height: 18px; font-weight: 600; white-space: nowrap;
   border: 1px solid var(--dash-navy); background: var(--dash-navy); color: var(--color-primary-foreground); cursor: pointer;
-  transition: background-color var(--overgang), border-color var(--overgang), color var(--overgang); }
+  transition: background-color var(--overgang), border-color var(--overgang), color var(--overgang), transform 160ms ease-out; }
 .fjv-knap:hover:not(:disabled) { background: var(--fjv-knap-hover); border-color: var(--fjv-knap-hover); }
 .fjv-knap:active:not(:disabled) { background: var(--fjv-knap-aktiv); border-color: var(--fjv-knap-aktiv); }
 .fjv-knap[data-variant="sekundaer"] { background: var(--color-card); color: var(--dash-ink); border-color: var(--fjv-streg-felt); }
 .fjv-knap[data-variant="sekundaer"]:hover:not(:disabled) { background: var(--color-hover); border-color: var(--dash-ink-3); }
 .fjv-knap[data-variant="sekundaer"]:active:not(:disabled) { background: var(--color-accent); }
-.fjv-knap:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Fare: noget, der ikke kan fortrydes. Rød tekst og kant på kortets flade; under mus og tryk fejlboksens og fejlmærkets
+   flader, som kontrastscriptet i forvejen måler med rød tekst (KOMPOSITKRAV) — ingen ny farve uden om temaet. */
+.fjv-knap[data-variant="fare"] { background: var(--color-card); color: var(--dash-neg); border-color: var(--dash-neg); }
+.fjv-knap[data-variant="fare"]:hover:not(:disabled) { background: var(--fjv-fejl-bg); border-color: var(--dash-neg); }
+.fjv-knap[data-variant="fare"]:active:not(:disabled) { background: var(--fjv-maerke-fejl-bg); border-color: var(--dash-neg); }
+/* Stille: en handling, der ikke skal trække øjet (ryd, luk). Ingen flade og ingen kant, før musen er over. */
+.fjv-knap[data-variant="stille"] { background: transparent; color: var(--dash-ink); border-color: transparent; }
+.fjv-knap[data-variant="stille"]:hover:not(:disabled) { background: var(--color-hover); border-color: transparent; }
+.fjv-knap[data-variant="stille"]:active:not(:disabled) { background: var(--color-accent); border-color: transparent; }
+/* Deaktiveret er NEUTRAL i alle varianter (K10): før var det opacity 0,5, så en slået-fra primærknap stod lyseblå og
+   lignede en mildere primærknap, og i mørk modus kunne etiketten knap læses. Fodnotens tekstfarve på den hævede flade
+   er målt ≥ 4,5:1 i alle temaer. Reglen står efter varianterne og vinder derfor over dem. */
+.fjv-knap:disabled { background: var(--dash-elevated); color: var(--dash-ink-3); border-color: var(--dash-hairline); cursor: not-allowed; }
+/* Tryk-feedback: knappen trækker sig 3 % sammen, mens den holdes nede. Kun transform (ingen omlægning af siden), og kun
+   når brugeren ikke har bedt om reduceret bevægelse. */
+@media (prefers-reduced-motion: no-preference) { .fjv-knap:active:not(:disabled) { transform: scale(0.97); } }
 .fjv-knap svg { flex: none; }
 /* En knap er aldrig bredere end sin container: en lang etiket ("Sammenlign med referencen: <navn>") ombrydes i stedet
    for at give vandret sidescroll ved 390 px (sidekvalitet, K7). */
@@ -205,6 +234,19 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 .fjv-ikonknap:hover { background: var(--color-hover); }
 .fjv-ikonknap[aria-expanded="true"] { background: var(--color-accent); }
 .fjv-ikonknap svg { color: var(--dash-ink-2); }
+
+/* ---------------- Segment: ÉN kontrol til "vælg én af få" ---------------- */
+/* components/layout/Segment.tsx. Før: radioknapper i temavælgeren (28 px), en lille segmenteret knap ved tabellernes titel
+   (24 px) og to almindelige knapper i kørselslisten (E12, A17). Den ydre højde er kontrolhøjden (32 px; 40 på touch):
+   2 px luft og 1 px kant på hver side af knappen. Valgt = kortets flade med en kant, aldrig primærfarven. */
+.fjv-segment { display: inline-flex; flex: none; max-width: 100%; gap: 2px; padding: 2px; border-radius: var(--r-felt); background: var(--dash-elevated); border: 1px solid var(--dash-hairline); }
+.fjv-segment button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: calc(var(--l-kontrol-h) - 6px); padding: 0 10px; border: 0;
+  border-radius: calc(var(--r-felt) - 2px); background: transparent; font: inherit; font-size: var(--t-fodnote); font-weight: 600; white-space: nowrap; color: var(--dash-ink-2); cursor: pointer;
+  transition: background-color var(--overgang), color var(--overgang); }
+.fjv-segment button:hover { color: var(--dash-ink); }
+.fjv-segment button[aria-pressed="true"] { background: var(--color-card); color: var(--dash-ink); box-shadow: 0 0 0 1px var(--fjv-streg-felt); }
+.fjv-segment button:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 1px; }
+.fjv-segment button svg { flex: none; }
 
 /* ---------------- Formularfelter ---------------- */
 /* Kanten er temaets streg_felt: ≥ 3:1 mod fladen (WCAG 1.4.11, målt af scripts/kontrast.ts). */
@@ -247,31 +289,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
   background: var(--color-popover); color: var(--dash-ink); border: 1px solid var(--dash-hairline); border-radius: var(--r-kort);
   box-shadow: 0 12px 32px -12px color-mix(in srgb, var(--dash-ink) 35%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--dash-ink) 18%, transparent); }
 .fjv-tema-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.fjv-tema-panel legend { font-size: var(--t-mærke); line-height: 16px; font-weight: 600; color: var(--dash-ink-2); margin-bottom: 6px; padding: 0; }
+.fjv-tema-panel legend, .fjv-tema-legende { font-size: var(--t-mærke); line-height: 16px; font-weight: 600; color: var(--dash-ink-2); margin-bottom: 6px; padding: 0; }
 .fjv-tema-gruppe { display: flex; flex-direction: column; gap: 2px; }
 .fjv-tema-valg { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-felt); cursor: pointer; }
 .fjv-tema-valg:hover { background: var(--color-hover); }
 .fjv-tema-valg[data-valgt] { background: var(--color-accent); }
-.fjv-tema-valg input, .fjv-segment input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-.fjv-tema-valg:has(input:focus-visible), .fjv-segment label:has(input:focus-visible) { outline: 2px solid var(--fjv-fokus); outline-offset: 1px; }
+.fjv-tema-valg input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.fjv-tema-valg:has(input:focus-visible) { outline: 2px solid var(--fjv-fokus); outline-offset: 1px; }
 .fjv-tema-proeve { flex: none; display: grid; grid-template-columns: repeat(3, 10px); gap: 3px; padding: 5px; border: 1px solid; border-radius: 6px; }
 .fjv-tema-proeve i { display: block; width: 10px; height: 18px; border-radius: 2px; }
 .fjv-tema-tekst { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
 .fjv-tema-titel { font-size: var(--t-brod); line-height: 18px; font-weight: 600; }
 .fjv-tema-besk { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
 .fjv-tema-flueben { flex: none; color: var(--dash-navy); }
-.fjv-segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border-radius: var(--r-felt); background: var(--dash-elevated); border: 1px solid var(--dash-hairline); }
-.fjv-segment label { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; border-radius: calc(var(--r-felt) - 2px);
-  font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); cursor: pointer; }
-.fjv-segment label:hover { color: var(--dash-ink); }
-.fjv-segment label[data-valgt] { background: var(--color-card); color: var(--dash-ink); box-shadow: 0 0 0 1px var(--fjv-streg-felt); }
-/* Tabellernes farvevalg (IBCS.md §8): lille segmenteret knap ved kortets titel, samme komponent overalt. */
-.fjv-farvevalg { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: var(--r-felt); background: var(--dash-elevated); border: 1px solid var(--dash-hairline); }
-.fjv-farvevalg button { height: 24px; padding: 0 8px; border: 0; border-radius: calc(var(--r-felt) - 2px); background: transparent;
-  font: inherit; font-size: var(--t-fodnote); font-weight: 600; color: var(--dash-ink-2); cursor: pointer; }
-.fjv-farvevalg button:hover { color: var(--dash-ink); }
-.fjv-farvevalg button[aria-pressed="true"] { background: var(--color-card); color: var(--dash-ink); box-shadow: 0 0 0 1px var(--fjv-streg-felt); }
-.fjv-farvevalg button:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 1px; }
+/* Temapanelets segment fylder panelets bredde med lige store valg. */
+.fjv-tema-modi .fjv-segment { display: grid; grid-template-columns: repeat(3, 1fr); }
 /* Heatmap-celle: 1 px kortfarve rundt om, så nabocellerne står som fliser (farven og teksten kommer fra temaets heat-tokens). */
 .fjv-tabel td[data-heat] { box-shadow: inset 0 0 0 1px var(--color-card); }
 /* Smal skærm: knappen lægger sig under titlen i stedet for at presse den sammen (kun kort med farvevalget). */

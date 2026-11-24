@@ -85,7 +85,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
             budskab={rækker ? oversigtsbudskab(rækker, aktive) : undefined}
             handlinger={<>
                 <Knap onClick={() => gåTil("scenarier/nyt")}>Nyt scenarie fra et spørgsmål</Knap>
-                <Knap sekundaer onClick={() => gåTil("scenarier/arkiv")} title="Eksportér scenarier og kørsler til Excel, og importér dem igen">Backup og flytning</Knap>
+                <Knap variant="sekundaer" onClick={() => gåTil("scenarier/arkiv")} title="Eksportér scenarier og kørsler til Excel, og importér dem igen">Backup og flytning</Knap>
             </>}>
             <Gitter form="8-4">
                 <Kort titel="Scenarier" afgraensning="pr. værk, nyeste først"
@@ -118,7 +118,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                 {regner.length === 0 ? <p className="fs-lille">Intet.</p> : regner.map((k) => (
                                     <div key={k.id} className="fs-raekke">
                                         <StatusMaerke status={k.status} />
-                                        <a className="fs-link" href={`#/scenarier/${k.scenarie_id}`}>{scenarieNavn(k.scenarie_id)}</a>
+                                        <a className="fjv-lnk" href={`#/scenarier/${k.scenarie_id}`}>{scenarieNavn(k.scenarie_id)}</a>
                                         <span className="fs-lille">{k.fase ?? ""}</span>
                                     </div>
                                 ))}
@@ -128,7 +128,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                     <ol className="fs-fund">
                                         {venter.map((k, i) => (
                                             <li key={k.id}>
-                                                {i + 1}. <a className="fs-link" href={`#/scenarier/${k.scenarie_id}`}>{scenarieNavn(k.scenarie_id)}</a>
+                                                {i + 1}. <a className="fjv-lnk" href={`#/scenarier/${k.scenarie_id}`}>{scenarieNavn(k.scenarie_id)}</a>
                                                 {" "}<span className="fs-lille">· {k.bestilt_af === bruger ? "din" : k.bestilt_af} · {tidspunkt(k.bestilt)}</span>
                                             </li>
                                         ))}

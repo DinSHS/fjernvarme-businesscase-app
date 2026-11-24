@@ -50,6 +50,24 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   bredere end kortet, ruller den vandret. Løbende tekst kan stadig dele en lang sti. Periodecellerne i
   tidsserielisten og i sammenligningens grundlag er mærket på samme måde. Målt med `maal.mjs --krav`: 46 brud ved
   runde 16's slutning, 0 nu.
+- **Én linkstil** (runde 17, trin 2; designgennemgangens fund 5). Et link er linkfarve og understregning, og kun det:
+  én regel i `layout.css` (`.fjv-lnk` og links uden klasse i indholdet). Før fandtes fem udtryk (blå halvfed uden
+  streg, blå understreget, blå fed, sort uden streg, og links, der lignede brødtekst). Kørselsnavne i listen ser nu ud
+  som de links, de er. På siderne *Værket findes ikke* og *Kørslen findes ikke* stod vejen videre som løs tekst i
+  16 px; den første er nu en knap, og løs tekst i et kort står i brødtekstens størrelse.
+- **Ændret er ikke et link.** En ændret værdi (scenariets ændringer, forhåndsvisningen, parrets forskelle) stod i
+  samme blå, fede skrift som linkene ved siden af. Den står nu i tekstfarven med vægt og en lille firkant foran.
+- **Én knapfamilie med fire typede varianter** (`Knap`, `LinkKnap`: `primaer`, `sekundaer`, `fare`, `stille`).
+  *Fjern blokken* og *Fjern enheden* er `fare` (rød tekst og kant); *Ryd valg* er `stille`. En deaktiveret knap er en
+  neutral flade i stedet for en bleg primærknap (før `opacity: 0,5`). Et tryk giver en lille sammentrækning
+  (`transform: scale(0.97)`, ikke ved `prefers-reduced-motion`). Fareknappens flader er dem, kontrastscriptet i
+  forvejen måler med rød tekst; ingen temafarver er ændret.
+- **Ét segment** (`Segment` i `components/layout/`). Tabellernes farvevalg og farvesæt, målvalget, temavælgerens
+  lys/mørk/system, kørselslistens *Grupperet/Kronologisk* og tidsseriens zoom var fire udformninger i tre højder; nu
+  er det én kontrol i kontrolhøjden. Den valgte visning i kørselslisten var udfyldt som sidens primærknap.
+- **Den aktive fane er en flade med en streg**, ikke primærknappens udfyldte farve (topbjælken og indholdslisten i
+  Dokumentation og Information). Stregen står i tekstfarven: primærfarven mod den valgte flade er kun 2,2:1 i mørk
+  modus (målt i alle temaer).
 - **Et anker lander under topbjælken** (`scroll-margin-top` fra ét token, `--l-rulmargen`): før lå den valgte
   overskrift ved y = 16 px bag en topbjælke på 55 px. **Kontroller er 40 px høje på touch** (`pointer: coarse`); med
   mus er de 32 px som før.
@@ -76,6 +94,9 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   uændret.
 
 ### Rettet
+- **Referencen er kun markeret som ændret, når den afviger fra værket** (runde 17, designgennemgangens E4). I tabellen
+  over parrets forskelle under *Nyt scenarie* stod referencens "Uden" markeret, selv om den var værkets værdi: teksten
+  blev sammenlignet med "Uden (modelrepoet)". Markeringen følger nu værdien.
 - **Fortegnstjekket for tanke kalder kun fortegnet umuligt, når det er det** (UX-gennemgangen 3.1). Reglen "uden tank er
   der færre muligheder" så bort fra varmetabet og kravet om samme indhold ved slut som ved start: en tank med tab og et
   startindhold over nul skal lades op igen inden periodens slut, og det kan koste mere, end tanken tjener i en kort

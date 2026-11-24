@@ -59,7 +59,7 @@ export function KoerKnap({ s, bruger, aftryk, somFrosset, spærret }: {
             <div className="fs-raekke">
                 <Knap onClick={() => kør()} disabled={sender || !bruger || !!spærret} title={spærret}>{sender ? "Bestiller…" : fortsætter ? "Prøv igen" : "Kør scenariet"}</Knap>
                 {/* Kun efter et klik, der har vist, at det forrige forsøg står åbent — og kun mens indholdet stadig er et andet. */}
-                {svar?.åben && åbent === "aendret" && <Knap sekundaer onClick={() => kør(true)} disabled={sender || !bruger || !!spærret} title={spærret}>Bestil ny kørsel</Knap>}
+                {svar?.åben && åbent === "aendret" && <Knap variant="sekundaer" onClick={() => kør(true)} disabled={sender || !bruger || !!spærret} title={spærret}>Bestil ny kørsel</Knap>}
                 {spærret && <span className="fs-lille">{spærret}</span>}
             </div>
             {svar && <p className="fs-tekst" role="status" style={{ color: svar.ok ? "var(--dash-pos)" : "var(--dash-neg)" }}>{svar.tekst}</p>}

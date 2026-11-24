@@ -38,7 +38,7 @@ function Navn({ r, indryk }: { r: ListeRaekke; indryk: boolean }) {
             {/* Runde 16 (UX-gennemgangen 3.3): rækken kunne kun åbnes med musen (onClick på <tr>). Navnet er nu et link
                 til kørslen — et fokusstop, som Enter åbner, og som en skærmlæser læser som et link. `stop`: linket
                 navigerer selv, så rækkens klik ikke åbner én gang til. */}
-            <a className="fjv-a-kl-titel" href={`#/analyser/${r.k.id}`} onClick={stop} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
+            <a className="fjv-lnk fjv-a-kl-titel" href={`#/analyser/${r.k.id}`} onClick={stop} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
             {r.spoergsmaal && <span className="fjv-a-kl-spm">{r.spoergsmaal}</span>}
             {/* Fund 3.3: parflowet giver alle par af samme spørgsmål samme navn — perioden skelner dem, lige ved navnet. */}
             <span className="fjv-a-kl-lille fjv-a-svag">{r.side.vaerkNavn} · {r.periode.datoer}</span>
@@ -65,7 +65,7 @@ function Markeder({ r }: { r: ListeRaekke }) {
     return (
         <div className="fjv-a-kl-stak">
             <span>{m.tekst}</span>
-            {m.spor && <a className="fjv-a-kl-lille fjv-a-link" href={ordHref(m.spor === "A" ? ANKRE.sporA : ANKRE.sporB)} onClick={stop}
+            {m.spor && <a className="fjv-a-kl-lille fjv-lnk" href={ordHref(m.spor === "A" ? ANKRE.sporA : ANKRE.sporB)} onClick={stop}
                 title={m.spor === "A" ? "Spor A: en øvre grænse ved fri reservation" : "Spor B: med værkets faktiske reservation som loft"}>Spor {m.spor}</a>}
         </div>
     );
@@ -88,7 +88,7 @@ const VIS: Record<string, (r: ListeRaekke, k: Koersel, indryk: boolean) => React
     aendringer: (r) => <span className="fjv-a-kl-aendr">{r.aendringer}</span>,
     rolle: (r) => <span className={r.rolle.type === "gentagelse" ? "fjv-a-svag" : undefined}>{r.rolle.tekst}</span>,
     oprindelse: (r) => <OprindelseCelle r={r} />,
-    periode: (r) => <div className="fjv-a-kl-stak"><span>{r.periode.laengde ?? "–"}</span><span className="fjv-a-kl-lille fjv-a-svag">{r.periode.datoer}</span></div>,
+    periode: (r) => <div className="fjv-a-kl-stak"><span>{r.periode.laengde ?? "–"}</span><span className="fjv-a-kl-lille fjv-a-svag fjv-fast">{r.periode.datoer}</span></div>,
     markeder: (r) => <Markeder r={r} />,
     varmelast: (r) => (
         <div className="fjv-a-kl-stak" title={r.varmelast.sha256 ? `sha256 ${r.varmelast.sha256}` : r.varmelast.maalt ? undefined : "Regnet af udetemperaturen"}>
@@ -160,7 +160,7 @@ export function KoerselTabel({ grupper, raekker, flere, sortering, onSorter, val
                 aria-selected={valgte.includes(r.k.id) ? true : undefined}>
                 <div className="fjv-a-kl-kort-top">
                     <input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)} onChange={() => onVaelg(r.k.id)} />
-                    <a className="fjv-a-kl-kort-navn" href={`#/analyser/${r.k.id}`} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
+                    <a className="fjv-lnk fjv-a-kl-kort-navn" href={`#/analyser/${r.k.id}`} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
                 </div>
                 {r.spoergsmaal && <p className="fjv-a-kl-spm">{r.spoergsmaal}</p>}
                 <div className="fjv-a-raekke">

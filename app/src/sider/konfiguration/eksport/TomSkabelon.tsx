@@ -26,7 +26,7 @@ export function TomSkabelonKnap({ tekst = "Hent tom skabelon med appens faner" }
     };
     return (
         <>
-            <Knap sekundaer onClick={() => { void hent(); }}>{tekst}</Knap>
+            <Knap variant="sekundaer" onClick={() => { void hent(); }}>{tekst}</Knap>
             {fejl && <span className="kf-felt-fejl" role="alert">{fejl}</span>}
         </>
     );

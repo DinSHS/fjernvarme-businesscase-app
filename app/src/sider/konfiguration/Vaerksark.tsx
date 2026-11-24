@@ -178,7 +178,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
                 )}
                 {analyse && forældet && (
                     <p className="kf-svar" data-tone="fejl" role="alert" data-tilstand="forældet">
-                        Et værk er ændret, siden arket blev læst — analysen gælder ikke længere. <Knap sekundaer onClick={læsIgen}>Læs arket igen</Knap>
+                        Et værk er ændret, siden arket blev læst — analysen gælder ikke længere. <Knap variant="sekundaer" onClick={læsIgen}>Læs arket igen</Knap>
                     </p>
                 )}
                 {!revision && !blokeret && !markeret && !fraAppen && (
@@ -190,7 +190,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
                             {sender ? "Sender…" : revision ? `Gem som revision ${revision.vaerk.revision + 1} af ${revision.vaerk.navn}` : "Upload og importér"}
                         </Knap>
                     )}
-                    {aktive > 0 && <Knap sekundaer onClick={importer.genindlæs}>Opdatér status</Knap>}
+                    {aktive > 0 && <Knap variant="sekundaer" onClick={importer.genindlæs}>Opdatér status</Knap>}
                     <TomSkabelonKnap />
                     {!bruger && <span className="kf-kilde">Kræver en indlogget bruger.</span>}
                 </div>

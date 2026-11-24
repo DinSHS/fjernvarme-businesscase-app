@@ -75,9 +75,9 @@ export default function Sammenlign({ a, b, gåTil }: { a: string; b: string; gå
             budskab={budskab ?? (h.data && !klar ? "Begge kørsler skal være færdige for at kunne sammenlignes." : undefined)}
             titelblok={roller ? titelblok(roller.ref, roller.scen) : undefined}
             handlinger={<>
-                <Knap sekundaer onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
+                <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
                 {/* Følger rollerne parret eller ændringen, ville et bytte vise præcis samme side: knappen findes kun, når rækkefølgen er brugerens. */}
-                {(!roller || roller.fri) && <Knap sekundaer onClick={() => gåTil(`analyser/sammenlign/${b}/${a}`)} title="Gør scenariet til reference og omvendt">Byt reference og scenarie</Knap>}
+                {(!roller || roller.fri) && <Knap variant="sekundaer" onClick={() => gåTil(`analyser/sammenlign/${b}/${a}`)} title="Gør scenariet til reference og omvendt">Byt reference og scenarie</Knap>}
             </>}>
             <DataTilstand h={h} højde={300}>
                 {([da, db]) => !da || !db

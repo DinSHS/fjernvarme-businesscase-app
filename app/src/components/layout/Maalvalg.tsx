@@ -5,6 +5,7 @@
 
 import { useSyncExternalStore } from "react";
 import { abonnerMaal, laesMaal, MAAL, saetMaal, STANDARD_MAAL, type Maal } from "@/lib/energimaal";
+import { Segment } from "./Segment";
 
 /** Brugerens mål for sammensætningen; fælles for alle sammensætninger på alle sider. */
 export function useMaal(): Maal {
@@ -20,10 +21,7 @@ const FORKLARING: Record<Maal, string> = {
 export function MaalValg() {
     const m = useMaal();
     return (
-        <div className="fjv-farvevalg" role="group" aria-label="Mål i sammensætningen" data-maal={m}>
-            {MAAL.map((x) => (
-                <button key={x} type="button" aria-pressed={m === x} title={FORKLARING[x]} onClick={() => saetMaal(x)}>{ETIKET[x]}</button>
-            ))}
-        </div>
+        <Segment navn="Mål i sammensætningen" data={{ "data-maal": m }} valgt={m} onVælg={saetMaal}
+            valg={MAAL.map((x) => ({ v: x, navn: ETIKET[x], title: FORKLARING[x] }))} />
     );
 }

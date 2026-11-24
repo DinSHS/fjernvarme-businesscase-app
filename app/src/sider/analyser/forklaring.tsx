@@ -30,16 +30,16 @@ export function SammensaetningForklaring({ eksempel }: { eksempel: { ref: ListeR
         : "En kørsel er et værk med scenariets ændringer, en periode og indstillinger; svaret er differensen mod en reference.";
     return (
         <Kort titel="Sådan er en analyse sammensat" afgraensning={eksempel ? "med et eksempel fra demo-kørslerne" : undefined} budskab={budskab}
-            handling={<Knap sekundaer onClick={skift} title={skjult ? "Vis forklaringen" : "Skjul forklaringen (valget huskes)"}>{skjult ? "Vis forklaring" : "Skjul"}</Knap>}
-            fod={skjult ? undefined : <>Teksterne er fra ordlisten og "Sådan bruger du appen". Læs mere om <a className="fjv-a-link" href={DIFFERENSMETODEN_HREF}>differensmetoden</a> under Information,
-                eller se <a className="fjv-a-link" href="#/analyser/anbefalinger">alle anbefalinger</a>.</>}>
+            handling={<Knap variant="sekundaer" onClick={skift} title={skjult ? "Vis forklaringen" : "Skjul forklaringen (valget huskes)"}>{skjult ? "Vis forklaring" : "Skjul"}</Knap>}
+            fod={skjult ? undefined : <>Teksterne er fra ordlisten og "Sådan bruger du appen". Læs mere om <a className="fjv-lnk" href={DIFFERENSMETODEN_HREF}>differensmetoden</a> under Information,
+                eller se <a className="fjv-lnk" href="#/analyser/anbefalinger">alle anbefalinger</a>.</>}>
             {!skjult && (
                 <ol className="fjv-a-trin" aria-label="Trinene i en analyse">
                     {TRIN.map((t, i) => (
                         <li key={t.id} className="fjv-a-trin-rk" data-trin={t.id}>
                             <div className="fjv-a-trin-hoved">
                                 <span className="fjv-a-trin-nr" aria-hidden="true">{i + 1}</span>
-                                {t.href ? <a className="fjv-a-link" href={t.href} title="Se forklaringen">{t.titel}</a> : <span className="fjv-a-trin-titel">{t.titel}</span>}
+                                {t.href ? <a className="fjv-lnk" href={t.href} title="Se forklaringen">{t.titel}</a> : <span className="fjv-a-trin-titel">{t.titel}</span>}
                             </div>
                             <p className="fjv-a-trin-tekst">{t.tekst}</p>
                             {ek && (

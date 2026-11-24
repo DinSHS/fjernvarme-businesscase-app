@@ -19,11 +19,11 @@ export function NaesteSkridt({ skridt, vaerkKode, knap, tidsgraense }: { skridt:
     return (
         <ol className="fjv-a-liste">
             {skridt.map((s) => (
-                <li key={s}>{s}{/^Kør helåret/.test(s) && <> — <a className="fjv-a-link" href={href}>Bestil helårskørsel</a></>}
+                <li key={s}>{s}{/^Kør helåret/.test(s) && <> — <a className="fjv-lnk" href={href}>Bestil helårskørsel</a></>}
                     {/* Runde 16, punkt 2a: før henviste skridtet til en fil i viden/, som brugeren ikke kan se. */}
-                    {ANNUITET_SKRIDT.test(s) && <> — <a className="fjv-a-link" href={ANNUITET_HREF}>Se formlen</a></>}
+                    {ANNUITET_SKRIDT.test(s) && <> — <a className="fjv-lnk" href={ANNUITET_HREF}>Se formlen</a></>}
                     {tidsgraense && s === tidsgraense.tekst && tidsgraense.scenarieIder.map((id, i) => (
-                        <span key={id}> — <a className="fjv-a-link" href={rutehref("scenarier", id)}>Sæt tidsgrænsen på {tidsgraense.roller[i]}</a></span>
+                        <span key={id}> — <a className="fjv-lnk" href={rutehref("scenarier", id)}>Sæt tidsgrænsen på {tidsgraense.roller[i]}</a></span>
                     ))}</li>
             ))}
         </ol>
@@ -43,7 +43,7 @@ export function KopierKnap({ tekst, etiket = "Kopiér som tekst" }: { tekst: str
         window.setTimeout(() => setStatus(""), 2500);
     };
     return (
-        <Knap sekundaer onClick={kopiér} title="Til en mail eller et bestyrelsesnotat">
+        <Knap variant="sekundaer" onClick={kopiér} title="Til en mail eller et bestyrelsesnotat">
             {status === "ok" ? "Kopieret" : status === "fejl" ? "Kunne ikke kopiere — markér teksten" : etiket}
         </Knap>
     );

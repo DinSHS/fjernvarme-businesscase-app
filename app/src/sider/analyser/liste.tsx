@@ -12,7 +12,7 @@
 //-----------------------------------------------------------------------
 
 import { useMemo, useState } from "react";
-import { DataTilstand, Gitter, Knap, Kort, Side } from "@/components/layout";
+import { DataTilstand, Gitter, Knap, Kort, Segment, Side } from "@/components/layout";
 import { useKoerselStatus } from "@/lib/data/hooks";
 import { STATUS_TEKST } from "@/lib/data/koersel-status";
 import { KOERSEL_STATUSSER } from "../../../rayfin/data/fjv.constants";
@@ -79,11 +79,11 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
         <Side omraade="Analyser" titel="Kørsler" budskab={budskab}
             handlinger={<>
                 <Knap onClick={() => gåTil("analyser/anbefalinger")} title="Alle reference/scenarie-par med anbefaling og historie">Anbefalinger — hvad bør vi gøre?</Knap>
-                <Knap sekundaer disabled={!par || ikkeFærdig} onClick={() => par && gåTil(`analyser/sammenlign/${par[0]}/${par[1]}`)}
+                <Knap variant="sekundaer" disabled={!par || ikkeFærdig} onClick={() => par && gåTil(`analyser/sammenlign/${par[0]}/${par[1]}`)}
                     title={!par ? "Vælg to kørsler i tabellen" : ikkeFærdig ? "Begge kørsler skal være færdige" : "Scenariet er den kørsel, der bærer ændringen i forhold til værket; ellers er den først modtagne referencen"}>
                     Sammenlign {valgte.length}/2
                 </Knap>
-                {valgte.length > 0 && <Knap sekundaer onClick={() => setValgte([])}>Ryd valg</Knap>}
+                {valgte.length > 0 && <Knap variant="stille" onClick={() => setValgte([])}>Ryd valg</Knap>}
             </>}>
             <Gitter>
                 <SammensaetningForklaring eksempel={ek} />
@@ -97,10 +97,14 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                         adskiller sig ved én knap. En gentagelse er en kørsel af samme scenarie i samme periode (samme værk, navn og periode). ⓘ ved en overskrift forklarer kolonnen
                         og linker til ordlisten. Status opdateres automatisk hvert 20. sekund, så længe en kørsel er i gang og fanen er synlig.</>}>
                     <div className="fjv-a-filtre">
-                        <div className="fjv-a-kl-visning" role="group" aria-label="Visning">
-                            <Knap sekundaer={kronologisk} onClick={() => gåTil(sorteringsRute(false, sortering))} title="Reference, scenarier og gentagelser samlet">Grupperet pr. spørgsmål</Knap>
-                            <Knap sekundaer={!kronologisk} onClick={() => gåTil(sorteringsRute(true, sortering))} title="Alle kørsler i én liste — sorteringen følger med">Kronologisk</Knap>
-                        </div>
+                        {/* Runde 17 (A17): visningen er et valg, ikke en handling — segmentet, ikke to knapper, hvor den valgte var
+                            udfyldt som sidens primærknap ("Anbefalinger — hvad bør vi gøre?" lige over). */}
+                        <Segment navn="Visning" valgt={kronologisk ? "kronologisk" : "grupperet"}
+                            onVælg={(v) => gåTil(sorteringsRute(v === "kronologisk", sortering))}
+                            valg={[
+                                { v: "grupperet", navn: "Grupperet pr. spørgsmål", title: "Reference, scenarier og gentagelser samlet" },
+                                { v: "kronologisk", navn: "Kronologisk", title: "Alle kørsler i én liste — sorteringen følger med" },
+                            ]} />
                         <label>Værk
                             <select className="fjv-felt" value={filtre.vaerkId} onChange={(e) => sætFilter({ vaerkId: e.target.value })}>
                                 <option value="">Alle værker</option>
@@ -143,10 +147,10 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                             <input type="checkbox" checked={visRoegtest} onChange={(e) => setVisRoegtest(e.target.checked)} />
                             Vis røgtests ({roegtests})
                         </label>
-                        <Knap sekundaer onClick={() => setFlere((v) => { gemFlere(!v); return !v; })} title="Værk, modtaget, opnået gab, varighed og bestilt af">
+                        <Knap variant="sekundaer" onClick={() => setFlere((v) => { gemFlere(!v); return !v; })} title="Værk, modtaget, opnået gab, varighed og bestilt af">
                             {flere ? "Færre kolonner" : "Flere kolonner"}
                         </Knap>
-                        {sortering && <Knap sekundaer onClick={() => setSortering(null)}>{kronologisk ? "Nyeste først" : "Standardrækkefølge"}</Knap>}
+                        {sortering && <Knap variant="sekundaer" onClick={() => setSortering(null)}>{kronologisk ? "Nyeste først" : "Standardrækkefølge"}</Knap>}
                     </div>
                     <DataTilstand h={h} højde={260}>
                         {() => (filtreret.length === 0

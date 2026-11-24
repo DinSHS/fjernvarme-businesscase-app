@@ -16,8 +16,13 @@ describe("TemaVaelger", () => {
 
         act(() => { fireEvent.click(screen.getByRole("radio", { name: /^Papir/ })); });
         expect(document.documentElement.dataset.tema).toBe("papir");
-        act(() => { fireEvent.click(screen.getByRole("radio", { name: /Mørk/ })); });
+        // Runde 17: lys/mørk/system er appens ene segment (knapper med aria-pressed), ikke længere radioknapper.
+        const moerk = screen.getByRole("button", { name: /Mørk/ });
+        expect(moerk).toHaveAttribute("aria-pressed", "false");
+        act(() => { fireEvent.click(moerk); });
         expect(document.documentElement.dataset.modus).toBe("moerk");
+        expect(screen.getByRole("button", { name: /Mørk/ })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("group", { name: "Lys eller mørk" }).className).toBe("fjv-segment");
 
         fireEvent.keyDown(document, { key: "Escape" });
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

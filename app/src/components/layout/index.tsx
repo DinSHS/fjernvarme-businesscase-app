@@ -17,6 +17,7 @@ export { TemaVaelger } from "./TemaVaelger";
 export { Sidefod } from "./Sidefod";
 export { FarveValg, HeatSkalaProvider, useFarvesaet, useHeatMaks, useVisning } from "./Tabelfarve";
 export { MaalValg, useMaal } from "./Maalvalg";
+export { Segment, type SegmentValg } from "./Segment";
 
 /**
  * IBCS-titlen i tre linjer (UN 2.2, app/IBCS.md §4): hvem (værk + alle afgrænsninger), **hvad** (mål i fed + enhed),
@@ -168,13 +169,35 @@ export function StatusMaerke({ status }: { status: string }) {
     return <Maerke tone={STATUS_TONE[s] ?? "neutral"}>{STATUS_TEKST[s] ?? status}</Maerke>;
 }
 
-export function Knap({ children, onClick, sekundaer, disabled, title }: {
-    children: ReactNode; onClick?: () => void; sekundaer?: boolean; disabled?: boolean; title?: string;
+/**
+ * Knapfamiliens fire varianter (runde 17, trin 2). Én pr. betydning — og højst én primær pr. side:
+ *   primaer    sidens hovedhandling (udfyldt)
+ *   sekundaer  andre handlinger (kant)
+ *   fare       noget, der ikke kan fortrydes: slet, fjern, arkivér (rød tekst og kant)
+ *   stille     en handling, der ikke skal trække øjet: luk, ryd, vis mere (ingen kant før musen er over)
+ * En "valgt" tilstand er IKKE en knapvariant: brug `Segment`.
+ */
+export type KnapVariant = "primaer" | "sekundaer" | "fare" | "stille";
+/** Primær er knappens grundform og har intet data-variant (som før, så stilark og tests for den står uændret). */
+const variantAttr = (v: KnapVariant | undefined) => (v && v !== "primaer" ? v : undefined);
+
+export function Knap({ children, onClick, variant, disabled, title }: {
+    children: ReactNode; onClick?: () => void; variant?: KnapVariant; disabled?: boolean; title?: string;
 }) {
     return (
-        <button type="button" className="fjv-knap" data-variant={sekundaer ? "sekundaer" : undefined}
+        <button type="button" className="fjv-knap" data-variant={variantAttr(variant)}
             onClick={onClick} disabled={disabled} title={title}>
             {children}
         </button>
+    );
+}
+
+/** Et link, der ser ud som en knap (en rigtig `<a>`, så det virker uden JavaScript og kan åbnes i ny fane). */
+export function LinkKnap({ href, children, ekstern, variant = "sekundaer" }: { href: string; children: ReactNode; ekstern?: boolean; variant?: KnapVariant }) {
+    return (
+        <a className="fjv-knap fjv-linkknap" data-variant={variantAttr(variant)} href={href}
+            {...(ekstern ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+            {children}
+        </a>
     );
 }

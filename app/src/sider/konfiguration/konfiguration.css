@@ -116,7 +116,6 @@
 .kf-signatur i[data-type="model"] { border-top: 2px dashed var(--dash-ink-3); }
 .kf-signatur i[data-type="baand"] { height: 10px; border: 0; background: color-mix(in srgb, var(--dash-series) 28%, transparent); }
 .kf-zoom { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.kf-zoom button[aria-pressed="true"] { background: var(--color-accent); }
 .kf-slip { border: 2px dashed var(--dash-hairline); border-radius: var(--r-felt); padding: 18px; text-align: center; color: var(--dash-ink-2);
   font-size: var(--t-brod); display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .kf-slip[data-over="true"] { border-color: var(--dash-navy); background: var(--color-accent); }

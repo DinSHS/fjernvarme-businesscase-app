@@ -103,7 +103,7 @@ export function NyEnhed({ kode, blade, rt, gåTil }: { kode: string; blade: read
                 {nyFund.length > 0 && <div className="kf-fund">{nyFund.map((x) => <span key={x.sti + x.besked} className="kf-felt-fejl">{x.besked}</span>)}</div>}
                 <div className="kf-handlinger">
                     <Knap onClick={opret} disabled={!kan}>{rt.sender ? "Opretter…" : "Opret enhed"}</Knap>
-                    <Knap sekundaer onClick={() => gåTil(`konfiguration/${kode}/enheder`)}>Annullér</Knap>
+                    <Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/enheder`)}>Annullér</Knap>
                     {rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}
                 </div>
             </Kort>

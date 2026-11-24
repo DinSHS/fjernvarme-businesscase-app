@@ -49,20 +49,20 @@ export default function KoerselSide({ id, gåTil, sammenlign = false }: { id: st
     return (
         <Side omraade="Analyser · Kørsel" titel={titel} budskab={budskab} titelblok={færdig ? titelblok(færdig) : undefined}
             handlinger={<>
-                <Knap sekundaer onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
+                <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
                 {færdig && top?.naturlig && (
                     <Knap onClick={() => gåTil(`analyser/sammenlign/${top.k.id}/${færdig.k.id}`)} title={`${top.navn} bliver referencen`}>
                         Sammenlign med referencen: {top.navn}
                     </Knap>
                 )}
                 {færdig && (
-                    <Knap sekundaer onClick={() => gåTil(sammenlign ? `analyser/${id}` : `analyser/${id}/sammenlign`)}>
+                    <Knap variant="sekundaer" onClick={() => gåTil(sammenlign ? `analyser/${id}` : `analyser/${id}/sammenlign`)}>
                         {sammenlign ? "Luk listen over sammenligninger" : "Hvad kan den sammenlignes med?"}
                     </Knap>
                 )}
             </>}>
             <DataTilstand h={p} højde={300}>
-                {(d) => !d ? <Kort titel="Kørslen findes ikke" budskab="Den kan være slettet, eller linket er forkert."><a className="fjv-a-link" href={rutehref("analyser")}>Til alle kørsler</a></Kort>
+                {(d) => !d ? <Kort titel="Kørslen findes ikke" budskab="Den kan være slettet, eller linket er forkert."><a className="fjv-lnk" href={rutehref("analyser")}>Til alle kørsler</a></Kort>
                     : d.k.status !== "faerdig" ? <IkkeFaerdig d={d} />
                         : <>{sammenlign && <Gitter><Kandidatliste pakke={d} alle={alle} /></Gitter>}<Resultater d={d} /></>}
             </DataTilstand>

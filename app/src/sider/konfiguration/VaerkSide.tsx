@@ -6,7 +6,7 @@
 //-----------------------------------------------------------------------
 
 import { useMemo, useState } from "react";
-import { DataTilstand, Gitter, Kort, Maerke, Side } from "@/components/layout";
+import { DataTilstand, Gitter, Kort, LinkKnap, Maerke, Side } from "@/components/layout";
 import { useScenarieAendringerForVaerk, useVaerker, useVaerkParametre } from "@/lib/data/hooks";
 import { rutehref } from "@/lib/rute";
 import { AFSNIT, afsnitFor, type AfsnitId } from "./katalog";
@@ -50,7 +50,7 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
     if (vaerker.data && !vaerk) {
         return (
             <Side omraade="Konfiguration" titel="Værket findes ikke" budskab={`Der er intet værk med koden "${kode}".`}>
-                <Kort titel="Værker" budskab="Gå tilbage til oversigten og vælg et værk."><a href={rutehref("konfiguration")}>Til værksoversigten</a></Kort>
+                <Kort titel="Værker" budskab="Gå tilbage til oversigten og vælg et værk."><div><LinkKnap href={rutehref("konfiguration")}>Til værksoversigten</LinkKnap></div></Kort>
             </Side>
         );
     }

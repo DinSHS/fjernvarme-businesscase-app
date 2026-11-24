@@ -108,10 +108,10 @@ export function KoerselDetaljer({ k, varighed, reference, rådkontekst, tidsgrae
                 </p>
             )}
             <div className="fs-raekke">
-                {aktiv && <Knap sekundaer onClick={annullér} disabled={sender || !!k.annuller_anmodet}>{sender ? "Annullerer…" : "Annullér"}</Knap>}
-                {k.status === "faerdig" && <a className="fs-link" href={rutehref("analyser", k.id)}>Se kørslen</a>}
+                {aktiv && <Knap variant="sekundaer" onClick={annullér} disabled={sender || !!k.annuller_anmodet}>{sender ? "Annullerer…" : "Annullér"}</Knap>}
+                {k.status === "faerdig" && <a className="fjv-lnk" href={rutehref("analyser", k.id)}>Se kørslen</a>}
                 {k.status === "faerdig" && reference?.status === "faerdig" && (
-                    <a className="fs-link" href={sammenlignHref(reference.id, k.id)}>Sammenlign med referencen</a>
+                    <a className="fjv-lnk" href={sammenlignHref(reference.id, k.id)}>Sammenlign med referencen</a>
                 )}
             </div>
             {svar && <p className="fs-tekst" role="status">{svar}</p>}

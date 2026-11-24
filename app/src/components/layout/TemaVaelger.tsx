@@ -1,12 +1,15 @@
 //-----------------------------------------------------------------------
 // Temavælgeren i topbjælken: tema (med farveprøver) og lys/mørk/system.
-// Native radioknapper bærer tastaturet (pile flytter valget, Tab forlader
-// gruppen); panelet lukker på Escape og klik udenfor og giver fokus tilbage.
+// Temalisten er native radioknapper (pile flytter valget, Tab forlader
+// gruppen); lys/mørk/system er appens ene segment (runde 17: samme kontrol
+// som tabellernes farvevalg). Panelet lukker på Escape og klik udenfor og
+// giver fokus tilbage.
 //-----------------------------------------------------------------------
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, Monitor, Moon, Palette, Sun } from "lucide-react";
 import { useTema, type ModusValg } from "@/styles/tema";
+import { Segment } from "./Segment";
 
 const MODI: readonly { v: ModusValg; navn: string; Ikon: typeof Sun }[] = [
     { v: "lys", navn: "Lys", Ikon: Sun },
@@ -70,18 +73,13 @@ export function TemaVaelger() {
                             );
                         })}
                     </fieldset>
-                    <fieldset className="fjv-tema-modi">
-                        <legend>Lys eller mørk</legend>
-                        <div className="fjv-segment">
-                            {MODI.map(({ v, navn, Ikon }) => (
-                                <label key={v} data-valgt={valg.modus === v || undefined}>
-                                    <input type="radio" name={`${id}-modus`} value={v} checked={valg.modus === v} onChange={() => vaelgModus(v)} />
-                                    <Ikon size={14} strokeWidth={1.75} aria-hidden="true" />
-                                    {navn}
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
+                    {/* Segmentet er selv gruppen "Lys eller mørk"; et feltsæt uden om gav to grupper med samme navn. Den synlige
+                        overskrift er skjult for skærmlæsere, som læser gruppens navn. */}
+                    <div className="fjv-tema-modi">
+                        <p className="fjv-tema-legende" aria-hidden="true">Lys eller mørk</p>
+                        <Segment navn="Lys eller mørk" valgt={valg.modus} onVælg={vaelgModus}
+                            valg={MODI.map(({ v, navn, Ikon }) => ({ v, navn: <><Ikon size={14} strokeWidth={1.75} aria-hidden="true" />{navn}</> }))} />
+                    </div>
                     <p className="fjv-fod">Valget huskes i denne browser.</p>
                 </div>
             )}
