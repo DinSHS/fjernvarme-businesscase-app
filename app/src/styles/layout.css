@@ -84,9 +84,13 @@
 /* <main> får fokus fra linket (tabindex="-1"): ingen fokusramme om hele indholdet. */
 .fjv-indhold:focus { outline: none; }
 
-.fjv-app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
-.fjv-app > .grafisk-linje { grid-column: 1 / -1; }
-.fjv-skinne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 8px var(--l-side-pad); background: var(--color-card); border-bottom: 1px solid var(--dash-hairline); }
+/* Skallen — ikke indholdsspalten — er vinduets højde: skinnen tager sin højde, indholdet resten (1fr). Målt før: med
+   100vh på .fjv-hoved var en kort side 3 px (≥ 1180), 55 px (1024) og 159 px (390) højere end vinduet, og sidefoden lå
+   under kanten på telefon. Signaturlinjen ligger derfor OVEN PÅ første række (ingen egen række); skinnen og
+   indholdsspalten giver den plads med 3 px gennemsigtig kant foroven. */
+.fjv-app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
+.fjv-app > .grafisk-linje { grid-area: 1 / 1 / 2 / -1; align-self: start; z-index: 22; pointer-events: none; }
+.fjv-skinne { grid-area: 1 / 1; border-top: 3px solid transparent; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding: 8px var(--l-side-pad); background: var(--color-card); border-bottom: 1px solid var(--dash-hairline); }
 .fjv-appnavn { font-family: var(--font-heading); font-size: var(--t-kort-titel); line-height: 18px; font-weight: 700; color: var(--dash-ink); white-space: nowrap; letter-spacing: -0.005em; }
 .fjv-appnavn small { display: block; font-family: var(--font-base); font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 400; color: var(--dash-ink-2); letter-spacing: 0; }
 .fjv-skinne nav { min-width: 0; }
@@ -102,7 +106,7 @@
 .fjv-skinne nav a[aria-current="page"] .fjv-skinne-nr { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
 .fjv-skinne-fod { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 
-.fjv-hoved { min-width: 0; min-height: 100vh; display: flex; flex-direction: column; }
+.fjv-hoved { grid-area: 2 / 1; min-width: 0; display: flex; flex-direction: column; }
 .fjv-kontekst { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; min-height: var(--l-top-h); padding: 6px var(--l-side-pad); background: var(--color-card); border-bottom: 1px solid var(--dash-hairline);
   font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); }
 .fjv-kontekst ol { display: flex; align-items: baseline; gap: 8px; min-width: 0; width: 100%; max-width: calc(var(--l-side-max) - 2 * var(--l-side-pad)); margin: 0 auto; padding: 0; list-style: none; }
@@ -123,7 +127,8 @@
 .fjv-ukendt-veje span { color: var(--dash-ink-2); }
 
 @media (min-width: 1180px) {
-  .fjv-app { grid-template-columns: var(--l-skinne) minmax(0, 1fr); }
+  .fjv-app { grid-template-columns: var(--l-skinne) minmax(0, 1fr); grid-template-rows: 1fr; }
+  .fjv-hoved { grid-area: 1 / 2; border-top: 3px solid transparent; }
   /* Skinnen: en flade i kortets farve. Temaets skygge (eller, uden skygge, en streg) skiller den fra indholdet. */
   .fjv-skinne { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 20px; padding: 16px 12px;
     border-bottom: 0; border-right: 1px solid var(--fjv-kort-kant); box-shadow: var(--fjv-skygge-kort); z-index: 21; }

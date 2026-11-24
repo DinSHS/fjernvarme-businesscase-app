@@ -60,8 +60,10 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   er den synlige ved alle bredder. En **kontekstlinje** øverst siger, hvor man er (område › underområde › sidens
   titel), og bliver stående ved rul fra 900 px; sidens egen områdelinje over titlen er derfor skjult. **En adresse,
   der ikke findes, er sin egen tilstand** med vejene videre; før blev Konfiguration vist under en advarsel med fanen
-  Konfiguration som den aktive. Sidefoden står nederst i vinduet, også på en kort side. Områdernes navne og adresser
-  er uændrede.
+  Konfiguration som den aktive. Sidefoden står nederst i vinduet, også på en kort side, og en kort side ruller ikke:
+  det er skallen, ikke indholdsspalten, der har vinduets højde (målt ved 1440, 1180, 1024 og 390 px; i første udgave
+  af trinnet var en kort side 3–159 px højere end vinduet, og sidefoden lå under kanten på telefon). Områdernes navne
+  og adresser er uændrede.
 - **Ingen tekst under 12 px, og fodnoter med en læselinje** (runde 17, trin 1; designgennemgangens fund 2). Skalaens
   bund er løftet ét trin i `app/src/styles/layout.css`: fodnote, tabelhoved og mærke 12 px (før 11,5 og 11), tabel 13
   (før 12,5), sidens budskab 16 (før 15). Målt i DOM på 18 sidetyper ved 1440 og 390 px: andelen af tekst under 12 px

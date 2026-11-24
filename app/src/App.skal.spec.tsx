@@ -149,8 +149,17 @@ describe("skallens form (layout.css)", () => {
         expect(regel(smal, /^\.fjv-skinne-trin$/)).toMatch(/grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
         expect(regel(smal, /\.fjv-skinne/)).not.toMatch(/overflow-x:\s*auto/);
     });
-    it("sidefoden står nederst i vinduet, også når siden er kort (I26)", () => {
-        expect(regel(css, /^\.fjv-hoved$/)).toMatch(/min-height:\s*100vh/);
+    it("sidefoden står nederst i vinduet, også når siden er kort (I26) — og en kort side ruller ikke", () => {
+        // Målt efter trin 5 på #/findes/ikke: siden var 3 px (≥ 1180), 55 px (1024) og 159 px (390) højere end vinduet,
+        // fordi indholdsspalten selv var 100vh og stod UNDER signaturlinjen og den foldede skinne. Sidefoden lå derfor
+        // under vinduets kant på telefon. Nu er det skallen, der er 100vh: skinnen tager sin højde, indholdet resten,
+        // og signaturlinjen ligger oven på første række i stedet for at have sin egen.
+        const uden = css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, "");
+        expect(regel(uden, /^\.fjv-app$/)).toMatch(/min-height:\s*100vh/);
+        expect(regel(uden, /^\.fjv-app$/)).toMatch(/grid-template-rows:\s*auto 1fr/);
+        expect(regel(css, /^\.fjv-hoved$/)).not.toMatch(/min-height:\s*100vh/);
+        expect(regel(uden, /^\.fjv-app > \.grafisk-linje$/)).toMatch(/grid-area:\s*1 \/ 1 \/ 2 \/ -1/);
+        expect(regel(blok(/@media \(min-width: 1180px\)\s*\{/), /^\.fjv-app$/)).toMatch(/grid-template-rows:\s*1fr/);
         expect(regel(css, /^\.fjv-indhold$/)).toMatch(/flex:\s*1 0 auto/);
     });
 });
