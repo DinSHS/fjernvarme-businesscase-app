@@ -52,7 +52,8 @@ export function useRedigering(vaerk: { id: string; revision: number } | undefine
             if (r.ok && r.status === "udfoert") {
                 setSvar({ tone: "ok", tekst: `${r.svar}${r.revision ? ` Værket er nu revision ${r.revision}.` : ""}` });
                 // Runde 17: feltlisten er lang (værkssiden er over 3.000 px), og svaret i kortets fod ses ikke altid.
-                kvitter({ titel: r.revision ? `Gemt som revision ${r.revision}` : "Gemt", tekst: `${æ.length} ${æ.length === 1 ? "ændring" : "ændringer"} er gemt.` });
+                // Kvitteringen er `stille`: kortets fod (RedigerSvar, role="status") annoncerer selv svaret.
+                kvitter({ titel: r.revision ? `Gemt som revision ${r.revision}` : "Gemt", tekst: `${æ.length} ${æ.length === 1 ? "ændring" : "ændringer"} er gemt.`, stille: true });
                 opdaterAlt();
                 return true;
             }

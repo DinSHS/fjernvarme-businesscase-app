@@ -168,6 +168,8 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   have fået de offentlige farver under samme id. Basistemaet `nordisk` er fortsat altid det offentlige.
 - **Højst tre kvitteringer ad gangen; resten venter** (runde 17, review). Kom der flere end tre på én gang, stod de
   ældste skjult og udløb uden at være set. Nu vises de i rækkefølge, efterhånden som der bliver plads.
+- **Et gem læses kun op én gang** (runde 17, review). Både kortets svar og kvitteringen blev annonceret for en
+  skærmlæser. Kortets tekst er det varige spor og annoncerer; kvitteringen ses, men læses ikke op en gang til.
 - **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
   fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
   begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster

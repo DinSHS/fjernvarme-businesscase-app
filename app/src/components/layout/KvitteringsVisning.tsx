@@ -28,8 +28,11 @@ function visNaeste(koe: Koe): void {
         // Én gang pr. kvittering, hvad end den forsvinder af.
         let vaek = false;
         const plads = () => { if (vaek) return; vaek = true; koe.vist--; visNaeste(koe); };
-        toast(k.titel, {
-            description: k.tekst, onDismiss: plads, onAutoClose: plads,
+        // En stille kvittering står i Sonners liveområde som alle andre, men dens tekst er skjult for skærmlæsere: den
+        // faste tekst i kortet har allerede sagt det.
+        const tekst = (t: string | undefined) => (t && k.stille ? <span aria-hidden="true">{t}</span> : t);
+        toast(tekst(k.titel), {
+            description: tekst(k.tekst), onDismiss: plads, onAutoClose: plads,
             // Sonner 2.0.8 lukker kvitteringen efter handlingen uden at kalde onDismiss (læst i dens kilde: handlingsknappen
             // kalder deleteToast() direkte): giv pladsen fri her, ellers ville køen stå stille efter tre brugte handlinger.
             action: k.handling ? { label: k.handling.navn, onClick: () => { k.handling!.klik(); plads(); } } : undefined,

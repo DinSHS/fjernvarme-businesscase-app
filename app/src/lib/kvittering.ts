@@ -15,6 +15,11 @@ export interface Kvittering {
     tekst?: string;
     /** Valgfri vej videre (fx "Følg kørslerne"). */
     handling?: { navn: string; klik: () => void };
+    /**
+     * Kvitteringen gentager en FAST tekst, der selv annonceres (et `role="status"` i kortet): den ses, men læses ikke op
+     * en gang til (runde 17, review: et gem blev annonceret af to liveområder). Den faste tekst er det varige spor.
+     */
+    stille?: boolean;
 }
 
 let koe: Kvittering[] = [];
