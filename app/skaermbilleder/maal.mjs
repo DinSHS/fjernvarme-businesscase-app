@@ -43,6 +43,8 @@ const MAAL = (BREDDE) => `(() => {
         .filter((x) => (x.w < g || x.h < g) && !(x.e.tagName === "A" && getComputedStyle(x.e).display === "inline" && x.e.closest("p, li, td, dd, .fjv-fod, .fjv-brod, small, span")))
         .map((x) => navn(x.e) + " " + Math.round(x.w) + "x" + Math.round(x.h) + " «" + (x.e.innerText || x.e.getAttribute("aria-label") || x.e.type || "").trim().slice(0, 24) + "»");
     const u24 = små(24), u44 = små(44);
+    // Kontrollernes højde (knapper, felter, ikonknapper og segmentets knapper): hvor mange er lavere end 40 px (kravet på touch)?
+    const kontroller = [...main.querySelectorAll(".fjv-knap, .fjv-felt, .fjv-ikonknap, .fjv-segment")].filter(synlig).map((e) => Math.round(e.getBoundingClientRect().height));
 
     // Linjer i et tekststykke: antal forskellige grundlinjer blandt dets tegnkasser.
     const linjer = (range, px) => {
@@ -89,7 +91,7 @@ const MAAL = (BREDDE) => `(() => {
     const linjeEks = linjemaal.slice(0, 3).map((x) => navn(x.e) + " " + x.n + " «" + x.e.innerText.trim().slice(0, 30) + "»");
     const de = document.documentElement;
     return JSON.stringify({ hojde: de.scrollHeight, overloeb: Math.max(0, de.scrollWidth - ${BREDDE}), tegn, skrift, smaaEks, svgskrift,
-        antalMaal: mål.length, under24: u24.length, under24eks: u24.slice(0, 10), under44: u44.length, under44eks: u44.slice(0, 10),
+        antalMaal: mål.length, under24: u24.length, under24eks: u24.slice(0, 10), under44: u44.length, under44eks: u44.slice(0, 10), kontroller: kontroller.length, kontrollerUnder40: kontroller.filter((h) => h < 40).length,
         brudteCeller, brudteEks, afskaaret, title, tabellerDerRuller: rul, kort: document.querySelectorAll('[data-layout="kort"]').length,
         maksTegnPrLinje: linje.length ? Math.max(...linje) : 0, langeAfsnit: linje.length, linjeEks, skelet: main.querySelectorAll(".fjv-skelet").length,
         tabeller: main.querySelectorAll("table").length });
@@ -103,15 +105,13 @@ try {
         for (const [navn, hash] of RUTER) {
             // Frisk indlæsning pr. rute: en side må ikke måles med tilstand fra den forrige (åbne fold, valg i formularer).
             await s.gå(`${GRUND}/?tema=nordisk&modus=lys${hash}`);
-            await s.ventPå(`document.querySelector('main [data-layout="kort"], main .fjv-tilstand, main [data-layout="side"]')`, 15000);
-            await s.ventPå(`!document.querySelector('main .fjv-skelet')`, 12000);
-            await s.ro(400, 6000);
+            const rolig = await s.færdig();
             // 400 ms efter injektionen: Chrome regner ikke altid layoutet om straks i en fane uden fokus (målt, se layout.mjs).
             if (process.env.FJV_INJICER) { await s.js(`(() => { ${process.env.FJV_INJICER}; return 1; })()`); await new Promise((r) => setTimeout(r, 400)); }
             const m = JSON.parse(await s.js(MAAL(bredde)));
             res[`${navn}@${bredde}`] = m;
             const n = noegletal(m);
-            console.log(`${(navn + "@" + bredde).padEnd(24)} h=${String(n.hoejde).padStart(5)}  <12px=${String(n.under12).padStart(3)} %  mindste=${n.mindste}  under24=${n.under24}/${n.maal}  under44=${n.under44}  tegn/linje=${n.tegnPrLinje}  brudte celler=${n.brudteCeller}${n.overloeb ? "  OVERLØB " + n.overloeb : ""}${m.skelet ? "  SKELET" : ""}${s.konsol.length ? "  KONSOL " + s.konsol.splice(0).join(" | ").slice(0, 200) : ""}`);
+            console.log(`${(navn + "@" + bredde).padEnd(24)} h=${String(n.hoejde).padStart(5)}  <12px=${String(n.under12).padStart(3)} %  mindste=${n.mindste}  under24=${n.under24}/${n.maal}  under44=${n.under44}  tegn/linje=${n.tegnPrLinje}  brudte celler=${n.brudteCeller}${n.overloeb ? "  OVERLØB " + n.overloeb : ""}${m.skelet ? "  SKELET" : ""}${rolig ? "" : "  IKKE FALDET TIL RO"}${s.konsol.length ? "  KONSOL " + s.konsol.splice(0).join(" | ").slice(0, 200) : ""}`);
         }
     }
 } finally { await b.luk(); }

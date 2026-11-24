@@ -93,6 +93,27 @@ export async function side(browser, { bredde = 1440, hoejde = 1000, mobil = fals
             while (Date.now() - t0 < maks) { if (await api.js(`!!(${udtryk})`)) return true; await vent(150); }
             return false;
         },
+        /**
+         * Vent til appens side er FÆRDIG: indhold i <main>, intet skelet, stille netværk og samme sidehøjde to gange i træk.
+         * "Intet skelet" alene er ikke nok: lige efter navigationen er skelettet endnu ikke tegnet, og en side med flere
+         * hentninger i træk har pauser i netværket (målt 2026-11-24: sammenligningssiden blev målt som 1.000 px høj med
+         * 3 klikmål i stedet for 6.012 px med 22). Returnerer false, hvis siden ikke faldt til ro inden `maks`.
+         */
+        async færdig(maks = 25000) {
+            const t0 = Date.now();
+            const TILSTAND = `(() => { const m = document.querySelector("main"); return !m ? "" : [!!m.querySelector('[data-layout="kort"], .fjv-tilstand, [data-layout="side"]'), m.querySelectorAll(".fjv-skelet").length, document.documentElement.scrollHeight, m.querySelectorAll("*").length].join("|"); })()`;
+            let forrige = "", ens = 0;
+            while (Date.now() - t0 < maks) {
+                await api.ro(400, 8000);
+                const nu = await api.js(TILSTAND);
+                const klar = nu.startsWith("true|0|");
+                ens = klar && nu === forrige ? ens + 1 : 0;
+                if (ens >= 2) return true;
+                forrige = nu;
+                await vent(350);
+            }
+            return false;
+        },
         // Hele siden: IKKE captureBeyondViewport. Målt 2026-11-24: ca. hver ottende optagelse med captureBeyondViewport
         // tegnede topbjælken efter reglerne for under 900 px (navigationen efter knapperne, 16 px sideluft) på et 1440 px
         // billede — en optagefejl, ikke appen (DOM-målingen lige før viste den rigtige rækkefølge). I stedet gøres det

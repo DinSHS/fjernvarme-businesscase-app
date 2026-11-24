@@ -37,9 +37,7 @@ try {
             for (const [navn, hash, grund] of RUTER) {
                 // Frisk indlæsning pr. rute, så et billede aldrig bærer tilstand fra den forrige side.
                 await s.gå(`${grund}/?tema=nordisk&modus=${modus}${hash}`);
-                await s.ventPå(`document.querySelector('main [data-layout="kort"], main .fjv-tilstand, main [data-layout="side"]')`, 15000);
-                await s.ventPå(`!document.querySelector('main .fjv-skelet')`, 12000);
-                await s.ro(300, 5000);
+                await s.færdig();
                 await s.billede(join(ud, `${navn}-${bredde}-${modus}.png`));
                 const m = JSON.parse(await s.js(MAAL(bredde)));
                 if (m.sw > m.iw + 1) overloeb++;
