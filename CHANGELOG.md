@@ -146,6 +146,10 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
 - ***Spring til indhold* ruller ikke længere overskriften ind bag kontekstlinjen** (runde 17, review). Fokus flyttes
   uden rul, og siden rulles, så indholdet begynder lige under den klæbende linje (målt: overskriften på y = 68, linjen
   på y = 0–44; før y = 24).
+- **Temapanelet følger fokus** (runde 17, review). Var panelets fil langsom, og gik brugeren videre med Escape eller
+  Tab, stod knappen som udvidet uden et panel, og panelet åbnede og tog fokus, når filen kom. Og Tab forbi panelets
+  sidste kontrol gav et skjult fokusstop og derefter sidens begyndelse, mens panelet stod åbent. Nu lukker knappen selv,
+  mens panelet hentes, og Tab fra sidste kontrol lukker panelet og går til kontrollen efter knappen.
 - **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
   fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
   begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster
