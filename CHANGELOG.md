@@ -68,6 +68,13 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   `FJV_INSTALLATION`) kendte gaten ikke; `paafoer` lægger derfor de påførte værdier i
   `config/installation.paafoert.json` (git-ignoreret), som gaten læser, og `fjern` sletter den.
 
+### Fjernet
+- **Det døde komponentlag** (runde 17, designgennemgangens E11): `app/src/components/ui.tsx` (et parallelt sæt knapper,
+  felter og mærker med hårdkodet skygge og farver uden om temaet), `app/src/lib/utils.ts` og `app/components.json`
+  havde ingen importører i nogen af de to udgaver. Pakkerne `clsx` og `tailwind-merge`, som kun `utils.ts` brugte, er
+  fjernet fra `app/package.json`. De blev ikke bundtet før (ingen importerede dem), så `THIRD_PARTY_NOTICES.txt` er
+  uændret.
+
 ### Rettet
 - **Fortegnstjekket for tanke kalder kun fortegnet umuligt, når det er det** (UX-gennemgangen 3.1). Reglen "uden tank er
   der færre muligheder" så bort fra varmetabet og kravet om samme indhold ved slut som ved start: en tank med tab og et
