@@ -1,7 +1,7 @@
 {
   "id": "nordisk",
   "navn": "Nordisk",
-  "beskrivelse": "Køligt og roligt: skifergrå flader og fjordblå handlinger. Standard i den offentlige udgave.",
+  "beskrivelse": "Køligt og roligt: skifergrå flader og fjordblå handlinger. Basistemaet, som de andre temaer arver fra.",
   "standard": 10,
   "lys": {
     "heatmap_groen": "#2e7d4f",

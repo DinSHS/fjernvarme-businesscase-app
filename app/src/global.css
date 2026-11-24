@@ -76,6 +76,7 @@
   --fjv-fokus: #1f62a8;
   --fjv-signatur: linear-gradient(90deg, #1d4f7c 0.0% 66.7%, #5b8fc4 66.7% 83.3%, #a9c6e4 83.3% 100.0%);
   --fjv-skygge-kort: none;
+  --fjv-kort-kant: #dde3ea;
 
   --radius-none: 0;
   --radius-sm: 2px;

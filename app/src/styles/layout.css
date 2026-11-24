@@ -56,6 +56,9 @@
 
   --r-kort: 10px;
   --r-felt: 6px;
+  /* Formen er temaets (app/TEMAER.md, `form`): et tema kan sætte disse. Standarderne er udseendet før runde 17. */
+  --r-segment: var(--r-felt); /* segmentets radius; 999px = pilleform */
+  --r-maerke: 999px;          /* mærkers radius */
 
   --overgang: 120ms ease-out;  /* kun på svar på brugerens handling (hover, tryk) */
 }
@@ -131,7 +134,7 @@
 
 /* ---------------- Kort ---------------- */
 .fjv-kort { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: var(--l-kort-pad);
-  border: 1px solid var(--dash-hairline); border-radius: var(--r-kort); background: var(--color-card); box-shadow: var(--fjv-skygge-kort); }
+  border: 1px solid var(--fjv-kort-kant); border-radius: var(--r-kort); background: var(--color-card); box-shadow: var(--fjv-skygge-kort); }
 .fjv-kort-hoved { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .fjv-kort-titelblok { min-width: 0; flex: 1 1 auto; }
 .fjv-kort-titel { font-family: var(--font-heading); font-size: var(--t-kort-titel); line-height: var(--t-kort-titel-lh); font-weight: 650; color: var(--dash-ink); }
@@ -185,7 +188,7 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 
 /* ---------------- Mærker ---------------- */
 /* Tone bæres af BÅDE en form (prik) og teksten — aldrig af farven alene. */
-.fjv-maerke { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: 999px; padding: 0 8px; min-height: 20px;
+.fjv-maerke { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: var(--r-maerke); padding: 0 8px; min-height: 20px;
   font-size: var(--t-mærke); line-height: 16px; font-weight: 600; background: var(--dash-elevated); color: var(--dash-ink-2); }
 /* Tonede baggrunde er AFLEDTE tokens (tema-kerne.ts, afledte()) — samme hex som kontrastscriptet måler (K6 F10). */
 .fjv-maerke[data-tone="ok"] { color: var(--dash-pos); background: var(--fjv-maerke-ok-bg); }
@@ -239,12 +242,13 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 /* components/layout/Segment.tsx. Før: radioknapper i temavælgeren (28 px), en lille segmenteret knap ved tabellernes titel
    (24 px) og to almindelige knapper i kørselslisten (E12, A17). Den ydre højde er kontrolhøjden (32 px; 40 på touch):
    2 px luft og 1 px kant på hver side af knappen. Valgt = kortets flade med en kant, aldrig primærfarven. */
-.fjv-segment { display: inline-flex; flex: none; max-width: 100%; gap: 2px; padding: 2px; border-radius: var(--r-felt); background: var(--dash-elevated); border: 1px solid var(--dash-hairline); }
+.fjv-segment { display: inline-flex; flex: none; max-width: 100%; gap: 2px; padding: 2px; border-radius: var(--r-segment); background: var(--dash-elevated); border: 1px solid var(--dash-hairline); }
 .fjv-segment button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: calc(var(--l-kontrol-h) - 6px); padding: 0 10px; border: 0;
-  border-radius: calc(var(--r-felt) - 2px); background: transparent; font: inherit; font-size: var(--t-fodnote); font-weight: 600; white-space: nowrap; color: var(--dash-ink-2); cursor: pointer;
+  border-radius: max(0px, calc(var(--r-segment) - 2px)); background: transparent; font: inherit; font-size: var(--t-fodnote); font-weight: 600; white-space: nowrap; color: var(--dash-ink-2); cursor: pointer;
   transition: background-color var(--overgang), color var(--overgang); }
 .fjv-segment button:hover { color: var(--dash-ink); }
-.fjv-segment button[aria-pressed="true"] { background: var(--color-card); color: var(--dash-ink); box-shadow: 0 0 0 1px var(--fjv-streg-felt); }
+/* Det valgte: kortets flade med temaets skygge — eller, uden en, en ring i feltkantens farve. */
+.fjv-segment button[aria-pressed="true"] { background: var(--color-card); color: var(--dash-ink); box-shadow: var(--fjv-skygge-valgt, 0 0 0 1px var(--fjv-streg-felt)); }
 .fjv-segment button:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 1px; }
 .fjv-segment button svg { flex: none; }
 

@@ -1,6 +1,6 @@
 # Temaer
 
-Appens farver, skrift og runding er et **tema**: én JSON-fil med en `lys` og en `moerk` udgave. Brugeren vælger
+Appens farver, skrift og form (runding og skygger) er et **tema**: én JSON-fil med en `lys` og en `moerk` udgave. Brugeren vælger
 tema og lys/mørk/system i topbjælken (palet-knappen); valget huskes i browseren. Uden et gemt valg følger
 lys/mørk styresystemets indstilling (`prefers-color-scheme`).
 
@@ -8,20 +8,26 @@ lys/mørk styresystemets indstilling (`prefers-color-scheme`).
 
 | Fil | Navn | Udgave | Idé |
 |---|---|---|---|
-| `src/styles/temaer/nordisk.json` | Nordisk | begge | **Basistema** og standard i den offentlige udgave. Kølige skifergrå flader, fjordblå handlinger. |
+| `src/styles/temaer/arbejdsbord.json` | Arbejdsbord | begge | **Standard i den offentlige udgave** (runde 17). Bløde, hævede flader: 12/8 px radius, pilleformede segmenter, blød skygge i lys og en kant i mørk, navy handlinger. |
+| `src/styles/temaer/kontrolrum.json` | Kontrolrum | begge | Samme opbygning i et stramt udtryk: 4/3 px radius, hårfine kanter, ingen skygger, blæk som handlingsfarve. |
+| `src/styles/temaer/nordisk.json` | Nordisk | begge | **Basistema**: de andre temaer arver de tokens, de ikke selv sætter. Kølige skifergrå flader, fjordblå handlinger. |
 | `src/styles/temaer/varme.json` | Varme | begge | Fjernvarmens farver: varmrøde handlinger, en signaturstribe fra fremløbsrød til orange. |
 | `src/styles/temaer/hoej_kontrast.json` | Høj kontrast | begge | Sort/hvid, kraftige kanter, en fokusring der ikke kan overses. Til svagsynede og skarpt lys. |
 | `src/styles/temaer/papir.json` | Papir | begge | Som en trykt rapport: serif-brødtekst, sort blæk, farve kun hvor den betyder noget. |
 | `src/styles/temaer/privat/*.json` | **lokale temaer** (en installations eget) | **ikke i repoet** | Mappen er git-ignoreret; se *Dit eget tema, lokalt* nedenfor. |
 
 Standardtemaet er det installerede tema med **højest `standard`**. Et lokalt tema med `standard: 100` er derfor standard i en
-Fabric-installation; uden det er Nordisk standard. `privat/` indlæses kun gennem Fabric-udgavens backend-modul
+Fabric-installation; uden det er Arbejdsbord standard (`standard: 20`).
+
+**Tema er udtryk, ikke tæthed.** Arbejdsbord og Kontrolrum er samme sider og komponenter; de adskiller sig kun i tokens
+(flader, radius, skygge, handlingsfarve). Kontrolhøjde, rækkehøjde og luft står i `src/styles/layout.css` og er ens i
+alle temaer. IBCS-notationens farver (`ac`, `pl`, `delta_*`, `heatmap_*`, `serie`) arver begge uændret fra Nordisk. `privat/` indlæses kun gennem Fabric-udgavens backend-modul
 (`src/backend/rayfin/temaer.ts`; `src/backend/rest/temaer.ts` er tom), så en community-bundle aldrig får dem med
 (`scripts/tjek_bundle.mjs` håndhæver det).
 
 ## Dit eget tema, lokalt (en organisations tema)
 
-Repoet indeholder **ingen organisations tema** — kun de fire neutrale. Vil din installation bruge sit eget (farver efter jeres egen
+Repoet indeholder **ingen organisations tema** — kun de seks neutrale. Vil din installation bruge sit eget (farver efter jeres egen
 profil), så læg det som en fil `src/styles/temaer/privat/<id>.json` i din egen kopi og byg (`npm run build`):
 
 1. Filen følger formatet nedenfor. Giv den `standard: 100`, hvis den skal være standard i Fabric-installationen.
@@ -67,7 +73,7 @@ Et tema behøver kun det, der adskiller det: **mangler en nøgle, arves den fra 
 | `maerke` | teksten, vælgeren viser i stedet for beskrivelsen, når temaet ikke er godkendt — den skal sige netop det (mindst 20 tegn) |
 | `kilder` | `[{ "rolle", "farve", "kilde", "dato": "ÅÅÅÅ-MM-DD", "metode"? }]` — hvor hver farve stammer fra |
 | `skrift` | `{ "base"?, "tal"? }` — CSS `font-family`-lister (ingen `; { }`); `tal` bør have faste cifre |
-| `form` | `{ "radius_kort"?, "radius_felt"? }` — px, 0–24 |
+| `form` | `{ "radius_kort"?, "radius_felt"?, "radius_segment"?, "radius_maerke"? }` — px. Kort og felter 0–24; segmenter og mærker 0–999, hvor 999 er pilleform. Uden `radius_segment` følger segmentet feltets radius; uden `radius_maerke` er mærker piller. `form` arves ikke fra Nordisk |
 | `lys`, `moerk` | farvetokens, alle `#rrggbb` (se nedenfor) |
 
 ### Farvetokens (pr. modus)
@@ -97,7 +103,8 @@ Et tema behøver kun det, der adskiller det: **mangler en nøgle, arves den fra 
 | `sekventiel` (5) | størrelse, svag → stærk | stigende kontrast mod fladen; trin 5 ≥ 3:1 |
 | `divergerende` (5) | negativ ← neutral → positiv | neutral midte; stigende mod polerne; poler ≥ 3:1 |
 | `signatur` (1–4) | striben øverst, 4-1-1 | — |
-| `skygge_kort` | `box-shadow` på kort, eller `"none"` | — |
+| `skygge_kort` | `box-shadow` på kort, eller `"none"`. Kortets kant er **afledt**: et kort med skygge har ingen kant, et kort uden har `streg` (`--fjv-kort-kant`). I mørk modus ses en skygge ikke; brug en ring, fx `"0 0 0 1px #2a313b"` | — |
+| `skygge_valgt` | valgfri: `box-shadow` på det valgte punkt i et segment. Uden den tegnes en ring i `streg_felt` | — |
 
 ## Tjek et tema — altid før det tages i brug
 

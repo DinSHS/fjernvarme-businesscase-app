@@ -23,6 +23,14 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
 ét segment) og to fejl fra designgennemgangen 24. november 2026. Ingen tal, grafer eller faglige tekster er ændret.
 
 ### Tilføjet
+- **To nye temaer, og formen er nu en del af temaet** (runde 17, del C, trin 3; ejerens valg af designretning).
+  *Arbejdsbord* er ny standard i den offentlige udgave: bløde, hævede flader (12/8 px radius, pilleformede segmenter,
+  blød skygge i lys og en kant i mørk, navy handlinger). *Kontrolrum* er samme opbygning i et stramt udtryk (4/3 px
+  radius, hårfine kanter, ingen skygger, blæk som handlingsfarve), så brugerne kan vælge mellem de to. Temaformatet har
+  fået `form.radius_segment`, `form.radius_maerke` og `skygge_valgt` pr. modus, og kortets kant afledes af skyggen
+  (et hævet kort har ingen kant). Nordisk er stadig basistemaet, som de andre arver fra, og kan stadig vælges; et lokalt
+  tema med højere `standard` er stadig standard i en Fabric-installation. IBCS-notationens farver er uændrede i alle
+  temaer. `node scripts/kontrast.ts`: 9 temaer × 2 modi, 0 brud. Se `app/TEMAER.md`.
 - **Layouttjek og DOM-mål uden harness** (runde 17, trin 0). `app/skaermbilleder/layout.mjs` kunne i forvejen pege på
   en kørende app med `FJV_URL`, men stoppede alligevel med "Byg først", når harness-bygget manglede; nu måler den en
   kørende lokal udgave direkte, også ved telefonbredde (`FJV_BREDDER=1440,390`). Nye: `maal.mjs` (andel tekst under

@@ -17,6 +17,8 @@ if (!frie[0] || !GRUND) { console.error("Brug: FJV_URL=<adresse> node skaermbill
 const ud = resolve(frie[0]);
 const filter = frie[1] ? new RegExp(frie[1]) : null;
 const TOM = process.env.FJV_TOM?.replace(/\/+$/, "");
+// FJV_TEMA=<id>: fotografér et andet tema end Nordisk (standard, så billeder fra før runde 17, del C kan gentages).
+const TEMA = process.env.FJV_TEMA ?? "nordisk";
 mkdirSync(ud, { recursive: true });
 
 const RUTER = [...alle(await data(GRUND), vaerk).map((r) => [...r, GRUND]), ...(TOM ? TOMME.map((r) => [...r, TOM]) : [])]
@@ -36,7 +38,7 @@ try {
         for (const modus of ["lys", "moerk"]) {
             for (const [navn, hash, grund] of RUTER) {
                 // Frisk indlæsning pr. rute, så et billede aldrig bærer tilstand fra den forrige side.
-                await s.gå(`${grund}/?tema=nordisk&modus=${modus}${hash}`);
+                await s.gå(`${grund}/?tema=${TEMA}&modus=${modus}${hash}`);
                 await s.færdig();
                 await s.billede(join(ud, `${navn}-${bredde}-${modus}.png`));
                 const m = JSON.parse(await s.js(MAAL(bredde)));

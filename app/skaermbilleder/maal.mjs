@@ -2,7 +2,7 @@
 // (WCAG 2.5.8) og under 44 px, længste læselinje, korte tal-, dato- og kodeceller over flere linjer, vandret rul.
 //   FJV_URL=http://127.0.0.1:8000 node skaermbilleder/maal.mjs <ud.json> [--mod <før.json>] [--krav] [--vaerk <kode>]
 // Serveren startes først (`python -m fjernvarme_app --demo --data <kort mappe>`, se community/README.md); ruterne findes
-// gennem dens API (lokal-ruter.mjs). Måles ved 1440 px og ved 390 px med touch (telefon), temaet Nordisk, lyst.
+// gennem dens API (lokal-ruter.mjs). Måles ved 1440 px og ved 390 px med touch (telefon), temaet Nordisk (eller FJV_TEMA=<id>), lyst.
 //   --mod <før.json>  skriv hvert nøgletal, der har ændret sig siden en tidligere måling
 //   --krav            exit 1, hvis en side bryder K1–K3 (maal-regn.mjs): tekst under 12 px, brudt talcelle, vandret rul
 // Negativ kontrol: FJV_INJICER='<js>' køres på hver side lige før målingen (et bevidst brud, som --krav SKAL finde), fx
@@ -17,6 +17,8 @@ const valg = (navn) => { const i = arg.indexOf(navn); return i < 0 ? undefined :
 const ud = arg.find((a, i) => !a.startsWith("--") && !["--mod", "--vaerk"].includes(arg[i - 1]));
 const GRUND = (process.env.FJV_URL ?? "").replace(/\/+$/, "");
 if (!ud || !GRUND) { console.error("Brug: FJV_URL=<adresse> node skaermbilleder/maal.mjs <ud.json> [--mod <før.json>] [--krav] [--vaerk <kode>]"); process.exit(2); }
+// FJV_TEMA=<id>: mål i et andet tema end Nordisk (standard, så tal fra før runde 17, del C kan gentages).
+const TEMA = process.env.FJV_TEMA ?? "nordisk";
 const RUTER = maalte(await data(GRUND), valg("--vaerk") ?? "andeby");
 
 // Køres i siden. Grafer (svg) måles for sig: deres tekst skaleres med grafen og følger IBCS-tokens, ikke layoutets skala.
@@ -104,7 +106,7 @@ try {
         const s = await side(b, { bredde, hoejde, mobil });
         for (const [navn, hash] of RUTER) {
             // Frisk indlæsning pr. rute: en side må ikke måles med tilstand fra den forrige (åbne fold, valg i formularer).
-            await s.gå(`${GRUND}/?tema=nordisk&modus=lys${hash}`);
+            await s.gå(`${GRUND}/?tema=${TEMA}&modus=lys${hash}`);
             const rolig = await s.færdig();
             // 400 ms efter injektionen: Chrome regner ikke altid layoutet om straks i en fane uden fokus (målt, se layout.mjs).
             if (process.env.FJV_INJICER) { await s.js(`(() => { ${process.env.FJV_INJICER}; return 1; })()`); await new Promise((r) => setTimeout(r, 400)); }

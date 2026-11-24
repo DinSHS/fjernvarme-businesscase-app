@@ -33,7 +33,11 @@ export type Farve = (typeof FARVER)[number];
 export const RAEKKER = { serie: 8, sekventiel: 5, divergerende: 5, signatur: 4 } as const;
 export type Raekke = keyof typeof RAEKKER;
 
-export type ModusTokens = Record<Farve, string> & Record<Raekke, string[]> & { skygge_kort: string };
+/**
+ * `skygge_kort`: kortets box-shadow eller "none". `skygge_valgt` (valgfri): det valgte punkt i et segment; uden den
+ * tegner stilarket en ring i feltkantens farve.
+ */
+export type ModusTokens = Record<Farve, string> & Record<Raekke, string[]> & { skygge_kort: string; skygge_valgt?: string };
 
 export interface Kilde { rolle: string; farve: string; kilde: string; dato: string; metode?: string }
 
@@ -48,7 +52,11 @@ export interface Tema {
     maerke?: string;
     kilder: Kilde[];
     skrift?: { base?: string; tal?: string };
-    form?: { radius_kort?: number; radius_felt?: number };
+    /**
+     * Formen (px). Kort og felter 0–24; segmenter og mærker 0–999, hvor 999 er pilleform. Uden `radius_segment` følger
+     * segmentet feltets radius, og uden `radius_maerke` er mærker piller (som før runde 17).
+     */
+    form?: { radius_kort?: number; radius_felt?: number; radius_segment?: number; radius_maerke?: number };
     lys: ModusTokens;
     moerk: ModusTokens;
 }
@@ -100,9 +108,9 @@ export function validerFil(raa: unknown, filnavn = "temaet"): string[] {
     }
     const fo = t.form as Record<string, unknown> | undefined;
     if (fo !== undefined) {
-        for (const k of ["radius_kort", "radius_felt"]) {
+        for (const [k, maks] of [["radius_kort", 24], ["radius_felt", 24], ["radius_segment", 999], ["radius_maerke", 999]] as const) {
             const v = fo[k];
-            if (v !== undefined && !(typeof v === "number" && v >= 0 && v <= 24)) f.push(`${filnavn}: form.${k} skal være 0–24 (px)`);
+            if (v !== undefined && !(typeof v === "number" && v >= 0 && v <= maks)) f.push(`${filnavn}: form.${k} skal være 0–${maks} (px)`);
         }
     }
     for (const m of MODI) {
@@ -116,8 +124,8 @@ export function validerFil(raa: unknown, filnavn = "temaet"): string[] {
                 const n = RAEKKER[k as Raekke];
                 const ok = Array.isArray(v) && v.every(erHex) && (k === "signatur" ? v.length >= 1 && v.length <= n : v.length === n);
                 if (!ok) f.push(`${filnavn}: ${m}.${k} skal være ${k === "signatur" ? "1–4" : n} farver #rrggbb`);
-            } else if (k === "skygge_kort") {
-                if (typeof v !== "string" || !SKYGGE.test(v)) f.push(`${filnavn}: ${m}.skygge_kort er ikke en gyldig box-shadow`);
+            } else if (k === "skygge_kort" || k === "skygge_valgt") {
+                if (typeof v !== "string" || !SKYGGE.test(v)) f.push(`${filnavn}: ${m}.${k} er ikke en gyldig box-shadow`);
             } else {
                 f.push(`${filnavn}: ukendt nøgle ${m}.${k}`);
             }
@@ -302,10 +310,16 @@ export function cssErklaeringer(t: Tema, m: Modus): string[] {
     }
     ud.push(`--fjv-signatur: ${signaturGradient(v.signatur)}`);
     ud.push(`--fjv-skygge-kort: ${v.skygge_kort}`);
+    // Kortets kant er AFLEDT af skyggen (runde 17): et hævet kort har ingen kant, et fladt kort har stregen. Ellers
+    // fik et tema med skygge to afgrænsninger, og et tema uden ville flyde ud i baggrunden.
+    ud.push(`--fjv-kort-kant: ${v.skygge_kort === "none" ? v.streg : "transparent"}`);
+    if (v.skygge_valgt !== undefined) ud.push(`--fjv-skygge-valgt: ${v.skygge_valgt}`);
     if (t.skrift?.base) ud.push(`--font-base: ${t.skrift.base}`, `--font-heading: ${t.skrift.base}`);
     if (t.skrift?.tal) ud.push(`--font-numeric: ${t.skrift.tal}`);
     if (t.form?.radius_kort !== undefined) ud.push(`--r-kort: ${t.form.radius_kort}px`);
     if (t.form?.radius_felt !== undefined) ud.push(`--r-felt: ${t.form.radius_felt}px`);
+    if (t.form?.radius_segment !== undefined) ud.push(`--r-segment: ${t.form.radius_segment}px`);
+    if (t.form?.radius_maerke !== undefined) ud.push(`--r-maerke: ${t.form.radius_maerke}px`);
     return ud;
 }
 
