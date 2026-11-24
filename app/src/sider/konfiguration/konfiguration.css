@@ -1,9 +1,12 @@
 /* Konfiguration — kun det området selv har brug for. KUN tokens fra layout.css/global.css:
    ingen egne skriftstørrelser, farver eller skygger. */
 
-/* ---- faner (værkets afsnit) ---- */
-.kf-faner { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--dash-hairline); }
-.kf-faner a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 10px; white-space: nowrap;
+/* ---- faner (værkets afsnit) ----
+   De 12 faner skal kunne stå på én linje ved 1440 px MED skinnen (indholdet er da 1184 px). Målt i runde 17, del C: med
+   2 px mellemrum og 10 px luft fyldte de 1196 px, og sidste fane (Kildefil) var afskåret uden tegn på rul. Uden
+   mellemrum og med 8 px luft fylder de 1126 px. `layout.mjs` R6 holder øje med det. */
+.kf-faner { display: flex; overflow-x: auto; border-bottom: 1px solid var(--dash-hairline); }
+.kf-faner a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 8px; white-space: nowrap;
   text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .kf-faner a:hover { color: var(--dash-ink); }
 .kf-faner a[aria-current="page"] { color: var(--dash-ink); border-bottom-color: var(--dash-navy); }

@@ -7,6 +7,8 @@
 //   R3 intet kort går ud over viewportens højre kant
 //   R4 ingen tom side: mindst ét kort eller én tilstandstekst i <main>
 //   R5 ingen ubehandlet fejl: intet fejlkort fra områdets fejlgrænse ("Siden kunne ikke vises")
+//   R6 fra 1440 px skjuler ingen navigationslinje i <main> et punkt (en <nav>, der ruller vandret, må ikke rulle der).
+//      Målt i runde 17, del C: skinnen tog 208 px, og værkets 12 faner (1196 px) fik 1184 — sidste fane var afskåret.
 // Negativ kontrol: FJV_INJICER='<js>' node skaermbilleder/layout.mjs konfiguration/andeby — skal give brud. Indsæt et stilark
 // (ikke en stil på ét element, som React kan tegne om), fx:
 //   FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-layout=kort]{min-width:1900px}"}))'
@@ -97,6 +99,10 @@ const TJEK = (W) => `(() => {
   for (const k of document.querySelectorAll('[data-layout="kort"]')) {
     const r = k.getBoundingClientRect();
     if (r.right > W + 1) brud.push("R3 kort ud over kanten (" + Math.round(r.right) + " > " + W + "): " + (k.querySelector("h2")?.textContent ?? "").slice(0, 60));
+  }
+  if (W >= 1440) for (const n of document.querySelectorAll("main nav")) {
+    if (/auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth + 1)
+      brud.push("R6 navigationslinje skjuler punkter (" + n.scrollWidth + " > " + n.clientWidth + "): " + (n.getAttribute("aria-label") ?? n.className).slice(0, 60));
   }
   const main = document.querySelector("main");
   if (!main || !main.querySelector('[data-layout="kort"], .fjv-tilstand, [data-layout="side"]')) brud.push("R4 tom side");

@@ -11,7 +11,7 @@ Sammenligningssiden kommer kun med, hvis parret *Hvad er tanken værd?* er besti
 
 | Script | Hvad | Kør |
 |---|---|---|
-| `layout.mjs` | Layoutreglerne R1–R5 (ingen vandret scroll, kort i samme række lige høje, …) | `FJV_URL=http://127.0.0.1:8000 node skaermbilleder/layout.mjs [rute …]` · `FJV_BREDDER=1440,390` |
+| `layout.mjs` | Layoutreglerne R1–R6 (ingen vandret scroll, kort i samme række lige høje, ingen skjult fane fra 1440 px, …) | `FJV_URL=http://127.0.0.1:8000 node skaermbilleder/layout.mjs [rute …]` · `FJV_BREDDER=1440,390` |
 | `maal.mjs` | DOM-mål pr. sidetype ved 1440 px og 390 px med touch: andel tekst under 12 px, klikmål under 24 og 44 px, længste læselinje, korte tal-, dato- og kodeceller over flere linjer, vandret rul | `FJV_URL=… node skaermbilleder/maal.mjs <ud.json> [--mod <før.json>] [--krav]` |
 | `tag_lokal.mjs` | Helsidebilleder af alle sidetyper, lyst og mørkt, 1440 og 390 px | `FJV_URL=… [FJV_TOM=…] node skaermbilleder/tag_lokal.mjs <udmappe> [filter-regex]` |
 

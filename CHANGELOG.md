@@ -64,6 +64,11 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   det er skallen, ikke indholdsspalten, der har vinduets højde (målt ved 1440, 1180, 1024 og 390 px; i første udgave
   af trinnet var en kort side 3–159 px højere end vinduet, og sidefoden lå under kanten på telefon). Områdernes navne
   og adresser er uændrede.
+- **Værkets fanelinje står på én linje ved 1440 px, også med skinnen** (runde 17, del C). Skinnen tog 208 px af
+  bredden, og de 12 faner (1.196 px) fik 1.184: sidste fane, *Kildefil*, var afskåret. Fanerne står nu uden mellemrum
+  og med 8 px luft (1.126 px). `app/skaermbilleder/layout.mjs` har fået reglen R6: fra 1440 px må en navigationslinje
+  i indholdet ikke skjule et punkt. Mellem 1180 og 1381 px ruller fanelinjen stadig vandret (før skinnen: under
+  1244 px).
 - **Ingen tekst under 12 px, og fodnoter med en læselinje** (runde 17, trin 1; designgennemgangens fund 2). Skalaens
   bund er løftet ét trin i `app/src/styles/layout.css`: fodnote, tabelhoved og mærke 12 px (før 11,5 og 11), tabel 13
   (før 12,5), sidens budskab 16 (før 15). Målt i DOM på 18 sidetyper ved 1440 og 390 px: andelen af tekst under 12 px
