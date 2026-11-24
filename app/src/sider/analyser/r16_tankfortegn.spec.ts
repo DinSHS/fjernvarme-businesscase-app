@@ -118,6 +118,36 @@ describe("fortegnet kaldes kun umuligt, når tanken kan stå urørt — og begru
     });
 });
 
+// Codex-review af runde 16 (P2): `cycle_binding: false` alene blev taget som bevis. Men tankens indhold skal også
+// blive inden for [0, e_max] i hvert interval (src/model.py:224-228), og uden ladning og afladning er det
+// e_initial × (1 − tab)^(t+1) (:255-271). Er tabet over 1, bliver det negativt allerede i første interval: tanken SKAL
+// lades. Er det under 0, vokser indholdet og kan sprænge e_max. Tabsandelen har ingen grænser i appens validering.
+// Målt med run_case.py ved 939228a og df-data 106b9fc (billund_idag 1.–2. januar 2023, uden balancering;
+// tank_eksisterende med self_discharge_per_hour 1,5, e_initial_mwh 20, cycle_binding false, p_max_discharge_mw 0):
+//   uden tanken 150.675,81 kr.   med tanken 152.168,85 kr.   (+1.493,04; solverens gab ca. 51 kr. pr. kørsel)
+// De tre første tests fejlede før rettelsen.
+describe("uden slutbinding kan tanken kun stå urørt, når indholdet bliver inden for [0, e_max]", () => {
+    const s = (felter: Record<string, string>) => side("x", 1, tank("t", { cycle_binding: "false", ...felter }), []);
+    it("Codex' tilfælde: tab 1,5 pr. time og 20 MWh ved start giver −10 MWh urørt — ikke bevist", () => {
+        expect(tankKanStaaUroert(s({ self_discharge_per_hour: "1.5", e_initial_mwh: "20" }), "t")).toBe(false);   // før: true
+    });
+    it("… og 'Hvad er tanken værd?' kalder ikke de målte tal umulige", () => {
+        const v = vurder(vaerd(152_168.85, 150_675.81, { cycle_binding: "false", self_discharge_per_hour: "1.5", e_initial_mwh: "20" }));
+        expect(v.delta).toBeCloseTo(-1493.04, 2);
+        expect(v.begrundelse).not.toMatch(/Fortegnet kan ikke passe/);                 // før: "Fortegnet kan ikke passe: Hvad er tanken værd? …"
+    });
+    it("tab uden for [0, 1], eller et tab der ikke er et tal, beviser intet", () => {
+        for (const tab of ["1.0001", "2", "-0.01", "null", "\"0.0005\"", ""]) expect(tankKanStaaUroert(s({ self_discharge_per_hour: tab }), "t"), tab).toBe(false);
+    });
+    it("tab i [0, 1]: indholdet falder mod nul og bliver i [0, e_initial] — tanken kan stå urørt", () => {
+        for (const tab of ["0", "0.0005", "0.5", "1", "1.0"]) expect(tankKanStaaUroert(s({ self_discharge_per_hour: tab }), "t"), tab).toBe(true);
+    });
+    it("en tom tank står stille uanset tabet, og en tank uden tab uanset slutbindingen", () => {
+        expect(tankKanStaaUroert(s({ self_discharge_per_hour: "1.5", e_initial_mwh: "0" }), "t")).toBe(true);
+        expect(tankKanStaaUroert(side("x", 1, tank("t", { self_discharge_per_hour: "0" }), []), "t")).toBe(true);
+    });
+});
+
 describe("tankKanStaaUroert: læst af det frosne input, og kun 'ja', når det er bevist", () => {
     const s = (felter: Record<string, string>) => side("x", 1, tank("t", felter), []);
     it("modellens tre tilfælde", () => {

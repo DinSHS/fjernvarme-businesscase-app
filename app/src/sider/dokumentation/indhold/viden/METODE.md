@@ -283,7 +283,8 @@ for løst gab blev opdaget: en ekstra elkedel gjorde driften 1.262 kr. dyrere. (
 **En tank er kun omfattet, når den kan stå urørt.** "En tank kan kun hjælpe" forudsætter, at driften
 uden tanken også er lovlig med tanken — at tanken kan stå hele perioden uden at blive ladet eller
 afladet. Det kan den i modellen, når den ikke har varmetab, er tom ved start eller ikke skal slutte med
-samme indhold, som den startede med. Har den alle tre ting, som Andebys tanke, skal tabet lades ind
+samme indhold, som den startede med (og tabet er en andel mellem 0 og 1, så indholdet bliver inden for
+tankens grænser). Har den varmetab, startindhold og slutkrav, som Andebys tanke, skal tabet lades ind
 igen inden periodens slut, og i en kort periode kan det koste mere, end tanken tjener: Andeby
 5.–7. januar 2026 blev 1.051 kr. dyrere med det lave lag end uden (egen måling ved 939228a; uden
 varmetab, uden slutkravet eller med tom tank var den billigere eller ens). Det er et resultat, ikke en

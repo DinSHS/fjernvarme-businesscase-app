@@ -47,7 +47,10 @@ dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i
   indhold ved slut som ved start koster her mere, end tanken tjener") i stedet for "det kan ikke passe". Reglen står i
   `viden/anbefalingsregler.json` › `fortegn`, i METODE §6a og som *egen antagelse* i `doc/TROFASTHED.md` §5.
   *Hvor stor skal tanken være?* havde et fortegnskrav i regelfilen, som koden aldrig prøvede; det prøves nu på samme
-  betingelse, og begrundelsen nævner det spørgsmål, parret er genkendt som.
+  betingelse, og begrundelsen nævner det spørgsmål, parret er genkendt som. Uden slutbinding kræves desuden et tab
+  mellem 0 og 1 (Codex-review af runde 16): tankens indhold skal også blive inden for sine grænser i hvert interval,
+  og med et tab over 1 skal tanken lades i første time (målt: Billund i dag 1.–2. januar 2023, 152.168,85 kr. med
+  tanken mod 150.675,81 kr. uden).
 - *Hvor stor skal tanken være?* skrev "En tank på 1 m³ sparer …": volumen blev læst af inputforskellens første række,
   som er tankens til/fra (`true` → 1). Sætningen læser nu volumenrækken.
 - **Tre tekster** (UX-gennemgangen 3.2). Næste skridt *Beregn annuiteten af investeringen* henviste til

@@ -302,15 +302,23 @@ const gabTekstKort = (k: Koersel) => `${k.oensket_rel_gap != null ? `${dec(k.oen
  * Kan lageret stå URØRT hele perioden i modellen — ingen ladning, ingen afladning? Kun da er løsningen uden tanken
  * også en gyldig løsning med tanken, og kun da kan tanken ikke gøre driften dyrere (runde 16, punkt 1).
  *
- * Modellen ved 939228a: indholdet er mellem 0 og e_max (src/model.py:224-228; ingen anden nedre grænse), det falder
- * med (1 − self_discharge_per_hour) pr. interval (:255-260), og med cycle_binding skal sidste interval være
- * e_initial_mwh (:276-282). En urørt tank ender derfor på e_initial × (1 − tab)^N og opfylder kun bindingen, når
- * tabet er 0, tanken er tom ved start, eller der ingen binding er. Ellers skal tabet lades ind igen.
+ * Modellen ved 939228a binder to ting: indholdet er mellem 0 og e_max i HVERT interval (src/model.py:224-228; ingen
+ * anden nedre grænse), og med cycle_binding skal sidste interval være e_initial_mwh (:276-282). Uden ladning og
+ * afladning er indholdet e_initial × (1 − tab)^(t+1) (:255-271). Urørt er derfor lovligt i præcis tre tilfælde:
+ *   · tanken er tom ved start (indholdet er 0 hele vejen, uanset tabet);
+ *   · tabet er 0 (indholdet står stille på e_initial, som også er slutkravet);
+ *   · der er ingen slutbinding, OG tabet er en andel i [0, 1] (indholdet falder mod nul og bliver i [0, e_initial]).
+ * Med slutbinding, tab og startindhold skal tabet lades ind igen. Og UDEN slutbinding er et tab uden for [0, 1] ikke
+ * bevist lovligt (Codex-review af runde 16): over 1 bliver indholdet negativt allerede i første interval, så tanken
+ * SKAL lades; under 0 vokser det og kan sprænge e_max. Tabsandelen har ingen grænser i appens validering.
  *
  * Målt med run_case.py uændret (Andeby 5.–7. januar 2026, tank_lav 0,05 %/h, 122 MWh ved start, cycle_binding; alle
  * løst til gab 0): uden tank_lav 1.148.826,78 kr., med 1.149.877,73 kr. (+1.050,95 — UX-gennemgangen 18. november
  * 2026 kaldte det "fortegnet kan ikke passe"); uden cyklusbinding 1.045.158,56, uden tab 1.148.733,07, tom ved start
- * 1.148.826,78. Reglen står i viden/anbefalingsregler.json › fortegn.tank_kan_staa_uroert.
+ * 1.148.826,78. Og billund_idag 1.–2. januar 2023 med tab 1,5 pr. time, 20 MWh ved start, uden slutbinding og
+ * uden afladeeffekt: 152.168,85 kr. med tanken mod 150.675,81 kr. uden (+1.493,04) — før kaldt umuligt, fordi
+ * `cycle_binding: false` alene blev taget som bevis. Reglen står i viden/anbefalingsregler.json ›
+ * fortegn.tank_kan_staa_uroert.
  *
  * Læst af det frosne input, og kun `true`, når det er BEVIST: et felt, der mangler eller ikke er et tal, beviser
  * intet. Mangler cycle_binding, er modellens standard true (src/config.py:565). Et startindhold over kapaciteten
@@ -318,8 +326,9 @@ const gabTekstKort = (k: Koersel) => `${k.oensket_rel_gap != null ? `${dec(k.oen
  */
 export function tankKanStaaUroert(s: Pick<Side, "input">, lager: string): boolean {
     const felt = (navn: string) => blad(s, `storage.${lager}.${navn}`);
-    if (felt("cycle_binding") === false) return true;
-    return felt("self_discharge_per_hour") === 0 || felt("e_initial_mwh") === 0;
+    const tab = felt("self_discharge_per_hour");
+    if (felt("e_initial_mwh") === 0 || tab === 0) return true;
+    return felt("cycle_binding") === false && typeof tab === "number" && tab >= 0 && tab <= 1;
 }
 
 /** Gælder tankknappens fortegnskrav for parret? Kun når HVER tank, parret slår til eller fra, kan stå urørt. */
