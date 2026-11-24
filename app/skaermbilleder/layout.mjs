@@ -3,7 +3,13 @@
 // Uden ruter: alle områdernes forsider + kendte under-ruter (RUTER nedenfor). Bredder: 1440 og 500 px
 // (headless Chrome kan ikke være smallere end 500 — målt). Exit 1 ved brud. Regler:
 //   R1 ingen vandret scroll på siden (document.scrollWidth <= innerWidth)
-//   R2 kort i samme gitter-række har samme top og samme højde (±1 px)
+//   R2 kort i samme gitter-række har samme top og samme højde (±1 px). Undtagelse (runde 17, trin 6; leads afgørelse):
+//      et gitter mærket data-hoejde="egen" (<Gitter hoejde="egen">) kræver kun samme top — kortene må have egen højde.
+//      Undtagelsen står i markup, så et utilsigtet ulige par uden mærket stadig er et brud. Negative kontroller:
+//        ulige uden mærke   FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:".fjv-gitter{align-items:start!important}"}))'
+//                           -> brud på de umærkede gitre, ikke på de mærkede
+//        mærket fjernet     samme stilark OG  document.querySelectorAll("[data-hoejde]").forEach((e)=>e.removeAttribute("data-hoejde"))
+//                           -> brud også på dem, der før var undtaget
 //   R3 intet kort går ud over viewportens højre kant
 //   R4 ingen tom side: mindst ét kort eller én tilstandstekst i <main>
 //   R5 ingen ubehandlet fejl: intet fejlkort fra områdets fejlgrænse ("Siden kunne ikke vises")
@@ -92,10 +98,11 @@ const TJEK = (W) => `(() => {
     // Kort hvis top ligger inden for 1 px af hinanden er samme række; højder skal være ens.
     const toppe = [...rækker.keys()].sort((a, b) => a - b);
     for (let i = 1; i < toppe.length; i++) if (toppe[i] - toppe[i - 1] <= 1) brud.push("R2 to kort med top " + toppe[i - 1] + " og " + toppe[i]);
+    const egen = g.getAttribute("data-hoejde") === "egen";
     for (const [top, rs] of rækker) {
       const h = rs.map((r) => Math.round(r.height));
-      detalje.push("række top=" + top + " højder=" + h.join("/"));
-      if (Math.max(...h) - Math.min(...h) > 1) brud.push("R2 ulige højder i række top=" + top + ": " + h.join("/"));
+      detalje.push("række top=" + top + " højder=" + h.join("/") + (egen ? " (egen højde)" : ""));
+      if (!egen && Math.max(...h) - Math.min(...h) > 1) brud.push("R2 ulige højder i række top=" + top + ": " + h.join("/"));
     }
   }
   for (const k of document.querySelectorAll('[data-layout="kort"]')) {

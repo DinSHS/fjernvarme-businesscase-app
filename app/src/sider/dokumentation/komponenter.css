@@ -10,7 +10,8 @@
    udfyldte farve. Stregen står i tekstfarven (primærfarven mod den valgte flade er kun 2,2:1 i mørk modus, målt). */
 .fjv-liste a[aria-current="page"] { color: var(--dash-ink); background: var(--color-accent); box-shadow: inset 3px 0 0 var(--dash-ink); }
 .fjv-liste li[data-niveau="2"] a { padding-left: 22px; font-size: var(--t-tabel); }
-@media (min-width: 900px) { .fjv-liste-fast { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; } }
+/* .fjv-liste-fast klæbede før selv — men dens ramme (kortets indhold) var ikke højere end listen, så den rullede væk efter
+   første skærm (E6). Nu klæber KORTET (Kort klaeb i et gitter med egen højde, layout.css). */
 .fjv-liste-fold > summary { cursor: pointer; font-size: var(--t-brod); font-weight: 650; color: var(--dash-series); padding: 4px 0; }
 .fjv-liste-fold[open] > summary { margin-bottom: 8px; }
 .fjv-linkknap { text-decoration: none; }

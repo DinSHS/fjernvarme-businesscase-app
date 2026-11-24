@@ -149,8 +149,8 @@ function Laesevisning({ dok, anker }: { dok: Dok; anker: string | undefined }) {
                 </Kort>
             )}
             {toc.length > 0 ? (
-                <Gitter form="3-9">
-                    <Kort titel="Indhold" budskab={`${toc.length} afsnit`}>
+                <Gitter form="3-9" hoejde="egen">
+                    <Kort titel="Indhold" budskab={`${toc.length} afsnit`} klaeb>
                         <Indholdsliste etiket="Indhold" grupper={[{ punkter: toc.map((o) => ({
                             id: o.id, tekst: o.tekst, href: dokHref(dok.id, o.id), niveau: o.niveau === 2 ? 1 : 2,
                         })) }]} />

@@ -179,6 +179,9 @@
 /* ---------------- Gitter: ét 12-spalte-gitter ---------------- */
 /* Formerne er spænd på de 12 spalter. Under 900 px: én spalte. Kort i samme række er lige høje. */
 .fjv-gitter { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--l-gap); align-items: stretch; }
+/* Den udtrykkelige undtagelse (Gitter hoejde="egen", runde 17 trin 6): kortene får deres egen højde. layout.mjs R2 kræver
+   da kun samme top. Uden mærket er et ulige par stadig et brud. */
+.fjv-gitter[data-hoejde="egen"] { align-items: start; }
 @media (min-width: 900px) {
   .fjv-gitter { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .fjv-gitter > * { grid-column: span 12; }
@@ -202,7 +205,14 @@
 /* Løs tekst i et kort står i brødtekstens størrelse. Før arvede den sidens 16 px og blev større end kortets titel
    (K3: "Til værksoversigten"; A26: "Til alle kørsler"; eksportfanens tabel). Kun størrelsen: linjehøjden arves som før. */
 .fjv-kort-indhold { display: flex; flex-direction: column; gap: 10px; min-width: 0; font-size: var(--t-brod); }
-.fjv-kort > .fjv-fod { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--dash-grid); }
+/* Fodnoten står lige efter indholdet. Før (margin-top: auto) stod den i bunden af et strakt kort — målt op til 1.700 px
+   fra den tabel, den forklarer (runde 17, fund 8). Den tomme flade i et strakt kort ligger nu under fodnoten. */
+.fjv-kort > .fjv-fod { padding-top: 10px; border-top: 1px solid var(--dash-grid); }
+/* Et kort, der bliver stående under kontekstlinjen ved rul (Kort klaeb): indholdslisten ved siden af en lang tekst.
+   Kun fra 900 px, hvor kortene står ved siden af hinanden. Er listen højere end vinduet, ruller den i kortet. */
+@media (min-width: 900px) {
+  .fjv-kort[data-klaeb="true"] { position: sticky; top: var(--l-rulmargen); max-height: calc(100vh - var(--l-rulmargen) - 16px); overflow-y: auto; }
+}
 /* Fodnotens læselinje (K18, I12): før løb den i kortets fulde bredde, op til 236 tegn pr. linje. Linjen begrænses med luft
    i højre side og ikke med max-width, så stregen over kortets fodnote stadig går fra kant til kant. */
 .fjv-fod, [data-layout="fodnote"] { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3);
@@ -229,7 +239,35 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 
 /* ---------------- Tabel ---------------- */
 /* IBCS: kraftig linje under hovedet, hårfine linjer mellem rækker, tal højrestillet i tal-fonten. */
-.fjv-tabelrul { overflow-x: auto; }
+/* Rulletegn (runde 17, trin 6): en tabel, der er bredere end sit kort, ruller vandret i .fjv-tabelrul — før uden noget
+   tegn på det (på telefon var "Ens?", ΔRef, Status og enheden skåret af). Fire baggrundslag: to dæklag i kortets farve,
+   der følger indholdet (local), over to skygger, der bliver ved kanten (scroll). Skyggen ses kun, når der er mere i
+   den retning. Skyggen er feltkantens farve, der toner ud — uden farveblanding og uden gennemsigtighed på indhold. */
+.fjv-tabelrul { overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--color-card) 40%, transparent) left center / 28px 100% no-repeat local,
+    linear-gradient(to left, var(--color-card) 40%, transparent) right center / 28px 100% no-repeat local,
+    linear-gradient(to right, var(--fjv-streg-felt), transparent) left center / 10px 100% no-repeat scroll,
+    linear-gradient(to left, var(--fjv-streg-felt), transparent) right center / 10px 100% no-repeat scroll; }
+/* Første kolonne — det, rækken handler om — bliver stående ved vandret rul. Rækkens tilstande (under musen, valgt) vinder
+   på specificitet, så cellen følger sin række. */
+.fjv-tabel :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--color-card); }
+@media (max-width: 639px) {
+  /* På telefon må den faste kolonne ikke tage hele bredden. Ordene deles IKKE (overflow-wrap: anywhere gjorde kolonnen så
+     smal, som den kunne blive: "vp_luft_vand" stod over tre linjer — set i billedet, 24. november 2026). */
+  .fjv-tabel :is(th, td):first-child { max-width: 44vw; }
+  /* Tabel stablet: ét kort pr. række, kolonnens navn foran hver værdi. Hovedet skjules for øjet, ikke for skærmlæseren. */
+  .fjv-tabel[data-stablet="true"], .fjv-tabel[data-stablet="true"] tbody { display: block; }
+  .fjv-tabel[data-stablet="true"] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fjv-tabel[data-stablet="true"] tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--dash-grid); }
+  .fjv-tabel[data-stablet="true"] tbody tr:last-child { border-bottom: 0; }
+  .fjv-tabel[data-stablet="true"] td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 2px 0; border: 0; text-align: right;
+    position: static; max-width: none; white-space: normal; }
+  .fjv-tabel[data-stablet="true"] td::before { content: attr(data-kolonne); flex: none; max-width: 45%; text-align: left; font-family: var(--font-base);
+    font-size: var(--t-tabelhoved); line-height: 16px; font-weight: 600; color: var(--dash-ink-2); }
+  .fjv-tabel[data-stablet="true"] td:first-child { display: block; padding-bottom: 4px; text-align: left; font-weight: 650; }
+  .fjv-tabel[data-stablet="true"] td:first-child::before { content: none; }
+}
 .fjv-tabel { width: 100%; border-collapse: collapse; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
 .fjv-tabel th { font-size: var(--t-tabelhoved); line-height: 16px; font-weight: 600; color: var(--dash-ink-2);
   text-align: left; vertical-align: bottom; padding: 6px 10px 7px; border-bottom: 1.5px solid var(--dash-ink); white-space: nowrap; }

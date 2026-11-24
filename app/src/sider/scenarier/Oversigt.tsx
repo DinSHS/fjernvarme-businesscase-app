@@ -93,7 +93,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                     fod={OVERSIGT_FOD}>
                     <DataTilstand h={samlet} højde={260}>
                         {(r) => (
-                            <Tabel rækker={r} nøgle={(x) => x.s.id} onVælg={(x) => gåTil(`scenarier/${x.s.id}`)}
+                            <Tabel stablet rækker={r} nøgle={(x) => x.s.id} onVælg={(x) => gåTil(`scenarier/${x.s.id}`)}
                                 tom="Ingen scenarier endnu."
                                 kolonner={[
                                     { navn: "Værk", vis: (x) => x.vaerk },

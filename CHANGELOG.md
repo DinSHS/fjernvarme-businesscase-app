@@ -70,6 +70,16 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   i indholdet ikke skjule et punkt. Fra 900 px ombrydes fanerne til to linjer, når de ikke kan stå på én (målt ved
   1280 og 1366 px, hvor de sidste faner før lå skjult uden tegn på rul); kun på telefon ruller linjen. R6 gælder nu
   fra 900 px.
+- **Tabeller på telefon og kort med egen højde** (runde 17, del D, trin 6; designgennemgangens fund 4 og 8).
+  En tabel, der er bredere end sit kort, viser nu en skygge i den kant, hvor der er mere, og første kolonne bliver
+  stående ved vandret rul. Tre tabeller, hvor dommen står i en af de sidste kolonner (*Kan de to kørsler
+  sammenlignes?*, scenarielisten og *README mod Fabric*), er under 640 px ét kort pr. række med kolonnens navn foran
+  hver værdi; før var "Ens?", ΔRef og Status skåret af uden tegn på rul. Indholdslisten ved siden af en lang tekst
+  (Dokumentation, Information) har sin egen højde og bliver stående under kontekstlinjen ved rul; før var den strakt til
+  tekstens højde (283 px til 4.184 px) og rullede væk efter første skærm. Fodnoten i et kort står lige efter indholdet,
+  ikke i bunden af et strakt kort. Målt ved 1440 px: tom flade i strakte kort 27.511 → 13.988 px. Layoutreglen R2
+  (lige høje kort) har fået en udtrykkelig undtagelse, `<Gitter hoejde="egen">`; uden mærket er et ulige par stadig et
+  brud i `app/skaermbilleder/layout.mjs`.
 - **Ingen tekst under 12 px, og fodnoter med en læselinje** (runde 17, trin 1; designgennemgangens fund 2). Skalaens
   bund er løftet ét trin i `app/src/styles/layout.css`: fodnote, tabelhoved og mærke 12 px (før 11,5 og 11), tabel 13
   (før 12,5), sidens budskab 16 (før 15). Målt i DOM på 18 sidetyper ved 1440 og 390 px: andelen af tekst under 12 px

@@ -14,7 +14,7 @@ import "./information.css";
 
 export function Emneliste({ emner, aktiv }: { emner: readonly Emne[]; aktiv?: string }) {
     return (
-        <Kort titel="Emner" budskab={`${emner.length} emner i ${gruppeInddelt(emner).length} grupper`}>
+        <Kort titel="Emner" budskab={`${emner.length} emner i ${gruppeInddelt(emner).length} grupper`} klaeb>
             <Indholdsliste etiket="Emner" grupper={gruppeInddelt(emner).map((g) => ({
                 navn: g.gruppe,
                 punkter: g.emner.map((e) => ({ id: e.id, tekst: e.titel, href: emneHref(e.id), aktiv: e.id === aktiv })),
@@ -27,7 +27,7 @@ export function EmneRamme({ emne, emner, budskab, children }: { emne: Emne; emne
     return (
         <Side omraade="Information" titel={emne.titel} budskab={budskab}
             handlinger={<LinkKnap href={rutehref("information")}>← Oversigt</LinkKnap>}>
-            <Gitter form="3-9">
+            <Gitter form="3-9" hoejde="egen">
                 <Emneliste emner={emner} aktiv={emne.id} />
                 <div className="fjv-emne-hoved">{children}</div>
             </Gitter>

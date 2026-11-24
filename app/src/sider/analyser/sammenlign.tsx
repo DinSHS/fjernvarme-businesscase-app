@@ -238,7 +238,7 @@ export function Sammenlignelighed({ a, b }: { a: Pakke; b: Pakke }) {
                 : status === "nej" ? <Maerke tone="advarsel">{adv.length} afvigelse{adv.length > 1 ? "r" : ""}</Maerke>
                     : <Maerke tone="advarsel">Kan ikke afgøres</Maerke>}
             fod="Kun det, scenariet ændrer, må være forskelligt (differensmetoden). Kør begge i samme miljø og med stramt gab: Spor A blev målt 28 kr. forskellig mellem 2 og 8 kerner.">
-            <Tabel rækker={PROFILFELTER} nøgle={(r) => r[0]} kolonner={[
+            <Tabel stablet rækker={PROFILFELTER} nøgle={(r) => r[0]} kolonner={[
                 { navn: "Felt", vis: (r) => r[0] },
                 // Ved en afvigelse vises afvigelsens egne tekster: de er fulde, når den korte visning er ens.
                 { navn: "Reference", vis: (r) => (afv.get(r[2])?.alvor === "note" || !afv.get(r[2]) ? r[1](a.profil) : afv.get(r[2])!.a) },

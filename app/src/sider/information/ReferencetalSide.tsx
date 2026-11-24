@@ -36,21 +36,21 @@ export function RefRaekke({ r }: { r: RefRække }) {
     // P2-6: den uafsluttede kørsel står VED SIDEN AF facittet — objektivet vises, men ingen afvigelse og ingen tolerance.
     const uloest = r.tilstand === "ikke-loest";
     return (
-        <tr>
-            <td>{r.ref.navn}<span className="fjv-ref-sub">{r.ref.vindue} · værk {r.ref.kode}</span></td>
-            <td className="fjv-h">{tal(r.ref.objektiv)}</td>
-            <td className="fjv-h">{(r.vurdering || uloest) && k ? tal(k.objektiv_dkk as number) : "–"}</td>
-            <td className="fjv-h">
+        <tr role="row">
+            <td role="cell" data-kolonne="Case">{r.ref.navn}<span className="fjv-ref-sub">{r.ref.vindue} · værk {r.ref.kode}</span></td>
+            <td role="cell" data-kolonne="README, kr." className="fjv-h">{tal(r.ref.objektiv)}</td>
+            <td role="cell" data-kolonne="Fabric, kr." className="fjv-h">{(r.vurdering || uloest) && k ? tal(k.objektiv_dkk as number) : "–"}</td>
+            <td role="cell" data-kolonne="Afvigelse, kr." className="fjv-h">
                 {r.vurdering ? <>{signedKr(r.vurdering.diff)}<span className="fjv-ref-sub">{signedProcent(r.vurdering.brøk)}</span></> : "–"}
             </td>
-            <td className="fjv-h">{r.vurdering?.tolerance != null ? `±${tal(r.vurdering.tolerance)}` : "–"}</td>
-            <td>
+            <td role="cell" data-kolonne="Tolerance, kr." className="fjv-h">{r.vurdering?.tolerance != null ? `±${tal(r.vurdering.tolerance)}` : "–"}</td>
+            <td role="cell" data-kolonne="Status">
                 <span title={t.titel}><Maerke tone={t.tone}>{t.tekst}</Maerke></span>
                 {/* Gennemgangens fund 6: hvad der skiller kørslens grundlag fra README's, i klartekst. */}
                 {r.tilstand === "andet-grundlag" && r.kandidat && <span className="fjv-ref-sub">{grundlagTekst(r.kandidat.kvalifikation)}</span>}
                 {uloest && r.kandidat && <span className="fjv-ref-sub">{loesningsTekst(r.kandidat.kvalifikation)}</span>}
             </td>
-            <td>
+            <td role="cell" data-kolonne="Gab, ønsket">
                 {r.kandidat ? (
                     <span title={r.tilstand === "anden-version" ? "Kørslens gab. Kørslen er regnet ved en anden modelversion og er ikke en måling af README-tallet." : r.tilstand === "andet-grundlag" ? "Kørslens gab. Kørslens grundlag er ikke bekræftet som README's, så den er ikke en måling af README-tallet." : r.kandidat.gab.erStrammere ? "Regnet med et strammere gab end casens eget — en lige så god måling af README-tallet." : "Regnet med casens eget gab."}>
                         <span className="fjv-ref-tal">{gabTekst(r.kandidat.gab.rel, r.kandidat.gab.abs)}</span>
@@ -61,7 +61,7 @@ export function RefRaekke({ r }: { r: RefRække }) {
                     </span>
                 ) : "–"}
             </td>
-            <td>
+            <td role="cell" data-kolonne="Kørsel">
                 {k ? <a className="fjv-lnk" href={rutehref("analyser", k.id)}>{k.id.slice(0, 8)}<span className="fjv-ref-sub">{tidspunkt(k.afsluttet)}</span></a> : "–"}
             </td>
         </tr>
@@ -116,14 +116,16 @@ export function ReferencetalSide({ emne, emner, anker }: { emne: Emne; emner: re
                     <DataTilstand h={ref} højde={220}>
                         {(d) => (
                             <div className="fjv-tabelrul">
-                                <table className="fjv-tabel" data-layout="tabel">
-                                    <thead>
-                                        <tr>
-                                            <th>Case</th><th className="fjv-h">README, kr.</th><th className="fjv-h">Fabric, kr.</th>
-                                            <th className="fjv-h">Afvigelse, kr.</th><th className="fjv-h">Tolerance, kr.</th><th>Status</th><th>Gab, ønsket</th><th>Kørsel</th>
+                                {/* Stablet på telefon (runde 17, trin 6): Status stod i sjette kolonne og var skåret af uden tegn på rul. */}
+                                <table className="fjv-tabel" data-layout="tabel" data-stablet="true" role="table">
+                                    <thead role="rowgroup">
+                                        <tr role="row">
+                                            <th role="columnheader">Case</th><th role="columnheader" className="fjv-h">README, kr.</th><th role="columnheader" className="fjv-h">Fabric, kr.</th>
+                                            <th role="columnheader" className="fjv-h">Afvigelse, kr.</th><th role="columnheader" className="fjv-h">Tolerance, kr.</th><th role="columnheader">Status</th>
+                                            <th role="columnheader">Gab, ønsket</th><th role="columnheader">Kørsel</th>
                                         </tr>
                                     </thead>
-                                    <tbody>{d.raekker.map((r) => <RefRaekke key={r.ref.id} r={r} />)}</tbody>
+                                    <tbody role="rowgroup">{d.raekker.map((r) => <RefRaekke key={r.ref.id} r={r} />)}</tbody>
                                 </table>
                             </div>
                         )}
