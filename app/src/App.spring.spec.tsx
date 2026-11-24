@@ -48,4 +48,23 @@ describe("spring til indhold", () => {
         expect(window.location.hash).toBe("#/analyser");
         expect(container.querySelector("[data-fejl='ukendt-rute']")).toBeNull();
     });
+    // Runde 17, review (Codex P2): kontekstlinjen klæber øverst (44 px). `main.focus()` rullede <main> helt op under den:
+    // målt ved 1440 px på #/dokumentation/koersel flyttede overskriften fra y = 71 til y = 24, bag linjen (y = 0–44).
+    // Nu flyttes fokus UDEN rul, og siden rulles for sig, så indholdet begynder under linjen (scroll-margin-top).
+    it("ruller ikke indholdet ind bag den klæbende kontekstlinje", async () => {
+        const { container } = await visApp("#/analyser");
+        const link = [...container.querySelectorAll("a")].find((a) => a.textContent === "Spring til indhold")!;
+        const main = container.querySelector("main")!;
+        const fokus = vi.spyOn(main, "focus");
+        const rul = vi.fn();
+        main.scrollIntoView = rul;
+        fireEvent.click(link);
+        expect(fokus).toHaveBeenCalledWith({ preventScroll: true });
+        expect(rul).toHaveBeenCalledWith({ block: "start" });
+        const { readFileSync } = await import("node:fs");
+        const { resolve } = await import("node:path");
+        const css = readFileSync(resolve(__dirname, "styles/layout.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+        const regel = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].trim() === ".fjv-indhold").map((m) => m[2]).join(" ");
+        expect(regel).toMatch(/scroll-margin-top:\s*var\(--l-top-h\)/);
+    });
 });

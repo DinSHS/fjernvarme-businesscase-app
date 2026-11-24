@@ -143,6 +143,9 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   undervejs, stod knappen klar igen efter Tilbage og Frem, og et tryk sendte en ny nøgle — ekstra scenarier og kørsler.
   Bestillingen huskes nu pr. bruger og adresse sammen med formularen, som den stod: knappen er stadig spærret, svaret
   lander på siden, og *Prøv igen* sender samme nøgle. Et nyt valg på siden er som før et nyt par.
+- ***Spring til indhold* ruller ikke længere overskriften ind bag kontekstlinjen** (runde 17, review). Fokus flyttes
+  uden rul, og siden rulles, så indholdet begynder lige under den klæbende linje (målt: overskriften på y = 68, linjen
+  på y = 0–44; før y = 24).
 - **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
   fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
   begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster

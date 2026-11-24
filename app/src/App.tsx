@@ -82,7 +82,14 @@ function App() {
     // Runde 16 (UX-gennemgangen 3.3): "spring til indhold". Hash-ruterne gør et almindeligt #anker til en adresse, der
     // ikke findes, så linket flytter fokus til <main> og lader adressen være.
     const indhold = useRef<HTMLElement>(null);
-    const springTilIndhold = (e: React.MouseEvent) => { e.preventDefault(); indhold.current?.focus(); };
+    // Runde 17, review: `focus()` alene rullede <main> helt op bag den klæbende kontekstlinje (overskriften fra y = 71
+    // til y = 24 ved 1440 px). Fokus flyttes derfor uden rul, og siden rulles for sig til indholdets begyndelse —
+    // .fjv-indhold har scroll-margin-top = linjens højde, så begyndelsen lander under linjen.
+    const springTilIndhold = (e: React.MouseEvent) => {
+        e.preventDefault();
+        indhold.current?.focus({ preventScroll: true });
+        indhold.current?.scrollIntoView?.({ block: "start" });
+    };
     // Kontekstlinjen: området kender skallen; underområde og titel melder siden selv (layoutets Side, lib/sidekontekst.ts).
     const kontekst = useSidekontekst();
     const aktiv = ukendtRute ? undefined : valgt.id;
