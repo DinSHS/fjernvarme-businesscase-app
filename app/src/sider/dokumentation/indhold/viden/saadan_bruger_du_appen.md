@@ -1,7 +1,7 @@
 # Sådan bruger du appen
 
-Appen har fem områder i topmenuen: **Dokumentation**, **Information**, **Konfiguration**,
-**Analyser** og **Scenarier**. Den typiske vej er: find et værk i Konfiguration → stil et spørgsmål
+Appen har tre trin i arbejdsgangen — **Konfiguration**, **Scenarier** og **Analyser** — og to opslag:
+**Information** og **Dokumentation**. Den typiske vej er: find et værk i Konfiguration → stil et spørgsmål
 under Scenarier → læs svaret under Analyser.
 
 ## 1. Konfiguration — værkerne
@@ -130,7 +130,7 @@ Typiske regnetider målt i Fabric: et vindue på 12 døgn ca. 10 sekunder; Billu
 1½ minut uden og knap 3 minutter med balancemarked; Andeby et helt år uden balancemarked knap 5
 minutter og med balancemarked op til en time. (Kilde: README.md:157-160; demo_scenarier.json)
 
-Status opdateres, mens fanen er åben og du har en kørsel i gang. Tryk **Opdatér** øverst til højre,
+Status opdateres, mens fanen er åben og du har en kørsel i gang. Tryk **Opdatér** (ved navigationen),
 hvis du har været væk. (Kilde: KONTRAKT §6)
 
 ## 4. Analyser — læs svaret
