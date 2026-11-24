@@ -369,6 +369,14 @@ export interface Periodesvar { fund: Fund[]; start?: string; slut?: string; doeg
 
 /** Dækningsdatoer fra viden/validering.md §2 og knapper.json. */
 export const DAEKNING = {
+    /**
+     * Første hele dato, en kørsel kan begynde: spotpriser og DMI-vejr i df-data begynder 31. december 2022 kl. 23 UTC
+     * (viden/data_krav.json › maalt_daekning: spot/DK1, spot/DK2 og dmi/* — bundet af r16_periode.spec.ts), og
+     * scenariets datoer begynder kl. 00 UTC. Målt med run_case.py ved 939228a og df-data 106b9fc (billund_idag,
+     * 24. november 2026): 5.–6. januar 2020 stopper på "Ingen CSV'er fundet for dmi/karup", 31. december 2022 –
+     * 1. januar 2023 på CoverageError (23 af 48 timer uden vejr), og 1.–2. januar 2023 regner.
+     */
+    dfDataFra: "2023-01-01",
     balanceringFra: "2025-03-04",
     picasso: "2025-04-01",
     hulFynVestkyst: "2026-02-28",
@@ -378,7 +386,7 @@ export const DAEKNING = {
 } as const;
 
 /**
- * Periodevalidering. Fejl = backenden afviser; advarsler = data kan mangle.
+ * Periodevalidering. Fejl = backenden afviser, eller kørslen kan ikke regnes; advarsler = data kan mangle.
  * Datoerne er inklusive (som CLI'ens --end). Tom periode = værkets time-blok.
  */
 export function tjekPeriode(
@@ -407,6 +415,12 @@ export function tjekPeriode(
     }
     const inden = (dato: string) => p!.start < dato;
     const over = (dato: string) => p!.start <= dato && dato <= p!.slut;
+    // Runde 16 (UX-gennemgangen 18. november 2026, top 10 nr. 9): en periode i 2020 blev accepteret og fejlede først i
+    // regnemotoren. Før df-datas begyndelse findes hverken spotpriser eller vejr, så det er en fejl, ikke en advarsel
+    // (i modsætning til periodens SLUTNING, som flytter sig hver mandag og derfor kun advares om nedenfor).
+    if (inden(DAEKNING.dfDataFra)) {
+        fund.push({ niveau: "fejl", tekst: `Perioden begynder ${datoTilFelt(p.start)}, men data for spotpriser og vejr begynder 1. januar 2023; en kørsel før det kan ikke regnes. Vælg en periode fra ${datoTilFelt(DAEKNING.dfDataFra)} eller senere.` });
+    }
     if (o.medBalancering && inden(DAEKNING.balanceringFra)) {
         fund.push({ niveau: "advarsel", tekst: `Med balancering skal perioden ligge efter ${DAEKNING.balanceringFra.split("-").reverse().join("-")}: ubalance- og mFRR-data begynder dér, og kørslen stopper på dækningen.` });
     } else if (o.medBalancering && inden(DAEKNING.picasso)) {

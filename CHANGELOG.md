@@ -56,6 +56,13 @@ dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i
   uden rolle: grafernes forklaring er en `note`, og skelettet *Henter data* en `status`. Skallen har fået *Spring til
   indhold* som første fokusstop; det flytter fokus til indholdet og lader adressen være (hash-ruterne gør et
   almindeligt anker til en adresse, der ikke findes). Klikmålet er sat i stilarket og ikke målt i en browser.
+- **En periode før df-datas begyndelse afvises i formularen** (UX-gennemgangen, top 10 nr. 9: "en periode i 2020
+  accepteres"). Spotpriser og vejr begynder 31. december 2022 kl. 23 UTC (`viden/data_krav.json` › `maalt_daekning`),
+  så en periode, der begynder før 1. januar 2023, er nu en fejl under *Scenarier* i stedet for en kørsel, der stopper i
+  regnemotoren. Målt med `run_case.py` ved `939228a` og df-data `106b9fc`: 5.–6. januar 2020 og 31. december 2022 –
+  1. januar 2023 stopper på manglende data, 1.–2. januar 2023 regner. Periodens slutning advares der stadig kun om
+  (den flytter sig hver mandag). Den betroede logik er ikke ændret: en bestilling uden om formularen stopper som før
+  i regnemotoren.
 
 ## [Ikke udgivet] — 0.5.0
 
