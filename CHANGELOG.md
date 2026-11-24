@@ -97,6 +97,11 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   uændret.
 
 ### Rettet
+- **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
+  fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
+  begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster
+  (`viden/app_tekster/information/08_referencetal.md`, `viden/METODE.md`); ordlyden er uændret, og appens kopier er
+  bygget igen. En test finder nu enhver linje i appens egne tekster, der starter en nummereret liste midt i et afsnit.
 - **Nyt scenarie følger adressen, også når siden allerede er åben** (runde 17, designgennemgangens E5). Værk,
   spørgsmål og periode blev kun læst fra adressen, da siden blev åbnet: et link til et andet spørgsmål (fx *Bestil
   helårskørsel*) og browserens frem og tilbage viste den gamle tilstand. Målt i browseren før: fire adresser gav

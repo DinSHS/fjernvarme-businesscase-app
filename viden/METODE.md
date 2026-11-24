@@ -354,8 +354,8 @@ også tidsgrænsen (gab 2,03 %). (Kilde: referencetal.json › readme › billun
 over casens 0,1 %, så løsningen 24.235.822 kr. er en øvre grænse, ikke
 optimal inden for casens gab. (Kilde: referencetal.json › readme › andeby_helaar_bal › regnet_igen)
 
-I README's kørsler er alle optimale inden for casens gab (README.md:191-195). *Regnet ved 939228a* er kørt
-23. november 2026 med df-data 106b9fc på 8 kerner gennem appens kæde (som `fabric/koer_minne.py`): README's egen
+I README's kørsler er alle optimale inden for casens gab (README.md:191-195). *Regnet ved 939228a* er
+kørt 23. november 2026 med df-data 106b9fc på 8 kerner gennem appens kæde (som `fabric/koer_minne.py`): README's egen
 kommando med casens gab, og for Andeby uden balancering demo-kørslen D11. Hvert tal er det samme som ved 90fb16e
 (14. november 2026) til øren: modelrepoets versioner 0.10.0 og 0.11.0 flytter ingen tal. Ved eef950a genskabte samme vej
 README's daværende tal for Spor A, Spor B og Andeby uden balancering til kronen (26. oktober 2026). Af modelrepoets egne
