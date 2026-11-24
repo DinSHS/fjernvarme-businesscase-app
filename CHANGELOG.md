@@ -166,6 +166,8 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
 - **Installationens eget tema vinder over et offentligt med samme id** (runde 17, review). De nye offentlige temaer
   hedder `arbejdsbord` og `kontrolrum`; en installation, der i forvejen havde sit eget tema med et af de id'er, ville
   have fået de offentlige farver under samme id. Basistemaet `nordisk` er fortsat altid det offentlige.
+- **Højst tre kvitteringer ad gangen; resten venter** (runde 17, review). Kom der flere end tre på én gang, stod de
+  ældste skjult og udløb uden at være set. Nu vises de i rækkefølge, efterhånden som der bliver plads.
 - **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
   fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
   begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster
