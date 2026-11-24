@@ -94,6 +94,10 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   uændret.
 
 ### Rettet
+- **Nyt scenarie følger adressen, også når siden allerede er åben** (runde 17, designgennemgangens E5). Værk,
+  spørgsmål og periode blev kun læst fra adressen, da siden blev åbnet: et link til et andet spørgsmål (fx *Bestil
+  helårskørsel*) og browserens frem og tilbage viste den gamle tilstand. Målt i browseren før: fire adresser gav
+  samme side; nu vælger hver adresse sit værk, spørgsmål og vindue. Brugerens egne valg nulstilles kun af et link.
 - **Referencen er kun markeret som ændret, når den afviger fra værket** (runde 17, designgennemgangens E4). I tabellen
   over parrets forskelle under *Nyt scenarie* stod referencens "Uden" markeret, selv om den var værkets værdi: teksten
   blev sammenlignet med "Uden (modelrepoet)". Markeringen følger nu værdien.

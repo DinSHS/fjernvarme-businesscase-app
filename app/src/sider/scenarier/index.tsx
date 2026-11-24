@@ -18,7 +18,10 @@ import "./scenarier.css";
 
 export default function Scenarier(props: OmraadeProps) {
     const [første] = props.sti;
-    if (første === "nyt") return <NytScenarie {...props} />;
+    // Ruten er sidens nøgle (runde 17, E5): NytScenarie læser værk, spørgsmål og periode fra adressen, når den monteres.
+    // Uden nøglen blev et link til et andet spørgsmål eller værk ignoreret, når siden allerede var åben (målt: fire
+    // adresser gav fire ens billeder). Siden skriver ikke selv til adressen, så brugerens valg nulstilles kun af et link.
+    if (første === "nyt") return <NytScenarie key={props.sti.join("/")} {...props} />;
     if (første === "arkiv") return <Arkiv {...props} />;
     if (første) return <ScenarieSide {...props} />;
     return <Oversigt {...props} />;
