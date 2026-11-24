@@ -42,6 +42,14 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   vandret i sit kort. Datokolonner er mærket (`fast` på `Kolonne`), og en værdi af ukendt slags holdes samlet, når den
   er kort og kun tal, dato eller periode (`erUdelt`, `Udelt`). Før stod fx "24.11.2026, 11.25" og
   "05-01-2026 – 16-01-2026" over to linjer ved 390 px.
+- **Markdown-tabeller deler ikke tal, datoer og kode** (designgennemgangens fund 6). `overflow-wrap: anywhere` på hele
+  dokumentteksten lod en tabels kolonner krympe til ét tegns bredde: i *Information › Referencetal* stod gabet som
+  "0,10" / "9 %" og perioden "2. marts–23. juni 2026" over fire linjer; i *Dokumentation › Kørsel* var
+  `--start YYYY-MM-DD` og filnavne delt midt i (52 celler ved 390 px). I tabelceller deles ord nu ikke, kode står
+  samlet, og en celle, der kun er tal, dato eller periode (også med månedsnavn), holdes på én linje; er tabellen
+  bredere end kortet, ruller den vandret. Løbende tekst kan stadig dele en lang sti. Periodecellerne i
+  tidsserielisten og i sammenligningens grundlag er mærket på samme måde. Målt med `maal.mjs --krav`: 46 brud ved
+  runde 16's slutning, 0 nu.
 - **Et anker lander under topbjælken** (`scroll-margin-top` fra ét token, `--l-rulmargen`): før lå den valgte
   overskrift ved y = 16 px bag en topbjælke på 55 px. **Kontroller er 40 px høje på touch** (`pointer: coarse`); med
   mus er de 32 px som før.

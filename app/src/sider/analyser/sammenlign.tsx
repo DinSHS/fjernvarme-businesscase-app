@@ -188,12 +188,13 @@ function Indhold({ a, b, byttet, grund }: { a: Pakke; b: Pakke; byttet: boolean;
 
 const PROFILFELTER: readonly [string, (p: Profil) => React.ReactNode, string][] = [
     ["Værk", (p) => p.vaerk_navn, "vaerk_id"],
-    ["Periode", (p) => periodeTekst(p.periode_start, p.periode_slut), "periode"],
+    // Perioden og gabene holdes på én linje (runde 17: "5. jan.–16. jan. 2026" stod over to linjer ved 390 px).
+    ["Periode", (p) => <span className="fjv-fast">{periodeTekst(p.periode_start, p.periode_slut)}</span>, "periode"],
     ["Opløsning", (p) => p.oploesning ?? "ukendt", "oploesning"],
     ["Datagrundlag (df-data)", (p) => <Commit sha={p.data_commit} />, "data_commit"],
     ["Modelversion", (p) => <Commit sha={p.model_commit} />, "model_commit"],
-    ["Ønsket relativt gab", (p) => ellers(p.rel_gap, (v) => `${dec(v * 100, 3)} %`), "rel_gap"],
-    ["Ønsket absolut gab", (p) => ellers(p.abs_gap, (v) => `${tal(v)} kr.`), "abs_gap"],
+    ["Ønsket relativt gab", (p) => <span className="fjv-fast">{ellers(p.rel_gap, (v) => `${dec(v * 100, 3)} %`)}</span>, "rel_gap"],
+    ["Ønsket absolut gab", (p) => <span className="fjv-fast">{ellers(p.abs_gap, (v) => `${tal(v)} kr.`)}</span>, "abs_gap"],
     // Fund D: kørslens frosne varmelast og solprofil hører til grundlaget.
     ["Varmelast", (p) => tidsseriekildeTekst("varmelast", p.varmelast), "varmelast"],
     ["Solprofil", (p) => tidsseriekildeTekst("solprofil", p.solprofil), "solprofil"],

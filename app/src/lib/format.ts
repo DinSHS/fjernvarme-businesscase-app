@@ -57,8 +57,11 @@ export function modelDato(v: string | null | undefined): string {
  * DOM-målets krav K2 (skaermbilleder/maal.mjs). Over 28 tegn er det løbende tekst, som skal kunne ombrydes.
  */
 const UDELT = /^(ca\. )?[\d\s.,:%+−–/-]*\d[\d\s.,:%+−–/-]*( ?[%a-zA-ZæøåÆØÅ³°./]{1,8}){0,2}$/;
+/** En dato eller periode skrevet med månedsnavn: "2. marts–23. juni 2026", "jul 2025–jun 2026". Kun månedsnavne tæller som ord. */
+const MAANED = "(?:jan(?:uar)?|feb(?:ruar)?|mar(?:ts)?|apr(?:il)?|maj|juni?|juli?|aug(?:ust)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
+const DATO = new RegExp(`^(?:[\\d.,:]+|${MAANED})(?:[\\s\\u2013-]+(?:[\\d.,:]+|${MAANED})|[\\u2013-](?:[\\d.,:]+|${MAANED}))*$`, "i");
 export function erUdelt(v: string): boolean {
-    return v.length > 0 && v.length <= 28 && UDELT.test(v);
+    return v.length > 0 && v.length <= 28 && /\d/.test(v) && (UDELT.test(v) || DATO.test(v));
 }
 
 /** Tidspunkt fra databasen (UTC med zone) vist i brugerens lokale tid, fx "13-10-2026 09.12". */

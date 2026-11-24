@@ -64,7 +64,7 @@ export function TidsserieFane({ vaerk, blade, valg, gåTil, bruger }: {
                                     { navn: "Rolle", vis: (r) => ROLLE_NAVN[r.rolle] ?? r.rolle },
                                     { navn: "Navn", vis: (r) => <>{r.navn}{r.aktiv && r.status === "gyldig" && <> <Maerke tone="ok">aktiv</Maerke></>}</> },
                                     { navn: "Kilde", vis: (r) => <Maerke>{KILDE_NAVN[r.kilde] ?? r.kilde}</Maerke> },
-                                    { navn: "Periode", vis: (r) => (r.start && r.slut ? `${dkTid(ms(r.start), false)} – ${dkTid(ms(r.slut), false)}` : "–") },
+                                    { navn: "Periode", fast: true, vis: (r) => (r.start && r.slut ? `${dkTid(ms(r.start), false)} – ${dkTid(ms(r.slut), false)}` : "–") },
                                     { navn: "Opl.", vis: (r) => r.oploesning ?? "–" },
                                     { navn: "Huller", vis: (r) => (r.antal_huller ?? null) === null ? "–" : dkFri(r.antal_huller!), tal: true },
                                     { navn: "Status", vis: (r) => <Maerke tone={r.status === "gyldig" ? "ok" : r.status === "afvist" ? "fejl" : "advarsel"}>{STATUS_NAVN[r.status] ?? r.status}</Maerke> },

@@ -23,6 +23,13 @@
 .fjv-md-pre code { font-family: inherit; font-size: inherit; background: none; border: 0; padding: 0; }
 .fjv-md-citat { border-left: 3px solid var(--dash-series-2); padding-left: 12px; color: var(--dash-ink-2); }
 .fjv-md-streg { border: 0; border-top: 1px solid var(--dash-hairline); }
-.fjv-md-tabel th, .fjv-md-tabel td { vertical-align: top; text-transform: none; letter-spacing: normal; }
+/* Tabeller (runde 17, fund 6): `anywhere` på .fjv-md lader en tabels kolonner krympe til ét tegns bredde, så "0,109 %" stod
+   som "0,10" / "9 %" og "--start YYYY-MM-DD" blev delt midt i. I celler deles ord derfor ikke; er tabellen bredere end
+   kortet, ruller den vandret i .fjv-tabelrul. Løbende tekst (afsnit, lister) beholder `anywhere` til lange stier. */
+.fjv-md-tabel th, .fjv-md-tabel td { vertical-align: top; text-transform: none; letter-spacing: normal; overflow-wrap: normal; }
+/* Kode i en celle er et flag, et filnavn eller en nøgle, der skal kunne læses af tegn for tegn: aldrig delt. */
+.fjv-md-tabel .fjv-md-kode { white-space: nowrap; }
 .fjv-md-tabel th { font-size: var(--t-tabelhoved); text-transform: uppercase; letter-spacing: 0.06em; }
 .fjv-md-tabel td { min-width: 6ch; }
+/* Første kolonne er rækkens navn: den må ombrydes ved mellemrum, men ikke klemmes til ét ord pr. linje. */
+.fjv-md-tabel td:first-child { min-width: 14ch; }

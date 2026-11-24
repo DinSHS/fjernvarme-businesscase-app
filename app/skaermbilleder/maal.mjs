@@ -52,13 +52,16 @@ const MAAL = (BREDDE) => `(() => {
     };
     // En celle, der kun er et tal, en procent, en dato eller en periode (evt. med enhed), skal stå på én linje.
     const TAL = /^(ca\\. )?[\\d\\s.,:%+\\u2212\\u2013\\/-]*\\d[\\d\\s.,:%+\\u2212\\u2013\\/-]*( ?[%a-zA-ZæøåÆØÅ³°.\\/]{1,8}){0,2}$/;
+    // … eller en dato med månedsnavn ("2. marts–23. juni 2026"). Samme regel som appens erUdelt (src/lib/format.ts).
+    const MD = "(?:jan(?:uar)?|feb(?:ruar)?|mar(?:ts)?|apr(?:il)?|maj|juni?|juli?|aug(?:ust)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\\\.?";
+    const DATO = new RegExp("^(?:[\\\\d.,:]+|" + MD + ")(?:[\\\\s\\u2013-]+(?:[\\\\d.,:]+|" + MD + ")|[\\u2013-](?:[\\\\d.,:]+|" + MD + "))*$", "i");
     const brudteEks = []; let brudteCeller = 0;
     for (const c of main.querySelectorAll("td, th")) {
         if (!synlig(c)) continue;
         const px = parseFloat(getComputedStyle(c).fontSize);
         const t = c.innerText.trim();
         // En celle med egne linjer (tal over enhed, stablet med vilje) er ikke brudt: kun ombrydning af løbende tekst tæller.
-        if (t && t.length <= 28 && !/[\\r\\n]/.test(t) && TAL.test(t)) {
+        if (t && t.length <= 28 && !/[\\r\\n]/.test(t) && /\\d/.test(t) && (TAL.test(t) || DATO.test(t))) {
             const r = document.createRange(); r.selectNodeContents(c); const n = linjer(r, px);
             if (n > 1) { brudteCeller++; if (brudteEks.length < 8) brudteEks.push("«" + t.replace(/\\s+/g, " ") + "» " + n + " linjer"); }
         }
