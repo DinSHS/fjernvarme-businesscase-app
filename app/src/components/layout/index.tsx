@@ -4,7 +4,7 @@
 // tokens (src/styles/temaer/*.json, se app/TEMAER.md).
 //-----------------------------------------------------------------------
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { Farvning } from "@/lib/tabelfarve";
 import { CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import type { Hentet } from "@/lib/data/hooks";
@@ -195,17 +195,30 @@ export function UkendtAdresse({ adresse, forklaring, children }: {
  * Linjen under en lang liste, der kun tegner de første rækker (runde 17; break-ui E8: 147 kørsler gav 18.619 px, og
  * 164 scenarier 47.684 px på telefon, da hver række blev et kort). Vises kun, når noget er skjult.
  */
-export function VisFlere({ vist, iAlt, navn, trin, onFlere, onAlle }: {
+export function VisFlere({ vist, iAlt, navn, trin, onFlere, onAlle, fokusNy }: {
     vist: number; iAlt: number;
     /** Hvad der tælles, i flertal: "kørsler", "scenarier". */
     navn: string; trin: number; onFlere: () => void; onAlle: () => void;
+    /**
+     * Sæt fokus på den første NYE række (nr. `foersteNye`, talt fra 0), når der er kommet flere. Del E (Codex P3.2): når
+     * alt var vist, forsvandt knappen, fokus landede på BODY, og næste Tab gik forbi de nye rækker til sidefoden.
+     */
+    fokusNy?: (foersteNye: number) => void;
 }) {
+    // Antallet før klikket; komponenten lever videre, også når linjen ikke længere tegnes.
+    const foer = useRef<number | null>(null);
+    useEffect(() => {
+        if (foer.current === null || vist <= foer.current) return;
+        const nr = foer.current;
+        foer.current = null;
+        fokusNy?.(nr);
+    }, [vist, fokusNy]);
     if (vist >= iAlt) return null;
     return (
         <p className="fjv-visflere" role="status">
             Viser {vist} af {iAlt} {navn}.
-            <Knap variant="sekundaer" onClick={onFlere}>Vis {Math.min(trin, iAlt - vist)} flere</Knap>
-            <Knap variant="stille" onClick={onAlle}>Vis alle</Knap>
+            <Knap variant="sekundaer" onClick={() => { foer.current = vist; onFlere(); }}>Vis {Math.min(trin, iAlt - vist)} flere</Knap>
+            <Knap variant="stille" onClick={() => { foer.current = vist; onAlle(); }}>Vis alle</Knap>
         </p>
     );
 }

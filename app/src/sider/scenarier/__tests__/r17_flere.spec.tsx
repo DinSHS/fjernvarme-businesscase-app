@@ -4,6 +4,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Scenarie } from "../../../../rayfin/data/Scenarie";
+import { nulstilVistAntal } from "@/lib/vist-antal";
 import Oversigt from "../Oversigt";
 
 const hentet = <T,>(data: T) => ({ data, fejl: undefined, indlæser: false, genindlæs: () => {} });
@@ -19,7 +20,7 @@ vi.mock("@/lib/data/hooks", () => ({
     useKoerselStatus: (k: unknown[] | undefined) => k ?? [],
 }));
 vi.mock("@/lib/data/frossen-profil", () => ({ useKortFrossenProfil: () => hentet(new Map()) }));
-afterEach(cleanup);
+afterEach(() => { cleanup(); nulstilVistAntal(); });
 
 const raekker = () => document.querySelectorAll("tbody tr").length;
 
@@ -35,6 +36,26 @@ describe("scenarielisten viser de første 50 og resten med 'Vis flere'", () => {
         fireEvent.click(screen.getByRole("button", { name: "Vis alle" }));
         expect(raekker()).toBe(120);
         expect(screen.queryByText(/Viser \d+ af/)).toBeNull();
+    });
+    // Del E (Codex P3.2), målt ved 390 px med 51 scenarier: efter »Vis 1 flere« forsvandt knappen, fokus landede på BODY,
+    // og næste Tab gik til foden — forbi den nye række. Og efter Tilbage fra række 51 viste listen igen 50.
+    it("efter 'Vis flere' står fokus på den første nye række — også når knappen forsvinder", () => {
+        antal.n = 51;
+        render(<Oversigt sti={[]} gåTil={() => {}} bruger="a@example.org" />);
+        const knap = screen.getByRole("button", { name: "Vis 1 flere" });
+        knap.focus();
+        fireEvent.click(knap);
+        expect(raekker()).toBe(51);
+        expect(document.activeElement).toBe(document.querySelectorAll("tbody tr")[50]);   // før: BODY
+    });
+    it("antallet huskes, når listen forlades og åbnes igen (Tilbage fra et scenarie)", () => {
+        antal.n = 120;
+        const { unmount } = render(<Oversigt sti={[]} gåTil={() => {}} bruger="a@example.org" />);
+        fireEvent.click(screen.getByRole("button", { name: "Vis 50 flere" }));
+        expect(raekker()).toBe(100);
+        unmount();                                                               // brugeren åbner række 51 …
+        render(<Oversigt sti={[]} gåTil={() => {}} bruger="a@example.org" />);    // … og går Tilbage
+        expect(raekker()).toBe(100);                                             // før: 50 — rækken, man kom fra, var skjult
     });
     it("en kort liste har ingen 'Vis flere'", () => {
         antal.n = 12;

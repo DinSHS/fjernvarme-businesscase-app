@@ -15,6 +15,7 @@ import { useMemo, useState } from "react";
 import { DataTilstand, Gitter, Knap, Kort, Segment, Side, VisFlere } from "@/components/layout";
 import { useKoerselStatus } from "@/lib/data/hooks";
 import { STATUS_TEKST } from "@/lib/data/koersel-status";
+import { useVistAntal } from "@/lib/vist-antal";
 import { KOERSEL_STATUSSER } from "../../../rayfin/data/fjv.constants";
 import type { OmraadeProps } from "../typer";
 import { useAnbefalingsData } from "./anbefaling-data";
@@ -43,7 +44,6 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     const [valgte, setValgte] = useState<string[]>([]);
     // Runde 17, trin 7 (E8): listen tegner de første VIS_TRIN kørsler; resten kommer med "Vis flere". Antallet hører til
     // det, der vises lige nu (filtre, visning, sortering): skifter det, begynder listen forfra.
-    const [vist, setVist] = useState<{ noegle: string; antal: number }>({ noegle: "", antal: VIS_TRIN });
 
     const h = useAnbefalingsData(true);
     const levendeListe = useKoerselStatus(useMemo(() => h.data?.sider.map((s) => s.k), [h.data]));
@@ -59,10 +59,18 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     const visteRækker = useMemo(() => (kronologisk ? sorter(filtreret, aktiv ?? KRONOLOGISK, titelOpslag(gs)) : []), [kronologisk, filtreret, aktiv, gs]);
     const ek = useMemo(() => (alle ? eksempel(alle.filter((r) => r.oprindelse.type !== "roegtest")) : null), [alle]);
     const visNoegle = JSON.stringify([filtre, kronologisk, aktiv, visRoegtest]);
-    const visAntal = vist.noegle === visNoegle ? vist.antal : VIS_TRIN;
+    // Husket uden for komponenten pr. visning (del E, P3.2): efter Tilbage fra en kørsel står den stadig på listen.
+    const [visAntal, setVisAntal] = useVistAntal(`analyser:${visNoegle}`, VIS_TRIN);
     const delG = useMemo(() => (visteGrupper ? begraensGrupper(visteGrupper, visAntal) : null), [visteGrupper, visAntal]);
     const delR = useMemo(() => begraens(visteRækker as ListeRaekke[], visAntal), [visteRækker, visAntal]);
     const skjulte = delG ? delG.skjulte : delR.skjulte;
+    /** Fokus til den første nye kørsels link (tabellen og telefonens kort har hver sit; det synlige vælges). */
+    const fokusNy = (nr: number) => {
+        const id = (delG ? delG.viste.flatMap((g) => g.raekker as ListeRaekke[]) : delR.viste)[nr]?.k.id;
+        if (!id) return;
+        const links = [...document.querySelectorAll<HTMLElement>(`a[href="#/analyser/${id}"]`)];
+        (links.find((a) => a.offsetParent !== null) ?? links[0])?.focus();
+    };
 
     const setSortering = (s: Sortering | null) => gåTil(sorteringsRute(kronologisk, s));
     const sorterEfter = (kolonne: string) => setSortering(aktiv?.kolonne === kolonne
@@ -172,7 +180,7 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                                 {/* Et trin lægges til det, der FAKTISK vises (del E, P2.4): hele grupper kan have vist flere end grænsen,
                                     og et klik, der kun hævede grænsen, ændrede da intet (målt: 101 af 107 før og efter). */}
                                 <VisFlere vist={filtreret.length - skjulte} iAlt={filtreret.length} navn="kørsler" trin={VIS_TRIN}
-                                    onFlere={() => setVist({ noegle: visNoegle, antal: filtreret.length - skjulte + VIS_TRIN })} onAlle={() => setVist({ noegle: visNoegle, antal: Number.MAX_SAFE_INTEGER })} />
+                                    onFlere={() => setVisAntal(filtreret.length - skjulte + VIS_TRIN)} onAlle={() => setVisAntal(Number.MAX_SAFE_INTEGER)} fokusNy={fokusNy} />
                             </>)}
                     </DataTilstand>
                 </Kort>

@@ -8,6 +8,7 @@
 // Her er det listens egen knap og tilstand; rækkerne og tabellen er stedfortrædere.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { nulstilVistAntal } from "@/lib/vist-antal";
 import Liste from "./liste";
 
 type Raekke = { id: string; k: { id: string; vaerk_id: string }; side: { vaerkNavn: string }; rolle: { type: string }; oprindelse: { type: string } };
@@ -18,7 +19,10 @@ vi.mock("./anbefaling-data", () => ({ useAnbefalingsData: () => ({ data: { sider
 vi.mock("./forklaring", () => ({ SammensaetningForklaring: () => null }));
 vi.mock("./liste-tabel", () => ({
     KoerselTabel: ({ grupper, raekker: rk }: { grupper: { raekker: unknown[] }[] | null; raekker: unknown[] }) =>
-        <p data-testid="tegnet">{grupper ? grupper.reduce((a, g) => a + g.raekker.length, 0) : rk.length}</p>,
+        <div>
+            <p data-testid="tegnet">{grupper ? grupper.reduce((a, g) => a + g.raekker.length, 0) : rk.length}</p>
+            {(grupper ? grupper.flatMap((g) => g.raekker) : rk).map((r) => { const id = (r as { id: string }).id; return <a key={id} href={`#/analyser/${id}`}>{id}</a>; })}
+        </div>,
 }));
 vi.mock("./sammensaetning", async (original) => ({
     ...(await original<typeof import("./sammensaetning")>()),
@@ -31,7 +35,7 @@ vi.mock("./sammensaetning", async (original) => ({
     titelOpslag: () => new Map(),
 }));
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); nulstilVistAntal(); });
 const tegnet = () => Number(screen.getByTestId("tegnet").textContent);
 
 describe("kørselslisten: ét klik på »Vis flere« viser flere", () => {
@@ -53,6 +57,19 @@ describe("kørselslisten: ét klik på »Vis flere« viser flere", () => {
         expect(tegnet()).toBe(240);                                  // før: 120 (grænsen 100 lå under det viste)
         fireEvent.click(screen.getByRole("button", { name: "Vis 50 flere" }));
         expect(tegnet()).toBe(360);
+    });
+
+    // P3.2 gælder samme linje i kørselslisten: knappen forsvinder, når alt er vist, og fokus må ikke ende på BODY.
+    it("fokus går til den første nye kørsels link, og antallet huskes, når listen åbnes igen", () => {
+        prøve.grupper = [{ noegle: "a", type: "par", raekker: raekker(101, "a") }, { noegle: "b", type: "par", raekker: raekker(6, "b") }];
+        const { unmount } = render(<Liste gåTil={() => {}} />);
+        const knap = screen.getByRole("button", { name: "Vis 6 flere" });
+        knap.focus();
+        fireEvent.click(knap);
+        expect(document.activeElement).toBe(screen.getByRole("link", { name: "b0" }));   // før: BODY
+        unmount();
+        render(<Liste gåTil={() => {}} />);
+        expect(tegnet()).toBe(107);                                  // før: 101 igen
     });
 
     it("den kronologiske liste lægger præcis et trin til", () => {
