@@ -11,7 +11,7 @@ import { gemScenarieAendringer, opdaterScenarie, type ÆndringUdkast } from "@/l
 import { STATUS_TEKST, erAktiv } from "@/lib/data/koersel-status";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { kodVaerdi, visVaerdi } from "@/lib/data/vaerdi";
-import { modelDato, tal, tidspunkt } from "@/lib/format";
+import { flertal, modelDato, tal, tidspunkt } from "@/lib/format";
 import { tkr } from "../analyser/ibcs-grafer";
 import { periodeTekst as periodeKort } from "../analyser/fmt";
 import { modelKoersel, type Modelkoersel } from "@/lib/modelspejl";
@@ -379,7 +379,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
             </Gitter>
             <Gitter form="6-6">
                 <Kort titel="Ændringer" afgraensning="i forhold til værket"
-                    budskab={æSvar.ændringer.length === 0 ? "Ingen ændringer — scenariet regner værket, som det står." : `${Object.keys(k.tilFra).length} til/fra og ${k.sæt.length} værdier ændret.`}
+                    budskab={æSvar.ændringer.length === 0 ? "Ingen ændringer — scenariet regner værket, som det står." : `${Object.keys(k.tilFra).length} til/fra og ${k.sæt.length} ${k.sæt.length === 1 ? "værdi" : "værdier"} ændret.`}
                     fod="Et scenarie kan kun ændre eksisterende værdier; nye enheder og blokke er en værksændring (Konfiguration). Slå en enhed fra i stedet for at sætte kapaciteten til 0.">
                     <span className="fs-overskrift">Enheder og lagre i drift</span>
                     <div className="fs-felter">
@@ -405,7 +405,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                     <SætListe rækker={k.sæt} blade={blade} onChange={(r) => sæt({ sæt: r })} />
                 </Kort>
                 <Kort titel="Forhåndsvisning" afgraensning="værkets værdi → scenariets"
-                    budskab={`${forhåndsrækker(k, fSvar.felter, æSvar.ændringer, blade, serier, modelKoersel(rod)).filter((r) => r.ændret).length} værdier afviger fra værket i den kørsel, scenariet vil bestille.`}
+                    budskab={`${flertal(forhåndsrækker(k, fSvar.felter, æSvar.ændringer, blade, serier, modelKoersel(rod)).filter((r) => r.ændret).length, "værdi", "værdier")} afviger fra værket i den kørsel, scenariet vil bestille.`}
                     fod="Det effektive input fryses ved bestilling (værkets revision + scenariets ændringer); en senere værksændring rører ikke en bestilt kørsel.">
                     <Tabel rækker={forhåndsrækker(k, fSvar.felter, æSvar.ændringer, blade, serier, modelKoersel(rod))} nøgle={(r) => r.hvad}
                         kolonner={[

@@ -27,7 +27,7 @@ export function tekstBudskab(d: { blokke: Blok[]; tekst: string }): string {
     const { minutter } = laesetid(d.tekst);
     const afsnit = overskrifter(d.blokke).filter((o) => o.niveau === 2).length;
     const kilder = (d.tekst.match(/\(Kilder?:/g) ?? []).length;
-    return [`ca. ${minutter} min. læsning`, afsnit > 0 ? `${afsnit} afsnit` : null, kilder > 0 ? `${kilder} kildehenvisninger` : null]
+    return [`ca. ${minutter} min. læsning`, afsnit > 0 ? `${afsnit} afsnit` : null, kilder > 0 ? `${kilder} ${kilder === 1 ? "kildehenvisning" : "kildehenvisninger"}` : null]
         .filter(Boolean).join(" · ");
 }
 

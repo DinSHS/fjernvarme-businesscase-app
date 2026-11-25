@@ -30,7 +30,7 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
     const budskab = !rækker ? undefined : rækker.length === 0
         ? "Der er endnu ingen sammenlignelige reference/scenarie-par — bestil et under Scenarier."
         : `${rækker.length} par: ${[["anbefalet", "anbefalet"], ["undersoeg_naermere", "bør undersøges nærmere"], ["fraraades", "frarådes"], ["foelsomhed", "følsomheder"], ["kan_ikke_afgoeres", "kan ikke afgøres"]]
-            .filter(([k]) => tæl(k)).map(([k, t]) => `${tæl(k)} ${t}`).join(", ")}.`;
+            .filter(([k]) => tæl(k)).map(([k, t]) => `${tæl(k)} ${t === "følsomheder" && tæl(k) === 1 ? "følsomhed" : t}`).join(", ")}.`;
     const alt = (rækker ?? []).map((x) => `${x.v.maerke}: ${x.p.scen.navn}\n${x.h}`).join("\n\n");
     return (
         <Side omraade="Analyser" titel="Anbefalinger — hvad bør vi gøre?" budskab={budskab}

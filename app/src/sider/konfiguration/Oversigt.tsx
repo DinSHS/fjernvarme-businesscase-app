@@ -15,6 +15,7 @@ import { NAVN_MOENSTER } from "./redigering";
 import { RESERVEREDE_KODER } from "./nyt-vaerk";
 import { rutehref } from "@/lib/rute";
 import { senesteKoersel } from "./oversigt-logik";
+import { budskabForTabel } from "./budskaber";
 import { VaerksarkKort } from "./Vaerksark";
 import { NYT_VAERK_SKABELON } from "./nyt-vaerk.data";
 
@@ -75,11 +76,6 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
     );
 }
 
-function budskabForTabel(t: ({ enheder: number; enhederTil: number; lagre: number } | undefined)[]): string {
-    const e = t.reduce((s, x) => s + (x?.enheder ?? 0), 0);
-    const l = t.reduce((s, x) => s + (x?.lagre ?? 0), 0);
-    return `I alt ${e} enheder og ${l} lagre på tværs af værkerne.`;
-}
 
 function NytVaerkKort() {
     const blade = NYT_VAERK_SKABELON?.blade ?? [];

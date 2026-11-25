@@ -15,6 +15,7 @@ import { useMemo, useState } from "react";
 import { DataTilstand, Gitter, Knap, Kort, Segment, Side, VisFlere } from "@/components/layout";
 import { useKoerselStatus } from "@/lib/data/hooks";
 import { STATUS_TEKST } from "@/lib/data/koersel-status";
+import { flertal } from "@/lib/format";
 import { useVistAntal } from "@/lib/vist-antal";
 import { KOERSEL_STATUSSER } from "../../../rayfin/data/fjv.constants";
 import type { OmraadeProps } from "../typer";
@@ -86,7 +87,7 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     const erFiltreret = !!(filtre.vaerkId || filtre.oprindelse || filtre.markeder || filtre.status);
     const budskab = !alle ? undefined : alle.length === 0 ? "Der er ingen kørsler endnu — bestil en under Scenarier."
         : filtreret.length === 0 ? "Ingen kørsler passer til filtrene."
-            : `${filtreret.length} kørsler${erFiltreret ? " passer til filtrene" : ""}: ${tæl("scenarie")} scenarier med en reference, ${tæl("reference")} referencer, ${tæl("gentagelse")} gentagelser og ${tæl("enkelt")} enkeltkørsler${!visRoegtest && roegtests ? ` — ${roegtests} røgtests er skjult` : ""}.`;
+            : `${flertal(filtreret.length, "kørsel", "kørsler")}${erFiltreret ? " passer til filtrene" : ""}: ${flertal(tæl("scenarie"), "scenarie", "scenarier")} med en reference, ${flertal(tæl("reference"), "reference", "referencer")}, ${flertal(tæl("gentagelse"), "gentagelse", "gentagelser")} og ${flertal(tæl("enkelt"), "enkeltkørsel", "enkeltkørsler")}${!visRoegtest && roegtests ? ` — ${flertal(roegtests, "røgtest", "røgtests")} er skjult` : ""}.`;
     const sortNavn = aktiv ? KOLONNER.find((k) => k.id === aktiv.kolonne)?.navn.toLowerCase() : null;
     const afgraensning = kronologisk
         ? (sortering ? `sorteret efter ${sortNavn}` : "kronologisk, nyeste først")

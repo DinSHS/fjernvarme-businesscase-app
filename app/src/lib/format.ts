@@ -12,6 +12,14 @@ function dec(v: number, d: number): string {
 }
 
 /** Full integer with da-DK thousands separators, e.g. 168089 → "168.089". */
+/**
+ * Antal med navneord i ental eller flertal: "1 reference", "0 referencer", "2 referencer" (runde 17, del E, B3: indledningerne
+ * skrev »1 referencer« og »1 enkeltkørsler«). Tallet står uden tusindtalsskilletegn — det er små antal.
+ */
+export function flertal(n: number, ental: string, flere: string): string {
+    return `${n} ${n === 1 ? ental : flere}`;
+}
+
 export function tal(v: number): string {
     return int0.format(Math.round(v));
 }

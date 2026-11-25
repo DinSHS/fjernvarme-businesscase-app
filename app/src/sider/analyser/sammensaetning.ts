@@ -382,7 +382,7 @@ export function grupper(rækker: readonly ListeRaekke[]): Gruppe[] {
             continue;
         }
         if (noegle === "roegtest") {
-            ud.push({ noegle, type: "roegtest", titel: "Røgtests og testkørsler", undertitel: `${xs.length} kørsler, der tester kørselsvejen — ikke analyser`, raekker: [...xs].sort((a, b) => modtaget(b.k).getTime() - modtaget(a.k).getTime()) });
+            ud.push({ noegle, type: "roegtest", titel: "Røgtests og testkørsler", undertitel: `${xs.length} ${xs.length === 1 ? "kørsel" : "kørsler"}, der tester kørselsvejen — ikke analyser`, raekker: [...xs].sort((a, b) => modtaget(b.k).getTime() - modtaget(a.k).getTime()) });
             continue;
         }
         const træ = [...xs].sort((a, b) => a.plads - b.plads);

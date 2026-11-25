@@ -117,7 +117,7 @@ export function AendringerSidenKoersel({ vaerk, blade, koerselId, gåTil }: { va
     return (
         <>
             <Gitter form="4-8">
-                <Kort titel="Kørsler" afgraensning="af dette værk" budskab={koersler.data ? (koersler.data.length ? `${koersler.data.length} kørsler; vælg én at sammenligne med.` : "Værket er ikke kørt endnu.") : undefined}
+                <Kort titel="Kørsler" afgraensning="af dette værk" budskab={koersler.data ? (koersler.data.length ? `${koersler.data.length} ${koersler.data.length === 1 ? "kørsel" : "kørsler"}; vælg én at sammenligne med.` : "Værket er ikke kørt endnu.") : undefined}
                     fod="Sammenligningen bruger kørslens frosne input (KoerselInput, kilde = værk).">
                     <DataTilstand h={koersler}>
                         {(rk) => (
