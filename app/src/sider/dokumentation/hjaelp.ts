@@ -57,12 +57,21 @@ export function useAktivtAfsnit(ider: readonly string[], klar: boolean, prefix: 
         if (!klar || !noegle || typeof window === "undefined") return;
         const liste = noegle.split("\n");
         let ramme = 0;
+        // Adressens anker vinder kun, indtil brugeren selv ruller (del F, Codex P3.4: efter et klik på et afsnit nær bunden
+        // og 32 px rul stod det klikkede afsnit stadig markeret, selv om de to næste overskrifter var synlige). Ankerets
+        // rulleposition aflæses ved første måling — rulningen til ankeret er sket da (useRulTilAnker, uden blød rulning) —
+        // og flytter siden sig mere end 2 px derfra, gælder rullepositionen alene.
+        let ankerY: number | null = null, ankerGaelder = valgt !== undefined;
         const maal = () => {
             ramme = 0;
+            if (ankerGaelder) {
+                if (ankerY === null) ankerY = window.scrollY;
+                else if (Math.abs(window.scrollY - ankerY) > 2) ankerGaelder = false;
+            }
             const toppe = liste.flatMap((id) => { const el = document.getElementById(prefix + id); return el ? [{ id, top: el.getBoundingClientRect().top }] : []; });
             // 76 px = kontekstlinjen (44) + rulmargenen (16) + lidt luft, så et afsnit, der lige er rullet til, er det aktuelle.
             const rod = document.documentElement;
-            setAktivt(aktivtAfsnit(toppe, 76, { vindue: window.innerHeight, rest: rod.scrollHeight - window.innerHeight - window.scrollY, valgt }));
+            setAktivt(aktivtAfsnit(toppe, 76, { vindue: window.innerHeight, rest: rod.scrollHeight - window.innerHeight - window.scrollY, valgt: ankerGaelder ? valgt : undefined }));
         };
         const ved = () => { if (!ramme) ramme = window.requestAnimationFrame(maal); };
         ved();
