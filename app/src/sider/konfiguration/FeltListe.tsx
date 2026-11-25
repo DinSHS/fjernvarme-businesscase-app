@@ -60,10 +60,12 @@ export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, tom = 
 }) {
     const værdikilde = useContext(VaerdikildeKontekst);
     const id = useId();
-    // De felter, hvis fold brugeren har slået OM i forhold til udgangspunktet (lukket ved læsning, åbent ved redigering).
-    const [skiftet, setSkiftet] = useState<ReadonlySet<string>>(new Set());
-    const aaben = (sti: string) => red.aktiv !== skiftet.has(sti);
-    const skift = (sti: string) => setSkiftet((s) => { const n = new Set(s); if (n.has(sti)) n.delete(sti); else n.add(sti); return n; });
+    // Brugerens eget valg pr. felt (åben/lukket); uden et valg gælder udgangspunktet: lukket ved læsning, åbent ved
+    // redigering. Del E (Codex P3.4): før huskedes kun "slået om i forhold til udgangspunktet", så en forklaring, der var
+    // åbnet ved læsning, LUKKEDE ved Redigér — netop som den skulle bruges.
+    const [valgt, setValgt] = useState<ReadonlyMap<string, boolean>>(new Map());
+    const aaben = (sti: string) => valgt.get(sti) ?? red.aktiv;
+    const skift = (sti: string) => setValgt((m) => new Map(m).set(sti, !(m.get(sti) ?? red.aktiv)));
     const synlige = blade.filter((b) => visAlle || !b.skjult || red.udkast.has(b.sti) || fund.some((f) => f.sti === b.sti));
     if (synlige.length === 0) return <p className="fjv-tilstand">{tom}</p>;
     // Gruppeoverskrift ved hvert skift (beregnet før render, ikke ved at mutere under map).

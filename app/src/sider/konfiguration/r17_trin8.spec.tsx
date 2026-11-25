@@ -70,6 +70,22 @@ describe("feltlisten: værdien ved etiketten, forklaring og kilde bag et fold", 
         expect(screen.getByRole("button", { name: "Forklaring og kilde: Maks. varmeeffekt" })).toHaveAttribute("aria-expanded", "true");
         expect(document.querySelector(".kf-forklaring")?.textContent).toBe(maks.post!.forklaring);
     });
+    // Del E (Codex P3.4): foldens tilstand var "slået om i forhold til udgangspunktet", og udgangspunktet skifter med
+    // Redigér. Målt i Chrome: aria-expanded false -> true (ⓘ) -> false (Redigér) — forklaringen forsvandt, netop som den
+    // skulle bruges. Prøven ovenfor monterede listen direkte i redigering uden et brugervalg.
+    it("en forklaring, brugeren har åbnet, bliver stående, når der trykkes Redigér — og en lukket bliver lukket", () => {
+        const anden = vp.blade.find((x) => x.sti !== maks.sti)!;
+        const knapper = () => screen.getAllByRole("button", { name: /^Forklaring og kilde: / });
+        const { rerender } = render(<FeltListe blade={[maks, anden]} visAlle={false} red={RED(false)} />);
+        fireEvent.click(knapper()[0]);                                       // åbnet ved læsning
+        rerender(<FeltListe blade={[maks, anden]} visAlle={false} red={RED(true)} />);   // Redigér
+        expect(knapper()[0]).toHaveAttribute("aria-expanded", "true");      // før: false
+        expect(knapper()[1]).toHaveAttribute("aria-expanded", "true");      // urørt: åben i redigering, som før
+        fireEvent.click(knapper()[1]);                                       // lukket i redigering
+        rerender(<FeltListe blade={[maks, anden]} visAlle={false} red={RED(false)} />);  // Gem eller Fortryd
+        expect(knapper()[1]).toHaveAttribute("aria-expanded", "false");
+        expect(knapper()[0]).toHaveAttribute("aria-expanded", "true");      // brugerens valg følger med tilbage
+    });
     it("en fejl ved feltet er aldrig foldet væk", () => {
         render(<FeltListe blade={[maks]} visAlle={false} red={RED(false)} fund={[{ sti: maks.sti, alvor: "fejl", besked: "Maks. skal være større end min." }]} />);
         expect(document.querySelector(`tr[data-sti="${maks.sti}"] .kf-felt-fejl`)?.textContent).toBe("Fejl: Maks. skal være større end min.");
