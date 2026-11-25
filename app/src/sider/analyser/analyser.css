@@ -79,6 +79,9 @@
 /* Feltet står i en etiket på 24 × 24 px: det er klikmålet (del E, B4; feltet selv er 16 px). */
 .fjv-a-vaelg-maal { display: inline-grid; place-items: center; min-width: 24px; min-height: 24px; margin: -4px; cursor: pointer; }
 .fjv-a-tag { font-family: var(--font-monospace); font-size: var(--t-fodnote); color: var(--dash-ink-2); }
+/* Det effektive inputs værdier er JSON og sha'er uden mellemrum: de ombrydes hvor som helst, ellers rullede tabellen ved
+   1280–1440 px (1.150/1.204 ved 1440; del E, B2). */
+.fjv-a-tag-bryd { overflow-wrap: anywhere; }
 .fjv-a-tal { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; }
 .fjv-a-pos { color: var(--dash-pos); }
 .fjv-a-neg { color: var(--dash-neg); }

@@ -126,7 +126,10 @@ export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ing
         <div className="fjv-tabelrul">
             <table className="fjv-tabel" data-layout="tabel" data-stablet={stablet ? "true" : undefined} role={rolle("table")}>
                 <thead role={rolle("rowgroup")}>
-                    <tr role={rolle("row")}>{kolonner.map((k) => <th key={k.navn} scope="col" role={rolle("columnheader")} className={k.tal ? "fjv-h" : undefined}>{k.navn}</th>)}</tr>
+                    {/* Et hoved, der er et tal eller en dato ("jan. 2026"), brydes ikke — samme regel som cellerne (erUdelt); andre
+                        hoveder må stå på to linjer (del E, B2). */}
+                    <tr role={rolle("row")}>{kolonner.map((k) => <th key={k.navn} scope="col" role={rolle("columnheader")}
+                        className={[k.tal && "fjv-h", erUdelt(k.navn) && "fjv-fast"].filter(Boolean).join(" ") || undefined}>{k.navn}</th>)}</tr>
                 </thead>
                 <tbody role={rolle("rowgroup")}>
                     {rækker.map((r) => {
