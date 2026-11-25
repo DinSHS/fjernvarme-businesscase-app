@@ -39,6 +39,7 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
     const type = e?.type ? ENHEDSTYPER[e.type] : undefined;
 
     return (
+        <div className="kf-enheder">
         <Gitter form="8-4" hoejde="egen">
             <div className="kf-spalte">
                 <Kort titel="Enheder" afgraensning={`${enheder.length} i værket`} budskab={enhederBudskab(enheder)}
@@ -110,6 +111,7 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
                 </div>
             )}
         </Gitter>
+        </div>
     );
 }
 

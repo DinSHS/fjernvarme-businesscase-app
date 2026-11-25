@@ -22,6 +22,15 @@ test("noegletal: mindste skriftstørrelse og andel", () => {
     assert.equal(n.under12, 10);
 });
 
+test("brud K5: en tabel, der ruller i sin ramme, er et brud ved 1440 px — siden selv er ikke bredere (K3 ser det ikke)", () => {
+    // Runde 17, del E: scenarielisten var 769 px i en ramme på 750 px ved 1440 px; dokumentets bredde var 1440.
+    const m = side({ "13.0": 1 }, { tabellerDerRuller: 1, overloeb: 0 });
+    assert.deepEqual(brud({ "scenarier@1440": m }), ["scenarier@1440: K5 1 tabel ruller vandret i sin ramme"]);
+    assert.deepEqual(brud({ "scenarier@1440": side({ "13.0": 1 }, { tabellerDerRuller: 2 }) }), ["scenarier@1440: K5 2 tabeller ruller vandret i sin ramme"]);
+    assert.deepEqual(brud({ "scenarier@390": m }), []);                       // telefonens tabeller måles af layout.mjs R7
+    assert.deepEqual(brud({ "scenarier@1440": side({ "13.0": 1 }, { tabellerDerRuller: 0 }) }), []);
+});
+
 test("brud K4: en kontrol under 40 px er et brud på touch (390 px), ikke ved 1440 px", () => {
     // Runde 17, review: tælleren målte segmentets RAMME (40 px) og ikke dets knapper (34 px), så kravet så opfyldt ud.
     const m = side({ "13.0": 1 }, { kontrollerUnder40: 2, kontrollerUnder40eks: ["button 96x34 «Kronologisk»"] });

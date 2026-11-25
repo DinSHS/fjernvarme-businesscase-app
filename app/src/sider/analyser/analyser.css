@@ -106,7 +106,7 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
 
 /* Kørselslisten (brief 17): grupperet/kronologisk, sorterbare overskrifter, kort pr. kørsel på smal skærm. */
 .fjv-a-kl th { white-space: normal; vertical-align: bottom; }
-.fjv-a-kl-th { display: inline-flex; align-items: flex-start; gap: 4px; }
+.fjv-a-kl-th { display: inline-flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; }
 .fjv-a-kl th.fjv-h .fjv-a-kl-th { justify-content: flex-end; }
 .fjv-a-kl-sort { all: unset; cursor: pointer; text-transform: inherit; letter-spacing: inherit; font: inherit; color: inherit; }
 .fjv-a-kl-sort:hover { color: var(--dash-ink); }
@@ -115,12 +115,25 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
 .fjv-a-kl-pil { color: var(--dash-ink-3); }
 /* ⓘ i overskrifterne er layoutets Hjaelp (.fjv-hjaelp i layout.css, 24 × 24 px klikmål) fra runde 17. */
 .fjv-a-kl td { vertical-align: top; }
-.fjv-a-kl th, .fjv-a-kl td { padding-left: 6px; padding-right: 6px; }
-.fjv-a-kl td[data-kolonne="spoergsmaal"] { min-width: 200px; }
-.fjv-a-kl td[data-kolonne="aendringer"] { min-width: 120px; overflow-wrap: anywhere; }
+/* Del E, B2: listen må ikke rulle vandret i sin ramme ved 1280–1440 px (demo). Målt før: rammen 1.150 px ved 1440 og
+   990 px ved 1280, indholdet 1.439 px. Tolv kolonner på 990 px er 82 px pr. kolonne, så:
+     - tekst ombrydes: mærkerne (oprindelse, anbefaling, status) og hovederne, også talkolonnernes — tallene selv ikke;
+     - luften mellem kolonnerne er 4 px i stedet for 6;
+     - de tre tekstkolonners mindstebredde følger rammen (cqw): de ni øvrige kolonner tager ca. 652 px (målt), og
+       Spørgsmål, Ændringer og Rolle deler resten. I en bred ramme er de som før (200 px, 120 px, 26 tegn — E8), i en
+       smal mindst 160 px, 80 px og 11 tegn.
+   Målt efter: 0 px rul ved 1440, 1366 og 1280 (demo); højeste række 127, 148 og 163 px (før 127). Mod værst tænkelige
+   data ruller listen stadig (1.150/1.464 ved 1440), og siden er 9.477 px (før 9.432). */
+.fjv-a-kl-tabelrul { container-type: inline-size; }
+.fjv-a-kl th, .fjv-a-kl td { padding-left: 4px; padding-right: 4px; }
+.fjv-a-kl td .fjv-maerke { white-space: normal; align-items: flex-start; padding: 2px 8px; border-radius: min(var(--r-maerke), 10px); text-align: left; }
+.fjv-a-kl td .fjv-maerke[data-tone]:not([data-tone="neutral"])::before { margin-top: 5px; }
+.fjv-a-kl td[data-kolonne="spoergsmaal"] { min-width: clamp(160px, 17cqw, 200px); }
+.fjv-a-kl td[data-kolonne="aendringer"] { min-width: clamp(80px, 8cqw, 120px); overflow-wrap: anywhere; }
 /* E8 (break-ui): Rolle-kolonnen blev ca. 75 px, og "Scenarie mod «…» (ikke parret endnu)" stod over syv linjer (rækker på
-   140 px). 16 tegn gav stadig fem linjer (målt i trin 11); 26 tegn giver højst tre. */
-.fjv-a-kl td[data-kolonne="rolle"] { min-width: 26ch; }
+   140 px). 16 tegn gav stadig fem linjer (målt i trin 11); 26 tegn giver højst tre — det er loftet her. Bunden er 11 tegn:
+   Rolle får det, rammen har tilovers (75cqw − 668 px = rammen minus de øvrige kolonner og de to andre tekstkolonner). */
+.fjv-a-kl td[data-kolonne="rolle"] { min-width: clamp(11ch, calc(75cqw - 668px), 26ch); }
 /* Gruppehovedets linje må ombryde (E9: perioden blev skåret ved tabellens kant). */
 .fjv-a-kl-gruppe-tekst { white-space: normal; overflow-wrap: anywhere; }
 .fjv-a-kl td[data-kolonne="objektiv"] { white-space: nowrap; }

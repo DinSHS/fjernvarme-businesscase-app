@@ -285,12 +285,17 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 }
 .fjv-tabel { width: 100%; border-collapse: collapse; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
 .fjv-tabel th { font-size: var(--t-tabelhoved); line-height: 16px; font-weight: 600; color: var(--dash-ink-2);
-  text-align: left; vertical-align: bottom; padding: 6px 10px 7px; border-bottom: 1.5px solid var(--dash-ink); white-space: nowrap; }
+  text-align: left; vertical-align: bottom; padding: 6px 10px 7px; border-bottom: 1.5px solid var(--dash-ink); }
+/* Et tabelhoved er tekst og må stå på to linjer (del E, B2): "Driftsomkostning (t.kr.)" på én linje var det, der gjorde
+   scenarielisten 3 px bredere end sin ramme ved 1280 px, og referencetallenes tabel 85 px bredere, end den behøvede. */
 .fjv-tabel td { padding: 7px 10px; border-bottom: 1px solid var(--dash-grid); color: var(--dash-ink); vertical-align: baseline; }
 .fjv-tabel tbody tr:last-child td { border-bottom: 0; } /* kortets fodnote har sin egen skillelinje — ingen dobbeltstreg */
 /* Et tal brydes aldrig ("0,109" og "%" på hver sin linje kan læses som to tal — målt i Referencetal): tabellen ruller i
    stedet vandret i .fjv-tabelrul, når den er bredere end kortet. */
-.fjv-tabel th.fjv-h, .fjv-tabel td.fjv-h { text-align: right; font-family: var(--font-numeric); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.fjv-tabel th.fjv-h, .fjv-tabel td.fjv-h { text-align: right; font-family: var(--font-numeric); font-variant-numeric: tabular-nums lining-nums; }
+.fjv-tabel td.fjv-h { white-space: nowrap; }
+/* En lille tabel i et bredt kort strækkes ikke: tallene skal stå ved deres etiket, ikke 600 px fra den. */
+.fjv-tabel-smal { width: auto; min-width: min(100%, 26rem); }
 .fjv-tabel th.fjv-h { font-family: var(--font-base); }
 .fjv-tabel tr[data-valgbar="true"] { cursor: pointer; }
 .fjv-tabel tr[data-valgbar="true"] td { transition: background-color var(--overgang); }

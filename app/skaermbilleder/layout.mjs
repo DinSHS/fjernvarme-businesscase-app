@@ -21,6 +21,9 @@
 //      er ikke bredere, det er rammen, der ruller. Runde 17, del E (Codex P2.2): i scenarielistens stablede række på
 //      telefon var rammen 324 px og indholdet 1.261 px — dommen i kolonnen Reference stod på én linje.
 //      Under 640 px gælder reglen de stablede tabeller (<Tabel stablet>: ét kort pr. række må aldrig rulle).
+//      Fra 1280 px gælder den ALLE tabeller (leads afgørelse B2: ingen tabel ruller i sin ramme ved 1280–1440 px på
+//      demo-installationen). Mod værst tænkelige data må de rulle, med rulletegn: sæt FJV_RUL_OK=1, så måles kun de
+//      stablede. Mellem 640 og 1279 px må en bred tabel rulle (tablet).
 //      Negativ kontrol: FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:".fjv-maerke{white-space:nowrap!important}"}))'
 //      mod en liste med en lang dom -> brud.
 // Negativ kontrol: FJV_INJICER='<js>' node skaermbilleder/layout.mjs konfiguration/andeby — skal give brud. Indsæt et stilark
@@ -122,7 +125,7 @@ const TJEK = (W) => `(() => {
   for (const t of document.querySelectorAll("main .fjv-tabelrul")) {
     if (t.scrollWidth <= t.clientWidth + 1) continue;
     const stablet = !!t.querySelector('table[data-stablet="true"]');
-    if (W < 640 && stablet)
+    if ((W < 640 && stablet) || (W >= 1280 && !${process.env.FJV_RUL_OK === "1"}))
       brud.push("R7 tabel ruller i sin ramme (" + t.scrollWidth + " > " + t.clientWidth + (stablet ? ", stablet" : "") + "): " + [...t.querySelectorAll("th")].map((h) => h.textContent.trim()).join(" · ").slice(0, 70));
   }
   const main = document.querySelector("main");

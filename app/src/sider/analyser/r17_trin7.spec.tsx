@@ -152,8 +152,9 @@ describe("analysernes form (analyser.css)", () => {
     });
     it("et filter følger ikke sin længste valgmulighed (E9), og Rolle-kolonnen brydes ikke over syv linjer (E8)", () => {
         expect(regel(".fjv-a-filtre select")).toMatch(/max-width:\s*min\(28ch, 100%\)/);
-        // 26 tegn: 16 gav stadig fem linjer mod værst tænkelige data (målt i trin 11: rækker på 110 px).
-        expect(regel('.fjv-a-kl td[data-kolonne="rolle"]')).toMatch(/min-width:\s*26ch/);
+        // 26 tegn: 16 gav stadig fem linjer mod værst tænkelige data (målt i trin 11: rækker på 110 px). Fra del E er de 26
+        // loftet i en bred ramme; i en smal følger bredden rammen (r17e_tabeller.spec.ts).
+        expect(regel('.fjv-a-kl td[data-kolonne="rolle"]')).toMatch(/min-width:\s*clamp\([^;]*26ch\)/);
     });
     it("svarkortets tal er sidens største", () => {
         expect(regel(".fjv-a-svar-tal")).toMatch(/font-size:\s*32px/);

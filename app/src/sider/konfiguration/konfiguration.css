@@ -31,6 +31,19 @@
 .kf-bryd { display: inline-block; min-width: min(18ch, 60vw); overflow-wrap: anywhere; }
 /* ---- inspektør: enhedens felter ved siden af enhedstabellen ---- */
 .kf-spalte { display: flex; flex-direction: column; gap: var(--l-gap); min-width: 0; }
+/* Inspektøren går UNDER tabellen, når der ikke er plads til begge uden vandret rul (del E, B2). Enhedstabellens otte
+   kolonner kræver 715 px (målt); i 8/12 af fanen får den det først, når fanen er ca. 1.140 px bred — det er den ved
+   1440 px (1.184), ikke ved 1366 (1.110) eller 1280 (1.024). Fanen er containeren, så det er dens bredde, der tæller. */
+.kf-enheder { container: kf-enheder / inline-size; }
+@container kf-enheder (max-width: 1139px) {
+  .kf-enheder > .fjv-gitter > * { grid-column: span 12; }
+}
+/* Samme for tidsserieoversigten: dens otte kolonner kræver 804 px (målt; perioden og tidsstemplet brydes ikke), og dem
+   får den i 8/12 først, når fanen er ca. 1.280 px — bredere end ved 1440 px. Fundet af layout.mjs R7. */
+.kf-tidsserier { container: kf-tidsserier / inline-size; }
+@container kf-tidsserier (max-width: 1279px) {
+  .kf-tidsserier > .fjv-gitter > * { grid-column: span 12; }
+}
 /* I den smalle spalte er hver række ét gitter: navnet (må ombryde), værdien og enheden — som i prototypen. En tabel med
    tre kolonner blev bredere end spalten og rullede (set i billedet, 24. november 2026). */
 @media (min-width: 640px) {

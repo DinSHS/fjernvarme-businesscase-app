@@ -132,14 +132,18 @@ export function ReferencetalSide({ emne, emner, anker }: { emne: Emne; emner: re
                     </DataTilstand>
                 </Kort>
             </Gitter>
-            <Gitter form="6-6">
+            {/* Emnets tekst i fuld bredde (del E, B2): dens tabel med seks kolonner stod i et halvt kort og rullede
+                (målt: rammen 400 px ved 1440, indholdet 773 px). Spor B har sit eget kort under. */}
+            <Gitter form="12">
                 <EmneTekstKort emne={emne} emner={emner} tekst={tekst} />
+            </Gitter>
+            <Gitter form="12">
                 {sporB ? (
                     <Kort titel="Spor B mod Billunds afregning" afgraensning="marts–juni 2026, kr."
                         budskab={sporBBudskab(sporB)}
                         fod={<>{sporB.gaeldende ? <>{sporB.gaeldende.kilde}. Tabellen: </> : null}{sporB.kilde}. {sporB.forbehold}</>}>
                         <div className="fjv-tabelrul">
-                            <table className="fjv-tabel" data-layout="tabel">
+                            <table className="fjv-tabel fjv-tabel-smal" data-layout="tabel">
                                 <thead><tr><th>Post</th><th className="fjv-h">Realiseret</th><th className="fjv-h">Model</th><th className="fjv-h">Forhold</th></tr></thead>
                                 <tbody>
                                     {sporB.raekker.map((r) => (

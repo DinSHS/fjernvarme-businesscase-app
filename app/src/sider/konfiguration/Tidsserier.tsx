@@ -52,6 +52,8 @@ export function TidsserieFane({ vaerk, blade, valg, gåTil, bruger }: {
     }
     return (
         <>
+            {/* Egen container (del E, B2): oversigten har otte kolonner og går i fuld bredde, når fanen er for smal til begge kort. */}
+            <div className="kf-tidsserier">
             <Gitter form="8-4">
                 <Kort titel="Tidsserier" afgraensning="værkets egne data" budskab={rækker.data ? listeBudskab(rækker.data) : undefined}
                     handling={<a className="fjv-knap" href={rutehref("konfiguration", vaerk.kode, "tidsserier", "ny")}>Upload CSV</a>}
@@ -75,6 +77,7 @@ export function TidsserieFane({ vaerk, blade, valg, gåTil, bruger }: {
                 </Kort>
                 <BrugerNu blade={kort} rækker={rækker.data} />
             </Gitter>
+            </div>
         </>
     );
 }
