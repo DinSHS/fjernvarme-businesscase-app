@@ -119,7 +119,7 @@ function Laesevisning({ dok, anker }: { dok: Dok; anker: string | undefined }) {
 
     const alle = md.data ? overskrifter(md.data.blokke) : [];
     const toc = alle.filter((o) => o.niveau >= 2 && o.niveau <= 3);
-    const aktuelt = useAktivtAfsnit(toc.map((o) => o.id), md.data !== undefined);
+    const aktuelt = useAktivtAfsnit(toc.map((o) => o.id), md.data !== undefined, undefined, anker);
     const stat = md.data ? { ...laesetid(md.data.tekst), afsnit: alle.filter((o) => o.niveau === 2).length } : undefined;
     const budskab = stat
         ? `${stat.ord.toLocaleString("da-DK")} ord · ca. ${stat.minutter} min. læsning${stat.afsnit > 0 ? ` · ${stat.afsnit} afsnit` : ""}`
