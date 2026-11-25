@@ -111,6 +111,17 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   de første 50 kørsler (hele grupper) og resten med *Vis flere*; et filter følger ikke længere sin længste
   valgmulighed, og Rolle-kolonnen brydes ikke over syv linjer. Mangler en kørsel sit frosne input, viser *Hvad blev
   ændret* én sætning i stedet for en tabel med "undefined".
+- **Ingen tabel ruller vandret ved 1280–1440 px, og klikmål er mindst 24 px** (runde 17, del E; leads afgørelser efter
+  del D). Tabelhoveder og mærker må ombrydes (tal og datoer brydes stadig aldrig): scenarielistens dom om referencen
+  fylder flere linjer i stedet for at gøre en række på telefon over 1.000 px bredere end skærmen. Kørselslistens
+  tekstkolonner deler den plads, rammen har; enheds- og tidsserieoversigten får inspektøren og upload-kortet under sig,
+  når fanen er for smal til begge; referencetallenes tekst har kortets fulde bredde, og kørselssidens frosne input
+  ombrydes. Målt på demo-installationen ved 1440, 1366 og 1280 px: ingen tabel ruller i sin ramme (før
+  rullede scenarielisten, kørselslisten, enheds- og tidsserieoversigten, referencetallenes tabel og det frosne input).
+  Fritstående links, etiketterne om afkrydsningsfelter, sorteringsknapperne, foldene og nøgletallenes ⓘ er mindst
+  24 × 24 px (WCAG 2.5.8; før 135 klikmål under 24 px på målerens 36 sider, nu 0). Måleværktøjerne har fået kravene:
+  `layout.mjs` R7 (ingen stablet tabel ruller på telefon; fra 1280 px ingen tabel) og `maal.mjs` K5 og K6. Information
+  har egen højde på de to rækker med mest tom flade (792 og 453 px).
 - **Tabeller på telefon og kort med egen højde** (runde 17, del D, trin 6; designgennemgangens fund 4 og 8).
   En tabel, der er bredere end sit kort, viser nu en skygge i den kant, hvor der er mere, og første kolonne bliver
   stående ved vandret rul. Tre tabeller, hvor dommen står i en af de sidste kolonner (*Kan de to kørsler
@@ -193,8 +204,27 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
 - **En bestilling overlever browserens Tilbage og Frem** (runde 17, review). *Nyt scenarie* monteres på ny, når
   adressen skifter, og bestillingens spærring, klientnøgle og delvise resultat lå i siden selv: mens et par var
   undervejs, stod knappen klar igen efter Tilbage og Frem, og et tryk sendte en ny nøgle — ekstra scenarier og kørsler.
-  Bestillingen huskes nu pr. bruger og adresse sammen med formularen, som den stod: knappen er stadig spærret, svaret
-  lander på siden, og *Prøv igen* sender samme nøgle. Et nyt valg på siden er som før et nyt par.
+  Bestillingen huskes nu sammen med formularen, som den stod: knappen er stadig spærret, svaret lander på siden, og
+  *Prøv igen* sender samme nøgle. Et nyt valg på siden er som før et nyt par.
+- **Samme parbestilling kan ikke sendes to gange** (runde 17, anden gennemgang). Spærringen fulgte adressen, og ethvert
+  tryk på siden glemte den: et tryk på det allerede valgte spørgsmål, mens første svar ventede, eller adressen uden
+  periode (samme bestilling som `…/vinter`) gav fire bestillinger og fire kørsler for én uændret formular. Nu følger
+  spærringen og klientnøglen bestillingens indhold — bruger, værk, spørgsmål, den opløste periode og opsætningen — og en
+  bestilling undervejs glemmes aldrig af et tryk.
+- **Forløbet efter bestilling går ikke i stå på *I kø*** (runde 17, anden gennemgang). Forløbet fik kørslernes status fra
+  værkets kørselsliste; fejlede det første opslag, eller var listen tom, blev der aldrig spurgt igen. Nu slår det selv
+  de bestilte kørsler op, straks og derefter hvert 20. sekund, til de er færdige.
+- ***Vis flere* viser flere ved første klik** (runde 17, anden gennemgang). I den grupperede kørselsliste kunne en stor
+  familie allerede vise flere rækker end grænsen, og et klik hævede kun grænsen (målt: *Viser 101 af 107* før og
+  efter). Efter klikket står fokus på den første nye række, og antallet huskes, når man går Tilbage fra en kørsel eller
+  et scenarie.
+- **Kvitteringerne vises foldet ud** (runde 17, anden gennemgang). Sonners sammenfoldede stak skjulte teksten på to af de
+  tre viste, mens deres tid løb. En stille kvittering (gem) er ikke længere et tabstop uden navn.
+- **Mindre rettelser fra anden gennemgang** (runde 17). Trinlinjens genvej flytter fokus til kortet, så næste Tab
+  fortsætter dér; indholdslisten markerer det rigtige afsnit nær dokumentets bund; en feltforklaring, der er åbnet,
+  bliver stående ved *Redigér*; sammenligningens ankre prøves nu på den rigtige side.
+- **Ental og flertal i indledningerne** (runde 17, del E). »1 referencer«, »1 enkeltkørsler«, »1 scenarier« og
+  »31 kørseler regner« står nu i ental, hvor tallet er 1, og med rigtigt flertal.
 - ***Spring til indhold* ruller ikke længere overskriften ind bag kontekstlinjen** (runde 17, review). Fokus flyttes
   uden rul, og siden rulles, så indholdet begynder lige under den klæbende linje (målt: overskriften på y = 68, linjen
   på y = 0–44; før y = 24).
