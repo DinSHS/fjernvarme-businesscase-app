@@ -182,10 +182,13 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const indhold = par.par && vaerk && knap ? `${bruger ?? ""}\n${vaerk.id}\n${knap.id}\n${pf.start}\n${pf.slut}\n${par.aftryk}` : undefined;
     const { skridt, fejl, færdig, sender, påbegyndt } = useParbestilling(indhold);
     /**
-     * Et nyt valg starter et nyt par: et afsluttet eller fejlet forsøg med det gamle indhold følger ikke med. En
-     * bestilling UNDERVEJS glemmes aldrig — heller ikke af et tryk, der intet ændrer (det allerede valgte spørgsmål).
+     * Et nyt valg med et andet indhold er et nyt par (en anden plads i lageret). Et tryk, der intet ændrer (det allerede
+     * valgte spørgsmål), glemmer kun et FÆRDIGT par, så det samme kan bestilles igen. En bestilling undervejs og et
+     * uafklaret eller fejlet forsøg glemmes aldrig: næste bekræftelse sender samme nøgle som *Prøv igen*. Del F (Codex
+     * P2.1): gentrykket glemte et uafklaret forsøg (503 efter at referencen var oprettet), og en ny bekræftelse gav tre
+     * scenarier, tre bestillinger og tre kørsler.
      */
-    const nyt = () => { if (indhold !== undefined && !parbestilling(indhold).sender) glemParbestilling(indhold); };
+    const nyt = () => { const b = parbestilling(indhold); if (indhold !== undefined && b.færdig && !b.sender) glemParbestilling(indhold); };
     // Et færdigt par vises, til indholdet eller siden forlades: derefter kan samme par bestilles igen (som før, hvor
     // svaret forsvandt med komponenten). Et par, der blev færdigt, mens siden var forladt, vises ved næste besøg.
     useEffect(() => () => { const b = parbestilling(indhold); if (indhold !== undefined && b.færdig && !b.sender) glemParbestilling(indhold); }, [indhold]);

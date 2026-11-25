@@ -14,7 +14,7 @@ import { nulstilKvitteringer } from "@/lib/kvittering";
 import { MODELSPEJL } from "@/lib/modelspejl.data";
 import Scenarier from "../index";
 import { nulstilParbestillinger } from "../parbestilling";
-import { lager, ok, type Svar } from "./parlager.testdata";
+import { lager, ok, TEKNISK, type Svar } from "./parlager.testdata";
 
 const hentet = <T,>(data: T) => ({ data, fejl: undefined, indlæser: false, genindlæs: () => {} });
 const PARAMETRE = Object.entries(MODELSPEJL.cases.andeby.blade).map(([sti, [v]]) => ({ sti, vaerdi_json: v }));
@@ -63,6 +63,28 @@ describe("spærringen følger bestillingens indhold, ikke adressen", () => {
         await ro();
         expect(l.bestillinger.length).toBe(2);                       // før: fire, med to særskilte nøgler
         expect(l.handlinger().length).toBe(1);
+        expect(l.kørsler.size).toBe(2);
+        expect(screen.getByText(/Begge er bestilt/)).toBeInTheDocument();
+    });
+
+    // Del F (Codex' tredje gennemgang, P2.1): gentrykket glemte bestillingen, så snart svaret var kommet — også et
+    // UAFKLARET svar. Målt i Chrome: serveren oprettede referencen og svarede 503; et tryk på det valgte spørgsmål og en ny
+    // bekræftelse gav tre scenarier, tre bestillinger og tre kørsler med to forskellige referencenøgler.
+    it("et uafklaret forsøg erstattes ikke af et gentryk: ny bekræftelse sender samme nøgle som Prøv igen", async () => {
+        const l = lager((nr, k) => (nr === 1 ? TEKNISK : ok(k)));    // referencens start svarer teknisk fejl (fx 503)
+        render(side(VINTER));
+        fireEvent.click(bestilKnap());
+        await ro();
+        expect(bestilKnap()).toHaveTextContent("Prøv igen");
+        expect(l.scenarier.length).toBe(1);
+
+        fireEvent.click(screen.getByRole("button", { name: "Hvad er tanken værd?", pressed: true }));   // intet er ændret
+        expect(bestilKnap()).toHaveTextContent("Prøv igen");         // før: "Bekræft og kør begge" — forsøget var glemt
+        fireEvent.click(bestilKnap());
+        await ro();
+        expect(l.scenarier).toEqual(["s1", "s2"]);                   // før: s1, s2, s3
+        expect(l.bestillinger.length).toBe(2);
+        expect(l.handlinger().length).toBe(1);                       // én grundnøgle (-r og -s)
         expect(l.kørsler.size).toBe(2);
         expect(screen.getByText(/Begge er bestilt/)).toBeInTheDocument();
     });
