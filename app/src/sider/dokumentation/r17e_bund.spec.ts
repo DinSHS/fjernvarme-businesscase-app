@@ -22,6 +22,12 @@ describe("det aktuelle afsnit nær dokumentets bund", () => {
         expect(aktivtAfsnit(BUND, 76, { vindue: 900, rest: 0, valgt: "output" })).toBe("output");   // før: "solver"
         expect(aktivtAfsnit(BUND, 76, { vindue: 900, rest: 0, valgt: "filer" })).toBe("filer");
     });
+    // Målt i Chrome efter første udgave: et tryk på »Enheder og parametre« (282 px fra bunden) markerede »Output«.
+    it("i den sidste skærmfuld vinder det valgte afsnit, så længe dets overskrift er synlig", () => {
+        const naerBund = BUND.map((t) => ({ ...t, top: t.top + 20 }));        // 282 px tilbage; »solver« står ved 60 px
+        expect(aktivtAfsnit(naerBund, 76, { vindue: 900, rest: 282, valgt: "solver" })).toBe("solver");   // før: "sidst"
+        expect(aktivtAfsnit(naerBund, 76, { vindue: 900, rest: 282, valgt: "indledning" })).toBe("filer");   // rullet forbi: grænsen gælder
+    });
     it("helt i bund uden et valgt afsnit er det sidste synlige det aktuelle", () => {
         expect(aktivtAfsnit(BUND, 76, { vindue: 900, rest: 0 })).toBe("sidst");                      // før: "solver"
         // Et valgt afsnit, der er rullet forbi (ikke synligt under grænsen), vinder ikke.

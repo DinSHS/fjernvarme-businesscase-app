@@ -30,16 +30,17 @@ export function useMinBredde(px = 900): boolean {
  * Nær bunden (del E, Codex P3.3): de sidste overskrifter kan aldrig nå grænsen — der er ikke mere side at rulle. Målt: et
  * klik på »Output« rullede til bunden, overskriften stod ved y = 258 px, og det forrige afsnit var stadig markeret.
  * `bund` giver vinduets højde og `rest`, de px der er tilbage at rulle. I den sidste skærmfuld flytter grænsen sig
- * gradvist ned til vinduets bund, så hvert afsnit får sin tur. Står man helt i bund, vinder `valgt` (afsnittet fra
- * adressen), hvis dets overskrift er synlig under grænsen.
+ * gradvist ned til vinduets bund, så hvert afsnit får sin tur. I den sidste skærmfuld vinder `valgt` (afsnittet fra
+ * adressen), så længe dets overskrift er synlig: den, der lige har trykket på et afsnit nær bunden, skal se DET markeret
+ * (målt i Chrome efter første udgave af reglen: et tryk på tredjesidste afsnit markerede det sidste).
  */
 export function aktivtAfsnit(toppe: readonly { id: string; top: number }[], graense: number, bund?: { vindue: number; rest: number; valgt?: string }): string | undefined {
     let eff = graense;
     if (bund && bund.rest < bund.vindue) {
         const rest = Math.max(0, bund.rest);
-        if (rest <= 1 && bund.valgt) {
+        if (bund.valgt) {
             const v = toppe.find((t) => t.id === bund.valgt);
-            if (v && v.top > graense && v.top < bund.vindue) return v.id;
+            if (v && v.top >= 0 && v.top < bund.vindue) return v.id;
         }
         eff = graense + (bund.vindue - graense) * (1 - rest / bund.vindue);
     }
