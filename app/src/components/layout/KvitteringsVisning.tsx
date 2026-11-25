@@ -8,6 +8,10 @@
 // hurtige kopieringer, mens visningen blev hentet), stod de ældste skjult med opacitet nul — stadig fokusstop — og udløb
 // uden at være set. Her venter resten, til en vist kvittering er væk (udløbet, lukket eller dens handling brugt), og
 // vises i den rækkefølge, de kom.
+//
+// Foldet ud (runde 17, del E, Codex P2.5): Sonners standard er en sammenfoldet stak, hvor kun den forreste har synlig
+// tekst — målt med seks kvitteringer: opacitet 0 for to af de tre viste, mens deres udløbstid løb. Med `expand` står de
+// viste under hinanden med teksten synlig hele tiden; tiden løber stadig (kun mus og fokus holder den).
 //-----------------------------------------------------------------------
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -52,6 +56,6 @@ export default function KvitteringsVisning() {
 
     return (
         <Toaster theme={modus === "moerk" ? "dark" : "light"} position="bottom-right" containerAriaLabel="Kvitteringer" duration={5000}
-            visibleToasts={SAMTIDIGE} toastOptions={{ className: "fjv-kvittering" }} />
+            visibleToasts={SAMTIDIGE} expand toastOptions={{ className: "fjv-kvittering" }} />
     );
 }
