@@ -9,7 +9,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DataTilstand, Gitter, Kort, Knap, LinkKnap, Maerke, Side, Tabel, Tom } from "@/components/layout";
-import { useKoersler, useKoerselInput, useKoerselStatus, useMotor, useVaerker } from "@/lib/data/hooks";
+import { useKoersler, useKoerselInput, useKoerselStatusAf, useMotor, useVaerker } from "@/lib/data/hooks";
 import { læsÉn } from "@/lib/data/laes";
 import { bestilKoersel, gemScenarieAendringer, opdaterScenarie, opretScenarie } from "@/lib/data/skriv";
 import { erAktiv } from "@/lib/data/koersel-status";
@@ -280,11 +280,12 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         for (const x of statusser ?? []) ud.set(x.k.gruppe, [...(ud.get(x.k.gruppe) ?? []), x]);
         return [...ud];
     }, [statusser]);
-    // Forløbet efter bestilling: de to kørslers egen status, holdt frisk efter reglen for aktive kørsler (hooks.ts).
-    const bestilte = useMemo(() => (færdig ? (vaerkKoersler.data ?? []).filter((k) => k.id === færdig.refKoerselId || k.id === færdig.scenKoerselId) : []),
-        [færdig, vaerkKoersler.data]);
-    const levende = useKoerselStatus(bestilte);
-    const statusAf = (id: string | undefined) => levende.find((k) => k.id === id)?.status;
+    // Forløbet efter bestilling: de to kørslers egen status, slået op på deres ID (del E, P2.3). Før kom rækkerne fra
+    // værkets kørselsliste; fejlede det ene opslag, eller var listen tom, blev der aldrig spurgt, og begge stod »I kø«.
+    const refKoerselId = færdig?.refKoerselId, scenKoerselId = færdig?.scenKoerselId;
+    const bestilte = useMemo(() => [refKoerselId, scenKoerselId].filter((id): id is string => !!id), [refKoerselId, scenKoerselId]);
+    const levende = useKoerselStatusAf(bestilte);
+    const statusAf = (id: string | undefined) => (id ? levende.get(id)?.status : undefined);
     // Fund 3.6: teksterne siger, hvad der faktisk bestilles — også efter bestillingen (da kendes det af tilstanden).
     const tekster = parTekster(færdig ? !!færdig.refGenbrugt : !!genbrug.fundet);
     // Runde 17, S1: uden værk hentes der aldrig parametre (hooks.ts: nøgle null = hent ikke), så "henter" og "intet at

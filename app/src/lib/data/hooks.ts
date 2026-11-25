@@ -337,3 +337,39 @@ export function useKoerselStatus(koersler: readonly R<"Koersel">[] | undefined):
 
     return flettet;
 }
+
+const INGEN_RAEKKER: ReadonlyMap<string, R<"Koersel">> = new Map();
+
+/**
+ * Status for kørsler, man kun kender ID'ET på — fx de to, et par netop har bestilt (runde 17, del E, Codex P2.3).
+ *
+ * `useKoerselStatus` kan kun holde rækker friske, der allerede er læst. Efter en bestilling kom rækkerne fra værkets
+ * kørselsliste; svarede den 503 eller tomt, fandtes id'erne ikke i den, og der kom ALDRIG et statusopslag (målt: »I kø«
+ * for begge efter 61 sekunder, 0 opslag). Her spørges der efter id'erne selv: straks, og derefter efter §6 (højst hvert
+ * 20. sekund, kun mens fanen er synlig), så længe en af dem er ukendt eller aktiv. Et fejlet opslag prøves igen ved
+ * næste tik. Er alle afsluttede, stopper den helt.
+ */
+export function useKoerselStatusAf(ids: readonly string[]): ReadonlyMap<string, R<"Koersel">> {
+    const [raekker, setRaekker] = useState<ReadonlyMap<string, R<"Koersel">>>(INGEN_RAEKKER);
+    const synlig = useFaneSynlig();
+    // De id'er, der stadig skal spørges efter: ukendte og aktive.
+    const aabne = ids.filter((id) => { const r = raekker.get(id); return !r || erAktiv(r.status); }).join(",");
+
+    useEffect(() => {
+        if (!synlig || !aabne) return;
+        const liste = aabne.split(",");
+        let monteret = true;
+        const hent = async () => {
+            if (document.visibilityState !== "visible") return;
+            try {
+                const svar = await læs("Koersel", { filter: { or: liste.map((id) => ({ id: { eq: id } })) } });
+                if (monteret && svar.length) setRaekker((m) => { const n = new Map(m); for (const r of svar) n.set(r.id, r); return n; });
+            } catch { /* næste tik prøver igen; fejlen vises ikke som et sidebrud */ }
+        };
+        void hent();
+        const tik = window.setInterval(hent, POLL_MS);
+        return () => { monteret = false; window.clearInterval(tik); };
+    }, [synlig, aabne]);
+
+    return raekker;
+}
