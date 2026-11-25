@@ -32,7 +32,8 @@ export function DatadaekningSide({ emne, emner, anker }: Props) {
 
     return (
         <EmneRamme emne={emne} emner={emner} budskab={budskab}>
-            <Gitter form="6-6">
+            {/* Egen højde (del E, B5): emnets tekst er 2–4 gange så høj som kortet ved siden af (målt: 792 og 453 px tom flade). */}
+            <Gitter form="6-6" hoejde="egen">
                 <EmneTekstKort emne={emne} emner={emner} tekst={tekst} />
                 <Kort titel="Versioner i kørslerne" afgraensning="kode og data"
                     budskab={v ? (v.length > 1 ? `Kørslerne er ikke regnet på samme version — sammenlign kun kørsler med ens versioner.` : "Alle kørsler bruger samme version af kode og data.") : undefined}
@@ -79,7 +80,8 @@ export function FabricSide({ emne, emner, anker }: Props) {
                     <Arkitekturdiagram />
                 </Kort>
             </Gitter>
-            <Gitter form="6-6">
+            {/* Egen højde (del E, B5): emnets tekst er 2–4 gange så høj som kortet ved siden af (målt: 792 og 453 px tom flade). */}
+            <Gitter form="6-6" hoejde="egen">
                 <EmneTekstKort emne={emne} emner={emner} tekst={tekst} />
                 <div className="fjv-emne-hoved">
                     {kap && dage !== null && (
