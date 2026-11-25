@@ -202,7 +202,10 @@
 }
 
 /* ---------------- Kort ---------------- */
-.fjv-kort { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: var(--l-kort-pad);
+/* overflow-wrap: break-word — et ord uden mellemrum (en kode på 60 tegn) brydes hellere end at flyde ud over kortet; målt med
+   værst tænkelige data: en sammenligningsside 340 px bred ved 320 px (del F). break-word ændrer ikke en tabels
+   kolonnebredder (det gør anywhere), så tabellerne er som før. */
+.fjv-kort { overflow-wrap: break-word; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: var(--l-kort-pad);
   border: 1px solid var(--fjv-kort-kant); border-radius: var(--r-kort); background: var(--color-card); box-shadow: var(--fjv-skygge-kort); }
 .fjv-kort-hoved { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .fjv-kort-titelblok { min-width: 0; flex: 1 1 auto; }
