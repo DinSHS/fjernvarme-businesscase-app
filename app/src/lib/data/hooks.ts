@@ -352,11 +352,16 @@ const INGEN_RAEKKER: ReadonlyMap<string, R<"Koersel">> = new Map();
  * Svarene anvendes i den rækkefølge, opslagene blev SENDT (del F, Codex P3.1): et langsomt svar fra et ældre opslag kom
  * efter et nyere og flyttede begge kørsler fra »Regner« tilbage til »I kø« (målt i Chrome). Hvert opslag får et
  * løbenummer, og et svar ældre end det sidst anvendte ignoreres — også hen over en ny liste af åbne id'er.
+ *
+ * Højst ét opslag pr. 20 s (del F, Codex P3.2): når én kørsel blev færdig, ændrede listen af åbne id'er sig, og effekten
+ * spurgte STRAKS efter resten (målt: to opslag med 21 ms mellemrum). Tidspunktet for sidste opslag huskes, og en ny
+ * liste venter resten af de 20 s.
  */
 export function useKoerselStatusAf(ids: readonly string[]): ReadonlyMap<string, R<"Koersel">> {
     const [raekker, setRaekker] = useState<ReadonlyMap<string, R<"Koersel">>>(INGEN_RAEKKER);
     const synlig = useFaneSynlig();
     const loebenr = useRef({ sendt: 0, anvendt: 0 });
+    const sidstSendt = useRef<number | null>(null);
     // De id'er, der stadig skal spørges efter: ukendte og aktive.
     const aabne = ids.filter((id) => { const r = raekker.get(id); return !r || erAktiv(r.status); }).join(",");
 
@@ -367,6 +372,7 @@ export function useKoerselStatusAf(ids: readonly string[]): ReadonlyMap<string, 
         const hent = async () => {
             if (document.visibilityState !== "visible") return;
             const nr = ++loebenr.current.sendt;
+            sidstSendt.current = Date.now();
             try {
                 const svar = await læs("Koersel", { filter: { or: liste.map((id) => ({ id: { eq: id } })) } });
                 if (nr < loebenr.current.anvendt) return;          // et nyere svar er allerede anvendt
@@ -374,9 +380,11 @@ export function useKoerselStatusAf(ids: readonly string[]): ReadonlyMap<string, 
                 if (monteret && svar.length) setRaekker((m) => { const n = new Map(m); for (const r of svar) n.set(r.id, r); return n; });
             } catch { /* næste tik prøver igen; fejlen vises ikke som et sidebrud */ }
         };
-        void hent();
-        const tik = window.setInterval(hent, POLL_MS);
-        return () => { monteret = false; window.clearInterval(tik); };
+        let tik = 0, foerst = 0;
+        const start = () => { void hent(); tik = window.setInterval(hent, POLL_MS); };
+        const vent = sidstSendt.current === null ? 0 : sidstSendt.current + POLL_MS - Date.now();
+        if (vent > 0) foerst = window.setTimeout(start, vent); else start();
+        return () => { monteret = false; window.clearTimeout(foerst); window.clearInterval(tik); };
     }, [synlig, aabne]);
 
     return raekker;

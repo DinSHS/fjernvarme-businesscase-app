@@ -129,3 +129,22 @@ describe("statussvar i forkert rækkefølge", () => {
         expect(forloeb()).toEqual(["Reference: Regner", "Scenarie: Regner"]);   // før: »I kø« for begge
     });
 });
+
+// Del F (Codex P3.2): når én kørsel blev færdig, ændrede listen af åbne id'er sig, effekten startede forfra og spurgte
+// STRAKS efter resten. Målt: GET for [k1, k2] og derefter for [k2] med 21 ms mellemrum. Grænsen er ét opslag pr. 20 s.
+describe("højst ét statusopslag pr. 20 sekunder", () => {
+    it("når referencen er færdig og scenariet regner, kommer næste opslag (kun for scenariet) først efter 20 s", async () => {
+        lager((_nr, k) => ok(k));
+        const opslag = laesekilde((nr, id) => (nr === 1 && id === "k1" ? "faerdig" : nr === 1 ? "koerer" : "faerdig"));
+        render(side());
+        fireEvent.click(bestilKnap());
+        await ro();
+        expect(forloeb()).toEqual(["Reference: Færdig", "Scenarie: Regner"]);
+        expect(opslag).toEqual([["k1", "k2"]]);                       // før: [["k1", "k2"], ["k2"]] med det samme
+        await frem(POLL_MS - 1000);
+        expect(opslag.length).toBe(1);
+        await frem(1000);
+        expect(opslag).toEqual([["k1", "k2"], ["k2"]]);
+        expect(forloeb()).toEqual(["Reference: Færdig", "Scenarie: Færdig"]);
+    });
+});
