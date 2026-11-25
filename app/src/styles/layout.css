@@ -265,11 +265,19 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
   .fjv-tabel :is(th, td):first-child { max-width: 44vw; }
   /* Tabel stablet: ét kort pr. række, kolonnens navn foran hver værdi. Hovedet skjules for øjet, ikke for skærmlæseren. */
   .fjv-tabel[data-stablet="true"], .fjv-tabel[data-stablet="true"] tbody { display: block; }
-  .fjv-tabel[data-stablet="true"] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* display: block — på en tabelgruppe virker bredde og overflow ikke, så det skjulte hoved gjorde rammen 592 px bred ved
+     390 px og lod den rulle, selv da rækkerne passede (målt i del E). Rollerne står udtrykkeligt i markup. */
+  .fjv-tabel[data-stablet="true"] thead { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .fjv-tabel[data-stablet="true"] tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--dash-grid); }
   .fjv-tabel[data-stablet="true"] tbody tr:last-child { border-bottom: 0; }
   .fjv-tabel[data-stablet="true"] td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 2px 0; border: 0; text-align: right;
     position: static; max-width: none; white-space: normal; }
+  /* Værdien må krympe og ombrydes: en lang tekst (et mærke med en hel dom) gjorde ellers rækken bredere end rammen, som
+     så skulle rulles 937 px på en telefon (del E, Codex P2.2). */
+  .fjv-tabel[data-stablet="true"] td > * { min-width: 0; }
+  /* Et navn uden mellemrum (en værkskode med understreger, 592 px mod værst tænkelige data) deles hellere end at rulle.
+     Her er cellen en blok i fuld bredde, så reglen ikke gør en kolonne smal (det gør den i en almindelig tabel). */
+  .fjv-tabel[data-stablet="true"] td { overflow-wrap: anywhere; }
   .fjv-tabel[data-stablet="true"] td::before { content: attr(data-kolonne); flex: none; max-width: 45%; text-align: left; font-family: var(--font-base);
     font-size: var(--t-tabelhoved); line-height: 16px; font-weight: 600; color: var(--dash-ink-2); }
   .fjv-tabel[data-stablet="true"] td:first-child { display: block; padding-bottom: 4px; text-align: left; font-weight: 650; }
@@ -295,6 +303,10 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 .fjv-maerke { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border-radius: var(--r-maerke); padding: 0 8px; min-height: 20px;
   font-size: var(--t-mærke); line-height: 16px; font-weight: 600; background: var(--dash-elevated); color: var(--dash-ink-2); }
 /* Tonede baggrunde er AFLEDTE tokens (tema-kerne.ts, afledte()) — samme hex som kontrastscriptet måler (K6 F10). */
+/* Et mærke, der bærer en sætning (scenarielistens dom om referencen), må fylde flere linjer: prikken bliver ved første
+   linje, og en pilleform bliver til afrundede hjørner (del E, B1). */
+.fjv-maerke[data-bryd="true"] { white-space: normal; align-items: flex-start; padding: 2px 8px; border-radius: min(var(--r-maerke), 10px); text-align: left; }
+.fjv-maerke[data-bryd="true"][data-tone]:not([data-tone="neutral"])::before { margin-top: 5px; }
 .fjv-maerke[data-tone="ok"] { color: var(--dash-pos); background: var(--fjv-maerke-ok-bg); }
 .fjv-maerke[data-tone="advarsel"] { color: var(--dash-amber); background: var(--fjv-maerke-advarsel-bg); }
 .fjv-maerke[data-tone="fejl"] { color: var(--dash-neg); background: var(--fjv-maerke-fejl-bg); }

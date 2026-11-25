@@ -27,16 +27,17 @@ export function ReferenceCelle({ r }: { r: Reference | undefined }) {
     switch (r.art) {
         case "par":
             // Tre udfald (gennemgangens fund 4): grønt kun for et direkte sammenligneligt par; en kendt afvigelse er en
-            // advarsel; et ukendt grundlag er ingen af delene.
-            return r.direkte ? <Maerke tone="ok">{r.navn}</Maerke>
-                : r.dom === "ukendt" ? <Maerke>{`${r.navn} (kan ikke afgøres: ${r.ukendt.join(", ")} kendes ikke for begge)`}</Maerke>
-                    : <Maerke tone="advarsel">{`${r.navn} (${r.afviger.join(", ")} afviger)`}</Maerke>;
+            // advarsel; et ukendt grundlag er ingen af delene. Mærkerne ombrydes (del E, B1): dommen er en hel sætning, og
+            // på én linje gjorde den tabellen bredere end sin ramme — også i den stablede række på telefon.
+            return r.direkte ? <Maerke bryd tone="ok">{r.navn}</Maerke>
+                : r.dom === "ukendt" ? <Maerke bryd>{`${r.navn} (kan ikke afgøres: ${r.ukendt.join(", ")} kendes ikke for begge)`}</Maerke>
+                    : <Maerke bryd tone="advarsel">{`${r.navn} (${r.afviger.join(", ")} afviger)`}</Maerke>;
         case "par_ikke_koert":
             return <span className="fs-lille">{`referencen «${r.navn}» er ikke kørt`}</span>;
         case "seneste_ikke_faerdig":
             return <span className="fs-lille" title="ΔRef vises kun for scenariets seneste kørsel, og kun når den er færdig">{`${r.navn} — seneste kørsel er ikke færdig (${(STATUS_TEKST[r.status as KoerselStatus] ?? r.status).toLowerCase()})`}</span>;
         case "er_reference":
-            return <Maerke>{`reference for ${r.antal} scenarie${r.antal === 1 ? "" : "r"}`}</Maerke>;
+            return <Maerke bryd>{`reference for ${r.antal} scenarie${r.antal === 1 ? "" : "r"}`}</Maerke>;
         case "sammenlignelig":
             return <span className="fs-lille" title="Ikke oprettet som par, men samme værk, periode, opløsning, df-data, model og gab">kan sammenlignes med {r.navn}</span>;
         case "ingen":

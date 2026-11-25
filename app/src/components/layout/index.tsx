@@ -233,8 +233,12 @@ export function DataTilstand<T>({ h, children, højde = 120 }: { h: Hentet<T>; c
     return <>{children(h.data)}</>;
 }
 
-export function Maerke({ tone = "neutral", children }: { tone?: "neutral" | "ok" | "advarsel" | "fejl"; children: ReactNode }) {
-    return <span className="fjv-maerke" data-tone={tone}>{children}</span>;
+/**
+ * `bryd`: mærket må fylde flere linjer. Et mærke er ellers ét ord eller to og brydes aldrig; hvor det bærer en hel sætning
+ * (scenarielistens dom om referencen), ville det ellers gøre tabellen bredere end sin ramme (del E, Codex P2.2: 1.195 px).
+ */
+export function Maerke({ tone = "neutral", bryd, children }: { tone?: "neutral" | "ok" | "advarsel" | "fejl"; bryd?: boolean; children: ReactNode }) {
+    return <span className="fjv-maerke" data-tone={tone} data-bryd={bryd ? "true" : undefined}>{children}</span>;
 }
 
 export function StatusMaerke({ status }: { status: string }) {

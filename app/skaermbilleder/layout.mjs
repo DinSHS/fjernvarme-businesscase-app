@@ -17,6 +17,12 @@
 //      Målt i runde 17, del C: skinnen tog 208 px, og værkets 12 faner (1196 px) fik 1184 ved 1440 px — sidste fane var
 //      afskåret; ved 1280 px manglede 102 px og ved 1366 px 16 px. Del D (leads afgørelse 7): fanelinjen ombrydes fra
 //      900 px og ruller kun på telefon, så reglen gælder nu fra 900 px (kør den ved 1280 og 1366).
+//   R7 en tabel ruller ikke vandret i sin RAMME (.fjv-tabelrul: scrollWidth <= clientWidth). R1 ser det ikke: dokumentet
+//      er ikke bredere, det er rammen, der ruller. Runde 17, del E (Codex P2.2): i scenarielistens stablede række på
+//      telefon var rammen 324 px og indholdet 1.261 px — dommen i kolonnen Reference stod på én linje.
+//      Under 640 px gælder reglen de stablede tabeller (<Tabel stablet>: ét kort pr. række må aldrig rulle).
+//      Negativ kontrol: FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:".fjv-maerke{white-space:nowrap!important}"}))'
+//      mod en liste med en lang dom -> brud.
 // Negativ kontrol: FJV_INJICER='<js>' node skaermbilleder/layout.mjs konfiguration/andeby — skal give brud. Indsæt et stilark
 // (ikke en stil på ét element, som React kan tegne om), fx:
 //   FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-layout=kort]{min-width:1900px}"}))'
@@ -112,6 +118,12 @@ const TJEK = (W) => `(() => {
   if (W >= 900) for (const n of document.querySelectorAll("main nav")) {
     if (/auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth + 1)
       brud.push("R6 navigationslinje skjuler punkter (" + n.scrollWidth + " > " + n.clientWidth + "): " + (n.getAttribute("aria-label") ?? n.className).slice(0, 60));
+  }
+  for (const t of document.querySelectorAll("main .fjv-tabelrul")) {
+    if (t.scrollWidth <= t.clientWidth + 1) continue;
+    const stablet = !!t.querySelector('table[data-stablet="true"]');
+    if (W < 640 && stablet)
+      brud.push("R7 tabel ruller i sin ramme (" + t.scrollWidth + " > " + t.clientWidth + (stablet ? ", stablet" : "") + "): " + [...t.querySelectorAll("th")].map((h) => h.textContent.trim()).join(" · ").slice(0, 70));
   }
   const main = document.querySelector("main");
   if (!main || !main.querySelector('[data-layout="kort"], .fjv-tilstand, [data-layout="side"]')) brud.push("R4 tom side");
