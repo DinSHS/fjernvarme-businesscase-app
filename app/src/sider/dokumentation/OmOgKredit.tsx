@@ -36,6 +36,14 @@ function Raekke({ hvad, children }: { hvad: string; children: ReactNode }) {
     return <tr><th scope="row">{hvad}</th><td>{children}</td></tr>;
 }
 
+/**
+ * Et commit-id forkortet til 7 tegn, som git viser det; det fulde id står i title og i linkets navn (del F, Codex P2.2: de
+ * fulde 40 tegn i monospace fik tabellen *Pinnede versioner* til at rulle ved 1280–1440 px, 350/356 px ved 1440).
+ */
+function Commit({ url, commit }: { url: string; commit: string }) {
+    return <a className="fjv-lnk fjv-mono" href={commitHref(url, commit)} target="_blank" rel="noopener noreferrer" title={commit} aria-label={`commit ${commit}`}>{commit.slice(0, 7)}</a>;
+}
+
 export function OmOgKredit() {
     const modelLicens = useTekst("repo/licens.txt").tekst;
     const modelIndledning = useTekst("kreditter/model_README_indledning.md").tekst;
@@ -71,12 +79,12 @@ export function OmOgKredit() {
                             <tbody>
                                 <Raekke hvad="Model">
                                     <a className="fjv-lnk" href={MODELREPO.url} target="_blank" rel="noopener noreferrer">{MODELREPO.navn}</a><br />
-                                    commit <a className="fjv-lnk fjv-mono" href={commitHref(MODELREPO.url, MODELREPO.commit)} target="_blank" rel="noopener noreferrer">{MODELREPO.commit}</a><br />
+                                    commit <Commit url={MODELREPO.url} commit={MODELREPO.commit} /><br />
                                     licens {MODELREPO.licens}
                                 </Raekke>
                                 <Raekke hvad="Data">
                                     <a className="fjv-lnk" href={DATAREPO.url} target="_blank" rel="noopener noreferrer">{DATAREPO.navn}</a><br />
-                                    commit <a className="fjv-lnk fjv-mono" href={commitHref(DATAREPO.url, DATAREPO.commit)} target="_blank" rel="noopener noreferrer">{DATAREPO.commit}</a><br />
+                                    commit <Commit url={DATAREPO.url} commit={DATAREPO.commit} /><br />
                                     licens: scripts MIT; dataene CC BY 4.0 (se nedenfor)
                                 </Raekke>
                             </tbody>

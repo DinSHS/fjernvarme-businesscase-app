@@ -1,6 +1,6 @@
 // Målbart layout-tjek (husets regel: "ingen svævende kasser" er en måling, ikke et øjemål):
 //   npx vite build --config vite.skaerm.config.ts && node skaermbilleder/layout.mjs [rute …]   (rute fx konfiguration/andeby)
-// Uden ruter: alle områdernes forsider + kendte under-ruter (RUTER nedenfor). Bredder: 1440 og 500 px
+// Uden ruter: med FJV_URL alle sider fra lokal-ruter.mjs; ellers områdernes forsider (RUTER nedenfor). Bredder: 1440 og 500 px
 // (headless Chrome kan ikke være smallere end 500 — målt). Exit 1 ved brud. Regler:
 //   R1 ingen vandret scroll på siden (document.scrollWidth <= innerWidth)
 //   R2 kort i samme gitter-række har samme top og samme højde (±1 px). Undtagelse (runde 17, trin 6; leads afgørelse):
@@ -40,6 +40,7 @@ import { extname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { alle as alleRuter, data as ruteData } from "./lokal-ruter.mjs";
 
 const her = fileURLToPath(new URL(".", import.meta.url));
 // FJV_BYG=<mappe>: samme mappe som `FJV_BYG=<mappe> npx vite build --config vite.skaerm.config.ts`.
@@ -58,9 +59,12 @@ const rå = process.argv.slice(2).flatMap((a) => a.startsWith("@")
     ? readFileSync(a.slice(1), "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
     : [a]);
 const argRuter = rå.map((r) => "#/" + r.replace(/^#?\/?/, "").replace(/^.*\/Git\//, ""));
-const RUTER = argRuter.length ? argRuter : [
-    "#/dokumentation", "#/information", "#/konfiguration", "#/konfiguration/andeby", "#/analyser", "#/scenarier",
-];
+// Uden ruter mod en kørende app (FJV_URL): ALLE sider, som lokal-ruter.mjs kender dem (de samme, som skærmbillederne tages
+// af). Runde 17, del F (Codex P2.2): en håndskrevet liste på 34 ruter manglede #/dokumentation/om, hvor en tabel rullede ved
+// 1280–1440 px, og R7 så det derfor ikke. Med harness-bygget (uden FJV_URL) er det som før områdernes forsider.
+const RUTER = argRuter.length ? argRuter : KOERENDE
+    ? alleRuter(await ruteData(KOERENDE)).filter(Boolean).map(([, h]) => h)
+    : ["#/dokumentation", "#/information", "#/konfiguration", "#/konfiguration/andeby", "#/analyser", "#/scenarier"];
 // Headless Chrome kan ikke få et VINDUE smallere end 500 px, men den emulerede skærm kan (Emulation.
 // setDeviceMetricsOverride med mobile: true — målt 2026-11-24: innerWidth = 390). Under 500 px emuleres derfor en telefon.
 const BREDDER = process.env.FJV_BREDDER ? process.env.FJV_BREDDER.split(",").map(Number).filter((b) => b >= 240) : [1440, 500];
