@@ -136,7 +136,7 @@ export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ing
                         const n = nøgle(r);
                         // En valgbar række kan også vælges med tastaturet (Tab, Enter/mellemrum) — ikke kun med musen.
                         return (
-                            <tr key={n} role={rolle("row")} data-valgbar={onVælg ? "true" : undefined} aria-selected={valgt === n ? true : undefined}
+                            <tr key={n} role={rolle("row")} data-noegle={n} data-valgbar={onVælg ? "true" : undefined} aria-selected={valgt === n ? true : undefined}
                                 tabIndex={onVælg ? 0 : undefined}
                                 onClick={onVælg ? () => onVælg(r) : undefined}
                                 onKeyDown={onVælg ? (e) => {

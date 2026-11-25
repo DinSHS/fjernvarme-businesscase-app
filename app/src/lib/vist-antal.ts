@@ -19,8 +19,25 @@ export function useVistAntal(nøgle: string, start: number): [number, (antal: nu
     return [antal, (n: number) => { husket.set(nøgle, n); lyttere.forEach((l) => l()); }];
 }
 
+const aabnet = new Map<string, string>();
+
+/**
+ * Den række, der sidst blev åbnet fra en liste (del F, Codex P3.3): efter Tilbage stod rækkerne der, men fokus var BODY,
+ * og rækken lå 9.490 px under vinduet. Listen henter den én gang (`tagAabnet`), når den er tegnet igen.
+ */
+export function huskAabnet(liste: string, nøgle: string): void {
+    aabnet.set(liste, nøgle);
+}
+
+export function tagAabnet(liste: string): string | undefined {
+    const n = aabnet.get(liste);
+    aabnet.delete(liste);
+    return n;
+}
+
 /** Kun til tests. */
 export function nulstilVistAntal(): void {
     husket.clear();
+    aabnet.clear();
     lyttere.forEach((l) => l());
 }

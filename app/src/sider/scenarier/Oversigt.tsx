@@ -4,13 +4,13 @@
 // kø-panel: hvad regner nu, hvad venter (FIFO), egne bestillinger, grænserne.
 //-----------------------------------------------------------------------
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { formatDelta } from "@/ibcs";
 import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel, VisFlere } from "@/components/layout";
 import { useKoersler, useKoerselStatus, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { STATUS_TEKST, erAktiv } from "@/lib/data/koersel-status";
 import { tal, tidspunkt } from "@/lib/format";
-import { useVistAntal } from "@/lib/vist-antal";
+import { huskAabnet, tagAabnet, useVistAntal } from "@/lib/vist-antal";
 import { TKR, tkr } from "../analyser/ibcs-grafer";
 import { periodeTekst } from "../analyser/fmt";
 import { TidsgraenseMaerke } from "../analyser/dele";
@@ -76,6 +76,17 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
             .sort((a, b) => a.vaerk.localeCompare(b.vaerk, "da") || String(b.s.oprettet).localeCompare(String(a.s.oprettet)));
     }, [scenarier.data, vaerker.data, koersler.data, levende, frosset.data]);
 
+    // Efter Tilbage fra et scenarie: fokus på rækken, man kom fra, og rækken frem i vinduet (del F, Codex P3.3). Det sker
+    // én gang, når rækkerne er tegnet — browserens egen rulning kom før dataene og ramte 9.490 px ved siden af.
+    useEffect(() => {
+        if (!rækker) return;
+        const id = tagAabnet("scenarier");
+        const tr = id ? liste.current?.querySelector<HTMLElement>(`tbody tr[data-noegle="${id}"]`) : null;
+        if (!tr) return;
+        tr.focus({ preventScroll: true });
+        tr.scrollIntoView?.({ block: "center" });
+    }, [rækker]);
+
     const aktive = useMemo(() => levende.filter((k) => erAktiv(k.status)), [levende]);
     // ΔRef (driftsomkostning) som almindeligt tal med fortegn i brødtekstens farve: listen er en indgang, ikke en analyse,
     // så den har intet farvevalg og ingen cellefarver (brief 41, tillæg 2). Farvevalget gælder analysesiderne.
@@ -102,7 +113,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                     <DataTilstand h={samlet} højde={260}>
                         {(r) => (<div ref={liste}>
                             {/* De første VIS_TRIN scenarier (break-ui: 164 scenarier gav 47.684 px på telefon, hvor hver række er et kort). */}
-                            <Tabel stablet rækker={r.slice(0, vist)} nøgle={(x) => x.s.id} onVælg={(x) => gåTil(`scenarier/${x.s.id}`)}
+                            <Tabel stablet rækker={r.slice(0, vist)} nøgle={(x) => x.s.id} onVælg={(x) => { huskAabnet("scenarier", x.s.id); gåTil(`scenarier/${x.s.id}`); }}
                                 tom="Ingen scenarier endnu."
                                 kolonner={[
                                     { navn: "Værk", vis: (x) => x.vaerk },

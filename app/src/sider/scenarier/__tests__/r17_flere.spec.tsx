@@ -57,6 +57,33 @@ describe("scenarielisten viser de første 50 og resten med 'Vis flere'", () => {
         render(<Oversigt sti={[]} gåTil={() => {}} bruger="a@example.org" />);    // … og går Tilbage
         expect(raekker()).toBe(100);                                             // før: 50 — rækken, man kom fra, var skjult
     });
+    // Del F (Codex P3.3), målt ved 390 px med 164 scenarier: efter Tilbage fra række 51 stod de 100 rækker der, men fokus
+    // var BODY, og række 51 lå 9.490 px under vinduets top (scrollY faldt fra 13.058 til 3.960 px).
+    it("efter Tilbage fra en række har den række fokus og rulles frem", () => {
+        antal.n = 120;
+        const rullet: Element[] = [];
+        const original = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function (this: Element) { rullet.push(this); };
+        try {
+            const gåTil = vi.fn();
+            const { unmount } = render(<Oversigt sti={[]} gåTil={gåTil} bruger="a@example.org" />);
+            fireEvent.click(screen.getByRole("button", { name: "Vis 50 flere" }));
+            fireEvent.keyDown(document.querySelectorAll("tbody tr")[50], { key: "Enter" });     // åbn række 51
+            expect(gåTil).toHaveBeenCalledWith("scenarier/s50");
+            unmount();
+            rullet.length = 0;
+            const tilbage = render(<Oversigt sti={[]} gåTil={() => {}} bruger="a@example.org" />);   // Tilbage
+            const raekke = document.querySelector('tbody tr[data-noegle="s50"]');
+            expect(raekke).not.toBeNull();
+            expect(document.activeElement).toBe(raekke);                                       // før: BODY
+            expect(rullet).toEqual([raekke]);                                                  // før: ingen rulning
+            tilbage.unmount();
+            render(<Oversigt sti={[]} gåTil={() => {}} bruger="a@example.org" />);             // næste besøg: ingen genfinding
+            expect(document.querySelector("tbody tr:focus")).toBeNull();
+        } finally {
+            Element.prototype.scrollIntoView = original;
+        }
+    });
     it("en kort liste har ingen 'Vis flere'", () => {
         antal.n = 12;
         render(<Oversigt sti={[]} gåTil={() => {}} bruger="a@example.org" />);
