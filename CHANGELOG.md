@@ -223,6 +223,16 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
 - **Mindre rettelser fra anden gennemgang** (runde 17). Trinlinjens genvej flytter fokus til kortet, så næste Tab
   fortsætter dér; indholdslisten markerer det rigtige afsnit nær dokumentets bund; en feltforklaring, der er åbnet,
   bliver stående ved *Redigér*; sammenligningens ankre prøves nu på den rigtige side.
+- **Et uafklaret bestillingsforsøg erstattes ikke af et nyt** (runde 17, tredje gennemgang). Svarede serveren 503, efter at
+  referencen var oprettet, glemte et tryk på det valgte spørgsmål forsøget, og en ny bekræftelse gav tre scenarier og tre
+  kørsler. Nu sender den samme nøgle som *Prøv igen*: to scenarier og to kørsler (målt i Chrome).
+- **Pinnede versioner ruller ikke** (runde 17, tredje gennemgang). Commit-id'erne under *Dokumentation › Om og kredit*
+  står forkortet til 7 tegn med det fulde id i linkets titel; tabellen rullede ved 1280–1440 px. `layout.mjs` måler nu
+  alle sider (51 ruter), ikke en håndskrevet liste, som manglede netop den side. Den fandt også et langt ord uden mellemrum, der flød ud
+  over et kort (en sammenligningsside 340 px bred ved 320 px med værst tænkelige data); tekst i et kort brydes nu hellere.
+- **Mindre rettelser fra tredje gennemgang** (runde 17). Forløbet efter bestilling flyttes ikke tilbage af et sent
+  statussvar og spørger højst én gang pr. 20 sekunder; efter Tilbage fra scenarielisten har rækken, man kom fra, fokus og
+  står i vinduet; et klik i indholdslisten vinder kun, indtil man selv ruller; tre prøver måler nu den beregnede stil.
 - **Ental og flertal i indledningerne** (runde 17, del E). »1 referencer«, »1 enkeltkørsler«, »1 scenarier« og
   »31 kørseler regner« står nu i ental, hvor tallet er 1, og med rigtigt flertal.
 - ***Spring til indhold* ruller ikke længere overskriften ind bag kontekstlinjen** (runde 17, review). Fokus flyttes
