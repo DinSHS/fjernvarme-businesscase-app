@@ -19,7 +19,8 @@
 [data-omraade="scenarier"] select.fjv-felt { padding-right: 4px; } /* afgrænset: al CSS er én fil (fv-web 2026-10-19) */
 
 .fs-raekke { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.fs-afkryds { display: inline-flex; gap: 6px; align-items: center; font-size: var(--t-brod); color: var(--dash-ink); cursor: pointer; }
+/* Etiketten er klikmålet (mindst 24 px; del E, B4). */
+.fs-afkryds { display: inline-flex; gap: 6px; align-items: center; min-height: 24px; font-size: var(--t-brod); color: var(--dash-ink); cursor: pointer; }
 
 .fs-fund { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .fs-fund li { font-size: var(--t-kort-budskab); line-height: var(--t-kort-budskab-lh); color: var(--dash-ink-2); padding-left: 14px; position: relative; max-width: var(--l-tekst-maks); }

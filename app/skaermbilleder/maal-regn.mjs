@@ -49,6 +49,8 @@ export function sammenlign(foer, efter) {
  *   K5 ved 1440 px ruller ingen tabel vandret i sin ramme (runde 17, del E, B2). K3 ser det ikke: dokumentet er ikke
  *      bredere, det er rammen, der ruller. Kravet gælder demo-installationen; mod værst tænkelige data må en tabel rulle
  *      (kør da uden --krav). Telefonens stablede tabeller måles af layout.mjs R7.
+ *   K6 intet klikmål under 24 × 24 px (WCAG 2.5.8; runde 17, del E, B4). Undtagelserne står i maal.mjs: et link i løbende
+ *      tekst, et felt i en etiket på mindst 24 × 24 px og et visuelt skjult element.
  */
 export function brud(maaling) {
     const ud = [];
@@ -58,6 +60,7 @@ export function brud(maaling) {
         if (m.brudteCeller) ud.push(`${side}: K2 ${m.brudteCeller} korte celler over flere linjer, fx ${(m.brudteEks ?? []).slice(0, 3).join(" | ")}`);
         if (m.overloeb) ud.push(`${side}: K3 vandret rul (${m.overloeb} px bredere end vinduet)`);
         // K4 gælder touch-målingen (siderne hedder "<navn>@<bredde>"; 390 px er telefonen). Ved mus er kontrolhøjden 32 px.
+        if (m.under24) ud.push(`${side}: K6 ${m.under24} klikmål under 24 px, fx ${(m.under24eks ?? []).slice(0, 3).join(" | ")}`);
         if (/@1440$/.test(side) && m.tabellerDerRuller) ud.push(`${side}: K5 ${m.tabellerDerRuller} ${m.tabellerDerRuller === 1 ? "tabel ruller" : "tabeller ruller"} vandret i sin ramme`);
         if (/@390$/.test(side) && m.kontrollerUnder40) ud.push(`${side}: K4 ${m.kontrollerUnder40} kontroller under 40 px på touch, fx ${(m.kontrollerUnder40eks ?? []).slice(0, 3).join(" | ")}`);
     }

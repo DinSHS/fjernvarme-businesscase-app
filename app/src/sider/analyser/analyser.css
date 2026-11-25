@@ -76,6 +76,8 @@
 /* E9 (break-ui): et værksnavn på 200 tegn gjorde værkfilteret ca. 1.200 px bredt — bredden fulgte den længste valgmulighed. */
 .fjv-a-filtre select { min-width: 140px; max-width: min(28ch, 100%); }
 .fjv-a-vaelg { width: 16px; height: 16px; accent-color: var(--dash-navy); cursor: pointer; }
+/* Feltet står i en etiket på 24 × 24 px: det er klikmålet (del E, B4; feltet selv er 16 px). */
+.fjv-a-vaelg-maal { display: inline-grid; place-items: center; min-width: 24px; min-height: 24px; margin: -4px; cursor: pointer; }
 .fjv-a-tag { font-family: var(--font-monospace); font-size: var(--t-fodnote); color: var(--dash-ink-2); }
 .fjv-a-tal { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; }
 .fjv-a-pos { color: var(--dash-pos); }
@@ -108,7 +110,8 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
 .fjv-a-kl th { white-space: normal; vertical-align: bottom; }
 .fjv-a-kl-th { display: inline-flex; flex-wrap: wrap; align-items: flex-start; gap: 4px; }
 .fjv-a-kl th.fjv-h .fjv-a-kl-th { justify-content: flex-end; }
-.fjv-a-kl-sort { all: unset; cursor: pointer; text-transform: inherit; letter-spacing: inherit; font: inherit; color: inherit; }
+/* min-height: all: unset gav knapperne tekstens højde, 16 px (del E, B4: klikmål på mindst 24 px). */
+.fjv-a-kl-sort { all: unset; cursor: pointer; text-transform: inherit; letter-spacing: inherit; font: inherit; color: inherit; min-height: 24px; align-content: end; }
 .fjv-a-kl-sort:hover { color: var(--dash-ink); }
 .fjv-a-kl-sort:focus-visible { outline: 2px solid var(--dash-series); outline-offset: 2px; border-radius: 2px; }
 .fjv-a-kl th[aria-sort="ascending"], .fjv-a-kl th[aria-sort="descending"] { color: var(--dash-ink); }
@@ -155,7 +158,7 @@ a.fjv-a-kl-titel:focus-visible { outline: 2px solid var(--dash-series); outline-
 .fjv-a-kl tr[data-oprindelse="roegtest"] td { color: var(--dash-ink-2); }
 .fjv-a-kl tbody[data-gruppe="roegtest"] .fjv-a-kl-titel { font-weight: 400; }
 .fjv-a-visuelt-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.fjv-a-kl-afkryds { flex-direction: row !important; align-items: center; gap: 6px !important; color: var(--dash-ink) !important; font-size: var(--t-brod) !important; }
+.fjv-a-kl-afkryds { min-height: 24px; flex-direction: row !important; align-items: center; gap: 6px !important; color: var(--dash-ink) !important; font-size: var(--t-brod) !important; }
 
 .fjv-a-kl-kortliste { display: none; list-style: none; margin: 0; padding: 0; flex-direction: column; gap: 8px; }
 .fjv-a-kl-kort { border: 1px solid var(--dash-grid); border-radius: var(--r-felt); padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }

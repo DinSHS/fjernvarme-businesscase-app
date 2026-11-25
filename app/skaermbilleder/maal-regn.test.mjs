@@ -31,6 +31,14 @@ test("brud K5: en tabel, der ruller i sin ramme, er et brud ved 1440 px — side
     assert.deepEqual(brud({ "scenarier@1440": side({ "13.0": 1 }, { tabellerDerRuller: 0 }) }), []);
 });
 
+test("brud K6: et klikmål under 24 px er et brud ved alle bredder", () => {
+    // Runde 17, del E: scenariesiden havde 31 og kørselslisten 17 (målt efter del D).
+    const m = side({ "13.0": 1 }, { under24: 2, under24eks: ["button.fjv-a-kl-sort 36x16 «Rolle ↕»", "a.fjv-lnk 14x19 «Se»"] });
+    assert.deepEqual(brud({ "analyser@1440": m }), ["analyser@1440: K6 2 klikmål under 24 px, fx button.fjv-a-kl-sort 36x16 «Rolle ↕» | a.fjv-lnk 14x19 «Se»"]);
+    assert.deepEqual(brud({ "analyser@390": side({ "13.0": 1 }, { under24: 1, under24eks: ["a 23x24 «FCR»"] }) }), ["analyser@390: K6 1 klikmål under 24 px, fx a 23x24 «FCR»"]);
+    assert.deepEqual(brud({ "analyser@1440": side({ "13.0": 1 }) }), []);
+});
+
 test("brud K4: en kontrol under 40 px er et brud på touch (390 px), ikke ved 1440 px", () => {
     // Runde 17, review: tælleren målte segmentets RAMME (40 px) og ikke dets knapper (34 px), så kravet så opfyldt ud.
     const m = side({ "13.0": 1 }, { kontrollerUnder40: 2, kontrollerUnder40eks: ["button 96x34 «Kronologisk»"] });

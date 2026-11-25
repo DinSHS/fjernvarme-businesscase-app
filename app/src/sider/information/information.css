@@ -13,6 +13,8 @@
 .fjv-begr span { color: var(--dash-ink-2); font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
 
 .fjv-nabo { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+/* Ordlistens krydshenvisning ("FCR") var 23 px bred (del E, B4). */
+.fjv-ordliste dt a { min-width: 24px; justify-content: center; }
 
 .fjv-soeg { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .fjv-soeg .fjv-felt { max-width: 420px; }

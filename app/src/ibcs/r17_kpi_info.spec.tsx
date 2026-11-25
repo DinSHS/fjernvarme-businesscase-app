@@ -10,8 +10,9 @@ describe("nøgletalskortets ⓘ-knap", () => {
         const html = renderToStaticMarkup(<KpiCard label="Driftsomkostning" unit="i t.kr." value={3.4645e6} scale={{ factor: 1e3, prefix: "t", decimals: 1 }}
             align="start" definition="Modellens objektiv for perioden." variances={[]} />);
         const knap = /<button[^>]*aria-label="Om Driftsomkostning"[^>]*>/.exec(html)?.[0] ?? "";
-        expect(knap).toContain("width:18px");
-        expect(knap).toContain("height:18px");
+        // Del E (B4): knappen er 24 × 24 px (klikmålet); cirklen inden i er 18 px (r17e_klikmaal.spec.tsx).
+        expect(knap).toContain("width:24px");
+        expect(knap).toContain("height:24px");
         expect(knap).toMatch(/flex-shrink:0/);                          // før: manglede — knappen blev en oval
     });
 });

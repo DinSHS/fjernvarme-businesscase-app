@@ -4,7 +4,8 @@
 // Serveren startes først (`python -m fjernvarme_app --demo --data <kort mappe>`, se community/README.md); ruterne findes
 // gennem dens API (lokal-ruter.mjs). Måles ved 1440 px og ved 390 px med touch (telefon), temaet Nordisk (eller FJV_TEMA=<id>), lyst.
 //   --mod <før.json>  skriv hvert nøgletal, der har ændret sig siden en tidligere måling
-//   --krav            exit 1, hvis en side bryder K1–K4 (maal-regn.mjs): tekst under 12 px, brudt talcelle, vandret rul, kontrol under 40 px på touch
+//   --krav            exit 1, hvis en side bryder K1–K6 (maal-regn.mjs): tekst under 12 px, brudt talcelle, vandret rul, kontrol under
+//                     40 px på touch, tabel der ruller i sin ramme ved 1440 px, klikmål under 24 px
 // Negativ kontrol: FJV_INJICER='<js>' køres på hver side lige før målingen (et bevidst brud, som --krav SKAL finde), fx
 //   FJV_INJICER='document.querySelector("main h1").style.fontSize="11px"'
 import { readFileSync, writeFileSync } from "node:fs";
@@ -39,10 +40,16 @@ const MAAL = (BREDDE) => `(() => {
     const svgskrift = {};
     for (const t of main.querySelectorAll("svg text")) { const k = parseFloat(getComputedStyle(t).fontSize).toFixed(1); svgskrift[k] = (svgskrift[k] || 0) + t.textContent.length; }
 
-    // Klikmål. Et link inde i løbende tekst er undtaget fra mindstemålet (WCAG 2.5.8, "inline").
+    // Klikmål. Undtaget fra mindstemålet:
+    //   - et link inde i løbende tekst (WCAG 2.5.8, "inline");
+    //   - et felt i en etiket, der selv er et klikmål på mindst g × g px: et klik på etiketten slår feltet til og fra, så
+    //     etiketten er målet (appens fortolkning, runde 17, del E, B4 — etiketten måles for sig);
+    //   - et visuelt skjult element på højst 1 × 1 px (en filvælger bag en knap): det synlige mål er etiketten.
     const mål = [...main.querySelectorAll("a, button, input, select, textarea, summary, [tabindex='0'], label:has(input)")].filter(synlig);
+    const iEtiket = (e, g) => { const l = e.tagName === "INPUT" && e.closest("label"); if (!l) return false; const r = l.getBoundingClientRect(); return r.width >= g && r.height >= g; };
     const små = (g) => mål.map((e) => { const r = e.getBoundingClientRect(); return { e, w: r.width, h: r.height }; })
-        .filter((x) => (x.w < g || x.h < g) && !(x.e.tagName === "A" && getComputedStyle(x.e).display === "inline" && x.e.closest("p, li, td, dd, .fjv-fod, .fjv-brod, small, span")))
+        .filter((x) => (x.w < g || x.h < g) && !(x.w <= 1 && x.h <= 1) && !iEtiket(x.e, g)
+            && !(x.e.tagName === "A" && getComputedStyle(x.e).display === "inline" && x.e.closest("p, li, td, dd, .fjv-fod, .fjv-brod, small, span")))
         .map((x) => navn(x.e) + " " + Math.round(x.w) + "x" + Math.round(x.h) + " «" + (x.e.innerText || x.e.getAttribute("aria-label") || x.e.type || "").trim().slice(0, 24) + "»");
     const u24 = små(24), u44 = små(44);
     // Kontrollernes højde (knapper, felter, ikonknapper og segmentets knapper): hvor mange er lavere end 40 px (kravet på touch)?

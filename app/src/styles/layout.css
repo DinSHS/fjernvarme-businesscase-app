@@ -243,6 +243,11 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
    tekst, målt); under musen ændres kun stregens tykkelse, så der ikke opstår et nyt farvepar. */
 :where(.fjv-indhold) a:where(:not([class])), .fjv-lnk { color: var(--dash-series); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 :where(.fjv-indhold) a:where(:not([class])):hover, .fjv-lnk:hover { text-decoration-thickness: 2px; }
+/* Klikmål på mindst 24 × 24 px (WCAG 2.5.8; del E, B4). Et link, der står for sig selv, er en blok eller et flex-element
+   ("Se kørslen", "Gå til referencen", analysens trin, kørselskortenes navne): der virker min-height, og teksten står midt i
+   højden. I løbende tekst er linket inline, og reglen er virkningsløs — det er WCAG's undtagelse for tekstlinks.
+   Målt før: 17–20 px høje, "Se" 14 px bred. */
+a.fjv-lnk, .fjv-nabo a { min-height: 24px; min-width: 24px; align-content: center; }
 
 /* ---------------- Tabel ---------------- */
 /* IBCS: kraftig linje under hovedet, hårfine linjer mellem rækker, tal højrestillet i tal-fonten. */

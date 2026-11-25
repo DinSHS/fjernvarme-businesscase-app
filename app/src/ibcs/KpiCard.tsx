@@ -88,9 +88,10 @@ export function KpiCard(p: KpiCardProps) {
       <div style={{ display: "flex", justifyContent: align === "center" ? "center" : "space-between", alignItems: "baseline", gap: 8, paddingRight: align === "center" && p.definition ? 22 : 0, paddingLeft: align === "center" && p.definition ? 22 : 0 }}>
         <span style={{ fontWeight: tokens.typography.weight.emphasis, fontSize: 13.5 }}>{p.label}</span>
         {p.definition && (
+          // Klikmålet er 24 × 24 px (WCAG 2.5.8; runde 17, del E, B4); cirklen er stadig 18 px. -3 px margen holder linjen.
           <button type="button" aria-expanded={open} aria-controls={defId} aria-label={`Om ${p.label}`} onClick={() => setOpen(!open)}
-            style={{ ...(align === "center" ? { position: "absolute", top: 14, right: 16 } : {}), border: `1px solid ${C.text.secondary}`, color: C.text.secondary, borderRadius: "50%", width: 18, height: 18, flexShrink: 0, fontSize: 12, lineHeight: "16px", padding: 0, background: "transparent", cursor: "pointer" }}>
-            i
+            style={{ ...(align === "center" ? { position: "absolute", top: 11, right: 13 } : { margin: -3 }), display: "inline-grid", placeItems: "center", width: 24, height: 24, flexShrink: 0, border: 0, padding: 0, color: C.text.secondary, background: "transparent", cursor: "pointer" }}>
+            <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 18, height: 18, boxSizing: "border-box", border: `1px solid ${C.text.secondary}`, borderRadius: "50%", fontSize: 12, lineHeight: "16px" }}>i</span>
           </button>
         )}
       </div>

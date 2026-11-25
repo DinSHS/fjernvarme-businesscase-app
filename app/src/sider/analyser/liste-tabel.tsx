@@ -147,8 +147,9 @@ export function KoerselTabel({ grupper, raekker, flere, sortering, onSorter, val
         return (
             <tr key={r.k.id} data-valgbar="true" aria-selected={valgte.includes(r.k.id) ? true : undefined} onClick={() => onAabn(r.k.id)}
                 data-rolle={r.rolle.type} data-oprindelse={r.oprindelse.type} title="Åbn kørslen">
-                <td><input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)}
-                    onClick={stop} onChange={() => onVaelg(r.k.id)} /></td>
+                {/* Etiketten er klikmålet, 24 × 24 px (del E, B4); et klik på den åbner ikke kørslen (rækkens onClick). */}
+                <td><label className="fjv-a-vaelg-maal" onClick={stop}><input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)}
+                    onChange={() => onVaelg(r.k.id)} /></label></td>
                 {kolonner.map((c) => <td key={c.id} className={c.tal ? "fjv-h" : undefined} data-kolonne={c.id}>{VIS[c.id](r, k, indryk)}</td>)}
             </tr>
         );
@@ -159,7 +160,7 @@ export function KoerselTabel({ grupper, raekker, flere, sortering, onSorter, val
             <li key={r.k.id} className="fjv-a-kl-kort" data-rolle={r.rolle.type} data-oprindelse={r.oprindelse.type}
                 aria-selected={valgte.includes(r.k.id) ? true : undefined}>
                 <div className="fjv-a-kl-kort-top">
-                    <input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)} onChange={() => onVaelg(r.k.id)} />
+                    <label className="fjv-a-vaelg-maal"><input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)} onChange={() => onVaelg(r.k.id)} /></label>
                     <a className="fjv-lnk fjv-a-kl-kort-navn" href={`#/analyser/${r.k.id}`} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
                 </div>
                 {r.spoergsmaal && <p className="fjv-a-kl-spm">{r.spoergsmaal}</p>}
