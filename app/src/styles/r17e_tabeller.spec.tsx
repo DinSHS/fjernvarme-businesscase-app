@@ -5,23 +5,45 @@
 // smalle tekstkort 400/773. Det meste af bredden var ord, der ikke måtte brydes: tabelhovederne ("Driftsomkostning
 // (t.kr.)" på én linje) og mærkerne. Et TAL brydes stadig aldrig.
 //
-// Prøverne her holder reglerne fast; selve målingen er layout.mjs R7 mod den kørende app.
+// Del F (Codex P3.5): prøverne læste reglerne som tekst og bestod med et stilark, der lagde tabelhovederne på én linje
+// igen. Ombrydningen måles nu på den BEREGNEDE stil i jsdom med appens stilark, og hver måling har en negativ kontrol med
+// Codex' stilark. Om en tabel ruller i sin ramme, kan jsdom ikke måle (intet layout): det krav står i layout.mjs R7 og
+// maal.mjs K5 mod den kørende app (Codex' stilark gav fire R7-brud ved 1280 px). Container-reglerne nedenfor er stadig
+// tekst: jsdom regner ikke container-enheder ud.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { cleanup, render } from "@testing-library/react";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { Tabel } from "@/components/layout";
+import { indsaetRegel, indsaetStilark } from "./stilark.testdata";
+
+let fjernStilark = () => {};
+beforeAll(() => { fjernStilark = indsaetStilark("styles/layout.css", "sider/analyser/analyser.css"); });
+afterAll(() => fjernStilark());
+afterEach(cleanup);
+const HOVEDER = "Driftsomkostning (t.kr.)";
+const tabel = () => render(<Tabel rækker={["a"]} nøgle={(x) => x} kolonner={[
+    { navn: "Værk", vis: (x) => x }, { navn: HOVEDER, tal: true, vis: () => "3.464,5" }, { navn: "jan. 2026", tal: true, vis: () => "1" }]} />).container;
+/** white-space som beregnet; jsdom giver "" for standardværdien, normal. */
+const ws = (e: Element | null) => (e ? getComputedStyle(e).whiteSpace || "normal" : "(intet element)");
 
 const laes = (sti: string) => readFileSync(resolve(__dirname, sti), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const regler = (css: string) => [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]] as const);
 const regel = (css: string, vaelger: string) => regler(css).filter(([v]) => v.split(/\s*,\s*/).includes(vaelger)).map(([, r]) => r).join(" ");
 const layout = laes("layout.css"), analyser = laes("../sider/analyser/analyser.css"), konfiguration = laes("../sider/konfiguration/konfiguration.css");
 
-describe("tabelhoveder må ombrydes; tal brydes aldrig", () => {
-    it("et tabelhoved er tekst og må stå på to linjer", () => {
-        expect(regel(layout, ".fjv-tabel th")).not.toMatch(/white-space:\s*nowrap/);
-        expect(regel(layout, ".fjv-tabel th.fjv-h")).not.toMatch(/white-space:\s*nowrap/);
+describe("tabelhoveder må ombrydes; tal og datoer brydes aldrig (beregnet stil)", () => {
+    it("et tekstligt hoved — også over en talkolonne — må stå på to linjer; et datohoved og en talcelle står på én", () => {
+        const c = tabel();
+        const [vaerk, drift, jan] = [...c.querySelectorAll("th")];
+        expect([ws(vaerk), ws(drift), ws(jan)]).toEqual(["normal", "normal", "nowrap"]);
+        expect(ws(c.querySelector("td.fjv-h"))).toBe("nowrap");
     });
-    it("en talcelle brydes stadig ikke", () => {
-        expect(regel(layout, ".fjv-tabel td.fjv-h")).toMatch(/white-space:\s*nowrap/);
+    it("negativ kontrol: med Codex' stilark (hovederne på én linje) ser målingen det", () => {
+        const fjern = indsaetRegel(".fjv-tabel th { white-space: nowrap !important }");
+        try {
+            expect(ws(tabel().querySelectorAll("th")[1])).toBe("nowrap");
+        } finally { fjern(); }
     });
 });
 
@@ -34,12 +56,17 @@ describe("kørselslisten: tekstkolonnerne ombrydes, og deres mindstebredde følg
         expect(regel(analyser, '.fjv-a-kl td[data-kolonne="spoergsmaal"]')).toMatch(/min-width:\s*clamp\(160px,[^,]*cqw,\s*200px\)/);
         expect(regel(analyser, '.fjv-a-kl td[data-kolonne="aendringer"]')).toMatch(/min-width:\s*clamp\(80px,[^,]*cqw,\s*120px\)/);
     });
-    it("mærkerne i listen (oprindelse, anbefaling, status) må ombrydes, og talkolonnernes hoveder også", () => {
-        expect(regel(analyser, ".fjv-a-kl td .fjv-maerke")).toMatch(/white-space:\s*normal/);
-        expect(regel(analyser, ".fjv-a-kl-th")).toMatch(/flex-wrap:\s*wrap/);
+    it("mærkerne i listen (oprindelse, anbefaling, status) må ombrydes, og talkolonnernes hoveder også (beregnet stil)", () => {
+        const { container: c } = render(<table className="fjv-tabel fjv-a-kl"><thead><tr><th><span className="fjv-a-kl-th">Driftsomkostning (t.kr.)</span></th></tr></thead>
+            <tbody><tr><td><span className="fjv-maerke" data-tone="advarsel">Undersøg nærmere</span></td>
+                <td data-kolonne="objektiv">3.111,6</td><td><span className="fjv-a-kl-delta">−329,4</span></td></tr></tbody></table>);
+        expect(ws(c.querySelector(".fjv-maerke"))).toBe("normal");
+        expect(getComputedStyle(c.querySelector(".fjv-a-kl-th")!).flexWrap).toBe("wrap");
         // Tallene selv står stadig på én linje.
-        expect(regel(analyser, '.fjv-a-kl td[data-kolonne="objektiv"]')).toMatch(/white-space:\s*nowrap/);
-        expect(regel(analyser, ".fjv-a-kl-delta")).toMatch(/white-space:\s*nowrap/);
+        expect(ws(c.querySelector('td[data-kolonne="objektiv"]'))).toBe("nowrap");
+        expect(ws(c.querySelector(".fjv-a-kl-delta"))).toBe("nowrap");
+        const fjern = indsaetRegel(".fjv-maerke { white-space: nowrap !important }");      // negativ kontrol
+        try { expect(ws(c.querySelector(".fjv-maerke"))).toBe("nowrap"); } finally { fjern(); }
     });
 });
 

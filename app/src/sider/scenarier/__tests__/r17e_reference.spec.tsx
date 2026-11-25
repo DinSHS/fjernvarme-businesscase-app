@@ -10,6 +10,7 @@ import { resolve } from "node:path";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Maerke } from "@/components/layout";
+import { indsaetRegel, indsaetStilark } from "@/styles/stilark.testdata";
 import { ReferenceCelle } from "../Oversigt";
 
 afterEach(cleanup);
@@ -37,9 +38,18 @@ describe("mærket i kolonnen Reference må fylde flere linjer", () => {
 describe("formen (layout.css)", () => {
     const css = readFileSync(resolve(__dirname, "../../../styles/layout.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const regel = (vaelger: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].trim().split(/\s*,\s*/).includes(vaelger)).map((m) => m[2]).join(" ");
-    it("et mærke med data-bryd ombrydes; prikken står ved første linje", () => {
-        expect(regel('.fjv-maerke[data-bryd="true"]')).toMatch(/white-space:\s*normal/);
-        expect(regel('.fjv-maerke[data-bryd="true"]')).toMatch(/align-items:\s*flex-start/);
+    // Del F (Codex P3.5): målt på den BEREGNEDE stil med appens stilark, ikke på reglens tekst — et stilark, der lagde
+    // mærket på én linje igen, gav før en grøn prøve. Bredden på telefon (rammen mod indholdet) måles af layout.mjs R7.
+    it("et mærke med data-bryd ombrydes, prikken står ved første linje; et almindeligt mærke brydes ikke (beregnet stil)", () => {
+        const fjernStilark = indsaetStilark("styles/layout.css");
+        try {
+            const { container } = render(<><ReferenceCelle r={par({ direkte: false, dom: "ukendt", ukendt: UKENDT })} /><Maerke>Færdig</Maerke></>);
+            const [dom, kort] = [...container.querySelectorAll<HTMLElement>(".fjv-maerke")];
+            expect([getComputedStyle(dom).whiteSpace, getComputedStyle(dom).alignItems]).toEqual(["normal", "flex-start"]);
+            expect(getComputedStyle(kort).whiteSpace).toBe("nowrap");
+            const fjern = indsaetRegel(".fjv-maerke { white-space: nowrap !important }");      // negativ kontrol (Codex' stilark)
+            try { expect(getComputedStyle(dom).whiteSpace).toBe("nowrap"); } finally { fjern(); }
+        } finally { fjernStilark(); }
     });
     it("i en stablet række kan værdien krympe, så en lang tekst ombrydes i stedet for at gøre rækken bredere end rammen", () => {
         expect(regel('.fjv-tabel[data-stablet="true"] td > *')).toMatch(/min-width:\s*0/);
