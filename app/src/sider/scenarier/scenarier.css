@@ -59,6 +59,9 @@
 .fs-trin li + li::before { content: "›"; margin-right: 10px; color: var(--dash-ink-3); }
 .fs-trin-nr { display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-maerke); border: 1px solid var(--fjv-streg-felt); font: 600 12px/1 var(--font-numeric); }
 .fs-trin-knap { display: inline-flex; align-items: center; gap: 8px; min-height: var(--l-kontrol-h); padding: 0 6px 0 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r-felt); }
+/* Trinlinjens mål får fokus fra genvejen (tabindex -1): ringen hører til tastaturet, ikke til et museklik. */
+.fs-nyt [data-maal="true"]:focus { outline: none; }
+.fs-nyt [data-maal="true"]:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 4px; border-radius: var(--r-kort); }
 .fs-trin-knap:hover { text-decoration: underline; text-underline-offset: 3px; }
 .fs-trin-knap:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 .fs-trin li[data-tilstand="klaret"] { color: var(--dash-ink); }

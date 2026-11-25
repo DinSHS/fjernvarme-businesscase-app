@@ -314,7 +314,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 "Bekræft og kør" i et 4/12-kort under folden). Spalterne har egen højde. */}
             <div className="fs-nyt">
             <div className="fs-nyt-valg">
-                <div id={trinId(0)} data-maal="true">
+                <div id={trinId(0)} data-maal="true" tabIndex={-1}>
                 <Kort titel="1 · Værk" afgraensning="aktive værker"
                     budskab={vaerk ? `${vaerk.navn} (revision ${vaerk.revision}).` : vaerker.data ? "Vælg et værk." : undefined}>
                     <DataTilstand h={vaerker}>
@@ -326,7 +326,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </DataTilstand>
                 </Kort>
                 </div>
-                <div id={trinId(1)} data-maal="true">
+                <div id={trinId(1)} data-maal="true" tabIndex={-1}>
                 <Kort titel="2 · Spørgsmål" afgraensning={vaerk?.navn}
                     budskab={statusser ? (knap ? `Valgt: ${knap.spoergsmaal}` : `${mulige} spørgsmål kan stilles; de øvrige kræver noget, værket ikke har.`) : undefined}
                     fod="Én knap ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md).">
@@ -356,7 +356,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 </div>
             </div>
             {knap && blade && vaerk && (<>
-                <div className="fs-nyt-opsaetning" id={trinId(2)} data-maal="true">
+                <div className="fs-nyt-opsaetning" id={trinId(2)} data-maal="true" tabIndex={-1}>
                     <Kort titel="3 · Reference og scenarie" afgraensning={knap.gruppe}
                         budskab={par.par ? parSaetning(par.par, fælles, blade, vaerk.navn, serier) : par.fejl}
                         fod={`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}>
@@ -428,7 +428,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         ) : null}
                     </Kort>
                 </div>
-                <div className="fs-nyt-ordre" id={trinId(3)} data-maal="true">
+                <div className="fs-nyt-ordre" id={trinId(3)} data-maal="true" tabIndex={-1}>
                     <Kort klaeb titel="4 · Bekræft og kør" afgraensning={tekster.afgraensning}
                         budskab={færdig ? tekster.bestilt
                             : genbrug.fundet ? "Referencen er allerede regnet; kun scenariet bestilles."

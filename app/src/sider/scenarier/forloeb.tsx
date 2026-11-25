@@ -20,7 +20,14 @@ import { NYT_TRIN, trinId, trinTilstand as tilstand } from "./forloeb-logik";
  * under værket, 16 spørgsmål og opsætningen (målt: y = 3.532 px). Trin uden kort er kun tekst.
  */
 export function Trinlinje({ nu, findes = [] }: { nu: number; findes?: readonly number[] }) {
-    const gaa = (i: number) => document.getElementById(trinId(i))?.scrollIntoView?.({ block: "start" });
+    // Fokus følger med (del E, Codex P3.1): rullede genvejen kun, gik næste Tab videre fra trinlinjen — op til
+    // værkstabellen — og kortet, man lige var kommet til, forsvandt 2.867 px under vinduet (målt ved 390 px). Kortets
+    // spalte har tabindex -1: den kan få fokus herfra, men er ikke selv et tabstop.
+    const gaa = (i: number) => {
+        const maal = document.getElementById(trinId(i));
+        maal?.focus({ preventScroll: true });
+        maal?.scrollIntoView?.({ block: "start" });
+    };
     return (
         <nav className="fs-trin" aria-label="Forløb">
             <ol>

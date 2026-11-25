@@ -72,6 +72,20 @@ describe("trinlinjens punkter er genveje til deres kort", () => {
         linje().getByRole("button", { name: /Bekræft/ }).click();
         expect(rul).toHaveBeenCalledWith({ block: "start" });
     });
+    // Del E (Codex P3.1): genvejen rullede, men fokus blev på trinlinjens knap. Målt ved 390 px: næste Tab gik til
+    // værkstabellen, rullede op til scrollY = 278 og efterlod ordrepanelet 2.867 px under vinduets top.
+    it("genvejen flytter også fokus til kortet, så næste Tab fortsætter dér", () => {
+        render(side(["nyt", "andeby", "tankens_vaerdi", "vinter"]));
+        const maal = document.getElementById("nyt-trin-4")!;
+        maal.scrollIntoView = vi.fn();
+        const fokus = vi.spyOn(maal, "focus");
+        within(screen.getByRole("navigation", { name: "Forløb" })).getByRole("button", { name: /Bekræft/ }).click();
+        expect(maal).toHaveAttribute("tabindex", "-1");                       // kan få fokus, men er ikke selv et tabstop
+        expect(fokus).toHaveBeenCalledWith({ preventScroll: true });          // rulningen er scrollIntoView's (under kontekstlinjen)
+        expect(document.activeElement).toBe(maal);                            // før: trinlinjens knap
+        expect(within(maal).getByRole("button", { name: /Bekræft og kør/ })).toBeInTheDocument();   // det, næste Tab når
+        for (const i of [1, 2, 3]) expect(document.getElementById(`nyt-trin-${i}`)).toHaveAttribute("tabindex", "-1");
+    });
 });
 
 describe("spørgsmålene er grupperet", () => {
