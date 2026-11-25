@@ -38,7 +38,7 @@ import {
 import { saetningFørKørsel } from "./historie";
 import { periodeFelter, periodeFraRute, type Periodevalg } from "./nyt-rute";
 import { opretOgBestilPar, parKvittering, parTekster } from "./par";
-import { glemParbestilling, parbestilling, parplads, saetParbestilling, useParbestilling, type Parbestilling } from "./parbestilling";
+import { formPaaAdresse, glemParbestilling, huskAdresse, paraftryk, parbestilling, parplads, saetParbestilling, useParbestilling, type Parbestilling } from "./parbestilling";
 import type { Knap as KnapT } from "./viden";
 import { ANBEFALET_GAB, FASTE_VINDUER, KNAPPER } from "./viden.data";
 
@@ -100,9 +100,9 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const vaerker = useVaerker();
     // Bestillingen (nøgle, fremskridt, status) bor uden for komponenten (parbestilling.ts): ruten er sidens nøgle, så
     // Tilbage og Frem monterer siden på ny — og en bestilling undervejs skal stadig spærre knappen og bruge samme nøgle.
-    // Står der en bestilling for denne adresse, begynder formularen, som den stod, da bestillingen blev sendt.
+    // Blev der bestilt fra denne adresse, begynder formularen, som den stod, da bestillingen blev sendt.
     const plads = parplads(bruger, sti);
-    const [husket] = useState(() => parbestilling(plads).form);
+    const [husket] = useState(() => formPaaAdresse(plads));
     const [vaerkKode, setVaerkKode] = useState<string | undefined>(husket ? husket.vaerkKode : sti[1]);
     const vaerk = vaerker.data?.find((v) => v.kode === vaerkKode) ?? (vaerkKode ? undefined : vaerker.data?.[0]);
     const { blade, ...parametre } = useBlade(vaerk?.id);
@@ -125,15 +125,6 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const [varmelast, setVarmelast] = useState<string>(husket?.varmelast ?? "");
     /** "Målt varmelast"-knappens målte serie/fil for scenariet ("" = den første mulighed). */
     const [maalt, setMaalt] = useState<string>(husket?.maalt ?? "");
-    // Én klientnøgle pr. brugerhandling og ét fremskridt pr. par: "Prøv igen" fortsætter — også efter Tilbage og Frem.
-    const { skridt, fejl, færdig, sender, påbegyndt } = useParbestilling(plads);
-
-    /** Ethvert nyt valg starter et nyt par. */
-    const nyt = () => glemParbestilling(plads);
-    // Et færdigt par vises på siden, til den forlades: derefter er adressen klar til et nyt par (som før, hvor svaret
-    // forsvandt med komponenten). Et par, der blev færdigt, mens siden var forladt, vises ved næste besøg.
-    useEffect(() => () => { const b = parbestilling(plads); if (b.færdig && !b.sender) glemParbestilling(plads); }, [plads]);
-
     const ts = useVaerketsTidsserier(vaerk?.id);
     const serier = ts.data ?? INGEN_SERIER;
     /** Uden serierne kendes "værkets aktive" ikke, og en syntetisk side kunne fryse den aktive serie — vent. */
@@ -163,7 +154,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const fællesValg = varmelast ? valgFraNøgle(varmelast) : standardVarmelast;
     const maaltMul = maalteMuligheder(serier, rod);
     const maaltValg = valgFraNøgle(maalt && maaltMul.some((x) => x.nøgle === maalt) ? maalt : maaltMul[0]?.nøgle ?? "syntetisk");
-    const par = useMemo((): { par?: { reference: Forslag; scenarie: Forslag }; fejl?: string } => {
+    const par = useMemo((): { par?: { reference: Forslag; scenarie: Forslag }; aftryk?: string; fejl?: string } => {
         if (!knap || !blade) return {};
         try {
             const p = bygPar(knap, blade, valgEff, værdierEff, medBalEff);
@@ -171,7 +162,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
             // scenarie; alle andre knapper = samme valg på begge sider, så kun knappen er forskellig.
             if (knap.id === "maalt_varmelast") anvendVarmelast(p, { type: "syntetisk" }, maaltValg, serier);
             else anvendVarmelast(p, fællesValg, fællesValg, serier);
-            return { par: p };
+            return { par: p, aftryk: paraftryk(p) };
         } catch (e) {
             return { fejl: e instanceof Error ? e.message : String(e) };
         }
@@ -182,6 +173,22 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const fælles = { periode_start: pf.start, periode_slut: pf.slut, ...STRAMT_GAB, tidsgraense_s: null };
     const enMedBal = !!par.par && (par.par.reference.felter.med_balancering || par.par.scenarie.felter.med_balancering);
     const periodeSvar = blade ? tjekPeriode(pf.start, pf.slut, blade, { medBalancering: enMedBal }) : undefined;
+
+    // Bestillingens plads er dens INDHOLD (del E, P2.1) — ikke adressen og ikke denne tegning af siden: samme bruger,
+    // værk, spørgsmål, opløste periode og opsætning er samme bestilling, hvordan man end kom hertil.
+    // Én klientnøgle pr. brugerhandling og ét fremskridt pr. par: "Prøv igen" fortsætter — også efter Tilbage og Frem.
+    // Nøglen sættes sammen her af rene tekster (forslagenes aftryk regnes sammen med parret): et funktionskald med
+    // værket og forslagene som argumenter får React Compiler til at opgive komponentens øvrige memoisering.
+    const indhold = par.par && vaerk && knap ? `${bruger ?? ""}\n${vaerk.id}\n${knap.id}\n${pf.start}\n${pf.slut}\n${par.aftryk}` : undefined;
+    const { skridt, fejl, færdig, sender, påbegyndt } = useParbestilling(indhold);
+    /**
+     * Et nyt valg starter et nyt par: et afsluttet eller fejlet forsøg med det gamle indhold følger ikke med. En
+     * bestilling UNDERVEJS glemmes aldrig — heller ikke af et tryk, der intet ændrer (det allerede valgte spørgsmål).
+     */
+    const nyt = () => { if (indhold !== undefined && !parbestilling(indhold).sender) glemParbestilling(indhold); };
+    // Et færdigt par vises, til indholdet eller siden forlades: derefter kan samme par bestilles igen (som før, hvor
+    // svaret forsvandt med komponenten). Et par, der blev færdigt, mens siden var forladt, vises ved næste besøg.
+    useEffect(() => () => { const b = parbestilling(indhold); if (indhold !== undefined && b.færdig && !b.sender) glemParbestilling(indhold); }, [indhold]);
 
     const fund: Fund[] = [];
     // Et tomt værdifelt er en manglende oplysning, ikke en fejl: knappen er spærret (intet par), men intet lyser rødt.
@@ -226,15 +233,16 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         : "–");
 
     const bekræft = async () => {
-        if (!knap || !par.par || !vaerk) return;
-        const nu = parbestilling(plads);
+        if (!knap || !par.par || !vaerk || indhold === undefined) return;
+        const nu = parbestilling(indhold);
         // Spærringen læses af lageret, ikke af denne tegning: et kald undervejs fra en tidligere montering af siden tæller.
         if (nu.sender) return;
         const nøgle = nu.nøgle ?? crypto.randomUUID();
         const tilstand = nu.nøgle ? nu.tilstand : {};
         // Svaret hører til NØGLEN: har brugeren valgt noget nyt imens (et nyt par), må et sent svar ikke skrive i det.
-        const saet = (ændring: Partial<Parbestilling>) => { if (parbestilling(plads).nøgle === nøgle) saetParbestilling(plads, ændring); };
-        saetParbestilling(plads, { nøgle, tilstand, sender: true, fejl: undefined, form: { vaerkKode, knapId, valgt, værdier, periode, medBal, varmelast, maalt } });
+        const saet = (ændring: Partial<Parbestilling>) => { if (parbestilling(indhold).nøgle === nøgle) saetParbestilling(indhold, ændring); };
+        saetParbestilling(indhold, { nøgle, tilstand, sender: true, fejl: undefined, form: { vaerkKode, knapId, valgt, værdier, periode, medBal, varmelast, maalt } });
+        huskAdresse(plads, indhold);
         try {
             const svar = await opretOgBestilPar({
                 vaerkId: vaerk.id, spørgsmål: knap.spoergsmaal, forklaring: knap.forklaring, fælles,

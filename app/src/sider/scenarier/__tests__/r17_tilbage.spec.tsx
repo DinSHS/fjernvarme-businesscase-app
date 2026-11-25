@@ -6,15 +6,15 @@
 // kørsler, eller køgrænsen ramt halvvejs.
 //
 // Genskabt her gennem områdets egen indgang (index.tsx) med den rigtige `bestilKoersel` mod et lager, der som databasen
-// har en unik klientnøgle pr. bestilling. Kun adressen skifter mellem tegningerne.
+// har en unik klientnøgle pr. bestilling (parlager.testdata.ts). Kun adressen skifter mellem tegningerne.
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { KildeFejl } from "@/lib/data/kilde";
-import { sætSkriveKilde, type SkriveKilde } from "@/lib/data/skriv";
+import { sætSkriveKilde } from "@/lib/data/skriv";
 import { nulstilKvitteringer } from "@/lib/kvittering";
 import { MODELSPEJL } from "@/lib/modelspejl.data";
 import Scenarier from "../index";
 import { nulstilParbestillinger } from "../parbestilling";
+import { lager, ok, TEKNISK, type Svar } from "./parlager.testdata";
 
 const hentet = <T,>(data: T) => ({ data, fejl: undefined, indlæser: false, genindlæs: () => {} });
 const PARAMETRE = Object.entries(MODELSPEJL.cases.andeby.blade).map(([sti, [v]]) => ({ sti, vaerdi_json: v }));
@@ -29,53 +29,6 @@ vi.mock("@/lib/data/hooks", async (original) => ({
     useKoerselInput: () => hentet(undefined),
     useMotor: () => hentet(null),
 }));
-
-type Svar = Record<string, unknown>;
-const ok = (kørsel: string): Svar => ({ ok: true, koersel_id: kørsel, status: "koe", ny: true, arbejder: { startet: true, grund: "" } });
-const TEKNISK: Svar = { ok: false, afvist: "Teknisk fejl i startBestilling: forbindelsen døde", teknisk: true };
-
-/** Databasen i det små. `svar(nr, kørsel)` bestemmer, hvad klienten får for kald nr. `nr` — et løfte holder kaldet undervejs. */
-function lager(svar: (nr: number, kørsel: string) => Svar | Promise<Svar>) {
-    const bestillinger: { id: string; scenarie_id: string; klient_noegle: string; bestilt_af: string }[] = [];
-    const scenarier: string[] = [];
-    const kørsler = new Map<string, string>();
-    let kald = 0;
-    const ingen = async () => ({});
-    const andet = { create: ingen, update: ingen, delete: ingen };
-    const kilde = {
-        data: new Proxy({
-            Scenarie: { create: async () => { scenarier.push(`s${scenarier.length + 1}`); return { id: scenarier.at(-1) }; }, update: ingen, delete: ingen },
-            Bestilling: {
-                create: async (r: { scenarie_id: string; klient_noegle: string; bestilt_af: string }) => {
-                    if (bestillinger.some((b) => b.klient_noegle === r.klient_noegle)) throw new KildeFejl("unik", "Findes allerede (samme nøgle).", 409);
-                    const b = { id: `b${bestillinger.length + 1}`, scenarie_id: r.scenarie_id, klient_noegle: r.klient_noegle, bestilt_af: r.bestilt_af };
-                    bestillinger.push(b);
-                    return b;
-                },
-                update: ingen, delete: ingen,
-                select: () => {
-                    let filter: { klient_noegle?: { eq: string } } = {};
-                    const q = {
-                        where(f: typeof filter) { filter = f; return q; }, orderBy() { return q; }, first() { return q; }, after() { return q; },
-                        async executePaginated() { return { items: bestillinger.filter((b) => b.klient_noegle === filter.klient_noegle?.eq), hasNextPage: false }; },
-                    };
-                    return q;
-                },
-            },
-        } as Record<string, unknown>, { get: (t, n: string) => t[n] ?? andet }),
-        functions: {
-            startBestilling: {
-                invoke: async (i: { bestillingId: string }) => {
-                    kald += 1;
-                    if (!kørsler.has(i.bestillingId)) kørsler.set(i.bestillingId, `k${kørsler.size + 1}`);
-                    return await svar(kald, kørsler.get(i.bestillingId)!);
-                },
-            },
-        },
-    } as unknown as SkriveKilde;
-    sætSkriveKilde(() => kilde);
-    return { bestillinger, scenarier, kørsler, kald: () => kald };
-}
 
 const SOMMER = ["nyt", "andeby", "tankens_vaerdi", "sommer"], VINTER = ["nyt", "andeby", "tankens_vaerdi", "vinter"];
 const side = (sti: string[]) => <Scenarier sti={sti} gåTil={() => {}} bruger="a@example.org" />;
