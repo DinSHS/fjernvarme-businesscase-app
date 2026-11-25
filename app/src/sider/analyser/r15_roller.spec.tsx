@@ -146,3 +146,48 @@ describe("fund 5: uden parrelation og uden en entydigt ændret kørsel gælder v
         expect(sideRoller(P.ref, P.uden)).toMatchObject({ byttet: false, fri: false, grund: "aendring" });
     });
 });
+
+// Runde 17, del E (Codex' anden gennemgang, P3.6): ankerprøverne i r17_trin7 var grønne uden den faktiske rulning —
+// sektionsprøven monterede ét område og læste dets id, og ruteprøven brugte en stedfortræder for siden. Fjernede man
+// kaldet til useRulTilAnker i sammenligningssiden, bestod alle 16. Her er det den RIGTIGE side, og det er rulningen,
+// der prøves (negativ kontrol 25. november 2026: uden kaldet fejler alle tre, mens r17_trin7 stadig består).
+describe("sammenligningssiden ruller til den sektion, adressen peger på", () => {
+    const original = Element.prototype.scrollIntoView;
+    let rullet: string[] = [];
+    let tilTop = 0;
+    function opsaet() {
+        rullet = []; tilTop = 0;
+        Element.prototype.scrollIntoView = function (this: Element) { rullet.push(this.id); };
+        vi.stubGlobal("scrollTo", () => { tilTop++; });
+    }
+    afterEach(() => { Element.prototype.scrollIntoView = original; vi.unstubAllGlobals(); });
+
+    it("…/sammenlign/<a>/<b>/grundlag: sektionen »Grundlag« rulles frem og er markeret i »På siden«", () => {
+        opsaet();
+        const { container } = render(<Sammenlign a="ref" b="uden" sektion="grundlag" gåTil={() => {}} />);
+        expect(rullet).toEqual(["sektion-grundlag"]);
+        expect(tilTop).toBe(0);
+        const maal = container.querySelector("#sektion-grundlag")!;
+        expect(maal.getAttribute("aria-labelledby") ?? maal.getAttribute("aria-label")).toBeTruthy();
+        expect(container.querySelector('nav[aria-label="På siden"] a[aria-current="location"]')?.textContent).toBe("Grundlag");
+    });
+    it("hver sektion i »På siden« har et område på siden, som dens adresse ruller til", () => {
+        opsaet();
+        const { container, rerender } = render(<Sammenlign a="ref" b="uden" gåTil={() => {}} />);
+        const ider = [...container.querySelectorAll('nav[aria-label="På siden"] a')].map((l) => l.getAttribute("href")!.split("/").pop()!);
+        expect(ider.length).toBeGreaterThanOrEqual(4);
+        for (const id of ider) {
+            rullet = [];
+            rerender(<Sammenlign a="ref" b="uden" sektion={id} gåTil={() => {}} />);
+            expect(rullet).toEqual([`sektion-${id}`]);
+        }
+    });
+    it("uden sektion, eller med en, siden ikke har, rulles til toppen — ikke til et tilfældigt område", () => {
+        opsaet();
+        const { rerender } = render(<Sammenlign a="ref" b="uden" gåTil={() => {}} />);
+        expect(rullet).toEqual([]);
+        expect(tilTop).toBe(1);
+        rerender(<Sammenlign a="ref" b="uden" sektion="findes-ikke" gåTil={() => {}} />);
+        expect(rullet).toEqual([]);
+    });
+});
