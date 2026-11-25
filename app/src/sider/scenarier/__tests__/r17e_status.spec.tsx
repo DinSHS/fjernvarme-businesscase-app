@@ -32,8 +32,11 @@ vi.mock("@/lib/data/hooks", async (original) => ({
     useMotor: () => hentet(null),
 }));
 
-/** Læsekilden: `status(nr)` svarer på statusopslag nr. `nr` efter de bestilte id'er (et filter med `or`); kast = HTTP 503. */
-function laesekilde(status: (nr: number) => string) {
+/**
+ * Læsekilden: `status(nr, id)` svarer for id'et på statusopslag nr. `nr` efter de bestilte id'er (et filter med `or`);
+ * kast = HTTP 503, et løfte = et svar, der kommer senere.
+ */
+function laesekilde(status: (nr: number, id: string) => string | Promise<string>) {
     const opslag: string[][] = [];
     const kilde = {
         data: new Proxy({}, {
@@ -46,8 +49,9 @@ function laesekilde(status: (nr: number) => string) {
                             if (entitet !== "Koersel" || !filter.or) return { items: [], hasNextPage: false };
                             const ids = filter.or.map((x) => x.id.eq);
                             opslag.push(ids);
-                            const s = status(opslag.length);
-                            return { items: ids.map((id) => ({ id, status: s })), hasNextPage: false };
+                            const nr = opslag.length;
+                            const items = await Promise.all(ids.map(async (id) => ({ id, status: await status(nr, id) })));
+                            return { items, hasNextPage: false };
                         },
                     };
                     return q;
@@ -101,5 +105,27 @@ describe("forløbet efter bestilling spørger selv efter de bestilte kørsler", 
         expect(opslag.length).toBe(2);
         expect(forloeb()).toEqual(["Reference: Færdig", "Scenarie: Færdig"]);
         expect(screen.getByRole("link", { name: "Se sammenligningen" })).toBeInTheDocument();
+    });
+});
+
+// Del F (Codex' tredje gennemgang, P3.1): svar, der kommer i forkert rækkefølge, må ikke flytte en kørsel tilbage. Målt i
+// Chrome: første opslag holdt tilbage med »I kø«, andet opslag (20 s senere) gav »Regner« — og da første svar kom, stod
+// begge forløb på »I kø« igen. Hooket skrev rækkerne ind i den rækkefølge, svarene kom.
+describe("statussvar i forkert rækkefølge", () => {
+    it("et sent svar fra et ældre opslag flytter ikke forløbet tilbage", async () => {
+        lager((_nr, k) => ok(k));
+        let slip!: () => void;
+        const foerste = new Promise<void>((r) => { slip = r; });
+        const opslag = laesekilde(async (nr) => { if (nr === 1) { await foerste; return "koe"; } return "koerer"; });
+        render(side());
+        fireEvent.click(bestilKnap());
+        await ro();
+        expect(opslag.length).toBe(1);                               // første opslag venter på sit svar
+        await frem(POLL_MS);
+        expect(opslag.length).toBe(2);
+        expect(forloeb()).toEqual(["Reference: Regner", "Scenarie: Regner"]);
+        await act(async () => { slip(); });
+        await ro();
+        expect(forloeb()).toEqual(["Reference: Regner", "Scenarie: Regner"]);   // før: »I kø« for begge
     });
 });

@@ -348,10 +348,15 @@ const INGEN_RAEKKER: ReadonlyMap<string, R<"Koersel">> = new Map();
  * for begge efter 61 sekunder, 0 opslag). Her spørges der efter id'erne selv: straks, og derefter efter §6 (højst hvert
  * 20. sekund, kun mens fanen er synlig), så længe en af dem er ukendt eller aktiv. Et fejlet opslag prøves igen ved
  * næste tik. Er alle afsluttede, stopper den helt.
+ *
+ * Svarene anvendes i den rækkefølge, opslagene blev SENDT (del F, Codex P3.1): et langsomt svar fra et ældre opslag kom
+ * efter et nyere og flyttede begge kørsler fra »Regner« tilbage til »I kø« (målt i Chrome). Hvert opslag får et
+ * løbenummer, og et svar ældre end det sidst anvendte ignoreres — også hen over en ny liste af åbne id'er.
  */
 export function useKoerselStatusAf(ids: readonly string[]): ReadonlyMap<string, R<"Koersel">> {
     const [raekker, setRaekker] = useState<ReadonlyMap<string, R<"Koersel">>>(INGEN_RAEKKER);
     const synlig = useFaneSynlig();
+    const loebenr = useRef({ sendt: 0, anvendt: 0 });
     // De id'er, der stadig skal spørges efter: ukendte og aktive.
     const aabne = ids.filter((id) => { const r = raekker.get(id); return !r || erAktiv(r.status); }).join(",");
 
@@ -361,8 +366,11 @@ export function useKoerselStatusAf(ids: readonly string[]): ReadonlyMap<string, 
         let monteret = true;
         const hent = async () => {
             if (document.visibilityState !== "visible") return;
+            const nr = ++loebenr.current.sendt;
             try {
                 const svar = await læs("Koersel", { filter: { or: liste.map((id) => ({ id: { eq: id } })) } });
+                if (nr < loebenr.current.anvendt) return;          // et nyere svar er allerede anvendt
+                loebenr.current.anvendt = nr;
                 if (monteret && svar.length) setRaekker((m) => { const n = new Map(m); for (const r of svar) n.set(r.id, r); return n; });
             } catch { /* næste tik prøver igen; fejlen vises ikke som et sidebrud */ }
         };
