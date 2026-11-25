@@ -169,8 +169,10 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                             : <>
                                 <KoerselTabel grupper={delG ? delG.viste : null} raekker={delR.viste} flere={flere} sortering={aktiv}
                                     onSorter={sorterEfter} valgte={valgte} onVaelg={vælg} onAabn={(id) => gåTil(`analyser/${id}`)} levende={levende} />
+                                {/* Et trin lægges til det, der FAKTISK vises (del E, P2.4): hele grupper kan have vist flere end grænsen,
+                                    og et klik, der kun hævede grænsen, ændrede da intet (målt: 101 af 107 før og efter). */}
                                 <VisFlere vist={filtreret.length - skjulte} iAlt={filtreret.length} navn="kørsler" trin={VIS_TRIN}
-                                    onFlere={() => setVist({ noegle: visNoegle, antal: visAntal + VIS_TRIN })} onAlle={() => setVist({ noegle: visNoegle, antal: Number.MAX_SAFE_INTEGER })} />
+                                    onFlere={() => setVist({ noegle: visNoegle, antal: filtreret.length - skjulte + VIS_TRIN })} onAlle={() => setVist({ noegle: visNoegle, antal: Number.MAX_SAFE_INTEGER })} />
                             </>)}
                     </DataTilstand>
                 </Kort>
