@@ -62,6 +62,26 @@ describe("et gem annonceres ét sted", () => {
         expect(med[0]).toHaveAttribute("role", "status");
     });
 
+    // Del E (Codex P3.5): den stille kvittering var stadig et tabstop (Sonners <li tabindex="0">), men hele dens tekst er
+    // skjult for skærmlæsere — Chromes tilgængelighedstræ viste et »listitem« uden navn. Et fokusstop skal have et navn.
+    it("den stille kvittering er ikke et tabstop uden navn", async () => {
+        render(<Proeve />);
+        await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Gem" })); });
+        const titel = await screen.findByText("Gemt som revision 2", undefined, { timeout: 4000 });
+        const li = titel.closest("[data-sonner-toast]")!;
+        const tabstop = [li, ...li.querySelectorAll("button, a[href], [tabindex]")].filter((e) => e.getAttribute("tabindex") !== "-1" && (e === li ? e.hasAttribute("tabindex") : true));
+        expect(tabstop.filter((e) => !(e.getAttribute("aria-label") ?? oplaest(e)).trim())).toEqual([]);   // før: selve <li>
+        expect(li).toHaveAttribute("tabindex", "-1");
+    });
+
+    it("en almindelig kvittering er stadig et tabstop med sin tekst som navn", async () => {
+        render(<Kvitteringer />);
+        act(() => { kvitter({ titel: "Kopieret" }); });
+        const li = (await screen.findByText("Kopieret", undefined, { timeout: 4000 })).closest("[data-sonner-toast]")!;
+        expect(li).toHaveAttribute("tabindex", "0");
+        expect(oplaest(li)).toContain("Kopieret");
+    });
+
     it("en kvittering uden fast tekst (kopiering) læses stadig op", async () => {
         render(<Kvitteringer />);
         act(() => { kvitter({ titel: "Kopieret", tekst: "Teksten ligger i udklipsholderen." }); });

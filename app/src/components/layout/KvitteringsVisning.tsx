@@ -34,7 +34,12 @@ function visNaeste(koe: Koe): void {
         const plads = () => { if (vaek) return; vaek = true; koe.vist--; visNaeste(koe); };
         // En stille kvittering står i Sonners liveområde som alle andre, men dens tekst er skjult for skærmlæsere: den
         // faste tekst i kortet har allerede sagt det.
-        const tekst = (t: string | undefined) => (t && k.stille ? <span aria-hidden="true">{t}</span> : t);
+        // Den må da heller ikke være et tabstop: Sonner giver hver kvittering tabindex 0, og uden læsbar tekst var det
+        // et fokusstop uden navn (del E, Codex P3.5; Chromes tilgængelighedstræ: »listitem« uden navn). Sonner har ingen
+        // indstilling for det, så attributten sættes på dens <li>, når teksten monteres; React rører den ikke igen, for
+        // Sonners egen tabIndex-prop ændrer sig aldrig. En handlingsknap i kvitteringen er stadig sit eget tabstop.
+        const udAfTabraekken = (e: HTMLElement | null) => { e?.closest("[data-sonner-toast]")?.setAttribute("tabindex", "-1"); };
+        const tekst = (t: string | undefined) => (t && k.stille ? <span aria-hidden="true" ref={udAfTabraekken}>{t}</span> : t);
         toast(tekst(k.titel), {
             description: tekst(k.tekst), onDismiss: plads, onAutoClose: plads,
             // Sonner 2.0.8 lukker kvitteringen efter handlingen uden at kalde onDismiss (læst i dens kilde: handlingsknappen
