@@ -18,6 +18,9 @@ regnet med. Graferne følger IBCS® Standards.
 | ![Værk](doc/skaermbilleder/vaerk.png) | ![Scenarier](doc/skaermbilleder/scenarier.png) | ![Sammenligning](doc/skaermbilleder/sammenlign.png) |
 | *Konfiguration: Andeby, felt for felt, med kilden i modelrepoet* | *Scenarier: et scenarie fortalt og dets kørsel* | *Analyser: hvad er balancemarkedet værd for Andeby i to døgn?* |
 
+![Scenarier › stil et spørgsmål: Hvad er tanken værd?](doc/skaermbilleder/spoergsmaal.png)
+*Scenarier: stil et spørgsmål. Forslaget står ved spørgsmålet; er netop det par regnet før, står modellens svar der.*
+
 ---
 
 ## Hvad appen kan, og hvad den ikke kan

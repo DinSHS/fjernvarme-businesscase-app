@@ -92,17 +92,23 @@ begynder: 1 under Konfiguration › Enheder, *ja* i værksarkets fane *Start og 
 
 ## 2. Scenarier — stil et spørgsmål
 
-Tryk **Nyt scenarie** under Scenarier og gå de fire trin igennem:
+Tryk **Nyt scenarie** under Scenarier, eller **Stil et spørgsmål** på værkets side. Siden spørger "Hvad vil du vide
+om <værk>?". Værket står øverst; har installationen flere værker, skiftes det dér. Så er der to ting at gøre:
 
-1. **Værk** — vælg værket.
-2. **Spørgsmål** — vælg en knap, fx "Hvad er tanken værd?" eller "Hvor følsom er økonomien for
-   brændselsprisen?". En grå knap kan ikke bruges på værket; teksten siger hvorfor.
-3. **Reference og scenarie** — appen laver to scenarier, der kun adskiller sig ved knappen. Vælg
-   periode (start med et kort vindue: vinter 5.–16. januar 2026 eller sommer 8.–19. juni 2026) og om
-   balancemarkedet skal med i begge. (Kilde: doc/KOERSEL.md:109-110)
-4. **Bekræft og kør** — begge kørsler bestilles; referencen først.
+1. **Vælg et spørgsmål.** *Mest brugt* står øverst: tanken, balancemarkedet og en enhed. De øvrige spørgsmål ligger i
+   grupper, der foldes ud med et tryk, fx *Priser og afgifter*. Spørgsmål, værket mangler noget til, står i folden
+   *Kan ikke stilles til <værk>* med grunden. *Mest brugt* og de korte forklaringer er appens egne; modelrepoets
+   forklaring står i forslaget under *Grundlag og antagelser*.
+2. **Læs forslaget, og kør.** Forslaget står lige under spørgsmålet (på en bred skærm ved siden af). Appen regner
+   værket to gange med samme periode og data: **Som i dag** (referencen) og **Ændret** (scenariet), så kun spørgsmålet
+   er forskelligt. Start med et kort vindue: vinter 5.–16. januar 2026 eller sommer 8.–19. juni 2026. Periode,
+   balancemarked og varmelast ændres under *Justér*. (Kilde: doc/KOERSEL.md:109-110) Tryk **Bekræft og kør**:
+   referencen bestilles først. Er referencen regnet før med samme input, genbruges den, og kun scenariet bestilles.
 
-**Én knap ad gangen.** Ændrer du flere ting på én gang, kan du ikke se, hvad der gjorde forskellen.
+**Regnet før.** Er netop det par regnet før — begge kørsler færdige med præcis samme input, data og modelversion — viser
+forslaget modellens svar, og **Se svaret** fører til sammenligningen under Analyser. *Regn igen* bestiller parret på ny.
+
+**Ét spørgsmål ad gangen.** Ændrer du flere ting på én gang, kan du ikke se, hvad der gjorde forskellen.
 (Kilde: doc/KOERSEL.md:43-44)
 
 **Varmelast.** Scenariet vælger, hvilken varmelast der regnes på: den **syntetiske** (af udetemperaturen), værkets
