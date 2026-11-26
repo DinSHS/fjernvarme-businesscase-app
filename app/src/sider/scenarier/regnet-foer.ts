@@ -19,14 +19,31 @@
 //-----------------------------------------------------------------------
 
 import type { InputRække } from "@/lib/data/afflad";
-import type { Difference } from "../analyser/beregn";
+import { absolutGab, loesningTekst, type Difference } from "../analyser/beregn";
 import type { Koersel } from "../../../rayfin/data/Koersel";
 import type { Scenarie } from "../../../rayfin/data/Scenarie";
 import { parRelation } from "../analyser/data";
 import { modReference } from "./koersel-logik";
 import { frosset, pinsAf, pinsPasser, sammeKort, type Pins } from "./logik";
 
-export type RegnetFør = { ref: Koersel; scen: Koersel; diff: Difference };
+/**
+ * `sikker`: Analysers dom er ENTYDIG (del H, P2.4; leads afgørelse H4) — begge gab kendt (optimal eller med kendt gab), og
+ * fortegnet afgjort (det sande Δ-interval rummer ikke nul). Ellers vises intet beløb, men `grund`: før blev en
+ * tidsstoppet reference uden kendt gab vist som "6.000 kr. mindre", selv om dens optimum kunne ligge under scenariets.
+ */
+export type RegnetFør = { ref: Koersel; scen: Koersel; diff: Difference; sikker: boolean; grund?: string };
+
+export function entydighed(ref: Koersel, scen: Koersel, d: Difference): { sikker: boolean; grund?: string } {
+    if (d.tolerance === null || d.interval === null) {
+        const ukendt = ([["referencen", ref], ["scenariet", scen]] as const).filter(([, k]) => absolutGab(k).kr === null)
+            .map(([navn, k]) => `${navn} ${loesningTekst(k.solve_status)}, gabet kendes ikke`);
+        return { sikker: false, grund: `solverstatus: ${ukendt.join("; ") || "gabet kendes ikke"}` };
+    }
+    const [lo, hi] = d.interval;
+    if (d.delta === 0 && d.tolerance === 0) return { sikker: true };
+    if (d.indenForTolerance || (lo <= 0 && hi >= 0)) return { sikker: false, grund: "forskellen ligger inden for solverens tolerance, så fortegnet er ikke afgjort" };
+    return { sikker: true };
+}
 
 export function regnetFør(a: {
     kandidater: readonly Koersel[];
@@ -55,7 +72,7 @@ export function regnetFør(a: {
     }
     if (!ref || !scen) return undefined;
     const m = modReference(ref, scen, { reference: profiler.get(ref.id), k: profiler.get(scen.id) });
-    return m.diff ? { ref, scen, diff: m.diff } : undefined;
+    return m.diff ? { ref, scen, diff: m.diff, ...entydighed(ref, scen, m.diff) } : undefined;
 }
 
 /** Svaret i driftens ord: Ændret (scenariet) mod Som i dag (referencen). */

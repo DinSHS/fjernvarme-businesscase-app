@@ -396,8 +396,11 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 {/* Regnet før (trin 7): modellens differens for et færdigt par med præcis samme frosne input — ikke genberegnet. */}
                 {regnet && !færdig && (
                     <p className="fs-svar-foer" role="status">
-                        Samme spørgsmål er regnet {tidspunkt(regnet.scen.afsluttet ?? regnet.scen.bestilt)} med præcis samme input på begge
-                        sider (periode, data og modelversion): <b>{svarTekst(regnet.diff, tal)}</b> i perioden.
+                        {/* Et beløb kun ved en entydig dom (del H, P2.4); ellers hvorfor svaret er usikkert. */}
+                        {regnet.sikker ? <>
+                            Samme spørgsmål er regnet {tidspunkt(regnet.scen.afsluttet ?? regnet.scen.bestilt)} med præcis samme input på begge
+                            sider (periode, data og modelversion): <b>{svarTekst(regnet.diff, tal)}</b> i perioden.
+                        </> : <>Regnet før, men svaret er usikkert ({regnet.grund}).</>}
                     </p>
                 )}
                 <dl className="fs-dl">
@@ -416,12 +419,14 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 <Fundliste fund={fund} />
                 {!færdig && (
                     <div className="fs-raekke">
-                        {/* Er spørgsmålet regnet før, er svaret hovedhandlingen; at bestille det samme igen er sekundært. */}
-                        {regnet && <LinkKnap href={rutehref("analyser", "sammenlign", regnet.ref.id, regnet.scen.id)} variant="primaer">Se svaret</LinkKnap>}
-                        <Knap variant={regnet ? "sekundaer" : undefined} onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
+                        {/* Er spørgsmålet regnet før med et entydigt svar, er svaret hovedhandlingen; at bestille det samme igen er
+                            sekundært. Er svaret usikkert (del H, P2.4), er Regn igen hovedknappen og sammenligningen sekundær. */}
+                        {regnet?.sikker && <LinkKnap href={rutehref("analyser", "sammenlign", regnet.ref.id, regnet.scen.id)} variant="primaer">Se svaret</LinkKnap>}
+                        <Knap variant={regnet?.sikker ? "sekundaer" : undefined} onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
                             title={serierHentes ? "Henter værkets tidsserier — varmelasten afhænger af dem" : undefined}>
                             {sender ? (skridt ?? "Arbejder…") : fejl && påbegyndt ? "Prøv igen" : regnet ? "Regn igen" : tekster.knap}
                         </Knap>
+                        {regnet && !regnet.sikker && <LinkKnap href={rutehref("analyser", "sammenlign", regnet.ref.id, regnet.scen.id)} variant="sekundaer">Se sammenligningen</LinkKnap>}
                     </div>
                 )}
                 {!færdig && <p className="fs-lille">{tekster.fod}</p>}
