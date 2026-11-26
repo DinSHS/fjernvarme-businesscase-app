@@ -62,10 +62,15 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
         setForrigeValg(valgtId);
         if (valgtGruppe && !åbne.has(valgtGruppe)) setÅbne(new Set([...åbne, valgtGruppe]));
     }
-    const skift = (g: string) => { const n = new Set(åbne); if (n.has(g)) n.delete(g); else n.add(g); setÅbne(n); };
+    // Den senest åbnede fold (del H, P3.3): dens første spørgsmål er også et tabstop, så Tab fra foldknappen går ind i de
+    // spørgsmål, den åbnede. Før havde de alle tabindex -1 (gruppens ene tabstop lå på det valgte), og Tab sprang dem over.
+    const [senest, setSenest] = useState<string | undefined>();
+    const skift = (g: string) => { const n = new Set(åbne); if (n.has(g)) n.delete(g); else { n.add(g); setSenest(g); } setÅbne(n); };
 
     const synlige = [...mest, ...grupper.filter((g) => åbne.has(g.gruppe)).flatMap((g) => g.xs)];
     const tabstop = synlige.some((x) => x.k.id === valgtId) ? valgtId : synlige[0]?.k.id;
+    const foldensFørste = (g: string | undefined) => (g && åbne.has(g) ? grupper.find((x) => x.gruppe === g)?.xs[0]?.k.id : undefined);
+    const ekstraTabstop = foldensFørste(senest);
     const radioer = useRef(new Map<string, HTMLButtonElement>());
     // Gitterets rækker i spalte 1 (fra 1100 px): forslagets plads spænder over dem alle.
     const rækker = (mest.length ? 1 + mest.length : 0)
@@ -97,7 +102,7 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
     const radio = ({ k }: Spoergsmaal) => (
         <div key={k.id} className="fs-spm-punkt">
             <button type="button" role="radio" className="fs-spm-radio" aria-checked={k.id === valgtId}
-                tabIndex={k.id === tabstop ? 0 : -1}
+                tabIndex={k.id === tabstop || k.id === ekstraTabstop ? 0 : -1}
                 ref={(el) => { if (el) radioer.current.set(k.id, el); else radioer.current.delete(k.id); }}
                 onClick={() => onVælg(k.id, "tryk")} onKeyDown={(e) => tast(e, k.id)}>
                 <span className="fs-spm-rund" aria-hidden="true" />
@@ -111,7 +116,13 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
         const åben = åbne.has(id);
         return (
             <div key={id} className="fs-spm-gruppe" data-fold={id === IKKE ? "ikke" : "gruppe"}>
-                <button type="button" className="fs-spm-fold" aria-expanded={åben} aria-controls={`fs-spm-${id}`} onClick={() => skift(id)}>
+                <button type="button" className="fs-spm-fold" aria-expanded={åben} aria-controls={`fs-spm-${id}`} onClick={() => skift(id)}
+                    onKeyDown={(e) => {
+                        // Pil ned fra en åben fold går til dens første spørgsmål (del H, P3.3).
+                        // Slås op i DOM'en fra knappen (ikke i radio-referencerne: React Compiler læser dem som tegning).
+                        const første = e.currentTarget.parentElement?.querySelector<HTMLElement>('[role="radio"]');
+                        if (e.key === "ArrowDown" && første) { e.preventDefault(); første.focus(); }
+                    }}>
                     {overskrift}
                 </button>
                 {åben && <div id={`fs-spm-${id}`} className="fs-spm-indhold">{indhold}</div>}
