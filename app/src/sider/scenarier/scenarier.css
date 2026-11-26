@@ -56,49 +56,33 @@
 .fs-spm-indhold { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fs-spm-ikke { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 4px 12px 4px 30px; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
 .fs-spm-ikke strong { color: var(--dash-ink); font-weight: 650; }
-/* Tre spalter: valg · opsætning · ordrepanel, fra 1280 px (smallere sidespalter under 1400 px). Fra 900 til 1279 px står
-   ordrepanelet under opsætningen; under 900 px én spalte. */
-.fs-nyt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--l-gap); align-items: start; }
-.fs-nyt-valg, .fs-nyt-opsaetning, .fs-nyt-ordre { display: flex; flex-direction: column; gap: var(--l-gap); min-width: 0; }
-@media (min-width: 900px) {
-  .fs-nyt { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
-  .fs-nyt-valg { grid-row: 1 / span 2; }
-  .fs-nyt-opsaetning, .fs-nyt-ordre { grid-column: 2; }
-  /* Før et spørgsmål er valgt, findes kun valgspalten. Den stod som én smal søjle med tom plads til højre (set i
-     billedet ved 1490 px). Nu står værket til venstre og spørgsmålsgrupperne i spalter ved siden af. Vælgeren har
-     højere specificitet end .fs-nyt, så den vinder også over 1280- og 1400-px-reglerne. */
-  .fs-nyt[data-fase="valg"] { grid-template-columns: minmax(0, 1fr); }
-  .fs-nyt[data-fase="valg"] .fs-nyt-valg { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); grid-row: auto; align-items: start; }
-}
-@media (min-width: 1280px) {
-  .fs-nyt { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) minmax(0, 18rem); }
-  .fs-nyt-valg { grid-row: auto; }
-  .fs-nyt-ordre { grid-column: 3; grid-row: 1; position: sticky; top: var(--l-rulmargen); }
-}
-@media (min-width: 1400px) {
-  .fs-nyt { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 20rem); }
-}
 /* Værket som sidens kontekst (del G, trin 3): én linje med etiket og navn — eller et select, når der er flere værker. */
 .fs-vaerk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: var(--l-kontrol-h); font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); }
 .fs-vaerk > span, .fs-vaerk-valg > span { font-weight: 650; color: var(--dash-ink-2); }
 .fs-vaerk-valg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
 .fs-vaerk-valg select { max-width: 100%; width: auto; }
-.fs-vaerk:focus { outline: none; }
-/* Trinlinjen: hvor i bestillingen man er. Tilstanden bæres af nummerets form og af teksten (aria-current), ikke kun farve. */
-.fs-trin ol { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); }
-.fs-trin li { display: inline-flex; align-items: center; gap: 8px; }
-.fs-trin li + li::before { content: "›"; margin-right: 10px; color: var(--dash-ink-3); }
-.fs-trin-nr { display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-maerke); border: 1px solid var(--fjv-streg-felt); font: 600 12px/1 var(--font-numeric); }
-.fs-trin-knap { display: inline-flex; align-items: center; gap: 8px; min-height: var(--l-kontrol-h); padding: 0 6px 0 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r-felt); }
-/* Trinlinjens mål får fokus fra genvejen (tabindex -1): ringen hører til tastaturet, ikke til et museklik. */
-.fs-nyt [data-maal="true"]:focus { outline: none; }
-.fs-nyt [data-maal="true"]:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 4px; border-radius: var(--r-kort); }
-.fs-trin-knap:hover { text-decoration: underline; text-underline-offset: 3px; }
-.fs-trin-knap:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
-.fs-trin li[data-tilstand="klaret"] { color: var(--dash-ink); }
-.fs-trin li[data-tilstand="klaret"] .fs-trin-nr { border-color: var(--dash-ink-2); border-style: double; border-width: 3px; }
-.fs-trin li[data-tilstand="nu"] { color: var(--dash-ink); font-weight: 650; }
-.fs-trin li[data-tilstand="nu"] .fs-trin-nr { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
+/* Siden (del G, trin 5): værket og listen; forslaget står i listen efter det valgte spørgsmål. */
+.fs-nyt { display: flex; flex-direction: column; gap: 12px; max-width: 75rem; min-width: 0; }
+.fs-skjult { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.fs-forslag-plads, .fs-forslag { min-width: 0; }
+.fs-forslag h2:focus { outline: none; }
+.fs-forslag h2:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
+/* Under 1100 px står forslaget under spørgsmålet; kanten binder det til valget (skitse B). */
+@media (max-width: 1099px) {
+  .fs-forslag { border: 2px solid var(--dash-navy); }
+}
+/* Fra 1100 px: listen er et gitter med spørgsmålene i spalte 1 og forslaget i spalte 2, klæbende. Grupperne og punkterne
+   er display: contents, så spørgsmålene er gitterets egne rækker. Forslagets plads spænder over dem alle (rækketallet
+   sættes i Spoergsmaalsliste.tsx) med contain: size: uden den ville et forslag, der er højere end listen, strække
+   spørgsmålenes rækker — og et valg ville flytte dem (R8). Er forslaget højere, giver listens min-height plads til det. */
+@media (min-width: 1100px) {
+  .fs-spm { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 24px; row-gap: 6px; align-content: start; min-height: var(--fs-forslag-h, 0px); }
+  .fs-spm-gruppe, .fs-spm-punkt, .fs-spm-indhold { display: contents; }
+  .fs-spm-navn, .fs-spm-radio, .fs-spm-fold, .fs-spm-ikke { grid-column: 1; }
+  .fs-spm-fold { margin-top: 4px; }
+  .fs-forslag-plads { grid-column: 2; contain: size; align-self: stretch; }
+  .fs-forslag { position: sticky; top: var(--l-rulmargen); }
+}
 /* Forløbet efter bestilling: I kø › Regner › Færdig for hver kørsel. */
 .fs-forloeb { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; }
 .fs-forloeb-navn { font-weight: 650; color: var(--dash-ink); }

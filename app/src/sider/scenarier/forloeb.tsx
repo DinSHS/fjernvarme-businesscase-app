@@ -1,48 +1,14 @@
 //-----------------------------------------------------------------------
-// Fremdrift i "Nyt scenarie" (runde 17, del D, trin 9; designgennemgangens fund 7: bestillingsforløbet havde ingen
-// fremdrift — trin 1–4 var almindelige korttitler, og efter bestillingen stod der kun et mærke).
-//
-//   Trinlinje  hvor i bestillingen man er: Værk › Spørgsmål › Opsætning › Bekræft. Regnet af det, der er valgt
-//              (nytTrin) — en visning, ikke en guide: alle valg kan stadig ændres i vilkårlig rækkefølge.
-//   Forloeb    en bestilt kørsels vej: I kø › Regner › Færdig, med kørslens status som mærke. Status er kørslens egen
-//              (Koersel.status); kendes den ikke endnu, er kørslen bestilt og står i kø.
-// Tilstanden bæres af tekst og form (data-tilstand: klaret, nu, senere), ikke kun af farve.
-// De rene funktioner (nytTrin, trinId) står i forloeb-logik.ts.
+// En bestilt kørsels forløb i "Nyt scenarie" (runde 17, del D, trin 9): I kø › Regner › Færdig, med kørslens status som
+// mærke. Status er kørslens egen (Koersel.status); kendes den ikke endnu, er kørslen bestilt og står i kø. Tilstanden
+// bæres af tekst og form (data-tilstand: klaret, nu, senere), ikke kun af farve. Trinlinjen, der stod her, er fjernet i
+// del G, trin 5.
 //-----------------------------------------------------------------------
 
 import { Maerke } from "@/components/layout";
 import { STATUS_TEKST, STATUS_TONE } from "@/lib/data/koersel-status";
 import type { KoerselStatus } from "../../../rayfin/data/fjv.constants";
-import { NYT_TRIN, trinId, trinTilstand as tilstand } from "./forloeb-logik";
-
-/**
- * `findes`: de trin, hvis kort er på siden lige nu. De er genveje, der ruller til kortet — på telefon ligger "Bekræft"
- * under værket, 16 spørgsmål og opsætningen (målt: y = 3.532 px). Trin uden kort er kun tekst.
- */
-export function Trinlinje({ nu, findes = [] }: { nu: number; findes?: readonly number[] }) {
-    // Fokus følger med (del E, Codex P3.1): rullede genvejen kun, gik næste Tab videre fra trinlinjen — op til
-    // værkstabellen — og kortet, man lige var kommet til, forsvandt 2.867 px under vinduet (målt ved 390 px). Kortets
-    // spalte har tabindex -1: den kan få fokus herfra, men er ikke selv et tabstop.
-    const gaa = (i: number) => {
-        const maal = document.getElementById(trinId(i));
-        maal?.focus({ preventScroll: true });
-        maal?.scrollIntoView?.({ block: "start" });
-    };
-    return (
-        <nav className="fs-trin" aria-label="Forløb">
-            <ol>
-                {NYT_TRIN.map((navn, i) => {
-                    const indhold = <><span className="fs-trin-nr" aria-hidden="true">{i + 1}</span>{navn}</>;
-                    return (
-                        <li key={navn} data-tilstand={tilstand(i, nu)} aria-current={i === nu ? "step" : undefined}>
-                            {findes.includes(i) ? <button type="button" className="fs-trin-knap" onClick={() => gaa(i)}>{indhold}</button> : indhold}
-                        </li>
-                    );
-                })}
-            </ol>
-        </nav>
-    );
-}
+import { trinTilstand as tilstand } from "./forloeb-logik";
 
 const FORLOEB = ["I kø", "Regner", "Færdig"] as const;
 /** Hvor langt en kørsel er: 0 = i kø, 1 = regner, 3 = færdig (alle trin klaret); -1 = stoppet (fejl, annulleret). */

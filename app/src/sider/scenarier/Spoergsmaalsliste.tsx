@@ -15,11 +15,14 @@
 // Et søgefelt bygges ikke nu: med 16 spørgsmål og alle folder lukkede står listen i ét vindue ved 1440 px (R8 i
 // skaermbilleder/layout.mjs). Det kommer, når der er mere end ca. 25 spørgsmål.
 //
-// `forslag` tegnes lige efter det valgte spørgsmål (DOM-rækkefølgen er telefonens; trin 5 lægger det i højre spalte fra
-// 1100 px uden at flytte spørgsmålene).
+// `forslag` tegnes lige efter det valgte spørgsmål: DOM-rækkefølgen er telefonens (trin 5; fund 1: på telefon lå
+// »Bekræft og kør« 2.581 px under det valgte spørgsmål). Fra 1100 px er listen et gitter (scenarier.css): grupperne og
+// punkterne er `display: contents`, spørgsmålene står i spalte 1, og forslagets plads spænder over alle rækker i spalte 2
+// med `contain: size`, så et højt forslag ikke strækker spørgsmålenes rækker og flytter dem (fund 2: 880 px ved 1440 px).
+// Kortet klæber i pladsen; er det højere end listen, giver listens min-height (--fs-forslag-h) plads til det.
 //-----------------------------------------------------------------------
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { rutehref } from "@/lib/rute";
 import type { Knap } from "./viden";
 import { SPOERGSMAAL_VISNING as V } from "./viden.data";
@@ -28,7 +31,7 @@ export type Spoergsmaal = { k: Knap; st: { mulig: boolean } };
 
 const IKKE = "__kan_ikke";
 
-export function grundTekst(id: string, vaerkNavn: string): string {
+function grundTekst(id: string, vaerkNavn: string): string {
     return (V.kan_ikke[id] ?? "{vaerk} har ikke det, spørgsmålet kræver.").replaceAll("{vaerk}", vaerkNavn);
 }
 
@@ -64,6 +67,21 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
     const synlige = [...mest, ...grupper.filter((g) => åbne.has(g.gruppe)).flatMap((g) => g.xs)];
     const tabstop = synlige.some((x) => x.k.id === valgtId) ? valgtId : synlige[0]?.k.id;
     const radioer = useRef(new Map<string, HTMLButtonElement>());
+    // Gitterets rækker i spalte 1 (fra 1100 px): forslagets plads spænder over dem alle.
+    const rækker = (mest.length ? 1 + mest.length : 0)
+        + grupper.reduce((s, g) => s + 1 + (åbne.has(g.gruppe) ? g.xs.length : 0), 0)
+        + (ikke.length ? 1 + (åbne.has(IKKE) ? 1 : 0) : 0);
+    // Forslagets højde som listens mindstehøjde: pladsen bidrager ikke til rækkerne (contain: size), så uden den ville et
+    // forslag, der er højere end listen, gå ud over det, der står under listen.
+    const liste = useRef<HTMLDivElement>(null);
+    const harForslag = forslag !== undefined;
+    useEffect(() => {
+        const g = liste.current, f = g?.querySelector<HTMLElement>(".fs-forslag");
+        if (!g || !f || typeof ResizeObserver === "undefined") return;
+        const ro = new ResizeObserver(() => g.style.setProperty("--fs-forslag-h", `${Math.ceil(f.getBoundingClientRect().height)}px`));
+        ro.observe(f);
+        return () => { ro.disconnect(); g.style.removeProperty("--fs-forslag-h"); };
+    }, [valgtId, harForslag]);
     const tast = (e: KeyboardEvent, id: string) => {
         const ids = synlige.map((x) => x.k.id);
         const i = ids.indexOf(id), n = ids.length;
@@ -86,7 +104,7 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
                 <strong>{k.spoergsmaal}</strong>
                 <span className="fs-spm-forkl">{V.korte[k.id] ?? k.forklaring}</span>
             </button>
-            {k.id === valgtId && forslag}
+            {k.id === valgtId && forslag && <div className="fs-forslag-plads" style={{ gridRow: `1 / span ${Math.max(1, rækker)}` }}>{forslag}</div>}
         </div>
     );
     const fold = (id: string, overskrift: string, indhold: ReactNode) => {
@@ -102,7 +120,7 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
     };
 
     return (
-        <div className="fs-spm" role="radiogroup" aria-label={`Spørgsmål til ${vaerk.navn}`}>
+        <div className="fs-spm" role="radiogroup" aria-label={`Spørgsmål til ${vaerk.navn}`} ref={liste}>
             {mest.length > 0 && (
                 <div className="fs-spm-gruppe" role="group" aria-labelledby="fs-spm-mest">
                     <p className="fs-spm-navn" id="fs-spm-mest">Mest brugt</p>

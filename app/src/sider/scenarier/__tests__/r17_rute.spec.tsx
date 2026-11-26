@@ -37,11 +37,11 @@ describe("Nyt scenarie følger adressen, også når siden allerede er åben", ()
     it("et link til et bestemt spørgsmål vælger spørgsmålet", () => {
         const { rerender } = render(side(["nyt"]));
         expect(valgtSpoergsmaal()).toEqual([]);
-        expect(screen.queryByText(/^3 · Reference og scenarie/)).toBeNull();
+        expect(document.querySelector(".fs-forslag")).toBeNull();                 // del G: forslaget i stedet for kort 3
 
         rerender(side(["nyt", "andeby", "tankens_vaerdi", "vinter"]));
         expect(valgtSpoergsmaal()).toEqual(["Hvad er tanken værd?"]);          // før: [] — det gamle valg (intet) blev stående
-        expect(screen.getByText(/^3 · Reference og scenarie/)).toBeInTheDocument();
+        expect(document.querySelector(".fs-forslag h2")).toHaveTextContent("Hvad er tanken værd?");
     });
 
     it("et link til et andet værk vælger værket", () => {

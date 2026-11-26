@@ -33,7 +33,7 @@ vi.mock("@/lib/data/hooks", async (original) => ({
 const SOMMER = ["nyt", "andeby", "tankens_vaerdi", "sommer"], VINTER = ["nyt", "andeby", "tankens_vaerdi", "vinter"];
 const side = (sti: string[]) => <Scenarier sti={sti} gåTil={() => {}} bruger="a@example.org" />;
 const ro = async () => { for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); }); };
-/** Bestillingsknappen i kortet "4 · Bekræft og kør", hvad den end hedder lige nu. */
+/** Bestillingsknappen i forslaget, hvad den end hedder lige nu. */
 const bestilKnap = () => screen.getAllByRole("button").find((k) => /Bekræft og kør|Prøv igen|Opretter|Bestiller|Arbejder|Kontrollerer/.test(k.textContent ?? ""))!;
 
 beforeEach(() => { nulstilParbestillinger(); nulstilKvitteringer(); });
@@ -120,7 +120,7 @@ describe("en bestilling overlever Tilbage og Frem", () => {
         expect(screen.queryByText(/Dine pladser i køen/)).toBeNull();
         expect(screen.queryByText(/Ny kørsel, forventet|Genbruger kørslen/)).toBeNull();
         // Perioden står stadig i ordrepanelet.
-        expect([...document.querySelectorAll("#nyt-trin-4 .fs-dl dt")].map((d) => d.textContent)).toEqual(["Periode"]);
+        expect([...document.querySelectorAll(".fs-forslag .fs-dl dt")].map((d) => d.textContent)).toEqual(["Periode"]);
     });
 
     it("et færdigt par vises én gang efter Frem; derefter er siden klar til et nyt par", async () => {

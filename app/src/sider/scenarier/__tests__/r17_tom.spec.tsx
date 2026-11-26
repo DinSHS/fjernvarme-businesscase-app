@@ -59,11 +59,11 @@ describe("indlæsning er stadig indlæsning", () => {
         expect(skeletter()).toBeGreaterThan(0);
         expect(screen.queryByText(/Der er ingen værker endnu/)).toBeNull();
     });
-    it("viser skelettet i kort 2, mens det valgte værks parametre hentes", () => {
+    it("viser skelettet i stedet for spørgsmålene, mens det valgte værks parametre hentes", () => {
         svar.vaerker = [ANDEBY];
         svar.parametreHentet = false;
         side(["nyt", "andeby"]);
-        expect(screen.getByText(/^2 · Spørgsmål/)).toBeInTheDocument();
+        expect(screen.queryByRole("radiogroup")).toBeNull();                        // del G: listen står uden kort 2
         expect(skeletter()).toBe(1);
         expect(screen.queryByText("Vælg et værk først.")).toBeNull();
     });

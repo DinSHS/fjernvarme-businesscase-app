@@ -31,8 +31,12 @@
 //      første primærknap efter spørgsmålet i dokumentet skal stå højst ét vindue (innerHeight) under det. Fra 1440 px skal
 //      hele spørgsmålslisten desuden stå i det første vindue (bund <= innerHeight), før noget er valgt (leads afgørelse G1).
 //      Målt på 0c36cad (UX-gennemgangen): ved 1440 px flyttede spørgsmålet sig 880 px; ved 390 px stod »Bekræft og kør«
-//      2.581 px under det. Negativ kontrol mod den nye side (0c36cad's spalteregel skrevet om til radiogruppen):
-//        FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:"[role=radiogroup]:not(:has([aria-checked=true])){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))!important}"}))'
+//      2.581 px under det; R8 mod 0c36cad's byg gav 880 px (1440), 959 px (1280) og knappen 2.180 px under (390).
+//      Negative kontroller mod den nye side (del G, trin 5; målt mod demo):
+//        forslaget foran spørgsmålet  FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:".fs-forslag-plads{order:-1!important;grid-column:1!important;grid-row:auto!important}"}))'
+//                                     -> 390 px: spørgsmålet flyttede sig 1.467 px
+//        pladsen uden contain: size   samme, med textContent ".fs-forslag-plads{contain:none!important}"
+//                                     -> 1440 px: 48 px (forslaget strækker spørgsmålenes rækker)
 // Negativ kontrol: FJV_INJICER='<js>' node skaermbilleder/layout.mjs konfiguration/andeby — skal give brud. Indsæt et stilark
 // (ikke en stil på ét element, som React kan tegne om), fx:
 //   FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-layout=kort]{min-width:1900px}"}))'

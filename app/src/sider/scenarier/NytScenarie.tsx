@@ -23,8 +23,7 @@ import { GRAENSER } from "../../../rayfin/data/fjv.constants";
 import type { Koersel } from "../../../rayfin/data/Koersel";
 import type { OmraadeProps } from "../typer";
 import { Felt, Fundliste } from "./faelles";
-import { Forloeb, Trinlinje } from "./forloeb";
-import { nytTrin, trinId } from "./forloeb-logik";
+import { Forloeb } from "./forloeb";
 import { enhedAf, gabProcent, rodKode, stiEtiket, useBlade, useVaerketsTidsserier } from "./hjaelp";
 import {
     aktivSerie, anvendVarmelast, læsVarmelast, maalteMuligheder, standardVarmelastvalg, maaltVarmelastMulig, tjekSolprofil, tjekVarmelast, valgFraNøgle, valgNøgle, varmelastMuligheder, varmelastTekst,
@@ -200,6 +199,18 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     // svaret forsvandt med komponenten). Et par, der blev færdigt, mens siden var forladt, vises ved næste besøg.
     useEffect(() => () => { const b = parbestilling(indhold); if (indhold !== undefined && b.færdig && !b.sender) glemParbestilling(indhold); }, [indhold]);
 
+    // Et klik på et spørgsmål flytter fokus til forslagets overskrift (del G, trin 5); piletasterne lader det blive i listen.
+    // Overskriften rulles kun frem, hvis den ikke ses: ellers ville et valg flytte spørgsmålet (R8 i layout.mjs).
+    const [fokus, setFokus] = useState(0);
+    useEffect(() => {
+        if (!fokus) return;
+        const h = document.getElementById("fs-forslag-titel");
+        if (!h) return;
+        h.focus({ preventScroll: true });
+        const r = h.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) h.scrollIntoView?.({ block: "nearest" });
+    }, [fokus]);
+
     const fund: Fund[] = [];
     // Et tomt værdifelt er en manglende oplysning, ikke en fejl: knappen er spærret (intet par), men intet lyser rødt.
     const tomtFelt = felter.some((f) => !(værdierEff[f.pladsholder] ?? "").trim());
@@ -282,8 +293,6 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     };
 
     const mulige = statusser?.filter((x) => x.st.mulig).length ?? 0;
-    // Trin 9: trinlinjen regnes af det, der er valgt — den styrer intet.
-    const trinNu = nytTrin({ vaerk: !!vaerk, spoergsmaal: !!knap, opsaetning: !!par.par && !blokeret, bestilt: !!færdig });
     // Forløbet efter bestilling: de to kørslers egen status, slået op på deres ID (del E, P2.3). Før kom rækkerne fra
     // værkets kørselsliste; fejlede det ene opslag, eller var listen tom, blev der aldrig spurgt, og begge stod »I kø«.
     const refKoerselId = færdig?.refKoerselId, scenKoerselId = færdig?.scenKoerselId;
@@ -302,61 +311,64 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         : !knap ? `${mulige} af ${KNAPPER.length} spørgsmål kan stilles til ${vaerk.navn}. Vælg et — appen foreslår både reference og scenarie.`
             : `${knap.spoergsmaal} ${vaerk.navn}, ${periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}: reference og scenarie regnes med samme periode og gab, så kun knappen er forskellig.`;
 
-    const skiftVaerk = (kode: string) => { setVaerkKode(kode); setKnapId(undefined); setMedBal(undefined); setVarmelast(""); nyt(); };
-
-    return (
-        <Side omraade="Scenarier" titel={vaerk ? `Hvad vil du vide om ${vaerk.navn}?` : "Nyt scenarie fra et spørgsmål"} budskab={budskab}
-            handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
-            {ingenVaerker ? (
-                // Én tom-tilstand med en vej videre i stedet for et skelet, der aldrig forsvinder, og en tom liste at vælge i.
-                <Gitter>
-                    <Kort titel="Ingen værker endnu" budskab="Et scenarie stilles til et værk. Upload et værksark, eller opret et værk, under Konfiguration.">
-                        <div><LinkKnap href={rutehref("konfiguration")} variant="primaer">Til Konfiguration</LinkKnap></div>
-                    </Kort>
-                </Gitter>
-            ) : <>
-            {/* Værket er sidens kontekst (del G, trin 3; fund 4): før en tabel i øverste venstre hjørne, også efter valget.
-                Et select med etiket, når der er noget at skifte imellem; med ét værk står det som tekst. */}
-            <div className="fs-vaerk" id={trinId(0)} data-maal="true" tabIndex={-1}>
-                <DataTilstand h={vaerker} højde={32}>
-                    {(v) => (v.length > 1 || !vaerk ? (
-                        <label className="fs-vaerk-valg">
-                            <span>Værk</span>
-                            <select className="fjv-felt" value={vaerk?.kode ?? ""} onChange={(e) => skiftVaerk(e.target.value)}>
-                                {!vaerk && <option value="">Vælg et værk</option>}
-                                {v.map((x) => <option key={x.id} value={x.kode}>{x.navn}</option>)}
-                            </select>
-                        </label>
-                    ) : <><span>Værk</span><b>{vaerk.navn}</b></>)}
-                </DataTilstand>
-            </div>
-            <Trinlinje nu={trinNu} findes={knap && blade && vaerk ? [0, 1, 2, 3] : [0, 1]} />
-            {/* Tre spalter (trin 9): valgene, opsætningen i fuld bredde og et ordrepanel, der bliver stående ved rul (E2: før stod
-                "Bekræft og kør" i et 4/12-kort under folden). Spalterne har egen højde. */}
-            {/* data-fase: før et spørgsmål er valgt, er der kun valgspalten; den får da hele bredden (scenarier.css). */}
-            <div className="fs-nyt" data-fase={knap && blade && vaerk ? "opsaetning" : "valg"}>
-            <div className="fs-nyt-valg">
-                <div id={trinId(1)} data-maal="true" tabIndex={-1}>
-                <Kort titel="2 · Spørgsmål" afgraensning={vaerk?.navn}
-                    budskab={statusser ? (knap ? `Valgt: ${knap.spoergsmaal}` : `${mulige} spørgsmål kan stilles; de øvrige kræver noget, værket ikke har.`) : undefined}
-                    fod="Én knap ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md).">
-                    {/* Værkerne er hentet, men intet er valgt (linkets kode findes ikke): der er intet at vente på. */}
-                    {vaerker.data && !vaerk ? <Tom>Vælg et værk først.</Tom> : (
-                    <DataTilstand h={{ ...parametre, data: statusser }} højde={220}>
-                        {(s) => vaerk && (
-                            <Spoergsmaalsliste statusser={s} vaerk={vaerk} valgtId={knap?.id}
-                                onVælg={(id) => { setKnapId(id); setValgt({}); setVærdier({}); nyt(); }} />
-                        )}
-                    </DataTilstand>
-                    )}
-                </Kort>
+    // Forslaget (del G, trin 5; fund 1–3): ÉT kort lige efter det valgte spørgsmål — DOM-rækkefølgen er telefonens, og fra
+    // 1100 px lægger listens gitter det i højre spalte (Spoergsmaalsliste.tsx). Før: tre spalter og en trinlinje med fire
+    // trin for én beslutning; på telefon lå »Bekræft og kør« 2.581 px under det valgte spørgsmål.
+    const forslagNode = knap && blade && vaerk ? (
+        <section className="fs-forslag fjv-kort" data-layout="kort" aria-labelledby="fs-forslag-titel">
+            <div className="fjv-kort-hoved">
+                <div className="fjv-kort-titelblok">
+                    <h2 className="fjv-kort-titel" data-layout="kort-titel" id="fs-forslag-titel" tabIndex={-1}>{knap.spoergsmaal}</h2>
+                    <p className="fjv-kort-budskab" data-layout="kort-budskab">{par.par ? parSaetning(par.par, fælles, blade, vaerk.navn, serier) : par.fejl}</p>
                 </div>
             </div>
-            {knap && blade && vaerk && (<>
-                <div className="fs-nyt-opsaetning" id={trinId(2)} data-maal="true" tabIndex={-1}>
-                    <Kort titel="3 · Reference og scenarie" afgraensning={knap.gruppe}
-                        budskab={par.par ? parSaetning(par.par, fælles, blade, vaerk.navn, serier) : par.fejl}
-                        fod={`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}>
+            <div className="fjv-kort-indhold">
+                {/* Bestillingen først (sætning, kørsler, knap), så hovedknappen står inden for ét vindue under spørgsmålet
+                    (R8; før trin 6 stod opsætningen først, og knappen lå 1.234 px under spørgsmålet ved 390 px). */}
+                        <p className="fs-tekst">{færdig ? tekster.bestilt
+                            : genbrug.fundet ? "Referencen er allerede regnet; kun scenariet bestilles."
+                                : genbrug.søger ? "Leder efter en referencekørsel, der kan genbruges…" : "Både reference og scenarie bestilles."}</p>
+                        <dl className="fs-dl">
+                            <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
+                            {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
+                                (den nye reference er nu selv en kandidat), og de ville beskrive et andet par. Forløbet nedenfor tager over. */}
+                            {!færdig && <>
+                            <dt>Reference</dt>
+                            <dd>{genbrug.fundet
+                                ? <>Genbruger kørslen fra {tidspunkt(genbrug.fundet.bestilt)} ({genbrug.fundet.status === "faerdig" ? "færdig" : "i gang"})</>
+                                : par.par ? `Ny kørsel, forventet ${varighed(par.par.reference)}` : "–"}</dd>
+                            <dt>Scenarie</dt><dd>{par.par ? `Ny kørsel, forventet ${varighed(par.par.scenarie)}` : "–"}</dd>
+                            <dt>Dine pladser i køen</dt><dd>{pladser} af {GRAENSER.ventendePrBruger} ledige; parret bruger {behov}</dd>
+                            </>}
+                        </dl>
+                        {pladser < behov && !færdig && <Fundliste fund={[{ niveau: "advarsel", tekst: "Du har ikke plads nok i køen til parret; vent, til en af dine kørsler er startet. Ellers afvises den sidste bestilling." }]} />}
+                        <Fundliste fund={fund} />
+                        {!færdig && (
+                            <div className="fs-raekke">
+                                <Knap onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
+                                    title={serierHentes ? "Henter værkets tidsserier — varmelasten afhænger af dem" : undefined}>
+                                    {sender ? (skridt ?? "Arbejder…") : fejl && påbegyndt ? "Prøv igen" : tekster.knap}
+                                </Knap>
+                            </div>
+                        )}
+                        {fejl && <p className="fjv-tilstand" data-tone="fejl" role="alert">{fejl}</p>}
+                        {færdig && (
+                            <div className="fs-blok">
+                                <div className="fs-raekke">
+                                    <Maerke tone="ok">Bestilt</Maerke>
+                                    {færdig.refGenbrugt && <Maerke>Reference genbrugt</Maerke>}
+                                    {færdig.pinsUdskiftet && <Maerke tone="advarsel">Ny reference: df-data skiftede under bestillingen</Maerke>}
+                                </div>
+                                {/* Forløbet (trin 9): de to kørslers vej gennem køen. En genbrugt reference er allerede regnet. */}
+                                {!færdig.refGenbrugt && <Forloeb navn="Reference" status={statusAf(færdig.refKoerselId)} />}
+                                <Forloeb navn="Scenarie" status={statusAf(færdig.scenKoerselId)} />
+                                {færdig.refKoerselId && færdig.scenKoerselId && statusAf(færdig.refKoerselId) === "faerdig" && statusAf(færdig.scenKoerselId) === "faerdig" && (
+                                    <div><LinkKnap href={rutehref("analyser", "sammenlign", færdig.refKoerselId, færdig.scenKoerselId)} variant="primaer">Se sammenligningen</LinkKnap></div>
+                                )}
+                                <a className="fjv-lnk" href={rutehref("scenarier", færdig.scenScenarieId!)}>Følg scenariet</a>
+                                <a className="fjv-lnk" href={rutehref("scenarier", færdig.refScenarieId!)}>Se referencen</a>
+                            </div>
+                        )}
                         <p className="fs-tekst">{knap.forklaring}</p>
                         <div className="fs-felter">
                             {valgtKnap!.st.valg.map((v) => (
@@ -416,64 +428,61 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                             )}
                         </div>
                         {par.par && <Parforskel par={par.par} blade={blade} serier={serier} mk={mk} standardVarmelast={standardVarmelast} />}
-                        <Fundliste fund={fund} />
                         {knap.advarsler?.length ? (
                             <div className="fs-blok">
                                 <span className="fs-overskrift">Værd at vide</span>
                                 <Fundliste fund={knap.advarsler.map((a) => ({ niveau: "advarsel" as const, tekst: a }))} />
                             </div>
                         ) : null}
+            </div>
+            <div className="fjv-fod" data-layout="fodnote">
+                <p>{tekster.fod}</p>
+                <p>{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
+                <p>Ét spørgsmål ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md).</p>
+            </div>
+        </section>
+    ) : undefined;
+
+    const skiftVaerk = (kode: string) => { setVaerkKode(kode); setKnapId(undefined); setMedBal(undefined); setVarmelast(""); nyt(); };
+
+    return (
+        <Side omraade="Scenarier" titel={vaerk ? `Hvad vil du vide om ${vaerk.navn}?` : "Nyt scenarie fra et spørgsmål"} budskab={budskab}
+            handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
+            {ingenVaerker ? (
+                // Én tom-tilstand med en vej videre i stedet for et skelet, der aldrig forsvinder, og en tom liste at vælge i.
+                <Gitter>
+                    <Kort titel="Ingen værker endnu" budskab="Et scenarie stilles til et værk. Upload et værksark, eller opret et værk, under Konfiguration.">
+                        <div><LinkKnap href={rutehref("konfiguration")} variant="primaer">Til Konfiguration</LinkKnap></div>
                     </Kort>
-                </div>
-                <div className="fs-nyt-ordre" id={trinId(3)} data-maal="true" tabIndex={-1}>
-                    <Kort klaeb titel="4 · Bekræft og kør" afgraensning={tekster.afgraensning}
-                        budskab={færdig ? tekster.bestilt
-                            : genbrug.fundet ? "Referencen er allerede regnet; kun scenariet bestilles."
-                                : genbrug.søger ? "Leder efter en referencekørsel, der kan genbruges…" : "Både reference og scenarie bestilles."}
-                        fod={tekster.fod}>
-                        <dl className="fs-dl">
-                            <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
-                            {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
-                                (den nye reference er nu selv en kandidat), og de ville beskrive et andet par. Forløbet nedenfor tager over. */}
-                            {!færdig && <>
-                            <dt>Reference</dt>
-                            <dd>{genbrug.fundet
-                                ? <>Genbruger kørslen fra {tidspunkt(genbrug.fundet.bestilt)} ({genbrug.fundet.status === "faerdig" ? "færdig" : "i gang"})</>
-                                : par.par ? `Ny kørsel, forventet ${varighed(par.par.reference)}` : "–"}</dd>
-                            <dt>Scenarie</dt><dd>{par.par ? `Ny kørsel, forventet ${varighed(par.par.scenarie)}` : "–"}</dd>
-                            <dt>Dine pladser i køen</dt><dd>{pladser} af {GRAENSER.ventendePrBruger} ledige; parret bruger {behov}</dd>
-                            </>}
-                        </dl>
-                        {pladser < behov && !færdig && <Fundliste fund={[{ niveau: "advarsel", tekst: "Du har ikke plads nok i køen til parret; vent, til en af dine kørsler er startet. Ellers afvises den sidste bestilling." }]} />}
-                        {!færdig && (
-                            <div className="fs-raekke">
-                                <Knap onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
-                                    title={serierHentes ? "Henter værkets tidsserier — varmelasten afhænger af dem" : undefined}>
-                                    {sender ? (skridt ?? "Arbejder…") : fejl && påbegyndt ? "Prøv igen" : tekster.knap}
-                                </Knap>
-                            </div>
-                        )}
-                        {fejl && <p className="fjv-tilstand" data-tone="fejl" role="alert">{fejl}</p>}
-                        {færdig && (
-                            <div className="fs-blok">
-                                <div className="fs-raekke">
-                                    <Maerke tone="ok">Bestilt</Maerke>
-                                    {færdig.refGenbrugt && <Maerke>Reference genbrugt</Maerke>}
-                                    {færdig.pinsUdskiftet && <Maerke tone="advarsel">Ny reference: df-data skiftede under bestillingen</Maerke>}
-                                </div>
-                                {/* Forløbet (trin 9): de to kørslers vej gennem køen. En genbrugt reference er allerede regnet. */}
-                                {!færdig.refGenbrugt && <Forloeb navn="Reference" status={statusAf(færdig.refKoerselId)} />}
-                                <Forloeb navn="Scenarie" status={statusAf(færdig.scenKoerselId)} />
-                                {færdig.refKoerselId && færdig.scenKoerselId && statusAf(færdig.refKoerselId) === "faerdig" && statusAf(færdig.scenKoerselId) === "faerdig" && (
-                                    <div><LinkKnap href={rutehref("analyser", "sammenlign", færdig.refKoerselId, færdig.scenKoerselId)} variant="primaer">Se sammenligningen</LinkKnap></div>
-                                )}
-                                <a className="fjv-lnk" href={rutehref("scenarier", færdig.scenScenarieId!)}>Følg scenariet</a>
-                                <a className="fjv-lnk" href={rutehref("scenarier", færdig.refScenarieId!)}>Se referencen</a>
-                            </div>
-                        )}
-                    </Kort>
-                </div>
-            </>)}
+                </Gitter>
+            ) : <>
+            <div className="fs-nyt">
+            {/* Værket er sidens kontekst (del G, trin 3; fund 4): før en tabel i øverste venstre hjørne, også efter valget.
+                Et select med etiket, når der er noget at skifte imellem; med ét værk står det som tekst. */}
+            <div className="fs-vaerk">
+                <DataTilstand h={vaerker} højde={32}>
+                    {(v) => (v.length > 1 || !vaerk ? (
+                        <label className="fs-vaerk-valg">
+                            <span>Værk</span>
+                            <select className="fjv-felt" value={vaerk?.kode ?? ""} onChange={(e) => skiftVaerk(e.target.value)}>
+                                {!vaerk && <option value="">Vælg et værk</option>}
+                                {v.map((x) => <option key={x.id} value={x.kode}>{x.navn}</option>)}
+                            </select>
+                        </label>
+                    ) : <><span>Værk</span><b>{vaerk.navn}</b></>)}
+                </DataTilstand>
+            </div>
+            {/* Værkerne er hentet, men intet er valgt (linkets kode findes ikke): der er intet at vente på. */}
+            {vaerker.data && !vaerk ? <Tom>Vælg et værk først.</Tom> : (
+                <DataTilstand h={{ ...parametre, data: statusser }} højde={220}>
+                    {(s) => vaerk && (<>
+                        {/* Med piletasterne bliver fokus i listen; forslaget skifter stille — det siges her. */}
+                        <p className="fs-skjult" aria-live="polite">{knap ? `Valgt: ${knap.spoergsmaal} Forslaget står ved spørgsmålet.` : ""}</p>
+                        <Spoergsmaalsliste statusser={s} vaerk={vaerk} valgtId={knap?.id} forslag={forslagNode}
+                            onVælg={(id, hvordan) => { if (hvordan === "tryk") setFokus((n) => n + 1); setKnapId(id); setValgt({}); setVærdier({}); nyt(); }} />
+                    </>)}
+                </DataTilstand>
+            )}
             </div>
             </>}
         </Side>
