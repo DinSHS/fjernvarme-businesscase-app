@@ -366,6 +366,14 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         </> : <>Regnet før, men svaret er usikkert ({regnet.grund}).</>}
                     </p>
                 )}
+                {/* Knappens advarsler ved påstanden om, hvad der ændres, og før hovedknappen (del H, P3.9): for indtægtsmetoden
+                    skifter aktiveringsmodellen også på nogle værker — det lå i den lukkede fold efter knappen. */}
+                {knap.advarsler?.length ? (
+                    <div className="fs-blok fs-vaerd-at-vide">
+                        <span className="fs-overskrift">Værd at vide om ændringen</span>
+                        <Fundliste fund={knap.advarsler.map((a) => ({ niveau: "advarsel" as const, tekst: a }))} />
+                    </div>
+                ) : null}
                 {/* Spørgsmålets egne valg (hvilken enhed, ny værdi): uden dem er der intet par. */}
                 {(valgtKnap!.st.valg.length > 0 || felter.length > 0 || knap.id === "maalt_varmelast") && (
                     <div className="fs-felter">
@@ -499,12 +507,6 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     <div className="fs-blok">
                         <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>
                         {par.par && <Parforskel par={par.par} blade={blade} serier={serier} mk={mk} standardVarmelast={standardVarmelast} />}
-                        {knap.advarsler?.length ? (
-                            <div className="fs-blok">
-                                <span className="fs-overskrift">Værd at vide</span>
-                                <Fundliste fund={knap.advarsler.map((a) => ({ niveau: "advarsel" as const, tekst: a }))} />
-                            </div>
-                        ) : null}
                         <p className="fs-lille">{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
                         <p className="fs-lille">Ét spørgsmål ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md). De korte forklaringer i listen og udvælgelsen Mest brugt er appens egne (egen antagelse).</p>
                     </div>
