@@ -113,10 +113,15 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
         </div>
     );
     const fold = (id: string, overskrift: string, indhold: ReactNode) => {
-        const åben = åbne.has(id);
+        // Folden med det valgte spørgsmål er låst åben (del H, P3.4): lukket fjernede den både radioen og forslaget, mens
+        // live-regionen stadig sagde "Forslaget står ved spørgsmålet". Knappen er aria-disabled og siger hvorfor.
+        const låst = id === valgtGruppe;
+        const åben = åbne.has(id) || låst;
         return (
             <div key={id} className="fs-spm-gruppe" data-fold={id === IKKE ? "ikke" : "gruppe"}>
-                <button type="button" className="fs-spm-fold" aria-expanded={åben} aria-controls={`fs-spm-${id}`} onClick={() => skift(id)}
+                <button type="button" className="fs-spm-fold" aria-expanded={åben} aria-controls={`fs-spm-${id}`}
+                    aria-disabled={låst || undefined} aria-describedby={låst ? `fs-spm-${id}-laast` : undefined}
+                    onClick={() => { if (!låst) skift(id); }}
                     onKeyDown={(e) => {
                         // Pil ned fra en åben fold går til dens første spørgsmål (del H, P3.3).
                         // Slås op i DOM'en fra knappen (ikke i radio-referencerne: React Compiler læser dem som tegning).
@@ -124,6 +129,7 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
                         if (e.key === "ArrowDown" && første) { e.preventDefault(); første.focus(); }
                     }}>
                     {overskrift}
+                    {låst && <span className="fs-spm-laast" id={`fs-spm-${id}-laast`} aria-hidden="true">åben: det valgte spørgsmål står her</span>}
                 </button>
                 {åben && <div id={`fs-spm-${id}`} className="fs-spm-indhold">{indhold}</div>}
             </div>

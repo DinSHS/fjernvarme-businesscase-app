@@ -52,6 +52,9 @@
 .fs-spm-fold::before { content: "›"; display: inline-block; width: 12px; color: var(--dash-ink-2); transition: transform 0.15s; }
 .fs-spm-fold[aria-expanded="true"]::before { transform: rotate(90deg); }
 .fs-spm-fold:hover { background: var(--color-hover); }
+/* Folden med det valgte spørgsmål kan ikke lukkes (del H, P3.4): grunden står i knappen, med lille skrift. */
+.fs-spm-fold[aria-disabled="true"] { cursor: default; }
+.fs-spm-laast { margin-left: auto; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 400; color: var(--dash-ink-2); text-align: right; }
 .fs-spm-fold:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 .fs-spm-indhold { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fs-spm-ikke { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 4px 12px 4px 30px; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
