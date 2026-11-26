@@ -425,7 +425,15 @@ export const DAEKNING = {
  */
 export function tjekPeriode(
     start: string | null | undefined, slut: string | null | undefined, blade: Blade,
-    o: { medBalancering: boolean; idag?: string },
+    o: {
+        medBalancering: boolean; idag?: string;
+        /**
+         * Parrets sider (del H, P3.8): produktionsprofilens dækning tjekkes på den EFFEKTIVE profil for hver side — repoets
+         * fil kun på de aktive enheder, der stadig læser den efter sidens ændringer og en frosset solprofil. Uden sider:
+         * værkets egne felter, som før.
+         */
+        sider?: readonly { ændringer: readonly Ændring[]; serier: readonly TidsserieInfo[] }[];
+    },
 ): Periodesvar {
     const fund: Fund[] = [];
     const s = start?.trim() || null, e = slut?.trim() || null;
@@ -489,10 +497,8 @@ export function tjekPeriode(
     // en fil, appen ikke kender dækningen af, får advarslen som før.
     // Periodens sidste time: slutdatoen er inklusiv (kl. 23 UTC); værkets egen timeblok bruges præcis.
     const tilMs = e ? Date.parse(`${e}T23:00:00Z`) : modeltid(jsonTekst(blade.get("time.end")) ?? "");
-    for (const [sti, v] of blade) {
-        if (!/^units\.[^.]+\.production_profile_path$/.test(sti)) continue;
-        const fil = jsonTekst(v);
-        if (!fil || fil.startsWith("tidsserie:")) continue;
+    const filer = new Set((o.sider ?? [{ ændringer: [], serier: [] }]).flatMap((x) => effektiveRepoProfiler(blade, x.ændringer, x.serier, !!o.sider)));
+    for (const fil of filer) {
         const d = REPO_PROFILER[fil];
         if (!d) { fund.push({ niveau: "advarsel", tekst: `Værket bruger produktionsprofilen ${fil}; profilen skal dække hele perioden, ellers stopper kørslen.` }); continue; }
         if (fraMs < Date.parse(d.fra_utc) || !(tilMs <= Date.parse(d.til_utc))) {
@@ -500,6 +506,43 @@ export function tjekPeriode(
         }
     }
     return { fund, ...p };
+}
+
+/**
+ * Repoets profilfiler, en side faktisk læser (del H, P3.8): de AKTIVE enheder (efter sidens ændringer) med en repo-fil i
+ * `production_profile_path` — undtagen den, arbejderen erstatter med sidens frosne solprofil. Arbejderens regel
+ * (fabric/fjv/byg_case.py › _saet_solprofil): findes en frosset solprofil og ingen markør, får den ENE aktive
+ * `solar_thermal`-enhed serien i stedet for sin fil. Sidens solprofil er den valgte (`_tidsserie.solprofil`), ellers
+ * værkets aktive — samme valg som tjekSolprofil. `medSerier`: uden parrets sider kendes serierne ikke; så tæller filen.
+ */
+export function effektiveRepoProfiler(blade: Blade, ændringer: readonly Ændring[], serier: readonly TidsserieInfo[], medSerier = true): string[] {
+    const enheder = new Map<string, { fil?: string; aktiv: boolean; type?: string }>();
+    const enhed = (n: string) => enheder.get(n) ?? enheder.set(n, { aktiv: true }).get(n)!;
+    for (const [sti, v] of blade) {
+        const m = /^units\.([^.]+)\.(production_profile_path|enabled|type)$/.exec(sti);
+        if (!m) continue;
+        const e = enhed(m[1]);
+        if (m[2] === "production_profile_path") e.fil = jsonTekst(v);
+        else if (m[2] === "type") e.type = jsonTekst(v);
+        else e.aktiv = v !== "false";
+    }
+    for (const æ of ændringer) {
+        if (æ.type === "set") {
+            const m = /^units\.([^.]+)\.(production_profile_path|enabled)$/.exec(æ.sti);
+            if (!m || !enheder.has(m[1])) continue;
+            if (m[2] === "enabled") enhed(m[1]).aktiv = æ.vaerdi_json !== "false";
+            else enhed(m[1]).fil = jsonTekst(æ.vaerdi_json ?? undefined);
+        } else if (enheder.has(æ.sti) && enabledSti(æ.sti, blade)?.startsWith("units.")) enhed(æ.sti).aktiv = æ.type === "enable";
+    }
+    const aktive = [...enheder].filter(([, e]) => e.aktiv);
+    const markør = aktive.some(([, e]) => e.fil?.startsWith("tidsserie:"));
+    const valgt = ændringer.find((x) => x.type === "set" && x.sti === "_tidsserie.solprofil");
+    const valgtId = jsonTekst(valgt?.vaerdi_json ?? undefined);
+    const gyldige = serier.filter((x) => x.status === "gyldig" && x.rolle === "solprofil");
+    const frossen = medSerier && (valgtId ? gyldige.some((x) => x.id.toLowerCase() === valgtId.toLowerCase()) : gyldige.filter((x) => x.aktiv).length === 1);
+    const sol = aktive.filter(([, e]) => e.type === "solar_thermal");
+    const erstattet = frossen && !markør && sol.length === 1 ? sol[0][0] : undefined;
+    return aktive.filter(([n, e]) => n !== erstattet && !!e.fil && !e.fil.startsWith("tidsserie:")).map(([, e]) => e.fil!);
 }
 
 /** ISO-dato -> "05-01-2026" til et inputfelt (tom ved ingen dato). */

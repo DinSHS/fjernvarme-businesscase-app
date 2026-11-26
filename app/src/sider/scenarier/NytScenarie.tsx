@@ -181,7 +181,9 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const pf = sidensPeriode(periode);
     const fælles = { periode_start: pf.start, periode_slut: pf.slut, ...STRAMT_GAB, tidsgraense_s: null };
     const enMedBal = !!par.par && (par.par.reference.felter.med_balancering || par.par.scenarie.felter.med_balancering);
-    const periodeSvar = blade ? tjekPeriode(pf.start, pf.slut, blade, { medBalancering: enMedBal }) : undefined;
+    // Profilernes dækning på hver sides EFFEKTIVE profil (del H, P3.8).
+    const profilsider = par.par ? [par.par.reference, par.par.scenarie].map((x) => ({ ændringer: x.aendringer, serier })) : undefined;
+    const periodeSvar = blade ? tjekPeriode(pf.start, pf.slut, blade, { medBalancering: enMedBal, sider: profilsider }) : undefined;
 
     // Bestillingens plads er dens INDHOLD (del E, P2.1) — ikke adressen og ikke denne tegning af siden: samme bruger,
     // værk, spørgsmål, opløste periode og opsætning er samme bestilling, hvordan man end kom hertil.

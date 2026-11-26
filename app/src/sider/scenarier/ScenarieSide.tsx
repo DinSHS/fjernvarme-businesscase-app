@@ -176,7 +176,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
     const fSvar = kladdeFelter(k, serier);
     const varmelastValg = valgFraNøgle(k.varmelast);
     const varmelastMul = varmelastMuligheder(serier, rod);
-    const periode = tjekPeriode(fSvar.felter.periode_start, fSvar.felter.periode_slut, blade, { medBalancering: k.medBal });
+    const periode = tjekPeriode(fSvar.felter.periode_start, fSvar.felter.periode_slut, blade, { medBalancering: k.medBal, sider: [{ ændringer: æSvar.ændringer, serier }] });
     const fund: Fund[] = [...fSvar.fund, ...periode.fund, ...æSvar.fund, ...tjekÆndringer(æSvar.ændringer.filter((x) => x.type !== "set" || x.vaerdi_json), blade),
         ...tjekVarmelast(varmelastValg, serier, { start: fSvar.felter.periode_start, slut: fSvar.felter.periode_slut }, blade),
         // Fund 3.2: solprofilens dækning kendes før bestilling; backenden afviser ellers først, når bestillingen er oprettet.
