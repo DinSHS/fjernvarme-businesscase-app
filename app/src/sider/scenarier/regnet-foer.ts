@@ -1,0 +1,53 @@
+//-----------------------------------------------------------------------
+// *Regnet før* på *Nyt scenarie* (runde 17, del G, trin 7; UX-gennemgangens fund 8; leads afgørelse G4).
+//
+// Et svar vises KUN for et færdigt par, hvor begge sider har præcis det frosne input, siden selv vil fryse:
+//   * begge kørsler er færdige (status "faerdig");
+//   * referencens frosne input (uden værkets rækker og pins) = det, referencen vil få; scenariets ligeså (`sammeKort`).
+//     Browserens forventning er bundet til begge udgavers backend af de fælles vektorer
+//     (skema/vektorer/byg_frosset_input.json; r17g_regnet_vektorer.spec.ts);
+//   * begge er regnet med de pins (model og df-data), en ny kørsel får fra Motor (`pinsPasser`, som genbruget);
+//   * Analysers ene dom over parret siger "direkte sammenlignelig" (koersel-logik.ts › modReference › koerselsDom).
+// Tallet er kørslernes egen differens (objektiv_dkk, scenariet minus referencen; analyser/beregn.ts › difference) — intet
+// genberegnes. Værkets revision og det ønskede gab er allerede filtreret af kandidatlisten i NytScenarie.
+// Sammenligningen bruger den korte frosne profil (lib/data/frossen-profil.ts): den bærer alle kørslens egne rækker
+// (ændringer, periode, pins, tidsserier, gab), som er præcis det, `frosset` holder op mod forventningen.
+//-----------------------------------------------------------------------
+
+import type { InputRække } from "@/lib/data/afflad";
+import type { Difference } from "../analyser/beregn";
+import type { Koersel } from "../../../rayfin/data/Koersel";
+import { modReference } from "./koersel-logik";
+import { frosset, pinsAf, pinsPasser, sammeKort, type Pins } from "./logik";
+
+export type RegnetFør = { ref: Koersel; scen: Koersel; diff: Difference };
+
+export function regnetFør(a: {
+    kandidater: readonly Koersel[];
+    profiler: ReadonlyMap<string, readonly InputRække[]> | undefined;
+    forventetRef: ReadonlyMap<string, string> | undefined;
+    forventetScen: ReadonlyMap<string, string> | undefined;
+    pins: Pins | undefined;
+}): RegnetFør | undefined {
+    const { profiler, forventetRef, forventetScen, pins } = a;
+    if (!profiler || !forventetRef || !forventetScen || !pins) return undefined;
+    // Det nyeste færdige først: er spørgsmålet regnet flere gange, er det seneste svaret.
+    const færdige = a.kandidater.filter((k) => k.status === "faerdig")
+        .sort((x, y) => new Date(y.bestilt ?? 0).getTime() - new Date(x.bestilt ?? 0).getTime());
+    const find = (forventet: ReadonlyMap<string, string>) => færdige.find((k) => {
+        const p = profiler.get(k.id);
+        return !!p && p.length > 0 && sammeKort(forventet, frosset(p)) && pinsPasser(pins, pinsAf(p, k));
+    });
+    const ref = find(forventetRef), scen = find(forventetScen);
+    if (!ref || !scen || ref.id === scen.id) return undefined;
+    const m = modReference(ref, scen, { reference: profiler.get(ref.id), k: profiler.get(scen.id) });
+    return m.diff ? { ref, scen, diff: m.diff } : undefined;
+}
+
+/** Svaret i driftens ord: Ændret (scenariet) mod Som i dag (referencen). */
+export function svarTekst(d: Difference, tal: (x: number) => string): string {
+    const beløb = `${tal(Math.abs(d.delta))} kr.`;
+    const kerne = d.retning === "ens" || tal(Math.abs(d.delta)) === "0" ? "Ændret koster det samme som i dag"
+        : d.retning === "dyrere" ? `Ændret koster ${beløb} mere end som i dag` : `Ændret koster ${beløb} mindre end som i dag`;
+    return d.indenForTolerance ? `${kerne} — inden for solverens tolerance, så forskellen kan ikke skelnes fra nul` : kerne;
+}

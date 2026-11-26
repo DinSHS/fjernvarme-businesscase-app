@@ -36,6 +36,8 @@ import {
 } from "./logik";
 import { parRaekker, somIdagOgÆndret } from "./forslag-logik";
 import { saetningFørKørsel } from "./historie";
+import { regnetFør, svarTekst } from "./regnet-foer";
+import { useKortFrossenProfil } from "@/lib/data/frossen-profil";
 import { Spoergsmaalsliste } from "./Spoergsmaalsliste";
 import { gemSidsteVaerk, læsSidsteVaerk } from "./sidste-vaerk";
 import { periodeFelter, periodeFraRute, type Periodevalg } from "./nyt-rute";
@@ -245,6 +247,15 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         ? forventetFrosset(par.par.reference.aendringer, { ...fælles, ...par.par.reference.felter } as Scenariefelter, blade, serier)
         : undefined;
     const genbrug = useGenbrugeligReference(kandidater, forventetRef, motorPins, motorUkendt);
+    // *Regnet før* (del G, trin 7; fund 8): et færdigt par med præcis det frosne input, siden vil fryse, på begge sider.
+    // De færdige kandidaters korte frosne profil hentes i én forespørgsel (som oversigten), kun når der er et par at holde
+    // dem op mod. Reglen står i regnet-foer.ts.
+    const forventetScen = par.par && blade && !blokeret
+        ? forventetFrosset(par.par.scenarie.aendringer, { ...fælles, ...par.par.scenarie.felter } as Scenariefelter, blade, serier)
+        : undefined;
+    const færdigeIds = useMemo(() => kandidater.filter((k) => k.status === "faerdig").map((k) => k.id), [kandidater]);
+    const profiler = useKortFrossenProfil(forventetRef ? færdigeIds : undefined);
+    const regnet = regnetFør({ kandidater, profiler: profiler.data, forventetRef, forventetScen, pins: motorPins });
 
     const egneIKø = (iKø.data ?? []).filter((k) => k.bestilt_af === bruger).length;
     const pladser = GRAENSER.ventendePrBruger - egneIKø;
@@ -374,6 +385,13 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </div>
                 )}
                 {(færdig || genbrug.søger) && <p className="fs-tekst">{færdig ? tekster.bestilt : "Leder efter en referencekørsel, der kan genbruges…"}</p>}
+                {/* Regnet før (trin 7): modellens differens for et færdigt par med præcis samme frosne input — ikke genberegnet. */}
+                {regnet && !færdig && (
+                    <p className="fs-svar-foer" role="status">
+                        Samme spørgsmål er regnet {tidspunkt(regnet.scen.afsluttet ?? regnet.scen.bestilt)} med præcis samme input på begge
+                        sider (periode, data og modelversion): <b>{svarTekst(regnet.diff, tal)}</b> i perioden.
+                    </p>
+                )}
                 <dl className="fs-dl">
                     <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
                     {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
@@ -390,9 +408,11 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 <Fundliste fund={fund} />
                 {!færdig && (
                     <div className="fs-raekke">
-                        <Knap onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
+                        {/* Er spørgsmålet regnet før, er svaret hovedhandlingen; at bestille det samme igen er sekundært. */}
+                        {regnet && <LinkKnap href={rutehref("analyser", "sammenlign", regnet.ref.id, regnet.scen.id)} variant="primaer">Se svaret</LinkKnap>}
+                        <Knap variant={regnet ? "sekundaer" : undefined} onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
                             title={serierHentes ? "Henter værkets tidsserier — varmelasten afhænger af dem" : undefined}>
-                            {sender ? (skridt ?? "Arbejder…") : fejl && påbegyndt ? "Prøv igen" : tekster.knap}
+                            {sender ? (skridt ?? "Arbejder…") : fejl && påbegyndt ? "Prøv igen" : regnet ? "Regn igen" : tekster.knap}
                         </Knap>
                     </div>
                 )}

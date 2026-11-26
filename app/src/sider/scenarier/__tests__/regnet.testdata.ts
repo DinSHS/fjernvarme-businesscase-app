@@ -34,7 +34,7 @@ let n = 0;
 export function andebyKoersel(over: Partial<Koersel> = {}): Koersel {
     n++;
     return {
-        id: `k${n}`, scenarie_id: `s${n}`, vaerk_id: "v1", vaerk_revision: 1, status: "faerdig", solve_status: "optimal",
+        id: `k${n}`, scenarie_id: `s${n}`, vaerk_id: "v1", vaerk_revision: 1, status: "faerdig", solve_status: "optimal", oploesning: "1h",
         oensket_rel_gap: STRAMT_GAB.mip_rel_gap, oensket_abs_gap: STRAMT_GAB.mip_abs_gap, ...PINS_NU,
         bestilt: new Date(Date.UTC(2026, 10, 24, 10, n)), afsluttet: new Date(Date.UTC(2026, 10, 24, 10, n + 1)), bestilt_af: "a@example.org",
         ...over,

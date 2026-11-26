@@ -74,6 +74,10 @@
 .fs-side[data-side="aendret"] { border-color: var(--dash-navy); background: var(--color-accent); }
 .fs-side-navn { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 650; color: var(--dash-ink-2); }
 .fs-side-navn small { font-weight: 400; font-size: inherit; }
+/* Regnet før (trin 7): modellens differens for et færdigt par med samme frosne input. */
+.fs-svar-foer { margin: 0; padding: 10px 12px; border-radius: var(--r-felt); background: var(--color-hover); color: var(--dash-ink);
+  font-size: var(--t-brod); line-height: var(--t-brod-lh); }
+.fs-svar-foer b { font-weight: 650; font-variant-numeric: tabular-nums; }
 .fs-fold { border-top: 1px solid var(--dash-hairline); padding-top: 8px; }
 .fs-fold > summary { display: flex; align-items: center; gap: 8px; list-style: none; min-height: 24px; cursor: pointer; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); }
 .fs-fold > summary::-webkit-details-marker { display: none; }
