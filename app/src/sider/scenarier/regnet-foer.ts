@@ -19,7 +19,7 @@
 //-----------------------------------------------------------------------
 
 import type { InputRække } from "@/lib/data/afflad";
-import { absolutGab, loesningTekst, type Difference } from "../analyser/beregn";
+import { absolutGab, beløbOrd, loesningTekst, type Difference } from "../analyser/beregn";
 import type { Koersel } from "../../../rayfin/data/Koersel";
 import type { Scenarie } from "../../../rayfin/data/Scenarie";
 import { parRelation } from "../analyser/data";
@@ -83,9 +83,9 @@ export function regnetFør(a: {
 }
 
 /** Svaret i driftens ord: Ændret (scenariet) mod Som i dag (referencen). */
-export function svarTekst(d: Difference, tal: (x: number) => string): string {
-    const beløb = `${tal(Math.abs(d.delta))} kr.`;
-    const kerne = d.retning === "ens" || tal(Math.abs(d.delta)) === "0" ? "Ændret koster det samme som i dag"
+export function svarTekst(d: Difference): string {
+    const beløb = beløbOrd(d.delta);
+    const kerne = d.retning === "ens" ? "Ændret koster det samme som i dag"
         : d.retning === "dyrere" ? `Ændret koster ${beløb} mere end som i dag` : `Ændret koster ${beløb} mindre end som i dag`;
     return d.indenForTolerance ? `${kerne} — inden for solverens tolerance, så forskellen kan ikke skelnes fra nul` : kerne;
 }

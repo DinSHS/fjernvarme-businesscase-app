@@ -391,10 +391,19 @@ export function toleranceKlasse(d: Difference): "nul" | "inden" | "lig" | "stoer
     return "stoerre";
 }
 
+/**
+ * Beløbet i en differens: "under 1 kr." for en forskel, der ikke er nul, men afrundes til 0 (runde 17, del H, P3.2: 42 øre
+ * blev til "koster det samme"). Samme ord i Analyser og i *Regnet før* på Nyt scenarie.
+ */
+export function beløbOrd(delta: number): string {
+    const t = tal(Math.abs(delta));
+    return delta !== 0 && t === "0" ? "under 1 kr." : `${t} kr.`;
+}
+
 export function differenceTekst(d: Difference): string {
-    const beløb = `${tal(Math.abs(d.delta))} kr.`;
+    const beløb = beløbOrd(d.delta);
     const kl = toleranceKlasse(d);
-    const kerne = kl === "nul" || tal(Math.abs(d.delta)) === "0"
+    const kerne = kl === "nul"
         ? "Scenariet og referencen koster det samme"
         : d.retning === "dyrere" ? `Scenariet koster ${beløb} mere end referencen` : `Scenariet koster ${beløb} mindre end referencen`;
     const tol = d.tolerance === null ? "" : toleranceKr(d.tolerance);
