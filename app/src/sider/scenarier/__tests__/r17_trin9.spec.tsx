@@ -123,6 +123,13 @@ describe("tre spalter: valg, opsætning og et ordrepanel, der følger med", () =
         const { container } = render(side(["nyt", "andeby"]));
         expect([...container.querySelector(".fs-nyt")!.children].map((c) => c.className)).toEqual(["fs-nyt-valg"]);
     });
+    it("rammen siger, om opsætningen er der: uden spørgsmål er fasen 'valg', med spørgsmål 'opsaetning'", () => {
+        const { container } = render(side(["nyt", "andeby"]));
+        expect(container.querySelector(".fs-nyt")).toHaveAttribute("data-fase", "valg");
+        cleanup();
+        const med = render(side(["nyt", "andeby", "tankens_vaerdi", "vinter"]));
+        expect(med.container.querySelector(".fs-nyt")).toHaveAttribute("data-fase", "opsaetning");
+    });
 });
 
 describe("forløbet efter bestilling", () => {
@@ -158,5 +165,11 @@ describe("opsætningens form (scenarier.css)", () => {
         expect(regel(blok(/@media \(min-width: 1400px\)/), ".fs-nyt")).toMatch(/grid-template-columns:[^;]*minmax\(0, 1fr\)[^;]*20rem/);
         expect(regel(blok(/@media \(min-width: 900px\)/), ".fs-nyt")).toMatch(/grid-template-columns:\s*minmax\(0, 19rem\) minmax\(0, 1fr\)/);
         expect(regel(css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, ""), ".fs-nyt")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
+    });
+    it("før et spørgsmål er valgt, bruger valgene hele bredden: værket til venstre, spørgsmålsgrupperne i spalter (set i billedet: én smal søjle og tom plads)", () => {
+        const b = blok(/@media \(min-width: 900px\)/);
+        expect(regel(b, '.fs-nyt[data-fase="valg"]')).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
+        expect(regel(b, '.fs-nyt[data-fase="valg"] .fs-nyt-valg')).toMatch(/grid-template-columns:\s*minmax\(0, 19rem\) minmax\(0, 1fr\)/);
+        expect(regel(b, '.fs-nyt[data-fase="valg"] .fs-valg')).toMatch(/grid-template-columns:\s*repeat\(auto-fill, minmax\(min\(100%, 16rem\), 1fr\)\)/);
     });
 });

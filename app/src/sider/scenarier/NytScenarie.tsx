@@ -315,7 +315,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
             <Trinlinje nu={trinNu} findes={knap && blade && vaerk ? [0, 1, 2, 3] : [0, 1]} />
             {/* Tre spalter (trin 9): valgene, opsætningen i fuld bredde og et ordrepanel, der bliver stående ved rul (E2: før stod
                 "Bekræft og kør" i et 4/12-kort under folden). Spalterne har egen højde. */}
-            <div className="fs-nyt">
+            {/* data-fase: før et spørgsmål er valgt, er der kun valgspalten; den får da hele bredden (scenarier.css). */}
+            <div className="fs-nyt" data-fase={knap && blade && vaerk ? "opsaetning" : "valg"}>
             <div className="fs-nyt-valg">
                 <div id={trinId(0)} data-maal="true" tabIndex={-1}>
                 <Kort titel="1 · Værk" afgraensning="aktive værker"

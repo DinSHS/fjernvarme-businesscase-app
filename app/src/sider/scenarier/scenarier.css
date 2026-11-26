@@ -42,6 +42,12 @@
   .fs-nyt { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
   .fs-nyt-valg { grid-row: 1 / span 2; }
   .fs-nyt-opsaetning, .fs-nyt-ordre { grid-column: 2; }
+  /* Før et spørgsmål er valgt, findes kun valgspalten. Den stod som én smal søjle med tom plads til højre (set i
+     billedet ved 1490 px). Nu står værket til venstre og spørgsmålsgrupperne i spalter ved siden af. Vælgeren har
+     højere specificitet end .fs-nyt, så den vinder også over 1280- og 1400-px-reglerne. */
+  .fs-nyt[data-fase="valg"] { grid-template-columns: minmax(0, 1fr); }
+  .fs-nyt[data-fase="valg"] .fs-nyt-valg { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); grid-row: auto; align-items: start; }
+  .fs-nyt[data-fase="valg"] .fs-valg { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); align-items: start; }
 }
 @media (min-width: 1280px) {
   .fs-nyt { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) minmax(0, 18rem); }
