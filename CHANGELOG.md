@@ -212,6 +212,17 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   uændret.
 
 ### Rettet
+- ***Regnet før* og spørgsmålssiden efter fjerde gennemgang** (runde 17, del H). *Regnet før* vises først, når værkets
+  tidsserier er kendt (ikke ved en læsefejl), kun for det oprindelige par (scenariet er oprettet med referencen, så
+  Analyser viser samme retning), og kun med et beløb, når dommen er entydig (begge gab kendt, fortegnet afgjort) — ellers
+  "Regnet før, men svaret er usikkert (…)" med *Regn igen* som hovedknap; afvises den nyeste kombination, prøves den
+  næste. Svaret står i spørgsmålets retning ("Tanken sparer 23.516 kr. i perioden"; skabeloner i
+  `viden/spoergsmaal_visning.json`, egen antagelse), også øverst på Analysers sammenligning, når knappen kendes. En
+  forskel under en krone hedder "under 1 kr. mere/mindre" (også i Analyser). Tilbage genoptager en bestilling på
+  bestillingens eget værk. Tab og pil ned når spørgsmålene i en nyåbnet fold, og folden med det valgte spørgsmål kan ikke
+  lukkes. Handlingen står lige efter sætningen og svaret, og knappens advarsler står før den. Foden skelner en aktiv og en
+  færdig genbrugt reference, "som modelrepoets kørsel" står kun, når den kørsel findes, og profilens dækning tjekkes på
+  den profil, hver side faktisk bruger. `layout.mjs` R8 måler nu også ved 320 × 568 og et spørgsmål i en fold.
 - **Scenarieoversigten sorterer nyeste først på tidspunktet** (runde 17, del G, fund 13). Scenarier fra 26.11.2026 stod
   under dem fra 24.11: rækkerne blev sorteret på `String(oprettet)`, og for en `Date` er det "Thu Nov 26 …" mod
   "Tue Nov 24 …", så ugedagens navn afgjorde rækkefølgen.
