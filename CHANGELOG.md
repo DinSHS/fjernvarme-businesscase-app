@@ -51,6 +51,21 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   negativ kontrol). Se `app/skaermbilleder/README.md`.
 
 ### Ændret
+- ***Nyt scenarie* er én side: spørgsmål og kør** (runde 17, del G; UX-gennemgangen 26. november 2026, retning B).
+  Før var siden fire trin for én beslutning: en værkstabel, 16 ens knapper med forklaringen kun i `title`, opsætningen
+  og et ordrepanel i tre spalter og en trinlinje. På telefon lå *Bekræft og kør* 2.581 px under det valgte spørgsmål,
+  og ved 1440 px flyttede spørgsmålet sig 880 px ved klikket. Nu spørger siden "Hvad vil du vide om <værk>?": værket står
+  i en linje (et `select`, når der er flere; uden værk i adressen det sidst brugte), spørgsmålene er en radiogruppe med
+  synlig forklaring, *Mest brugt* (tank, balancemarked, enhed) står åbent, de øvrige grupper er lukkede folder med antal,
+  og de spørgsmål, værket mangler noget til, står i folden *Kan ikke stilles til <værk>* med grunden i almindeligt sprog.
+  Forslaget står lige efter det valgte spørgsmål (fra 1100 px i højre spalte, klæbende) med *Som i dag* og *Ændret*,
+  tid og kørsler og knappen; *Justér* og *Grundlag og antagelser* (modelrepoets forklaring og kilde, gabet som egen
+  antagelse) er foldet sammen. Er netop det par regnet før — begge kørsler færdige med præcis samme frosne input og
+  pins, og Analysers dom siger direkte sammenlignelig — viser forslaget kørslernes egen differens, og *Se svaret* er
+  hovedknappen. Værkets side har fået *Stil et spørgsmål*. *Mest brugt*, gruppenavnene og de korte forklaringer er
+  appens egne (`viden/spoergsmaal_visning.json`, egen antagelse); `knapper.json` er uændret. Ingen beregning er ændret.
+  `layout.mjs` har fået R8 (spørgsmålet må højst flytte sig 24 px ved et valg, og hovedknappen skal stå inden for ét
+  vindue under det; ved 1440 px skal listen stå i første vindue).
 - **Skallen er en skinne med arbejdsgangen** (runde 17, del C, trin 5; ejerens valg af opbygning). Navigationen var
   fem ligestillede faner i en topbjælke med Dokumentation først. Nu står arbejdsgangen for sig i den rækkefølge,
   arbejdet har — 1 Konfiguration, 2 Scenarier, 3 Analyser — og opslagene (Information, Dokumentation) for sig, sammen
@@ -197,6 +212,13 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   uændret.
 
 ### Rettet
+- **Scenarieoversigten sorterer nyeste først på tidspunktet** (runde 17, del G, fund 13). Scenarier fra 26.11.2026 stod
+  under dem fra 24.11: rækkerne blev sorteret på `String(oprettet)`, og for en `Date` er det "Thu Nov 26 …" mod
+  "Tue Nov 24 …", så ugedagens navn afgjorde rækkefølgen.
+- **Profiladvarslen kommer kun, når profilen ikke dækker perioden** (runde 17, del G, fund 12). "Værket bruger en
+  produktionsprofil …" stod gult ved ethvert valg for et værk med solvarme. En af repoets profilfiler holdes nu op mod
+  sin målte dækning (`viden/data_krav.json`); en tidsserie måles som før.
+- **Ordrepanelets fod sagde "Referencen bestilles først", når referencen blev genbrugt** (runde 17, del G, fund 9).
 - **En hjælpefil, der ikke kan hentes, vælter ikke længere appen** (runde 17, review). Kvitteringernes visning og
   temapanelet hentes først, når de bruges, og lå uden for områdets fejlgrænse: en 404 på filen (en fane, der stod åben
   hen over en opdatering) gjorde hele vinduet til "Noget gik galt". Nu har hver sin egen fejlgrænse: navigationen og
