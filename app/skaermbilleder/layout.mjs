@@ -156,24 +156,52 @@ const R8_FIND = `(() => {
   const alle = [...document.querySelectorAll('main [role="radio"], main button[aria-pressed]')].filter((e) => !e.disabled && e.getAttribute("aria-disabled") !== "true");
   return alle.find((e) => /Hvad er tanken værd\\?/.test(e.textContent)) ?? alle[0] ?? null;
 })()`;
-async function r8(sessionId, W) {
+// Del H (Codex P3.5; H7): også et spørgsmål i en fold — på en frisk side åbnes folden "Balancemarked …" (ellers den første
+// lukkede), og indtægtsmetoden (ellers foldens første spørgsmål) vælges. Før valgte R8 kun tanken og dækkede ingen af
+// forslagene bag folderne.
+const R8_FOLD_AABN = `(() => {
+  const f = [...document.querySelectorAll('main .fs-spm-gruppe[data-fold="gruppe"] > .fs-spm-fold[aria-expanded="false"]')];
+  const b = f.find((x) => /Balancemarked/.test(x.textContent)) ?? f[0];
+  if (!b) return false; b.click(); return true;
+})()`;
+const R8_FOLD_FIND = `(() => {
+  const g = [...document.querySelectorAll('main .fs-spm-gruppe[data-fold="gruppe"]')].filter((x) => x.querySelector('.fs-spm-fold[aria-expanded="true"]'));
+  const alle = g.flatMap((x) => [...x.querySelectorAll('[role="radio"]')]);
+  return alle.find((e) => /indtægtsmetoden/.test(e.textContent)) ?? alle[0] ?? null;
+})()`;
+async function r8(sessionId, W, find = R8_FIND, navn = "") {
     const ev = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true }, sessionId)).result?.result?.value;
-    const foer = await ev(`(() => { const q = ${R8_FIND}; if (!q) return null;
+    // Spørgsmålet midt i vinduet før klikket: en bruger klikker på det, hun ser. Uden det "flyttede" et spørgsmål under
+    // vinduets kant sig, fordi fokus på forslagets overskrift rullede siden (målt i del H: -1.349 px ved 390 px).
+    await ev(`(() => { const q = ${find}; q?.scrollIntoView({ block: "center" }); return !!q; })()`);
+    await sov(300);
+    const foer = await ev(`(() => { const q = ${find}; if (!q) return null;
       const liste = q.closest('[role="radiogroup"]') ?? q.closest(".fs-valg");
       return { top: q.getBoundingClientRect().top, tekst: q.textContent.trim().slice(0, 40), listeBund: liste ? liste.getBoundingClientRect().bottom + scrollY : null, H: innerHeight }; })()`);
-    if (!foer) return ["R8 intet spørgsmål at vælge"];
+    if (!foer) return navn ? [] : ["R8 intet spørgsmål at vælge"];
     const brud = [];
-    if (W >= 1440 && foer.listeBund != null && foer.listeBund > foer.H + 1) brud.push(`R8 spørgsmålslisten går ud over det første vindue (bund ${Math.round(foer.listeBund)} > ${foer.H})`);
-    await ev(`(${R8_FIND}).click()`);
+    if (!navn && W >= 1440 && foer.listeBund != null && foer.listeBund > foer.H + 1) brud.push(`R8 spørgsmålslisten går ud over det første vindue (bund ${Math.round(foer.listeBund)} > ${foer.H})`);
+    await ev(`(${find}).click()`);
     await sov(600);
-    const efter = await ev(`(() => { const q = ${R8_FIND}; const top = q.getBoundingClientRect().top;
+    const efter = await ev(`(() => { const q = ${find}; const top = q.getBoundingClientRect().top;
       const knap = [...document.querySelectorAll("main .fjv-knap:not([data-variant])")].find((k) => k.getBoundingClientRect().height > 0 && (q.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING));
       return { top, knap: knap ? { top: knap.getBoundingClientRect().top, tekst: knap.textContent.trim().slice(0, 40) } : null }; })()`);
     const flyt = Math.round(efter.top - foer.top);
-    if (Math.abs(flyt) > 24) brud.push(`R8 spørgsmålet flyttede sig ${flyt} px ved klik (${Math.round(foer.top)} -> ${Math.round(efter.top)}): ${foer.tekst}`);
-    if (!efter.knap) brud.push("R8 ingen primærknap efter det valgte spørgsmål");
-    else if (efter.knap.top - efter.top > foer.H) brud.push(`R8 primærknappen »${efter.knap.tekst}« står ${Math.round(efter.knap.top - efter.top)} px under spørgsmålet (> ${foer.H})`);
+    if (Math.abs(flyt) > 24) brud.push(`R8${navn} spørgsmålet flyttede sig ${flyt} px ved klik (${Math.round(foer.top)} -> ${Math.round(efter.top)}): ${foer.tekst}`);
+    if (!efter.knap) brud.push(`R8${navn} ingen primærknap efter det valgte spørgsmål`);
+    else if (efter.knap.top - efter.top > foer.H) brud.push(`R8${navn} primærknappen »${efter.knap.tekst}« står ${Math.round(efter.knap.top - efter.top)} px under spørgsmålet (> ${foer.H}): ${foer.tekst}`);
     return brud;
+}
+
+/** R8 på et spørgsmål i en fold: siden hentes igen (intet valgt), folden åbnes, og spørgsmålet vælges. */
+async function r8Fold(sessionId, W, url) {
+    const ev = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true }, sessionId)).result?.result?.value;
+    await send("Page.navigate", { url }, sessionId);
+    for (let t0 = Date.now(); Date.now() - t0 < 10_000;) { if (await ev('!!document.querySelector(' + JSON.stringify('main [role="radiogroup"]') + ')')) break; await sov(250); }
+    await sov(800);
+    if (!(await ev(R8_FOLD_AABN))) return [];
+    await sov(400);
+    return r8(sessionId, W, R8_FOLD_FIND, " (fold)");
 }
 
 let fejl = 0;
@@ -181,7 +209,8 @@ for (const rute of RUTER) {
     for (const b of BREDDER) {
         const { result: { targetId } } = await send("Target.createTarget", { url: "about:blank" });
         const { result: { sessionId } } = await send("Target.attachToTarget", { targetId, flatten: true });
-        await send("Emulation.setDeviceMetricsOverride", { width: b, height: 1000, deviceScaleFactor: 1, mobile: b < 500 }, sessionId);
+        // Vinduets højde: en telefon er ikke 1000 px høj (del H, Codex P3.5: 320 × 568 CSS-px). R8 måler afstanden mod den.
+        await send("Emulation.setDeviceMetricsOverride", { width: b, height: b <= 360 ? 568 : b < 500 ? 844 : 1000, deviceScaleFactor: 1, mobile: b < 500 }, sessionId);
         if (b < 500) await send("Emulation.setTouchEmulationEnabled", { enabled: true }, sessionId);
         await send("Page.enable", {}, sessionId);
         await send("Page.navigate", { url: `${grund}/${rute}` }, sessionId);
@@ -199,7 +228,7 @@ for (const rute of RUTER) {
         if (process.env.FJV_INJICER) { await send("Runtime.evaluate", { expression: process.env.FJV_INJICER }, sessionId); await sov(400); }
         const r = await send("Runtime.evaluate", { expression: TJEK(b), returnByValue: true }, sessionId);
         const v = r.result?.result?.value ?? { brud: ["tjekket kunne ikke køre: " + JSON.stringify(r.result?.exceptionDetails ?? r).slice(0, 200)] };
-        if (R8_RUTE.test(rute)) v.brud.push(...await r8(sessionId, b));
+        if (R8_RUTE.test(rute)) v.brud.push(...await r8(sessionId, b), ...await r8Fold(sessionId, b, `${grund}/${rute}`));
         fejl += v.brud.length;
         console.log(`${v.brud.length ? "BRUD" : "ok  "} ${b}px ${rute}  (${v.kort ?? 0} kort, ${v.hoejde ?? 0} px)`);
         for (const x of v.brud) console.log(`       ${x}`);

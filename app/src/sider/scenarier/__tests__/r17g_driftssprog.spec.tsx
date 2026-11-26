@@ -46,13 +46,14 @@ describe("forslaget: Som i dag og Ændret, tid og kørsler, så knappen", () => 
         expect(ændret).toHaveTextContent(/tank_lav og tank_hoej slået fra/);              // før: "tank_lav i drift · Fra"
         expect(som).toHaveTextContent(/Værket, som det står/);
     });
-    it("tid og kørsler står før knappen", () => {
+    // Del H, P3.5 (leads afgørelse H7): detaljelisten står nu EFTER knappen, så handlingen er tæt på spørgsmålet på telefon.
+    it("tid og kørsler står efter knappen (del H)", () => {
         side(["nyt", "andeby", "tankens_vaerdi", "vinter"]);
         const dl = forslag().querySelector(".fs-dl")!;
         expect([...dl.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(["Periode", "Tid", "Kørsler", "Balancemarked", "Varmelast", "Dine pladser i køen"]);
         expect(dl.textContent).toMatch(/appens skøn/);                                      // forventetVarighed er appens eget skøn
         const knap = within(forslag()).getByRole("button", { name: "Bekræft og kør begge" });
-        expect(dl.compareDocumentPosition(knap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(knap.compareDocumentPosition(dl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
     it("Justér og Grundlag og antagelser er foldet sammen; knappen står før dem", () => {
         side(["nyt", "andeby", "tankens_vaerdi", "vinter"]);

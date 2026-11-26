@@ -353,18 +353,18 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 </div>
             </div>
             <div className="fjv-kort-indhold">
-                {sider && (
-                    <div className="fs-to">
-                        <div className="fs-side" role="group" aria-label="Som i dag (reference)">
-                            <span className="fs-side-navn">Som i dag <small>(reference)</small></span>
-                            <span>{sider.somIdag}</span>
-                        </div>
-                        <div className="fs-side" data-side="aendret" role="group" aria-label="Ændret (scenarie)">
-                            <span className="fs-side-navn">Ændret <small>(scenarie)</small></span>
-                            <span>{sider.ændret}</span>
-                        </div>
-                    </div>
+                {(færdig || genbrug.søger) && <p className="fs-tekst">{færdig ? tekster.bestilt : "Leder efter en referencekørsel, der kan genbruges…"}</p>}
+                {/* Regnet før (trin 7): modellens differens for et færdigt par med præcis samme frosne input — ikke genberegnet. */}
+                {regnet && !færdig && (
+                    <p className="fs-svar-foer" role="status">
+                        {/* Et beløb kun ved en entydig dom (del H, P2.4); ellers hvorfor svaret er usikkert. */}
+                        {regnet.sikker ? <>
+                            Samme spørgsmål er regnet {tidspunkt(regnet.scen.afsluttet ?? regnet.scen.bestilt)} med præcis samme input på begge
+                            sider (periode, data og modelversion): <b>{svarTekst(regnet.diff)}</b> i perioden.
+                        </> : <>Regnet før, men svaret er usikkert ({regnet.grund}).</>}
+                    </p>
                 )}
+                {/* Spørgsmålets egne valg (hvilken enhed, ny værdi): uden dem er der intet par. */}
                 {(valgtKnap!.st.valg.length > 0 || felter.length > 0 || knap.id === "maalt_varmelast") && (
                     <div className="fs-felter">
                         {valgtKnap!.st.valg.map((v) => (
@@ -392,31 +392,10 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         )}
                     </div>
                 )}
-                {(færdig || genbrug.søger) && <p className="fs-tekst">{færdig ? tekster.bestilt : "Leder efter en referencekørsel, der kan genbruges…"}</p>}
-                {/* Regnet før (trin 7): modellens differens for et færdigt par med præcis samme frosne input — ikke genberegnet. */}
-                {regnet && !færdig && (
-                    <p className="fs-svar-foer" role="status">
-                        {/* Et beløb kun ved en entydig dom (del H, P2.4); ellers hvorfor svaret er usikkert. */}
-                        {regnet.sikker ? <>
-                            Samme spørgsmål er regnet {tidspunkt(regnet.scen.afsluttet ?? regnet.scen.bestilt)} med præcis samme input på begge
-                            sider (periode, data og modelversion): <b>{svarTekst(regnet.diff)}</b> i perioden.
-                        </> : <>Regnet før, men svaret er usikkert ({regnet.grund}).</>}
-                    </p>
-                )}
-                <dl className="fs-dl">
-                    <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
-                    {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
-                        (den nye reference er nu selv en kandidat), og de ville beskrive et andet par. Forløbet nedenfor tager over. */}
-                    {!færdig && <>
-                    <dt>Tid</dt><dd>{par.par ? `${varighed(par.par.scenarie)} pr. kørsel (appens skøn)` : "–"}</dd>
-                    <dt>Kørsler</dt><dd>{kørsler}</dd>
-                    {!knapStyrerBalancering(knap) && <><dt>Balancemarked</dt><dd>{medBalEff ? "med" : "uden"}{medBal === undefined ? ", som modelrepoets kørsel af casen" : ""}</dd></>}
-                    {!knapStyrerVarmelast(knap) && <><dt>Varmelast</dt><dd>{varmelastTekst(fællesValg, serier)}</dd></>}
-                    <dt>Dine pladser i køen</dt><dd>{pladser} af {GRAENSER.ventendePrBruger} ledige; parret bruger {behov}</dd>
-                    </>}
-                </dl>
-                {pladser < behov && !færdig && <Fundliste fund={[{ niveau: "advarsel", tekst: "Du har ikke plads nok i køen til parret; vent, til en af dine kørsler er startet. Ellers afvises den sidste bestilling." }]} />}
-                <Fundliste fund={fund} />
+                {/* Det, der spærrer knappen, står ved knappen; advarslerne står efter detaljerne. */}
+                <Fundliste fund={fund.filter((f) => f.niveau === "fejl")} />
+                {/* Handlingen lige efter sætningen og svaret (del H, P3.5; H7): ved 320 × 568 lå Se svaret 753 px og Bekræft og kør
+                    623 px under spørgsmålet, efter Som i dag/Ændret og detaljelisten. */}
                 {!færdig && (
                     <div className="fs-raekke">
                         {/* Er spørgsmålet regnet før med et entydigt svar, er svaret hovedhandlingen; at bestille det samme igen er
@@ -431,6 +410,32 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 )}
                 {!færdig && <p className="fs-lille">{tekster.fod}</p>}
                 {fejl && <p className="fjv-tilstand" data-tone="fejl" role="alert">{fejl}</p>}
+                {sider && (
+                    <div className="fs-to">
+                        <div className="fs-side" role="group" aria-label="Som i dag (reference)">
+                            <span className="fs-side-navn">Som i dag <small>(reference)</small></span>
+                            <span>{sider.somIdag}</span>
+                        </div>
+                        <div className="fs-side" data-side="aendret" role="group" aria-label="Ændret (scenarie)">
+                            <span className="fs-side-navn">Ændret <small>(scenarie)</small></span>
+                            <span>{sider.ændret}</span>
+                        </div>
+                    </div>
+                )}
+                <dl className="fs-dl">
+                    <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
+                    {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
+                        (den nye reference er nu selv en kandidat), og de ville beskrive et andet par. Forløbet nedenfor tager over. */}
+                    {!færdig && <>
+                    <dt>Tid</dt><dd>{par.par ? `${varighed(par.par.scenarie)} pr. kørsel (appens skøn)` : "–"}</dd>
+                    <dt>Kørsler</dt><dd>{kørsler}</dd>
+                    {!knapStyrerBalancering(knap) && <><dt>Balancemarked</dt><dd>{medBalEff ? "med" : "uden"}{medBal === undefined ? ", som modelrepoets kørsel af casen" : ""}</dd></>}
+                    {!knapStyrerVarmelast(knap) && <><dt>Varmelast</dt><dd>{varmelastTekst(fællesValg, serier)}</dd></>}
+                    <dt>Dine pladser i køen</dt><dd>{pladser} af {GRAENSER.ventendePrBruger} ledige; parret bruger {behov}</dd>
+                    </>}
+                </dl>
+                {pladser < behov && !færdig && <Fundliste fund={[{ niveau: "advarsel", tekst: "Du har ikke plads nok i køen til parret; vent, til en af dine kørsler er startet. Ellers afvises den sidste bestilling." }]} />}
+                <Fundliste fund={fund.filter((f) => f.niveau !== "fejl")} />
                 {færdig && (
                     <div className="fs-blok">
                         <div className="fs-raekke">
