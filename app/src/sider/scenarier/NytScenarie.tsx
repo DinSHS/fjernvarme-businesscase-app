@@ -319,7 +319,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const levende = useKoerselStatusAf(bestilte);
     const statusAf = (id: string | undefined) => (id ? levende.get(id)?.status : undefined);
     // Fund 3.6: teksterne siger, hvad der faktisk bestilles — også efter bestillingen (da kendes det af tilstanden).
-    const tekster = parTekster(færdig ? !!færdig.refGenbrugt : !!genbrug.fundet);
+    const tekster = parTekster(færdig ? !!færdig.refGenbrugt : !!genbrug.fundet, !færdig && !!genbrug.fundet && genbrug.fundet.status !== "faerdig");
     // Runde 17, S1: uden værk hentes der aldrig parametre (hooks.ts: nøgle null = hent ikke), så "henter" og "intet at
     // hente" må skilles ad her. To tilfælde: installationen har ingen værker, eller linket peger på en kode, der ikke findes.
     const ingenVaerker = vaerker.data?.length === 0;
@@ -341,7 +341,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const sider = par.par && blade ? somIdagOgÆndret(parRaekker(par.par, blade, serier, mk, standardVarmelast)) : undefined;
     const kørsler = par.par && periodeSvar?.doegn
         ? genbrug.fundet
-            ? `1 ny kørsel (scenariet); referencen genbruges fra ${tidspunkt(genbrug.fundet.bestilt)} (${genbrug.fundet.status === "faerdig" ? "færdig" : "i gang"})`
+            ? `1 ny kørsel (scenariet); referencen genbruges fra ${tidspunkt(genbrug.fundet.bestilt)} (${genbrug.fundet.status === "faerdig" ? "færdig" : genbrug.fundet.status === "koe" ? "i kø" : "i gang"})`
             : "2 nye kørsler, referencen først"
         : "–";
     const forslagNode = knap && blade && vaerk ? (
