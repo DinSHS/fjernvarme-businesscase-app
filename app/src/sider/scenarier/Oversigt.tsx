@@ -17,7 +17,7 @@ import { TidsgraenseMaerke } from "../analyser/dele";
 import { GRAENSER, type KoerselStatus } from "../../../rayfin/data/fjv.constants";
 import type { OmraadeProps } from "../typer";
 import { useKortFrossenProfil } from "@/lib/data/frossen-profil";
-import { findReference, køTid, oversigtsbudskab, type Reference, type ScenarieRække } from "./oversigt-logik";
+import { findReference, køTid, oversigtsbudskab, tidspunktMs, type Reference, type ScenarieRække } from "./oversigt-logik";
 
 /** Kolonnen Reference: én klar tekst pr. udfald (oversigt-logik.ts › Reference). */
 /** Fodteksten under oversigtens tabel (en konstant, så den kan holdes op mod dommens regel i en test). */
@@ -73,7 +73,9 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                 seneste: levende.find((k) => k.scenarie_id === s.id),
                 reference: findReference(s, scenarier.data!, levende, frosset.data),
             }))
-            .sort((a, b) => a.vaerk.localeCompare(b.vaerk, "da") || String(b.s.oprettet).localeCompare(String(a.s.oprettet)));
+            // Nyeste først på TIDSPUNKTET (del G, trin 10; fund 13). Før: String(oprettet), men datalaget leverer en Date, og
+            // "Thu Nov 26 …" kom efter "Tue Nov 24 …" — ugedagens navn afgjorde rækkefølgen.
+            .sort((a, b) => a.vaerk.localeCompare(b.vaerk, "da") || tidspunktMs(b.s.oprettet) - tidspunktMs(a.s.oprettet));
     }, [scenarier.data, vaerker.data, koersler.data, levende, frosset.data]);
 
     // Efter Tilbage fra et scenarie: fokus på rækken, man kom fra, og rækken frem i vinduet (del F, Codex P3.3). Det sker
