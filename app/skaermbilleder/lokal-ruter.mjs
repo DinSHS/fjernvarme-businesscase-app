@@ -44,6 +44,8 @@ export function alle(d, vaerk = "andeby") {
         ["konfiguration-findes-ikke", "#/konfiguration/findes_ikke"],
         ["scenarier", "#/scenarier"],
         ["scenarier-nyt", "#/scenarier/nyt"],
+        // Uden et valgt spørgsmål: R8 i layout.mjs vælger et og måler, om noget springer (runde 17, del G).
+        [`scenarier-nyt-${vaerk}`, `#/scenarier/nyt/${vaerk}`],
         [`scenarier-nyt-${vaerk}-tank`, `#/scenarier/nyt/${vaerk}/tankens_vaerdi/vinter`],
         [`scenarier-nyt-${vaerk}-ny-enhed`, `#/scenarier/nyt/${vaerk}/ny_enhed/vinter`],
         d.tankScenScen && ["scenarier-scenarie-tank", `#/scenarier/${d.tankScenScen.id}`],

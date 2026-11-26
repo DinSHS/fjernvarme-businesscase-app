@@ -26,6 +26,13 @@
 //      stablede. Mellem 640 og 1279 px må en bred tabel rulle (tablet).
 //      Negativ kontrol: FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:".fjv-maerke{white-space:nowrap!important}"}))'
 //      mod en liste med en lang dom -> brud.
+//   R8 (runde 17, del G) på spørgsmålssiden uden et valgt spørgsmål (#/scenarier/nyt/<værk>): et klik på et spørgsmål
+//      (»Hvad er tanken værd?«, ellers det første, der kan vælges) må højst flytte spørgsmålet 24 px i vinduet, og den
+//      første primærknap efter spørgsmålet i dokumentet skal stå højst ét vindue (innerHeight) under det. Fra 1440 px skal
+//      hele spørgsmålslisten desuden stå i det første vindue (bund <= innerHeight), før noget er valgt (leads afgørelse G1).
+//      Målt på 0c36cad (UX-gennemgangen): ved 1440 px flyttede spørgsmålet sig 880 px; ved 390 px stod »Bekræft og kør«
+//      2.581 px under det. Negativ kontrol mod den nye side (0c36cad's spalteregel skrevet om til radiogruppen):
+//        FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:"[role=radiogroup]:not(:has([aria-checked=true])){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))!important}"}))'
 // Negativ kontrol: FJV_INJICER='<js>' node skaermbilleder/layout.mjs konfiguration/andeby — skal give brud. Indsæt et stilark
 // (ikke en stil på ét element, som React kan tegne om), fx:
 //   FJV_INJICER='document.head.append(Object.assign(document.createElement("style"),{textContent:"[data-layout=kort]{min-width:1900px}"}))'
@@ -138,6 +145,33 @@ const TJEK = (W) => `(() => {
   return { brud, detalje, kort: document.querySelectorAll('[data-layout="kort"]').length, hoejde: document.documentElement.scrollHeight };
 })()`;
 
+// R8: spørgsmålssiden uden et valgt spørgsmål. Spørgsmålene findes som radioer (del G) eller som de trykknapper, siden havde
+// før (aria-pressed), så reglen kan måle begge og fejle på den gamle side af den rigtige grund.
+const R8_RUTE = /^#\/scenarier\/nyt\/[^/]+$/;
+const R8_FIND = `(() => {
+  const alle = [...document.querySelectorAll('main [role="radio"], main button[aria-pressed]')].filter((e) => !e.disabled && e.getAttribute("aria-disabled") !== "true");
+  return alle.find((e) => /Hvad er tanken værd\\?/.test(e.textContent)) ?? alle[0] ?? null;
+})()`;
+async function r8(sessionId, W) {
+    const ev = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true }, sessionId)).result?.result?.value;
+    const foer = await ev(`(() => { const q = ${R8_FIND}; if (!q) return null;
+      const liste = q.closest('[role="radiogroup"]') ?? q.closest(".fs-valg");
+      return { top: q.getBoundingClientRect().top, tekst: q.textContent.trim().slice(0, 40), listeBund: liste ? liste.getBoundingClientRect().bottom + scrollY : null, H: innerHeight }; })()`);
+    if (!foer) return ["R8 intet spørgsmål at vælge"];
+    const brud = [];
+    if (W >= 1440 && foer.listeBund != null && foer.listeBund > foer.H + 1) brud.push(`R8 spørgsmålslisten går ud over det første vindue (bund ${Math.round(foer.listeBund)} > ${foer.H})`);
+    await ev(`(${R8_FIND}).click()`);
+    await sov(600);
+    const efter = await ev(`(() => { const q = ${R8_FIND}; const top = q.getBoundingClientRect().top;
+      const knap = [...document.querySelectorAll("main .fjv-knap:not([data-variant])")].find((k) => k.getBoundingClientRect().height > 0 && (q.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING));
+      return { top, knap: knap ? { top: knap.getBoundingClientRect().top, tekst: knap.textContent.trim().slice(0, 40) } : null }; })()`);
+    const flyt = Math.round(efter.top - foer.top);
+    if (Math.abs(flyt) > 24) brud.push(`R8 spørgsmålet flyttede sig ${flyt} px ved klik (${Math.round(foer.top)} -> ${Math.round(efter.top)}): ${foer.tekst}`);
+    if (!efter.knap) brud.push("R8 ingen primærknap efter det valgte spørgsmål");
+    else if (efter.knap.top - efter.top > foer.H) brud.push(`R8 primærknappen »${efter.knap.tekst}« står ${Math.round(efter.knap.top - efter.top)} px under spørgsmålet (> ${foer.H})`);
+    return brud;
+}
+
 let fejl = 0;
 for (const rute of RUTER) {
     for (const b of BREDDER) {
@@ -161,6 +195,7 @@ for (const rute of RUTER) {
         if (process.env.FJV_INJICER) { await send("Runtime.evaluate", { expression: process.env.FJV_INJICER }, sessionId); await sov(400); }
         const r = await send("Runtime.evaluate", { expression: TJEK(b), returnByValue: true }, sessionId);
         const v = r.result?.result?.value ?? { brud: ["tjekket kunne ikke køre: " + JSON.stringify(r.result?.exceptionDetails ?? r).slice(0, 200)] };
+        if (R8_RUTE.test(rute)) v.brud.push(...await r8(sessionId, b));
         fejl += v.brud.length;
         console.log(`${v.brud.length ? "BRUD" : "ok  "} ${b}px ${rute}  (${v.kort ?? 0} kort, ${v.hoejde ?? 0} px)`);
         for (const x of v.brud) console.log(`       ${x}`);
