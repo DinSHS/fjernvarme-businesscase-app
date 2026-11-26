@@ -16,7 +16,6 @@ import Scenarier from "../index";
 import { Forloeb } from "../forloeb";
 import { nytTrin } from "../forloeb-logik";
 import { nulstilParbestillinger } from "../parbestilling";
-import { KNAPPER } from "../viden.data";
 
 const hentet = <T,>(data: T) => ({ data, fejl: undefined, indlæser: false, genindlæs: () => {} });
 const PARAMETRE = Object.entries(MODELSPEJL.cases.andeby.blade).map(([sti, [v]]) => ({ sti, vaerdi_json: v }));
@@ -88,24 +87,7 @@ describe("trinlinjens punkter er genveje til deres kort", () => {
     });
 });
 
-describe("spørgsmålene er grupperet", () => {
-    it("hver gruppe er et navngivet sæt knapper, i knappernes rækkefølge", () => {
-        render(side(["nyt", "andeby"]));
-        const grupper = [...new Set(KNAPPER.map((k) => k.gruppe))];
-        const sæt = screen.getAllByRole("group").filter((g) => g.classList.contains("fs-valg-gruppe"));
-        expect(sæt.map((g) => g.getAttribute("aria-label"))).toEqual(grupper);
-        // Hvert spørgsmål står én gang, under sin egen gruppe.
-        for (const g of sæt) {
-            const forventet = KNAPPER.filter((k) => k.gruppe === g.getAttribute("aria-label")).map((k) => k.spoergsmaal);
-            expect(within(g).getAllByRole("button").map((b) => b.querySelector("strong")?.textContent)).toEqual(forventet);
-        }
-        expect(screen.getAllByRole("button").filter((b) => b.closest(".fs-valg")).length).toBe(KNAPPER.length);
-    });
-    it("det valgte spørgsmål er trykket ned (som før)", () => {
-        render(side(["nyt", "andeby", "tankens_vaerdi", "vinter"]));
-        expect(screen.getAllByRole("button", { pressed: true }).map((b) => b.querySelector("strong")?.textContent)).toEqual(["Hvad er tanken værd?"]);
-    });
-});
+// "Spørgsmålene er grupperet" er afløst af del G, trin 4 (r17g_spoergsmaal.spec.tsx: radiogruppe, Mest brugt og folder).
 
 describe("tre spalter: valg, opsætning og et ordrepanel, der følger med", () => {
     it("opsætningen og ordrepanelet er hver sin spalte; ordrepanelet er et klæbende kort", () => {
@@ -166,10 +148,5 @@ describe("opsætningens form (scenarier.css)", () => {
         expect(regel(blok(/@media \(min-width: 900px\)/), ".fs-nyt")).toMatch(/grid-template-columns:\s*minmax\(0, 19rem\) minmax\(0, 1fr\)/);
         expect(regel(css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, ""), ".fs-nyt")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
     });
-    it("før et spørgsmål er valgt, bruger valgene hele bredden: værket til venstre, spørgsmålsgrupperne i spalter (set i billedet: én smal søjle og tom plads)", () => {
-        const b = blok(/@media \(min-width: 900px\)/);
-        expect(regel(b, '.fs-nyt[data-fase="valg"]')).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
-        expect(regel(b, '.fs-nyt[data-fase="valg"] .fs-nyt-valg')).toMatch(/grid-template-columns:\s*minmax\(0, 19rem\) minmax\(0, 1fr\)/);
-        expect(regel(b, '.fs-nyt[data-fase="valg"] .fs-valg')).toMatch(/grid-template-columns:\s*repeat\(auto-fill, minmax\(min\(100%, 16rem\), 1fr\)\)/);
-    });
+
 });

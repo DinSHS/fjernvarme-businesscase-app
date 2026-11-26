@@ -52,6 +52,23 @@ export interface Knap {
     kilde: string;
 }
 
+/**
+ * Appens egen visning af spørgsmålene (viden/spoergsmaal_visning.json; runde 17, del G, G2). Egen antagelse: udvælgelsen
+ * *Mest brugt*, gruppernes navne og de korte forklaringer er appens, ikke modelrepoets. Modelrepoets forklaring og kilde
+ * (Knap.forklaring, Knap.kilde) står uændret under *Grundlag og antagelser*.
+ */
+export interface Spoergsmaalsvisning {
+    beskrivelse: string;
+    egen_antagelse: string;
+    mest_brugt: string[];
+    grupper: { gruppe: string; navn: string }[];
+    korte: Record<string, string>;
+    /** Grunden, når et spørgsmål ikke kan stilles; `{vaerk}` er værkets navn. Nævner aldrig et andet værk (fund 11). */
+    kan_ikke: Record<string, string>;
+    /** Værkets fane, hvor det, der mangler, kan tilføjes (#/konfiguration/<kode>/<fane>). */
+    kan_ikke_fane: Record<string, string>;
+}
+
 export interface Feltpost {
     sti: string;
     sektion: string;

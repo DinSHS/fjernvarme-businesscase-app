@@ -28,7 +28,8 @@ vi.mock("@/lib/data/hooks", async (original) => ({
 afterEach(cleanup);
 
 const side = (sti: string[]) => <Scenarier sti={sti} gåTil={() => {}} bruger="a@example.org" />;
-const valgtSpoergsmaal = () => screen.queryAllByRole("button", { pressed: true }).map((b) => b.querySelector("strong")?.textContent).filter(Boolean);
+// Del G, trin 4: spørgsmålene er radioer (før trykknapper med aria-pressed).
+const valgtSpoergsmaal = () => screen.queryAllByRole("radio", { checked: true }).map((b) => b.querySelector("strong")?.textContent).filter(Boolean);
 // Del G, trin 3: værket står i værklinjen (et select, når der er flere værker), ikke som en valgt række i en tabel.
 const valgtVaerk = () => document.querySelector<HTMLSelectElement>(".fs-vaerk select")?.selectedOptions[0]?.textContent ?? document.querySelector(".fs-vaerk b")?.textContent;
 

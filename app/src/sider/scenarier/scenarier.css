@@ -29,11 +29,33 @@
 .fs-fund li[data-niveau="fejl"]::before { background: var(--dash-neg); }
 .fs-fund li[data-niveau="advarsel"]::before { background: var(--dash-amber); }
 
-/* Spørgsmålsvalg: et gitter af knapper, hver med spørgsmål, gruppe og hvor den findes. */
-/* Spørgsmålene er en liste under gruppens navn (trin 9): før 16 ens knapper i et gitter med gruppen som småt. */
-.fs-valg { display: flex; flex-direction: column; gap: 14px; }
-.fs-valg-gruppe { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.fs-valg-navn { margin: 0 0 2px; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink-2); }
+/* Spørgsmålene som radiogruppe (del G, trin 4): Mest brugt åbent, øvrige grupper som folder, forklaringen som tekst. */
+.fs-spm { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fs-spm-gruppe { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fs-spm-gruppe + .fs-spm-gruppe { margin-top: 4px; }
+.fs-spm-navn { margin: 0; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink-2); }
+.fs-spm-punkt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fs-spm-radio { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 12px; align-items: start; width: 100%; min-width: 0;
+  padding: 10px 12px; text-align: left; font: inherit; color: var(--dash-ink); cursor: pointer;
+  border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); }
+.fs-spm-radio:hover { background: var(--color-hover); }
+.fs-spm-radio:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
+.fs-spm-radio strong { font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; }
+.fs-spm-forkl { grid-column: 2; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
+/* Det valgte bæres af formen (fyldt cirkel, kant og streg i venstre side), ikke kun af farven. */
+.fs-spm-rund { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--fjv-streg-felt); box-sizing: border-box; }
+.fs-spm-radio[aria-checked="true"] { border-color: var(--dash-navy); background: var(--color-accent); box-shadow: inset 3px 0 0 var(--dash-navy); }
+.fs-spm-radio[aria-checked="true"] .fs-spm-rund { border: 5px solid var(--dash-navy); }
+.fs-spm-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 8px 12px; text-align: left;
+  font: inherit; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); cursor: pointer;
+  border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); }
+.fs-spm-fold::before { content: "›"; display: inline-block; width: 12px; color: var(--dash-ink-2); transition: transform 0.15s; }
+.fs-spm-fold[aria-expanded="true"]::before { transform: rotate(90deg); }
+.fs-spm-fold:hover { background: var(--color-hover); }
+.fs-spm-fold:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
+.fs-spm-indhold { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fs-spm-ikke { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 4px 12px 4px 30px; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
+.fs-spm-ikke strong { color: var(--dash-ink); font-weight: 650; }
 /* Tre spalter: valg · opsætning · ordrepanel, fra 1280 px (smallere sidespalter under 1400 px). Fra 900 til 1279 px står
    ordrepanelet under opsætningen; under 900 px én spalte. */
 .fs-nyt { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--l-gap); align-items: start; }
@@ -47,7 +69,6 @@
      højere specificitet end .fs-nyt, så den vinder også over 1280- og 1400-px-reglerne. */
   .fs-nyt[data-fase="valg"] { grid-template-columns: minmax(0, 1fr); }
   .fs-nyt[data-fase="valg"] .fs-nyt-valg { display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); grid-row: auto; align-items: start; }
-  .fs-nyt[data-fase="valg"] .fs-valg { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); align-items: start; }
 }
 @media (min-width: 1280px) {
   .fs-nyt { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) minmax(0, 18rem); }
@@ -86,14 +107,6 @@
 .fs-forloeb li[data-tilstand="klaret"] { border-top-color: var(--dash-navy); color: var(--dash-ink-2); }
 .fs-forloeb li[data-tilstand="nu"] { border-top-color: var(--dash-navy); border-top-style: dashed; color: var(--dash-ink); font-weight: 650; }
 .fs-forloeb .fjv-maerke { grid-column: 2; grid-row: 1; }
-.fs-valg-gruppe button { width: 100%; }
-.fs-valg button { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 12px; min-width: 0;
-  border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); color: var(--dash-ink); cursor: pointer; }
-.fs-valg button:hover:not(:disabled) { background: var(--color-hover); }
-.fs-valg button[aria-pressed="true"] { border-color: var(--dash-navy); background: var(--color-accent); box-shadow: inset 0 0 0 1px var(--dash-navy); }
-.fs-valg button:disabled { opacity: 0.5; cursor: not-allowed; }
-.fs-valg strong { font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; }
-.fs-valg small { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
 
 /* Nøgle/værdi-liste (kø, kørselskort). */
 .fs-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0;

@@ -53,7 +53,7 @@ describe("spærringen følger bestillingens indhold, ikke adressen", () => {
         await ro();
         expect(l.kald()).toBe(1);
 
-        fireEvent.click(screen.getByRole("button", { name: "Hvad er tanken værd?", pressed: true }));   // intet er ændret
+        fireEvent.click(screen.getByRole("radio", { name: /^Hvad er tanken værd?/, checked: true }));   // intet er ændret
         expect(bestilKnap()).toBeDisabled();                         // før: "Bekræft og kør begge", klar
         fireEvent.click(bestilKnap());
         await ro();
@@ -78,7 +78,7 @@ describe("spærringen følger bestillingens indhold, ikke adressen", () => {
         expect(bestilKnap()).toHaveTextContent("Prøv igen");
         expect(l.scenarier.length).toBe(1);
 
-        fireEvent.click(screen.getByRole("button", { name: "Hvad er tanken værd?", pressed: true }));   // intet er ændret
+        fireEvent.click(screen.getByRole("radio", { name: /^Hvad er tanken værd?/, checked: true }));   // intet er ændret
         expect(bestilKnap()).toHaveTextContent("Prøv igen");         // før: "Bekræft og kør begge" — forsøget var glemt
         fireEvent.click(bestilKnap());
         await ro();

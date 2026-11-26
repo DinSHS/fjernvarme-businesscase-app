@@ -1,10 +1,11 @@
 //-----------------------------------------------------------------------
-// GENERERET af _byg/byg_viden.py fra viden/knapper.json og viden/felt_katalog.json
+// GENERERET af _byg/byg_viden.py fra viden/knapper.json, viden/felt_katalog.json og
+// viden/spoergsmaal_visning.json (appens egen visning, egen antagelse)
 // (fv-ekspert). Ret ikke i hånden.
 // Modelcommit: 939228aa048563c8498382a79d207c8b03fbda57 · 16 knapper · 152 felter
 //-----------------------------------------------------------------------
 
-import type { Feltpost, Knap, FastVindue, Regel } from "./viden";
+import type { Feltpost, Knap, FastVindue, Regel, Spoergsmaalsvisning } from "./viden";
 
 export const MODEL_COMMIT = "939228aa048563c8498382a79d207c8b03fbda57";
 
@@ -3021,3 +3022,79 @@ export const FELTER: readonly Feltpost[] = [
   "kan_saettes_i_scenarie": true
  }
 ];
+
+export const SPOERGSMAAL_VISNING: Spoergsmaalsvisning = {
+ "beskrivelse": "Sådan viser *Nyt scenarie* spørgsmålene fra knapper.json: udvælgelsen *Mest brugt*, gruppernes navne og rækkefølge, en kort forklaring i almindeligt sprog pr. spørgsmål og grunden, når et spørgsmål ikke kan stilles til et værk. Runde 17, del G (leads afgørelse G2).",
+ "egen_antagelse": "Alt i denne fil er appens egne formuleringer og egen udvælgelse, ikke modelrepoets. Modelrepoets forklaring og kilde (knapper.json: forklaring, kilde) står uændret under *Grundlag og antagelser* i forslaget og må ikke erstattes af teksterne her. *Mest brugt* er de tre spørgsmål, kurset og vejledningen tager først (tank, balancemarked, enhed); det er et valg om visning, ikke en faglig rangordning.",
+ "mest_brugt": [
+  "tankens_vaerdi",
+  "balancemarkedets_vaerdi",
+  "enhedens_vaerdi"
+ ],
+ "grupper": [
+  {
+   "gruppe": "Priser",
+   "navn": "Priser og afgifter"
+  },
+  {
+   "gruppe": "Lager",
+   "navn": "Tank og lager"
+  },
+  {
+   "gruppe": "Enheder",
+   "navn": "Enheder"
+  },
+  {
+   "gruppe": "Balancemarked",
+   "navn": "Balancemarked i dybden"
+  },
+  {
+   "gruppe": "Grundlag",
+   "navn": "Grundlag og data"
+  },
+  {
+   "gruppe": "Varmelast",
+   "navn": "Varmelast"
+  }
+ ],
+ "korte": {
+  "balancemarkedets_vaerdi": "Regn med og uden aFRR og mFRR. Forskellen i samlet omkostning er markedets værdi.",
+  "tankens_vaerdi": "Regn uden tankene. Forskellen er, hvad tanken sparer i perioden.",
+  "tankstoerrelse": "Prøv en anden volumen. Værdien mættes typisk hurtigt.",
+  "enhedens_vaerdi": "Regn uden én enhed (du vælger hvilken). Forskellen er, hvad det koster at undvære den.",
+  "ny_enhed": "Slå en enhed til, som står i værket, men er slået fra. Forskellen er driftsbesparelsen.",
+  "braendselspris": "Sæt prisen på ét brændsel op eller ned.",
+  "co2_pris": "Sæt en anden pris pr. ton. Rammer kun enheder, der udleder CO₂.",
+  "elafgift": "Sæt en anden afgift pr. MWh el.",
+  "praekvalifikation": "Hæv loftet over, hvor meget værket må byde ind i balancemarkedet.",
+  "budstrategi_viden": "Byd ud fra en prognose i stedet for at kende aktiveringerne. Viser, hvor meget perfekt kendskab puster tallet op.",
+  "beregnet_budpris": "Byd kun, når buddet betaler sig, og sammenlign med at byde uden den grænse.",
+  "indtaegtsmetode": "Regn indtægten fra balancemarkedet med hver sin metode.",
+  "robust_reservation": "Kun til at forstå modellen: slå kravet fra, at driften skal holde uden aktivering.",
+  "nettabsmodel": "Regn varmelasten med den gamle nettabsmodel. Kun til at forstå modellen.",
+  "klimaomraade": "Brug vejret fra et andet DMI-område. Ændrer grundlaget, ikke driften.",
+  "maalt_varmelast": "Brug målt varmelast i stedet for den beregnede. Vurderer beregningen, ikke en businesscase."
+ },
+ "kan_ikke": {
+  "balancemarkedets_vaerdi": "{vaerk} har ingen opsætning af balancemarkedet.",
+  "tankens_vaerdi": "{vaerk} har ingen tank.",
+  "tankstoerrelse": "{vaerk} har ingen tank.",
+  "enhedens_vaerdi": "{vaerk} har ingen enhed at slå fra.",
+  "ny_enhed": "{vaerk} har ingen enhed, der står i værket og er slået fra.",
+  "braendselspris": "{vaerk} har ingen brændselspris.",
+  "co2_pris": "{vaerk} har ingen CO₂-kvotepris.",
+  "elafgift": "{vaerk} har ingen elafgift.",
+  "praekvalifikation": "{vaerk} har intet samlet loft over buddene i balancemarkedet.",
+  "budstrategi_viden": "{vaerk} har ingen budstrategi. Den kan tilføjes under værkets balancemarked.",
+  "beregnet_budpris": "{vaerk} har ingen beregnet budpris og budstrategi.",
+  "indtaegtsmetode": "{vaerk} har ingen budstrategi, som metoden kræver.",
+  "robust_reservation": "Feltet står ikke i {vaerk}, så kravet gælder altid. Tilføj feltet i værket for at kunne sammenligne.",
+  "nettabsmodel": "{vaerk} har ingen fysisk nettabsmodel i værksdataene.",
+  "klimaomraade": "{vaerk} har intet DMI-område i værksdataene.",
+  "maalt_varmelast": "{vaerk} har ingen målt varmelast. Upload en under værkets tidsserier."
+ },
+ "kan_ikke_fane": {
+  "budstrategi_viden": "balancering",
+  "maalt_varmelast": "tidsserier"
+ }
+};

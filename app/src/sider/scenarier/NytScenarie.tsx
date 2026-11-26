@@ -32,10 +32,11 @@ import {
 } from "./varmelast";
 import {
     bygPar, erTil, forventetFrosset, forventetInput, forventetVarighed, frosset, knapStatus, pinsAf, pinsPasser, knapStyrerBalancering, knapStyrerVarmelast,
-    datoTilFelt, feltfejl, feltTilDato, sammeKort, STRAMT_GAB, tjekPeriode, tjekÆndringer, utilgængeligTekst, varighedTekst, visningsnavn, værdifelter,
+    datoTilFelt, feltfejl, feltTilDato, sammeKort, STRAMT_GAB, tjekPeriode, tjekÆndringer, varighedTekst, visningsnavn, værdifelter,
     type Blade, type Forslag, type Fund, type Pins, type Scenariefelter,
 } from "./logik";
 import { saetningFørKørsel } from "./historie";
+import { Spoergsmaalsliste } from "./Spoergsmaalsliste";
 import { gemSidsteVaerk, læsSidsteVaerk } from "./sidste-vaerk";
 import { periodeFelter, periodeFraRute, type Periodevalg } from "./nyt-rute";
 import { opretOgBestilPar, parKvittering, parTekster } from "./par";
@@ -283,12 +284,6 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const mulige = statusser?.filter((x) => x.st.mulig).length ?? 0;
     // Trin 9: trinlinjen regnes af det, der er valgt — den styrer intet.
     const trinNu = nytTrin({ vaerk: !!vaerk, spoergsmaal: !!knap, opsaetning: !!par.par && !blokeret, bestilt: !!færdig });
-    // Spørgsmålene under deres gruppe, i knappernes rækkefølge (før: 16 ens knapper i et gitter med gruppen som småt).
-    const spoergsmaalsgrupper = useMemo(() => {
-        const ud = new Map<string, NonNullable<typeof statusser>>();
-        for (const x of statusser ?? []) ud.set(x.k.gruppe, [...(ud.get(x.k.gruppe) ?? []), x]);
-        return [...ud];
-    }, [statusser]);
     // Forløbet efter bestilling: de to kørslers egen status, slået op på deres ID (del E, P2.3). Før kom rækkerne fra
     // værkets kørselsliste; fejlede det ene opslag, eller var listen tom, blev der aldrig spurgt, og begge stod »I kø«.
     const refKoerselId = færdig?.refKoerselId, scenKoerselId = færdig?.scenKoerselId;
@@ -348,22 +343,9 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     {/* Værkerne er hentet, men intet er valgt (linkets kode findes ikke): der er intet at vente på. */}
                     {vaerker.data && !vaerk ? <Tom>Vælg et værk først.</Tom> : (
                     <DataTilstand h={{ ...parametre, data: statusser }} højde={220}>
-                        {(s) => (
-                            <div className="fs-valg" data-antal={s.length}>
-                                {spoergsmaalsgrupper.map(([gruppe, xs]) => (
-                                    <div key={gruppe} className="fs-valg-gruppe" role="group" aria-label={gruppe}>
-                                        <p className="fs-valg-navn" aria-hidden="true">{gruppe}</p>
-                                        {xs.map(({ k, st }) => (
-                                            <button key={k.id} type="button" aria-pressed={k.id === knap?.id} disabled={!st.mulig}
-                                                title={st.mulig ? k.forklaring : utilgængeligTekst(k, st).detalje}
-                                                onClick={() => { setKnapId(k.id); setValgt({}); setVærdier({}); nyt(); }}>
-                                                <strong>{k.spoergsmaal}</strong>
-                                                {!st.mulig && <small>{utilgængeligTekst(k, st).tekst}</small>}
-                                            </button>
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>
+                        {(s) => vaerk && (
+                            <Spoergsmaalsliste statusser={s} vaerk={vaerk} valgtId={knap?.id}
+                                onVælg={(id) => { setKnapId(id); setValgt({}); setVærdier({}); nyt(); }} />
                         )}
                     </DataTilstand>
                     )}
