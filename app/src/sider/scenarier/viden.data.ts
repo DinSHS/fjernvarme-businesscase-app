@@ -1,6 +1,7 @@
 //-----------------------------------------------------------------------
 // GENERERET af _byg/byg_viden.py fra viden/knapper.json, viden/felt_katalog.json og
-// viden/spoergsmaal_visning.json (appens egen visning, egen antagelse)
+// viden/spoergsmaal_visning.json (appens egen visning, egen antagelse) og profilernes
+// dækning fra viden/data_krav.json
 // (fv-ekspert). Ret ikke i hånden.
 // Modelcommit: 939228aa048563c8498382a79d207c8b03fbda57 · 16 knapper · 152 felter
 //-----------------------------------------------------------------------
@@ -3096,5 +3097,17 @@ export const SPOERGSMAAL_VISNING: Spoergsmaalsvisning = {
  "kan_ikke_fane": {
   "budstrategi_viden": "balancering",
   "maalt_varmelast": "tidsserier"
+ }
+};
+
+/** Repoets produktionsprofiler (solprofiler) og deres målte dækning, UTC (viden/data_krav.json). */
+export const REPO_PROFILER: Readonly<Record<string, { fra_utc: string; til_utc: string }>> = {
+ "data/solar_andeby_dmi_karup.csv": {
+  "fra_utc": "2025-01-01T00:00:00Z",
+  "til_utc": "2026-10-03T23:00:00Z"
+ },
+ "data/synthetic_solar_andeby.csv": {
+  "fra_utc": "2025-01-01T00:00:00Z",
+  "til_utc": "2026-12-31T23:00:00Z"
  }
 };

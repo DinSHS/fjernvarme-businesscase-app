@@ -16,7 +16,7 @@
 import { kodVaerdi, visVaerdi, Inputfejl } from "@/lib/data/vaerdi";
 import { GRAENSER, TILLADTE_FLAG } from "../../../rayfin/data/fjv.constants";
 import type { Knap, KnapAendring, KnapSide, KnapValg } from "./viden";
-import { ANBEFALET_GAB, VISNINGSNAVNE } from "./viden.data";
+import { ANBEFALET_GAB, REPO_PROFILER, VISNINGSNAVNE } from "./viden.data";
 import { DEMO_KOERSLER, DEMO_PAR } from "../analyser/sammensaetning.data";
 import { FROSSET_SYNTETISK } from "../../../rayfin/functions/src/frysning";
 import { frosneSerier, frossetTidsserie, modeltid, type TidsserieInfo } from "./varmelast";
@@ -483,8 +483,22 @@ export function tjekPeriode(
     }
     const idag = o.idag ?? new Date().toISOString().slice(0, 10);
     if (p.slut >= idag) fund.push({ niveau: "advarsel", tekst: "Perioden slutter i dag eller senere; df-data dækker højst til den seneste opdatering (mandage)." });
-    const profil = [...blade.keys()].some((k) => /^units\.[^.]+\.production_profile_path$/.test(k));
-    if (profil) fund.push({ niveau: "advarsel", tekst: "Værket bruger en produktionsprofil (fx solvarme); profilen skal dække hele perioden, ellers stopper kørslen." });
+    // Produktionsprofilen (runde 17, del G, fund 12): før stod advarslen altid, når værket havde en profil — også ved et
+    // gyldigt standardvalg. Nu kun, når profilen ikke dækker perioden. En repo-fil holdes op mod sin målte dækning
+    // (viden/data_krav.json › repo_filer, i REPO_PROFILER); en tidsserie (markøren "tidsserie:…") måles af tjekSolprofil;
+    // en fil, appen ikke kender dækningen af, får advarslen som før.
+    // Periodens sidste time: slutdatoen er inklusiv (kl. 23 UTC); værkets egen timeblok bruges præcis.
+    const tilMs = e ? Date.parse(`${e}T23:00:00Z`) : modeltid(jsonTekst(blade.get("time.end")) ?? "");
+    for (const [sti, v] of blade) {
+        if (!/^units\.[^.]+\.production_profile_path$/.test(sti)) continue;
+        const fil = jsonTekst(v);
+        if (!fil || fil.startsWith("tidsserie:")) continue;
+        const d = REPO_PROFILER[fil];
+        if (!d) { fund.push({ niveau: "advarsel", tekst: `Værket bruger produktionsprofilen ${fil}; profilen skal dække hele perioden, ellers stopper kørslen.` }); continue; }
+        if (fraMs < Date.parse(d.fra_utc) || !(tilMs <= Date.parse(d.til_utc))) {
+            fund.push({ niveau: "advarsel", tekst: `Produktionsprofilen ${fil} dækker ${datoTilFelt(d.fra_utc)} – ${datoTilFelt(d.til_utc)}; perioden ligger uden for, så kørslen stopper.` });
+        }
+    }
     return { fund, ...p };
 }
 

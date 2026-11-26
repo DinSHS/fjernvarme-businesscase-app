@@ -67,6 +67,21 @@
 .fs-forslag-plads, .fs-forslag { min-width: 0; }
 .fs-forslag h2:focus { outline: none; }
 .fs-forslag h2:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
+/* Forslaget i driftens sprog (del G, trin 6): Som i dag og Ændret side om side, når der er plads; to folder nederst. */
+.fs-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 8px; }
+.fs-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 12px; border: 1px solid var(--dash-hairline); border-radius: var(--r-felt);
+  font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); overflow-wrap: break-word; }
+.fs-side[data-side="aendret"] { border-color: var(--dash-navy); background: var(--color-accent); }
+.fs-side-navn { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 650; color: var(--dash-ink-2); }
+.fs-side-navn small { font-weight: 400; font-size: inherit; }
+.fs-fold { border-top: 1px solid var(--dash-hairline); padding-top: 8px; }
+.fs-fold > summary { display: flex; align-items: center; gap: 8px; list-style: none; min-height: 24px; cursor: pointer; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); }
+.fs-fold > summary::-webkit-details-marker { display: none; }
+.fs-fold > summary::before { content: "›"; display: inline-block; width: 12px; color: var(--dash-ink-2); transition: transform 0.15s; }
+.fs-fold[open] > summary::before { transform: rotate(90deg); }
+.fs-fold > summary:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
+.fs-fold[open] > summary { margin-bottom: 8px; }
+.fs-forslag p.fs-lille, .fs-forslag p.fs-tekst { margin: 0; }
 /* Under 1100 px står forslaget under spørgsmålet; kanten binder det til valget (skitse B). */
 @media (max-width: 1099px) {
   .fs-forslag { border: 2px solid var(--dash-navy); }

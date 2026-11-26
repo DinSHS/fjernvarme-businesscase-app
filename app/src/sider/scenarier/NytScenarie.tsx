@@ -30,10 +30,11 @@ import {
     type TidsserieInfo, type Varmelastvalg,
 } from "./varmelast";
 import {
-    bygPar, erTil, forventetFrosset, forventetInput, forventetVarighed, frosset, knapStatus, pinsAf, pinsPasser, knapStyrerBalancering, knapStyrerVarmelast,
+    bygPar, forventetFrosset, forventetInput, forventetVarighed, frosset, knapStatus, pinsAf, pinsPasser, knapStyrerBalancering, knapStyrerVarmelast,
     datoTilFelt, feltfejl, feltTilDato, sammeKort, STRAMT_GAB, tjekPeriode, tjekÆndringer, varighedTekst, visningsnavn, værdifelter,
     type Blade, type Forslag, type Fund, type Pins, type Scenariefelter,
 } from "./logik";
+import { parRaekker, somIdagOgÆndret } from "./forslag-logik";
 import { saetningFørKørsel } from "./historie";
 import { Spoergsmaalsliste } from "./Spoergsmaalsliste";
 import { gemSidsteVaerk, læsSidsteVaerk } from "./sidste-vaerk";
@@ -292,7 +293,6 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         }
     };
 
-    const mulige = statusser?.filter((x) => x.st.mulig).length ?? 0;
     // Forløbet efter bestilling: de to kørslers egen status, slået op på deres ID (del E, P2.3). Før kom rækkerne fra
     // værkets kørselsliste; fejlede det ene opslag, eller var listen tom, blev der aldrig spurgt, og begge stod »I kø«.
     const refKoerselId = færdig?.refKoerselId, scenKoerselId = færdig?.scenKoerselId;
@@ -308,12 +308,23 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const budskab = ingenVaerker ? "Der er ingen værker endnu, så der er intet at stille et spørgsmål til."
         : ukendtKode ? `Der er intet værk med koden "${ukendtKode}". Vælg et værk.`
         : !vaerk ? undefined
-        : !knap ? `${mulige} af ${KNAPPER.length} spørgsmål kan stilles til ${vaerk.navn}. Vælg et — appen foreslår både reference og scenarie.`
-            : `${knap.spoergsmaal} ${vaerk.navn}, ${periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}: reference og scenarie regnes med samme periode og gab, så kun knappen er forskellig.`;
+        // Driftens sprog (del G, trin 6; fund 5): før "reference og scenarie regnes med samme periode og gab, så kun knappen er
+        // forskellig" — knap er appens interne ord for spørgsmålet.
+        : "Vælg et spørgsmål. Appen regner værket to gange — som i dag og med én ting ændret — og forskellen er svaret.";
 
     // Forslaget (del G, trin 5; fund 1–3): ÉT kort lige efter det valgte spørgsmål — DOM-rækkefølgen er telefonens, og fra
     // 1100 px lægger listens gitter det i højre spalte (Spoergsmaalsliste.tsx). Før: tre spalter og en trinlinje med fire
     // trin for én beslutning; på telefon lå »Bekræft og kør« 2.581 px under det valgte spørgsmål.
+    // Trin 6 (fund 5): i driftens sprog. Først det, der afgør bestillingen — Som i dag / Ændret, tid og kørsler, knappen —
+    // og så to folder: *Justér* (periode, balancemarked, varmelast) og *Grundlag og antagelser* (modelrepoets forklaring og
+    // kilde, gabet som egen antagelse, forskellene felt for felt). Spørgsmålets egne valg (hvilken enhed, ny værdi) står
+    // før knappen: uden dem er der intet par.
+    const sider = par.par && blade ? somIdagOgÆndret(parRaekker(par.par, blade, serier, mk, standardVarmelast)) : undefined;
+    const kørsler = par.par && periodeSvar?.doegn
+        ? genbrug.fundet
+            ? `1 ny kørsel (scenariet); referencen genbruges fra ${tidspunkt(genbrug.fundet.bestilt)} (${genbrug.fundet.status === "faerdig" ? "færdig" : "i gang"})`
+            : "2 nye kørsler, referencen først"
+        : "–";
     const forslagNode = knap && blade && vaerk ? (
         <section className="fs-forslag fjv-kort" data-layout="kort" aria-labelledby="fs-forslag-titel">
             <div className="fjv-kort-hoved">
@@ -323,110 +334,130 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 </div>
             </div>
             <div className="fjv-kort-indhold">
-                {/* Bestillingen først (sætning, kørsler, knap), så hovedknappen står inden for ét vindue under spørgsmålet
-                    (R8; før trin 6 stod opsætningen først, og knappen lå 1.234 px under spørgsmålet ved 390 px). */}
-                        <p className="fs-tekst">{færdig ? tekster.bestilt
-                            : genbrug.fundet ? "Referencen er allerede regnet; kun scenariet bestilles."
-                                : genbrug.søger ? "Leder efter en referencekørsel, der kan genbruges…" : "Både reference og scenarie bestilles."}</p>
-                        <dl className="fs-dl">
-                            <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
-                            {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
-                                (den nye reference er nu selv en kandidat), og de ville beskrive et andet par. Forløbet nedenfor tager over. */}
-                            {!færdig && <>
-                            <dt>Reference</dt>
-                            <dd>{genbrug.fundet
-                                ? <>Genbruger kørslen fra {tidspunkt(genbrug.fundet.bestilt)} ({genbrug.fundet.status === "faerdig" ? "færdig" : "i gang"})</>
-                                : par.par ? `Ny kørsel, forventet ${varighed(par.par.reference)}` : "–"}</dd>
-                            <dt>Scenarie</dt><dd>{par.par ? `Ny kørsel, forventet ${varighed(par.par.scenarie)}` : "–"}</dd>
-                            <dt>Dine pladser i køen</dt><dd>{pladser} af {GRAENSER.ventendePrBruger} ledige; parret bruger {behov}</dd>
-                            </>}
-                        </dl>
-                        {pladser < behov && !færdig && <Fundliste fund={[{ niveau: "advarsel", tekst: "Du har ikke plads nok i køen til parret; vent, til en af dine kørsler er startet. Ellers afvises den sidste bestilling." }]} />}
-                        <Fundliste fund={fund} />
-                        {!færdig && (
-                            <div className="fs-raekke">
-                                <Knap onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
-                                    title={serierHentes ? "Henter værkets tidsserier — varmelasten afhænger af dem" : undefined}>
-                                    {sender ? (skridt ?? "Arbejder…") : fejl && påbegyndt ? "Prøv igen" : tekster.knap}
-                                </Knap>
-                            </div>
-                        )}
-                        {fejl && <p className="fjv-tilstand" data-tone="fejl" role="alert">{fejl}</p>}
-                        {færdig && (
-                            <div className="fs-blok">
-                                <div className="fs-raekke">
-                                    <Maerke tone="ok">Bestilt</Maerke>
-                                    {færdig.refGenbrugt && <Maerke>Reference genbrugt</Maerke>}
-                                    {færdig.pinsUdskiftet && <Maerke tone="advarsel">Ny reference: df-data skiftede under bestillingen</Maerke>}
-                                </div>
-                                {/* Forløbet (trin 9): de to kørslers vej gennem køen. En genbrugt reference er allerede regnet. */}
-                                {!færdig.refGenbrugt && <Forloeb navn="Reference" status={statusAf(færdig.refKoerselId)} />}
-                                <Forloeb navn="Scenarie" status={statusAf(færdig.scenKoerselId)} />
-                                {færdig.refKoerselId && færdig.scenKoerselId && statusAf(færdig.refKoerselId) === "faerdig" && statusAf(færdig.scenKoerselId) === "faerdig" && (
-                                    <div><LinkKnap href={rutehref("analyser", "sammenlign", færdig.refKoerselId, færdig.scenKoerselId)} variant="primaer">Se sammenligningen</LinkKnap></div>
-                                )}
-                                <a className="fjv-lnk" href={rutehref("scenarier", færdig.scenScenarieId!)}>Følg scenariet</a>
-                                <a className="fjv-lnk" href={rutehref("scenarier", færdig.refScenarieId!)}>Se referencen</a>
-                            </div>
-                        )}
-                        <p className="fs-tekst">{knap.forklaring}</p>
-                        <div className="fs-felter">
-                            {valgtKnap!.st.valg.map((v) => (
-                                <Felt key={v.pladsholder} etiket={v.etiket}>
-                                    <select className="fjv-felt" value={valgEff[v.pladsholder]}
-                                        onChange={(e) => { setValgt({ ...valgt, [v.pladsholder]: e.target.value }); nyt(); }}>
-                                        {v.muligheder.map((m) => <option key={m} value={m}>{visningsnavn(v.pladsholder, m)}</option>)}
-                                    </select>
-                                </Felt>
-                            ))}
-                            {felter.map((f) => (
-                                <Felt key={f.pladsholder} etiket={`${f.pladsholder.startsWith("<") ? stort(f.pladsholder.replace(/[<>]/g, "")) : "Ny værdi"} · ${stiEtiket(f.sti)}`}
-                                    hjælp={`Værket: ${visVaerdi(f.vaerk_json)}${enhedAf(f.sti) ? ` ${enhedAf(f.sti)}` : ""}`}>
-                                    <input className="fjv-felt" inputMode="decimal" value={værdierEff[f.pladsholder] ?? ""}
-                                        aria-invalid={!!par.fejl && !tomtFelt}
-                                        onChange={(e) => { setVærdier({ ...værdier, [f.pladsholder]: e.target.value }); nyt(); }} />
-                                </Felt>
-                            ))}
-                            <Felt etiket="Periode" hjælp={periode.type === "vindue" ? FASTE_VINDUER[periode.i].note : periode.type === "vaerk" ? "Værkets egen time-blok." : "Datoerne er inklusive."}>
-                                <select className="fjv-felt" value={periode.type === "vindue" ? `v${periode.i}` : periode.type}
-                                    onChange={(e) => {
-                                        const x = e.target.value;
-                                        setPeriode(x === "vaerk" ? { type: "vaerk" } : x === "egen" ? { type: "egen", start: datoTilFelt(pf.start), slut: datoTilFelt(pf.slut) } : { type: "vindue", i: Number(x.slice(1)) });
-                                        nyt();
-                                    }}>
-                                    {FASTE_VINDUER.map((v, i) => <option key={v.navn} value={`v${i}`}>{v.navn}</option>)}
-                                    <option value="vaerk">Værkets periode</option>
-                                    <option value="egen">Egen periode</option>
+                {sider && (
+                    <div className="fs-to">
+                        <div className="fs-side" role="group" aria-label="Som i dag (reference)">
+                            <span className="fs-side-navn">Som i dag <small>(reference)</small></span>
+                            <span>{sider.somIdag}</span>
+                        </div>
+                        <div className="fs-side" data-side="aendret" role="group" aria-label="Ændret (scenarie)">
+                            <span className="fs-side-navn">Ændret <small>(scenarie)</small></span>
+                            <span>{sider.ændret}</span>
+                        </div>
+                    </div>
+                )}
+                {(valgtKnap!.st.valg.length > 0 || felter.length > 0 || knap.id === "maalt_varmelast") && (
+                    <div className="fs-felter">
+                        {valgtKnap!.st.valg.map((v) => (
+                            <Felt key={v.pladsholder} etiket={v.etiket}>
+                                <select className="fjv-felt" value={valgEff[v.pladsholder]}
+                                    onChange={(e) => { setValgt({ ...valgt, [v.pladsholder]: e.target.value }); nyt(); }}>
+                                    {v.muligheder.map((m) => <option key={m} value={m}>{visningsnavn(v.pladsholder, m)}</option>)}
                                 </select>
                             </Felt>
-                            {periode.type === "egen" && (
-                                <>
-                                    <Felt etiket="Fra og med" hjælp="dd-mm-åååå"><input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={periode.start} onChange={(e) => { setPeriode({ ...periode, start: e.target.value }); nyt(); }} {...feltfejl(fund, "periode_start")} /></Felt>
-                                    <Felt etiket="Til og med" hjælp="dd-mm-åååå"><input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={periode.slut} onChange={(e) => { setPeriode({ ...periode, slut: e.target.value }); nyt(); }} {...feltfejl(fund, "periode_slut")} /></Felt>
-                                </>
-                            )}
-                            {!knapStyrerBalancering(knap) && (
-                                <Felt etiket="Balancemarked (begge kørsler)" hjælp={`aFRR og mFRR. Kun el-forbrugende enheder byder. Standard: ${koerselskilde(rod)}`}>
-                                    <label className="fs-afkryds">
-                                        <input type="checkbox" checked={medBalEff} onChange={(e) => { setMedBal(e.target.checked); nyt(); }} /> Med balancering
-                                    </label>
-                                </Felt>
-                            )}
-                            {!knapStyrerVarmelast(knap) && fællesMul.length > 1 && (
-                                <Felt etiket="Varmelast (begge kørsler)" hjælp={`Værkets tidsserier uploades under Konfiguration → Tidsserier. Standard: ${aktivSerie(serier) ? "værkets aktive tidsserie." : koerselskilde(rod)}`}>
-                                    <select className="fjv-felt" value={valgNøgle(fællesValg)} onChange={(e) => { setVarmelast(e.target.value); nyt(); }}>
-                                        {fællesMul.map((x) => <option key={x.nøgle} value={x.nøgle}>{x.etiket}</option>)}
-                                    </select>
-                                </Felt>
-                            )}
-                            {knap.id === "maalt_varmelast" && (
-                                <Felt etiket="Målt varmelast (scenariet)" hjælp="Referencen regnes med den syntetiske varmelast.">
-                                    <select className="fjv-felt" value={valgNøgle(maaltValg)} onChange={(e) => { setMaalt(e.target.value); nyt(); }}>
-                                        {maaltMul.map((x) => <option key={x.nøgle} value={x.nøgle}>{x.etiket}</option>)}
-                                    </select>
-                                </Felt>
-                            )}
+                        ))}
+                        {felter.map((f) => (
+                            <Felt key={f.pladsholder} etiket={`${f.pladsholder.startsWith("<") ? stort(f.pladsholder.replace(/[<>]/g, "")) : "Ny værdi"} · ${stiEtiket(f.sti)}`}
+                                hjælp={`Værket: ${visVaerdi(f.vaerk_json)}${enhedAf(f.sti) ? ` ${enhedAf(f.sti)}` : ""}`}>
+                                <input className="fjv-felt" inputMode="decimal" value={værdierEff[f.pladsholder] ?? ""}
+                                    aria-invalid={!!par.fejl && !tomtFelt}
+                                    onChange={(e) => { setVærdier({ ...værdier, [f.pladsholder]: e.target.value }); nyt(); }} />
+                            </Felt>
+                        ))}
+                        {knap.id === "maalt_varmelast" && (
+                            <Felt etiket="Målt varmelast (scenariet)" hjælp="Referencen regnes med den syntetiske varmelast.">
+                                <select className="fjv-felt" value={valgNøgle(maaltValg)} onChange={(e) => { setMaalt(e.target.value); nyt(); }}>
+                                    {maaltMul.map((x) => <option key={x.nøgle} value={x.nøgle}>{x.etiket}</option>)}
+                                </select>
+                            </Felt>
+                        )}
+                    </div>
+                )}
+                {(færdig || genbrug.søger) && <p className="fs-tekst">{færdig ? tekster.bestilt : "Leder efter en referencekørsel, der kan genbruges…"}</p>}
+                <dl className="fs-dl">
+                    <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
+                    {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
+                        (den nye reference er nu selv en kandidat), og de ville beskrive et andet par. Forløbet nedenfor tager over. */}
+                    {!færdig && <>
+                    <dt>Tid</dt><dd>{par.par ? `${varighed(par.par.scenarie)} pr. kørsel (appens skøn)` : "–"}</dd>
+                    <dt>Kørsler</dt><dd>{kørsler}</dd>
+                    {!knapStyrerBalancering(knap) && <><dt>Balancemarked</dt><dd>{medBalEff ? "med" : "uden"}{medBal === undefined ? ", som modelrepoets kørsel af casen" : ""}</dd></>}
+                    {!knapStyrerVarmelast(knap) && <><dt>Varmelast</dt><dd>{varmelastTekst(fællesValg, serier)}</dd></>}
+                    <dt>Dine pladser i køen</dt><dd>{pladser} af {GRAENSER.ventendePrBruger} ledige; parret bruger {behov}</dd>
+                    </>}
+                </dl>
+                {pladser < behov && !færdig && <Fundliste fund={[{ niveau: "advarsel", tekst: "Du har ikke plads nok i køen til parret; vent, til en af dine kørsler er startet. Ellers afvises den sidste bestilling." }]} />}
+                <Fundliste fund={fund} />
+                {!færdig && (
+                    <div className="fs-raekke">
+                        <Knap onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
+                            title={serierHentes ? "Henter værkets tidsserier — varmelasten afhænger af dem" : undefined}>
+                            {sender ? (skridt ?? "Arbejder…") : fejl && påbegyndt ? "Prøv igen" : tekster.knap}
+                        </Knap>
+                    </div>
+                )}
+                {!færdig && <p className="fs-lille">{tekster.fod}</p>}
+                {fejl && <p className="fjv-tilstand" data-tone="fejl" role="alert">{fejl}</p>}
+                {færdig && (
+                    <div className="fs-blok">
+                        <div className="fs-raekke">
+                            <Maerke tone="ok">Bestilt</Maerke>
+                            {færdig.refGenbrugt && <Maerke>Reference genbrugt</Maerke>}
+                            {færdig.pinsUdskiftet && <Maerke tone="advarsel">Ny reference: df-data skiftede under bestillingen</Maerke>}
                         </div>
+                        {/* Forløbet (trin 9): de to kørslers vej gennem køen. En genbrugt reference er allerede regnet. */}
+                        {!færdig.refGenbrugt && <Forloeb navn="Reference" status={statusAf(færdig.refKoerselId)} />}
+                        <Forloeb navn="Scenarie" status={statusAf(færdig.scenKoerselId)} />
+                        {færdig.refKoerselId && færdig.scenKoerselId && statusAf(færdig.refKoerselId) === "faerdig" && statusAf(færdig.scenKoerselId) === "faerdig" && (
+                            <div><LinkKnap href={rutehref("analyser", "sammenlign", færdig.refKoerselId, færdig.scenKoerselId)} variant="primaer">Se sammenligningen</LinkKnap></div>
+                        )}
+                        <a className="fjv-lnk" href={rutehref("scenarier", færdig.scenScenarieId!)}>Følg scenariet</a>
+                        <a className="fjv-lnk" href={rutehref("scenarier", færdig.refScenarieId!)}>Se referencen</a>
+                    </div>
+                )}
+                {/* Åben fra start, når perioden er egen eller linkets periode ikke kunne læses: så står fejlen ved feltet. */}
+                <details className="fs-fold" open={periode.type === "egen" || !!rutePeriode.ugyldig}>
+                    <summary>Justér periode, balancemarked og varmelast</summary>
+                    <p className="fs-lille">Standard: {knapStyrerVarmelast(knap) || !aktivSerie(serier) ? koerselskilde(rod) : "værkets aktive tidsserie."}</p>
+                    <div className="fs-felter">
+                        <Felt etiket="Periode" hjælp={periode.type === "vindue" ? FASTE_VINDUER[periode.i].note : periode.type === "vaerk" ? "Værkets egen time-blok." : "Datoerne er inklusive."}>
+                            <select className="fjv-felt" value={periode.type === "vindue" ? `v${periode.i}` : periode.type}
+                                onChange={(e) => {
+                                    const x = e.target.value;
+                                    setPeriode(x === "vaerk" ? { type: "vaerk" } : x === "egen" ? { type: "egen", start: datoTilFelt(pf.start), slut: datoTilFelt(pf.slut) } : { type: "vindue", i: Number(x.slice(1)) });
+                                    nyt();
+                                }}>
+                                {FASTE_VINDUER.map((v, i) => <option key={v.navn} value={`v${i}`}>{v.navn}</option>)}
+                                <option value="vaerk">Værkets periode</option>
+                                <option value="egen">Egen periode</option>
+                            </select>
+                        </Felt>
+                        {periode.type === "egen" && (
+                            <>
+                                <Felt etiket="Fra og med" hjælp="dd-mm-åååå"><input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={periode.start} onChange={(e) => { setPeriode({ ...periode, start: e.target.value }); nyt(); }} {...feltfejl(fund, "periode_start")} /></Felt>
+                                <Felt etiket="Til og med" hjælp="dd-mm-åååå"><input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={periode.slut} onChange={(e) => { setPeriode({ ...periode, slut: e.target.value }); nyt(); }} {...feltfejl(fund, "periode_slut")} /></Felt>
+                            </>
+                        )}
+                        {!knapStyrerBalancering(knap) && (
+                            <Felt etiket="Balancemarked (begge kørsler)" hjælp="aFRR og mFRR. Kun el-forbrugende enheder byder.">
+                                <label className="fs-afkryds">
+                                    <input type="checkbox" checked={medBalEff} onChange={(e) => { setMedBal(e.target.checked); nyt(); }} /> Med balancering
+                                </label>
+                            </Felt>
+                        )}
+                        {!knapStyrerVarmelast(knap) && fællesMul.length > 1 && (
+                            <Felt etiket="Varmelast (begge kørsler)" hjælp="Værkets tidsserier uploades under Konfiguration → Tidsserier.">
+                                <select className="fjv-felt" value={valgNøgle(fællesValg)} onChange={(e) => { setVarmelast(e.target.value); nyt(); }}>
+                                    {fællesMul.map((x) => <option key={x.nøgle} value={x.nøgle}>{x.etiket}</option>)}
+                                </select>
+                            </Felt>
+                        )}
+                    </div>
+                </details>
+                <details className="fs-fold">
+                    <summary>Grundlag og antagelser</summary>
+                    <div className="fs-blok">
+                        <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>
                         {par.par && <Parforskel par={par.par} blade={blade} serier={serier} mk={mk} standardVarmelast={standardVarmelast} />}
                         {knap.advarsler?.length ? (
                             <div className="fs-blok">
@@ -434,11 +465,10 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                                 <Fundliste fund={knap.advarsler.map((a) => ({ niveau: "advarsel" as const, tekst: a }))} />
                             </div>
                         ) : null}
-            </div>
-            <div className="fjv-fod" data-layout="fodnote">
-                <p>{tekster.fod}</p>
-                <p>{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
-                <p>Ét spørgsmål ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md).</p>
+                        <p className="fs-lille">{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
+                        <p className="fs-lille">Ét spørgsmål ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md). De korte forklaringer i listen og udvælgelsen Mest brugt er appens egne (egen antagelse).</p>
+                    </div>
+                </details>
             </div>
         </section>
     ) : undefined;
@@ -495,47 +525,9 @@ function parSaetning(par: { reference: Forslag; scenarie: Forslag }, fælles: Pi
     return saetningFørKørsel(input(par.reference), "referencen", input(par.scenarie), "scenariet", vaerkNavn, serier);
 }
 
-/** Tabel: hvad er forskelligt — værkets værdi, referencens og scenariets. */
+/** Tabel: hvad er forskelligt — værkets værdi, referencens og scenariets (under *Grundlag og antagelser*). */
 export function Parforskel({ par, blade, serier, mk, standardVarmelast }: { par: { reference: Forslag; scenarie: Forslag }; blade: Blade; serier: readonly TidsserieInfo[]; mk: Modelkoersel | undefined; standardVarmelast: Varmelastvalg }) {
-    /**
-     * `refAendret`: afviger referencen fra værket? Sat, hvor kolonnernes tekst ikke kan sammenlignes ("Uden" mod
-     * "Uden (modelrepoet)", "værkets" mod metodens navn) — ellers sammenlignes teksten (runde 17, E4: referencens "Uden"
-     * stod markeret som ændret, selv om den var værkets værdi).
-     */
-    type Række = { hvad: string; vaerk: string; ref: string; scen: string; refAendret?: boolean };
-    const rækker: Række[] = [];
-    const bal = (b: boolean) => (b ? "Med" : "Uden");
-    // "Værket"-kolonnen er standarden: modelrepoets kørsel af casen, ellers appens egen antagelse (uden).
-    rækker.push({ hvad: "Balancemarked", vaerk: mk ? `${bal(mk.med_balancering)} (modelrepoet)` : "Uden (egen antagelse)", ref: bal(par.reference.felter.med_balancering), scen: bal(par.scenarie.felter.med_balancering),
-        refAendret: par.reference.felter.med_balancering !== (mk?.med_balancering ?? false) });
-    if (par.reference.felter.balancing_method || par.scenarie.felter.balancing_method) {
-        rækker.push({ hvad: "Indtægtsmetode", vaerk: visVaerdi(blade.get("balancing.method")), ref: par.reference.felter.balancing_method ?? "værkets", scen: par.scenarie.felter.balancing_method ?? "værkets",
-            refAendret: !!par.reference.felter.balancing_method && par.reference.felter.balancing_method !== visVaerdi(blade.get("balancing.method")) });
-    }
-    const vl = (f: Forslag) => varmelastTekst(læsVarmelast(f.aendringer, f.felter.heat_csv, serier), serier);
-    const vVl = varmelastTekst(standardVarmelast, serier);
-    if (vl(par.reference) !== vVl || vl(par.scenarie) !== vVl) rækker.push({ hvad: "Varmelast", vaerk: vVl, ref: vl(par.reference), scen: vl(par.scenarie) });
-    if (par.scenarie.felter.ekstra_flag || par.reference.felter.ekstra_flag) {
-        rækker.push({ hvad: "Ekstra flag", vaerk: "–", ref: par.reference.felter.ekstra_flag ?? "–", scen: par.scenarie.felter.ekstra_flag ?? "–" });
-    }
-    const stier = new Map<string, Række>();
-    const vis = (a: Forslag["aendringer"][number]) => (a.type === "set" ? visVaerdi(a.vaerdi_json) : a.type === "enable" ? "Til" : "Fra");
-    const nøgle = (a: Forslag["aendringer"][number]) => (a.type === "set" ? a.sti : a.sti);
-    for (const [side, f] of [["ref", par.reference], ["scen", par.scenarie]] as const) {
-        for (const a of f.aendringer) {
-            if (a.sti.startsWith("_tidsserie.")) continue;   // står i rækken "Varmelast"
-            const k = nøgle(a);
-            const enabled = a.type === "set" ? undefined : erTil(a.sti, blade) ? "true" : "false";
-            const r = stier.get(k) ?? {
-                hvad: a.type === "set" ? stiEtiket(a.sti) : `${a.sti} i drift`,
-                vaerk: a.type === "set" ? visVaerdi(blade.get(a.sti)) : enabled === "true" ? "Til" : "Fra",
-                ref: "", scen: "",
-            };
-            r[side] = vis(a);
-            stier.set(k, r);
-        }
-    }
-    for (const r of stier.values()) { r.ref ||= r.vaerk; r.scen ||= r.vaerk; rækker.push(r); }
+    const rækker = parRaekker(par, blade, serier, mk, standardVarmelast);
     return (
         <Tabel rækker={rækker} nøgle={(r) => r.hvad}
             kolonner={[

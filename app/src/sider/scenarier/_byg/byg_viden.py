@@ -63,6 +63,14 @@ def byg_viden() -> None:
                           "// viden/spoergsmaal_visning.json (appens egen visning, egen antagelse)\n")
     hoved = hoved.replace('import type { Feltpost, Knap, FastVindue, Regel } from "./viden";',
                           'import type { Feltpost, Knap, FastVindue, Regel, Spoergsmaalsvisning } from "./viden";')
+    # Repoets profilfiler og deres målte dækning (fv-data, viden/data_krav.json › maalt_daekning › repo_filer): periodetjekket
+    # advarer kun, når en produktionsprofil ikke dækker perioden (runde 17, del G, fund 12).
+    repo_filer = json.loads((VIDEN / "data_krav.json").read_text(encoding="utf-8"))["maalt_daekning"]["repo_filer"]
+    profiler = {sti: {"fra_utc": f["fra_utc"], "til_utc": f["til_utc"]}
+                for sti, f in sorted(repo_filer.items()) if f.get("rolle") == "solprofil"}
+    hoved = hoved.replace("// viden/spoergsmaal_visning.json (appens egen visning, egen antagelse)\n",
+                          "// viden/spoergsmaal_visning.json (appens egen visning, egen antagelse) og profilernes\n"
+                          "// dækning fra viden/data_krav.json\n")
     visningsnavne = {k: v for k, v in knapper.get("visningsnavne", {}).items() if k != "kilde"}
     krop = (
         f"export const MODEL_COMMIT = {json.dumps(knapper['model_commit'])};\n\n"
@@ -72,7 +80,10 @@ def byg_viden() -> None:
         f"export const FASTE_VINDUER: readonly FastVindue[] = {ts_json(knapper['faste_vinduer'])};\n\n"
         f"export const KNAPPER: readonly Knap[] = {ts_json(knapper['knapper'])} as unknown as readonly Knap[];\n\n"
         f"export const FELTER: readonly Feltpost[] = {ts_json(felter)};\n\n"
-        f"export const SPOERGSMAAL_VISNING: Spoergsmaalsvisning = {ts_json(visning)};\n"
+        f"export const SPOERGSMAAL_VISNING: Spoergsmaalsvisning = {ts_json(visning)};\n\n"
+        "/** Repoets produktionsprofiler (solprofiler) og deres målte dækning, UTC (viden/data_krav.json). */\n"
+        "export const REPO_PROFILER: Readonly<Record<string, { fra_utc: string; til_utc: string }>> = "
+        f"{ts_json(profiler)};\n"
     )
     skriv(OMRAADE / "viden.data.ts", hoved + krop)
 
