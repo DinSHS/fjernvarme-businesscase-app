@@ -29,7 +29,9 @@ import type { ParTilstand } from "./par";
 
 /** Brugerens valg på siden, som de stod ved bestillingen. */
 export interface Formvalg {
+    /** Det OPLØSTE værk (del H, P2.1): før gemtes adressens kode, som kunne være tom og blev slået op igen ved genmontering. */
     vaerkKode: string | undefined;
+    vaerkId?: string;
     knapId: string | undefined;
     valgt: Record<string, string>;
     værdier: Record<string, string>;

@@ -236,6 +236,10 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
             for (const f of tjekÆndringer(s.aendringer, blade)) fund.push({ ...f, tekst: `${navn}: ${f.tekst}` });
         }
     }
+    // Del H, P2.1: genmonteres siden på bestillingens formular, men koden peger nu på et andet værk, må knappen ikke sende.
+    // (Vælger brugeren selv et værk, er det en ny formular.)
+    const andetVaerk = !!husket?.vaerkId && !!vaerk && vaerk.id !== husket.vaerkId && vaerkKode === husket.vaerkKode;
+    if (andetVaerk) fund.push({ niveau: "fejl", tekst: `Bestillingen fra denne side gjaldt et andet værk med koden "${vaerkKode}". Vælg værket igen, før du bestiller.` });
     const blokeret = fund.some((f) => f.niveau === "fejl");
 
     // Genbrug: samme værksrevision, ikke fejlet/annulleret, samme ønskede gab (hvis kendt).
@@ -274,7 +278,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         const tilstand = nu.nøgle ? nu.tilstand : {};
         // Svaret hører til NØGLEN: har brugeren valgt noget nyt imens (et nyt par), må et sent svar ikke skrive i det.
         const saet = (ændring: Partial<Parbestilling>) => { if (parbestilling(indhold).nøgle === nøgle) saetParbestilling(indhold, ændring); };
-        saetParbestilling(indhold, { nøgle, tilstand, sender: true, fejl: undefined, form: { vaerkKode, knapId, valgt, værdier, periode, medBal, varmelast, maalt } });
+        saetParbestilling(indhold, { nøgle, tilstand, sender: true, fejl: undefined, form: { vaerkKode: vaerk.kode, vaerkId: vaerk.id, knapId, valgt, værdier, periode, medBal, varmelast, maalt } });
         huskAdresse(plads, indhold);
         try {
             const svar = await opretOgBestilPar({
