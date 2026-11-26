@@ -429,7 +429,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     {!færdig && <>
                     <dt>Tid</dt><dd>{par.par ? `${varighed(par.par.scenarie)} pr. kørsel (appens skøn)` : "–"}</dd>
                     <dt>Kørsler</dt><dd>{kørsler}</dd>
-                    {!knapStyrerBalancering(knap) && <><dt>Balancemarked</dt><dd>{medBalEff ? "med" : "uden"}{medBal === undefined ? ", som modelrepoets kørsel af casen" : ""}</dd></>}
+                    {!knapStyrerBalancering(knap) && <><dt>Balancemarked</dt><dd>{medBalEff ? "med" : "uden"}{medBal === undefined ? (mk ? ", som modelrepoets kørsel af casen" : " (egen antagelse: modelrepoet har ingen kørsel af værket)") : ""}</dd></>}
                     {!knapStyrerVarmelast(knap) && <><dt>Varmelast</dt><dd>{varmelastTekst(fællesValg, serier)}</dd></>}
                     <dt>Dine pladser i køen</dt><dd>{pladser} af {GRAENSER.ventendePrBruger} ledige; parret bruger {behov}</dd>
                     </>}
