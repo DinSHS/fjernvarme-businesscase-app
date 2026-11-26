@@ -7,7 +7,11 @@
 //     Browserens forventning er bundet til begge udgavers backend af de fælles vektorer
 //     (skema/vektorer/byg_frosset_input.json; r17g_regnet_vektorer.spec.ts);
 //   * begge er regnet med de pins (model og df-data), en ny kørsel får fra Motor (`pinsPasser`, som genbruget);
-//   * Analysers ene dom over parret siger "direkte sammenlignelig" (koersel-logik.ts › modReference › koerselsDom).
+//   * Analysers ene dom over parret siger "direkte sammenlignelig" (koersel-logik.ts › modReference › koerselsDom);
+//   * det er det OPRINDELIGE par (del H, P2.3; leads afgørelse H3): scenariets scenarie er oprettet med referencens som
+//     reference (analyser/data.ts › parRelation = "ab"). Analysers rollevalg (anbefaling.ts › ordnPar) lader relationen gå
+//     forud, så *Se svaret* viser samme retning som forslaget. Før kunne to kørsler fra hver sit par vælges, og Analyser
+//     byttede rollerne: forslaget sagde "mere", sammenligningen "billigere".
 // Tallet er kørslernes egen differens (objektiv_dkk, scenariet minus referencen; analyser/beregn.ts › difference) — intet
 // genberegnes. Værkets revision og det ønskede gab er allerede filtreret af kandidatlisten i NytScenarie.
 // Sammenligningen bruger den korte frosne profil (lib/data/frossen-profil.ts): den bærer alle kørslens egne rækker
@@ -17,6 +21,8 @@
 import type { InputRække } from "@/lib/data/afflad";
 import type { Difference } from "../analyser/beregn";
 import type { Koersel } from "../../../rayfin/data/Koersel";
+import type { Scenarie } from "../../../rayfin/data/Scenarie";
+import { parRelation } from "../analyser/data";
 import { modReference } from "./koersel-logik";
 import { frosset, pinsAf, pinsPasser, sammeKort, type Pins } from "./logik";
 
@@ -28,18 +34,26 @@ export function regnetFør(a: {
     forventetRef: ReadonlyMap<string, string> | undefined;
     forventetScen: ReadonlyMap<string, string> | undefined;
     pins: Pins | undefined;
+    /** Værkets scenarier (også arkiverede): parrelationen afgør, om de to kørsler er ét par. */
+    scenarier: readonly Pick<Scenarie, "id" | "vaerk_id" | "navn" | "reference_scenarie_id" | "beskrivelse">[] | undefined;
 }): RegnetFør | undefined {
-    const { profiler, forventetRef, forventetScen, pins } = a;
-    if (!profiler || !forventetRef || !forventetScen || !pins) return undefined;
+    const { profiler, forventetRef, forventetScen, pins, scenarier } = a;
+    if (!profiler || !forventetRef || !forventetScen || !pins || !scenarier) return undefined;
     // Det nyeste færdige først: er spørgsmålet regnet flere gange, er det seneste svaret.
     const færdige = a.kandidater.filter((k) => k.status === "faerdig")
         .sort((x, y) => new Date(y.bestilt ?? 0).getTime() - new Date(x.bestilt ?? 0).getTime());
-    const find = (forventet: ReadonlyMap<string, string>) => færdige.find((k) => {
+    const passer = (forventet: ReadonlyMap<string, string>) => færdige.filter((k) => {
         const p = profiler.get(k.id);
         return !!p && p.length > 0 && sammeKort(forventet, frosset(p)) && pinsPasser(pins, pinsAf(p, k));
     });
-    const ref = find(forventetRef), scen = find(forventetScen);
-    if (!ref || !scen || ref.id === scen.id) return undefined;
+    const scenarie = (k: Koersel) => scenarier.find((s) => s.id === k.scenarie_id);
+    const refs = passer(forventetRef);
+    let ref: Koersel | undefined, scen: Koersel | undefined;
+    for (const s of passer(forventetScen)) {
+        const r = refs.find((x) => x.id !== s.id && parRelation(scenarie(x), scenarie(s)) === "ab");
+        if (r) { ref = r; scen = s; break; }
+    }
+    if (!ref || !scen) return undefined;
     const m = modReference(ref, scen, { reference: profiler.get(ref.id), k: profiler.get(scen.id) });
     return m.diff ? { ref, scen, diff: m.diff } : undefined;
 }

@@ -31,6 +31,8 @@ vi.mock("@/lib/data/hooks", async (original) => ({
     useKoersler: (f: { vaerkId?: string }) => hentet(f.vaerkId ? data.kørsler : []),
     useKoerselInput: (id: string | undefined) => hentet(id ? data.profil.get(id) : undefined),
     useMotor: () => hentet(PINS_NU),
+    // Parrelationen (del H, P2.3): scenariet er oprettet med referencen som reference.
+    useScenarier: () => hentet([{ id: "sref", vaerk_id: "v1", navn: "Hvad er tanken værd? · reference" }, { id: "sscen", vaerk_id: "v1", navn: "Hvad er tanken værd? · scenarie", reference_scenarie_id: "sref" }]),
 }));
 vi.mock("@/lib/data/frossen-profil", async (original) => ({
     ...(await original<typeof import("@/lib/data/frossen-profil")>()),
@@ -84,24 +86,25 @@ describe("intet svar, når parret ikke er præcis det, siden ville bestille", ()
 });
 
 describe("den rene regel", () => {
+    const SCENARIER = [{ id: "sref", vaerk_id: "v1", navn: "ref" }, { id: "sscen", vaerk_id: "v1", navn: "scen", reference_scenarie_id: "sref" }];
     const ref = frosset(TANK.reference), scen = frosset(TANK.scenarie);
     const profiler = new Map<string, InputRække[]>([["kref", TANK.reference], ["kscen", TANK.scenarie]]);
     const pins = { model: PINS_NU.model_commit, data: PINS_NU.data_commit };
     it("uden pins, profiler eller forventning: intet svar", () => {
-        expect(regnetFør({ kandidater: [REF, SCEN], profiler: undefined, forventetRef: ref, forventetScen: scen, pins })).toBeUndefined();
-        expect(regnetFør({ kandidater: [REF, SCEN], profiler, forventetRef: ref, forventetScen: scen, pins: undefined })).toBeUndefined();
-        expect(regnetFør({ kandidater: [REF, SCEN], profiler, forventetRef: undefined, forventetScen: scen, pins })).toBeUndefined();
+        expect(regnetFør({ kandidater: [REF, SCEN], profiler: undefined, forventetRef: ref, forventetScen: scen, pins, scenarier: SCENARIER })).toBeUndefined();
+        expect(regnetFør({ kandidater: [REF, SCEN], profiler, forventetRef: ref, forventetScen: scen, pins: undefined, scenarier: SCENARIER })).toBeUndefined();
+        expect(regnetFør({ kandidater: [REF, SCEN], profiler, forventetRef: undefined, forventetScen: scen, pins, scenarier: SCENARIER })).toBeUndefined();
     });
     it("samme kørsel på begge sider (intet ændret) er intet par", () => {
-        expect(regnetFør({ kandidater: [REF], profiler, forventetRef: ref, forventetScen: ref, pins })).toBeUndefined();
+        expect(regnetFør({ kandidater: [REF], profiler, forventetRef: ref, forventetScen: ref, pins, scenarier: SCENARIER })).toBeUndefined();
     });
     it("Analysers dom afgør: kan sammenligneligheden ikke afgøres (opløsning ukendt), er der intet svar", () => {
-        expect(regnetFør({ kandidater: [REF, { ...SCEN, oploesning: undefined } as Koersel], profiler, forventetRef: ref, forventetScen: scen, pins })).toBeUndefined();
+        expect(regnetFør({ kandidater: [REF, { ...SCEN, oploesning: undefined } as Koersel], profiler, forventetRef: ref, forventetScen: scen, pins, scenarier: SCENARIER })).toBeUndefined();
     });
     it("det nyeste færdige par vælges, og tallet er kørslernes egen differens", () => {
         const nyRef = { ...REF, id: "kref2", bestilt: new Date(Date.UTC(2026, 10, 25)), objektiv_dkk: 3_441_000, best_bound: 3_441_000 };
         const p = new Map([...profiler, ["kref2", TANK.reference]]);
-        const r = regnetFør({ kandidater: [REF, SCEN, nyRef], profiler: p, forventetRef: ref, forventetScen: scen, pins })!;
+        const r = regnetFør({ kandidater: [REF, SCEN, nyRef], profiler: p, forventetRef: ref, forventetScen: scen, pins, scenarier: SCENARIER })!;
         expect(r.ref.id).toBe("kref2");
         expect(r.diff.delta).toBeCloseTo(3_464_520.18 - 3_441_000, 6);
     });

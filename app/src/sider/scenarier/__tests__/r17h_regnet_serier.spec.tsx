@@ -25,6 +25,8 @@ vi.mock("@/lib/data/hooks", async (original) => ({
     useKoersler: (f: { vaerkId?: string }) => hentet(f.vaerkId ? [REF, SCEN] as Koersel[] : []),
     useKoerselInput: (id: string | undefined) => hentet(id === "kref" ? TANK.reference : undefined),
     useMotor: () => hentet(PINS_NU),
+    // Parrelationen (del H, P2.3): scenariet er oprettet med referencen som reference.
+    useScenarier: () => hentet([{ id: "sref", vaerk_id: "v1", navn: "Hvad er tanken værd? · reference" }, { id: "sscen", vaerk_id: "v1", navn: "Hvad er tanken værd? · scenarie", reference_scenarie_id: "sref" }]),
 }));
 vi.mock("@/lib/data/frossen-profil", async (original) => ({
     ...(await original<typeof import("@/lib/data/frossen-profil")>()),
