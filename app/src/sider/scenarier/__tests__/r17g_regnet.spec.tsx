@@ -6,7 +6,7 @@
 //         siger "direkte sammenlignelig"), viser forslaget modellens differens — kørslernes output, ikke genberegnet — og
 //         *Se svaret* er hovedknappen. *Regn igen* bliver sekundær. Alt andet: intet svar.
 // Browserens forventede frysning er bundet til begge udgavers backend af de fælles vektorer (r17g_regnet_vektorer.spec.ts).
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { InputRække } from "@/lib/data/afflad";
 import type { Koersel } from "../../../../rayfin/data/Koersel";

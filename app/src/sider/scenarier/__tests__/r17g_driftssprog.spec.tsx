@@ -7,7 +7,7 @@
 //         *Justér* (periode, balancemarked, varmelast) og *Grundlag og antagelser* (modelrepoets forklaring og kilde,
 //         gabet som egen antagelse, tabellen over forskellene) er foldet sammen. Profiladvarslen kommer kun, når profilen
 //         ikke dækker perioden.
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Scenarier from "../index";
 import { tjekPeriode } from "../logik";
