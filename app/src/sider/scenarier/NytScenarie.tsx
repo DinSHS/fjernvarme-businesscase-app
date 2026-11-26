@@ -259,7 +259,10 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         : undefined;
     const færdigeIds = useMemo(() => kandidater.filter((k) => k.status === "faerdig").map((k) => k.id), [kandidater]);
     const profiler = useKortFrossenProfil(forventetRef ? færdigeIds : undefined);
-    const regnet = regnetFør({ kandidater, profiler: profiler.data, forventetRef, forventetScen, pins: motorPins });
+    // Kun med KENDTE tidsserier (del H, P2.2): mens de hentes eller ikke kan læses, regnes de her som en tom liste, og
+    // forventningen (fx syntetisk varmelast) kunne matche et gammelt par på et andet datagrundlag end det, siden bestiller.
+    const serierKendt = ts.data !== undefined && !ts.fejl;
+    const regnet = serierKendt ? regnetFør({ kandidater, profiler: profiler.data, forventetRef, forventetScen, pins: motorPins }) : undefined;
 
     const egneIKø = (iKø.data ?? []).filter((k) => k.bestilt_af === bruger).length;
     const pladser = GRAENSER.ventendePrBruger - egneIKø;
