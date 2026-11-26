@@ -22,6 +22,7 @@ import { TidsserieFane } from "./Tidsserier";
 import { ModelrepoKort } from "./Modelrepo";
 import { VaerdikildeKontekst, vaerdikilde } from "./modelrepo-logik";
 import { rodKode } from "../scenarier/hjaelp";
+import { nytScenarieHref } from "../scenarier/nyt-rute";
 import { EksportKort } from "./eksport/EksportKort";
 import { BalancemarkedKort, FjernBalancemarked, TilfoejBalancemarked } from "./BalancemarkedFane";
 import { StartAdvarselKort } from "./TilfoejFelt";
@@ -71,6 +72,9 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
         <Side omraade="Konfiguration" titel={vaerk?.navn ?? kode}
             budskab={parametre.data ? vaerkBudskab(g, enheder, lagre) : undefined}
             handlinger={<>
+                {/* Fra værket til et spørgsmål (runde 17, del G, trin 8; fund 10): vejledningen siger "find et værk → stil et
+                    spørgsmål", men siden havde ingen vej dertil. */}
+                {vaerk && <a className="fjv-knap" href={nytScenarieHref(vaerk.kode)}>Stil et spørgsmål</a>}
                 <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration")}>Alle værker</a>
                 {vaerk && <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}
                     aria-current={aktiv === "eksport" ? "page" : undefined}>Eksportér værksark (.xlsx)</a>}
