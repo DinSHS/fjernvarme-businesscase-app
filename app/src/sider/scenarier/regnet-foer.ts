@@ -65,14 +65,21 @@ export function regnetFør(a: {
     });
     const scenarie = (k: Koersel) => scenarier.find((s) => s.id === k.scenarie_id);
     const refs = passer(forventetRef);
-    let ref: Koersel | undefined, scen: Koersel | undefined;
+    // Alle kombinationer af det oprindelige par, nyeste scenarie og nyeste reference først (del H, P3.1): afvises den nyeste
+    // af Analysers dom (fx en nyere kørsel uden kendt ønsket gab), prøves den næste. Et entydigt svar går forud for et
+    // usikkert; findes kun usikre, vises det nyeste af dem.
+    let usikker: RegnetFør | undefined;
     for (const s of passer(forventetScen)) {
-        const r = refs.find((x) => x.id !== s.id && parRelation(scenarie(x), scenarie(s)) === "ab");
-        if (r) { ref = r; scen = s; break; }
+        for (const r of refs) {
+            if (r.id === s.id || parRelation(scenarie(r), scenarie(s)) !== "ab") continue;
+            const m = modReference(r, s, { reference: profiler.get(r.id), k: profiler.get(s.id) });
+            if (!m.diff) continue;
+            const svar = { ref: r, scen: s, diff: m.diff, ...entydighed(r, s, m.diff) };
+            if (svar.sikker) return svar;
+            usikker ??= svar;
+        }
     }
-    if (!ref || !scen) return undefined;
-    const m = modReference(ref, scen, { reference: profiler.get(ref.id), k: profiler.get(scen.id) });
-    return m.diff ? { ref, scen, diff: m.diff, ...entydighed(ref, scen, m.diff) } : undefined;
+    return usikker;
 }
 
 /** Svaret i driftens ord: Ændret (scenariet) mod Som i dag (referencen). */
