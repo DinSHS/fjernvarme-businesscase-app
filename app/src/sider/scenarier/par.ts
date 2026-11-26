@@ -93,10 +93,14 @@ function felter(input: ParInput, f: Forslag, navn: string, beskrivelse: string):
  * Teksterne i trinnet "Bekræft og kør" (runde 15, fund 3.6): knappen hed "Bekræft og kør begge" og kortet "to
  * kørsler", også når referencen blev genbrugt, og kun scenariet blev bestilt.
  */
-export function parTekster(referenceGenbruges: boolean): { knap: string; afgraensning: string; bestilt: string } {
+export function parTekster(referenceGenbruges: boolean): { knap: string; afgraensning: string; bestilt: string; fod: string } {
+    // Foden følger genbruget som resten (runde 17, del G, fund 9): den sagde fast "Referencen bestilles først", også når
+    // budskabet over den sagde, at referencen allerede var regnet.
     return referenceGenbruges
-        ? { knap: "Bekræft og kør scenariet", afgraensning: "én kørsel — referencen genbruges", bestilt: "Scenariet er bestilt; referencen er genbrugt — følg det på scenariets side." }
-        : { knap: "Bekræft og kør begge", afgraensning: "to kørsler", bestilt: "Begge er bestilt — følg dem på scenariets side." };
+        ? { knap: "Bekræft og kør scenariet", afgraensning: "én kørsel — referencen genbruges", bestilt: "Scenariet er bestilt; referencen er genbrugt — følg det på scenariets side.",
+            fod: "Referencen er regnet før og genbruges; kun scenariet står i køen. Status opdateres på scenariets side." }
+        : { knap: "Bekræft og kør begge", afgraensning: "to kørsler", bestilt: "Begge er bestilt — følg dem på scenariets side.",
+            fod: "Referencen bestilles først, så køen regner den først. Status opdateres på scenariets side." };
 }
 
 /**

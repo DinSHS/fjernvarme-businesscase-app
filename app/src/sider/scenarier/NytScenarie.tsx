@@ -437,7 +437,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         budskab={færdig ? tekster.bestilt
                             : genbrug.fundet ? "Referencen er allerede regnet; kun scenariet bestilles."
                                 : genbrug.søger ? "Leder efter en referencekørsel, der kan genbruges…" : "Både reference og scenarie bestilles."}
-                        fod="Referencen bestilles først, så køen regner den først. Status opdateres på scenariets side.">
+                        fod={tekster.fod}>
                         <dl className="fs-dl">
                             <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
                             {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
