@@ -66,7 +66,7 @@ describe("Se svaret og beløbet har samme retning som Analyser", () => {
         const [, a, b] = /sammenlign\/([^/]+)\/([^/]+)$/.exec(link()!.getAttribute("href")!)!;
         const d = analyser(a, b);
         expect(d.retning).toBe("dyrere");
-        expect(svarTekst()).toMatch(/mere/);                    // samme retning som Analyser
+        expect(svarTekst()).toMatch(/Tanken sparer/);           // samme retning som Analyser: uden tank dyrere = tanken sparer (H9)
     });
     it("rollerne omvendt (referencens scenarie er oprettet med scenariets som reference): intet svar", () => {
         data.scenarier = [scen("sa", "sb"), scen("sb", null)];

@@ -49,7 +49,7 @@ describe("et færdigt, direkte sammenligneligt par med samme frosne input: svare
         side();
         const svar = forslag().querySelector<HTMLElement>(".fs-svar-foer")!;
         expect(svar).toHaveTextContent(/regnet .*24\.11\.2026/);                         // før: intet svar
-        expect(svar).toHaveTextContent("Ændret koster 23.516 kr. mere end som i dag");   // 3.464.520,18 − 3.441.004,22
+        expect(svar).toHaveTextContent("Tanken sparer 23.516 kr. i perioden");            // 3.464.520,18 − 3.441.004,22 (del H, H9: i spørgsmålets retning)
         const se = within(forslag()).getByRole("link", { name: "Se svaret" });
         expect(se).toHaveAttribute("href", "#/analyser/sammenlign/kref/kscen");
         expect(se).not.toHaveAttribute("data-variant");                                  // primær

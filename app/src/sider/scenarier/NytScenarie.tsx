@@ -362,7 +362,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         {/* Et beløb kun ved en entydig dom (del H, P2.4); ellers hvorfor svaret er usikkert. */}
                         {regnet.sikker ? <>
                             Samme spørgsmål er regnet {tidspunkt(regnet.scen.afsluttet ?? regnet.scen.bestilt)} med præcis samme input på begge
-                            sider (periode, data og modelversion): <b>{svarTekst(regnet.diff)}</b> i perioden.
+                            sider (periode, data og modelversion): <b>{svarTekst(regnet.diff, knap.id)}</b> i perioden.
                         </> : <>Regnet før, men svaret er usikkert ({regnet.grund}).</>}
                     </p>
                 )}

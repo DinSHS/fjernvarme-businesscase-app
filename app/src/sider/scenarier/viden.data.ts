@@ -3097,6 +3097,33 @@ export const SPOERGSMAAL_VISNING: Spoergsmaalsvisning = {
  "kan_ikke_fane": {
   "budstrategi_viden": "balancering",
   "maalt_varmelast": "tidsserier"
+ },
+ "svar_betyder": "Svaret i spørgsmålets retning (runde 17, del H, H9): en skabelon pr. spørgsmål for begge fortegn af differensen Δ = scenarie − reference (kørslernes egen differens, ikke genberegnet). \"positiv\" bruges, når Δ > 0 (scenariet dyrere), \"negativ\", når Δ < 0. {beløb} er beløbet uden fortegn (\"under 1 kr.\" under visningsgrænsen). Formuleringen er appens, ikke modelrepoets (egen antagelse). Spørgsmål uden skabelon får den neutrale tekst \"Ændret koster … end som i dag\".",
+ "svar": {
+  "tankens_vaerdi": {
+   "positiv": "Tanken sparer {beløb}",
+   "negativ": "Tanken koster {beløb} ekstra"
+  },
+  "balancemarkedets_vaerdi": {
+   "positiv": "Balancemarkedet koster {beløb}",
+   "negativ": "Balancemarkedet er {beløb} værd"
+  },
+  "enhedens_vaerdi": {
+   "positiv": "Uden enheden koster driften {beløb} mere",
+   "negativ": "Uden enheden koster driften {beløb} mindre"
+  },
+  "ny_enhed": {
+   "positiv": "Med den nye enhed koster driften {beløb} mere",
+   "negativ": "Den nye enhed sparer {beløb}"
+  },
+  "co2_pris": {
+   "positiv": "Med den nye CO₂-pris koster driften {beløb} mere",
+   "negativ": "Med den nye CO₂-pris koster driften {beløb} mindre"
+  },
+  "braendselspris": {
+   "positiv": "Med den nye brændselspris koster driften {beløb} mere",
+   "negativ": "Med den nye brændselspris koster driften {beløb} mindre"
+  }
  }
 };
 

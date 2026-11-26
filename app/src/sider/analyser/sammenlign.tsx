@@ -22,6 +22,7 @@ import {
     ikkeEtResultat, relativAfvigelse, sammenlignelighed, sammenlignelighedsDom, sammenligningsBudskab, spor, tidsserieforhold, tidsseriekildeTekst, toleranceKr, type Profil,
 } from "./beregn";
 import { sideRoller, tilSide, usePakke, type Pakke } from "./data";
+import { sammenligningsSvar } from "./svar";
 import { historie, ordnPar, vurder } from "./anbefaling";
 import { AnbefalingKort, HistorieKort } from "./anbefaling-kort";
 import { Commit, Fakta, KoerselLink, SporMaerke } from "./dele";
@@ -71,7 +72,11 @@ export default function Sammenlign({ a, b, sektion, gåTil }: { a: string; b: st
         const dom = sammenlignelighedsDom(roller.ref.profil, roller.scen.profil);
         if (dom.status !== "ja") return `${dom.tekst} ${ikkeEtResultat(dom)} Tallene står side om side.`;
         const v = produktionsvarians(roller.ref.samlet.enheder, roller.scen.samlet.enheder);
-        return sammenligningsBudskab(v, difference(roller.ref.k, roller.scen.k), energi);
+        // Svaret i spørgsmålets retning foran, når parret stammer fra et spørgsmål med en skabelon (del H, H9) — samme
+        // funktion som Regnet før på Nyt scenarie.
+        const svar = sammenligningsSvar(roller.ref.k, roller.scen.k, roller.knap);
+        const resten = sammenligningsBudskab(v, difference(roller.ref.k, roller.scen.k), energi);
+        return svar ? `${svar} ${resten}` : resten;
     }, [roller]);
     return (
         <Side omraade="Analyser · Sammenligning" titel={roller ? `${roller.scen.scenarie?.navn ?? "Scenarie"} mod ${roller.ref.scenarie?.navn ?? "reference"}` : "Sammenligning"}

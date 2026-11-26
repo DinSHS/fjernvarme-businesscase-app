@@ -25,6 +25,7 @@ import type { Scenarie } from "../../../rayfin/data/Scenarie";
 import { parRelation } from "../analyser/data";
 import { modReference } from "./koersel-logik";
 import { frosset, pinsAf, pinsPasser, sammeKort, type Pins } from "./logik";
+import { SPOERGSMAAL_VISNING } from "./viden.data";
 
 /**
  * `sikker`: Analysers dom er ENTYDIG (del H, P2.4; leads afgørelse H4) — begge gab kendt (optimal eller med kendt gab), og
@@ -82,10 +83,17 @@ export function regnetFør(a: {
     return usikker;
 }
 
-/** Svaret i driftens ord: Ændret (scenariet) mod Som i dag (referencen). */
-export function svarTekst(d: Difference): string {
+/**
+ * Svaret i SPØRGSMÅLETS retning (del H, H9; brugerens ønske fra runde 16): "Tanken sparer 23.516 kr." i stedet for "Ændret
+ * koster 23.516 kr. mere end som i dag". Skabelonen pr. spørgsmål står i viden/spoergsmaal_visning.json (egen antagelse);
+ * fortegnet er kørslernes egen differens (Δ = scenarie − reference). Uden skabelon, uden knap eller ved Δ = 0: den
+ * neutrale tekst. Bruges også af Analysers sammenligning, når knappen kendes.
+ */
+export function svarTekst(d: Difference, knapId?: string | null): string {
     const beløb = beløbOrd(d.delta);
+    const s = knapId ? SPOERGSMAAL_VISNING.svar[knapId] : undefined;
     const kerne = d.retning === "ens" ? "Ændret koster det samme som i dag"
-        : d.retning === "dyrere" ? `Ændret koster ${beløb} mere end som i dag` : `Ændret koster ${beløb} mindre end som i dag`;
+        : s ? (d.retning === "dyrere" ? s.positiv : s.negativ).replace("{beløb}", beløb)
+            : d.retning === "dyrere" ? `Ændret koster ${beløb} mere end som i dag` : `Ændret koster ${beløb} mindre end som i dag`;
     return d.indenForTolerance ? `${kerne} — inden for solverens tolerance, så forskellen kan ikke skelnes fra nul` : kerne;
 }

@@ -67,6 +67,10 @@ export interface Spoergsmaalsvisning {
     kan_ikke: Record<string, string>;
     /** Værkets fane, hvor det, der mangler, kan tilføjes (#/konfiguration/<kode>/<fane>). */
     kan_ikke_fane: Record<string, string>;
+    /** Svaret i spørgsmålets retning (del H, H9): hvad skabelonerne betyder. */
+    svar_betyder: string;
+    /** Pr. spørgsmål: tekst for Δ = scenarie − reference > 0 (`positiv`) og < 0 (`negativ`); {beløb} uden fortegn. */
+    svar: Record<string, { positiv: string; negativ: string } | undefined>;
 }
 
 export interface Feltpost {
