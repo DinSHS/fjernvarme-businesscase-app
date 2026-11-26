@@ -47,8 +47,8 @@ describe("Nyt scenarie med et link til et værk, der ikke findes", () => {
         expect(skeletter()).toBe(0);                                                    // før: 1, for evigt
         expect(screen.getByText(/Der er intet værk med koden "findes_ikke"/)).toBeInTheDocument();
         expect(screen.getByText("Vælg et værk først.")).toBeInTheDocument();
-        // Værkerne står stadig til valg i kort 1.
-        expect(screen.getByRole("cell", { name: "Andeby" })).toBeInTheDocument();
+        // Værkerne står stadig til valg (del G, trin 3: i værklinjens select, før i kort 1).
+        expect(screen.getByRole("option", { name: "Andeby" })).toBeInTheDocument();
     });
 });
 

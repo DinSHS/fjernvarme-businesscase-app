@@ -36,6 +36,7 @@ import {
     type Blade, type Forslag, type Fund, type Pins, type Scenariefelter,
 } from "./logik";
 import { saetningFørKørsel } from "./historie";
+import { gemSidsteVaerk, læsSidsteVaerk } from "./sidste-vaerk";
 import { periodeFelter, periodeFraRute, type Periodevalg } from "./nyt-rute";
 import { opretOgBestilPar, parKvittering, parTekster } from "./par";
 import { formPaaAdresse, glemParbestilling, huskAdresse, paraftryk, parbestilling, parplads, saetParbestilling, useParbestilling, type Parbestilling } from "./parbestilling";
@@ -104,7 +105,12 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const plads = parplads(bruger, sti);
     const [husket] = useState(() => formPaaAdresse(plads));
     const [vaerkKode, setVaerkKode] = useState<string | undefined>(husket ? husket.vaerkKode : sti[1]);
-    const vaerk = vaerker.data?.find((v) => v.kode === vaerkKode) ?? (vaerkKode ? undefined : vaerker.data?.[0]);
+    // Uden værk i adressen: sidst brugte værk, ellers det første (del G, trin 3; fund 4: det første blev valgt stille).
+    const [sidste] = useState(læsSidsteVaerk);
+    const vaerk = vaerker.data?.find((v) => v.kode === vaerkKode)
+        ?? (vaerkKode ? undefined : vaerker.data?.find((v) => v.kode === sidste) ?? vaerker.data?.[0]);
+    const vaerkkodeNu = vaerk?.kode;
+    useEffect(() => { if (vaerkkodeNu) gemSidsteVaerk(vaerkkodeNu); }, [vaerkkodeNu]);
     const { blade, ...parametre } = useBlade(vaerk?.id);
     const rod = rodKode(vaerk, vaerker.data);
     const vaerkKoersler = useKoersler({ vaerkId: vaerk?.id });
@@ -296,13 +302,15 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const ingenVaerker = vaerker.data?.length === 0;
     const ukendtKode = vaerker.data && !vaerk && vaerkKode ? vaerkKode : undefined;
     const budskab = ingenVaerker ? "Der er ingen værker endnu, så der er intet at stille et spørgsmål til."
-        : ukendtKode ? `Der er intet værk med koden "${ukendtKode}". Vælg et værk nedenfor.`
+        : ukendtKode ? `Der er intet værk med koden "${ukendtKode}". Vælg et værk.`
         : !vaerk ? undefined
         : !knap ? `${mulige} af ${KNAPPER.length} spørgsmål kan stilles til ${vaerk.navn}. Vælg et — appen foreslår både reference og scenarie.`
             : `${knap.spoergsmaal} ${vaerk.navn}, ${periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}: reference og scenarie regnes med samme periode og gab, så kun knappen er forskellig.`;
 
+    const skiftVaerk = (kode: string) => { setVaerkKode(kode); setKnapId(undefined); setMedBal(undefined); setVarmelast(""); nyt(); };
+
     return (
-        <Side omraade="Scenarier" titel="Nyt scenarie fra et spørgsmål" budskab={budskab}
+        <Side omraade="Scenarier" titel={vaerk ? `Hvad vil du vide om ${vaerk.navn}?` : "Nyt scenarie fra et spørgsmål"} budskab={budskab}
             handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
             {ingenVaerker ? (
                 // Én tom-tilstand med en vej videre i stedet for et skelet, der aldrig forsvinder, og en tom liste at vælge i.
@@ -312,24 +320,27 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </Kort>
                 </Gitter>
             ) : <>
+            {/* Værket er sidens kontekst (del G, trin 3; fund 4): før en tabel i øverste venstre hjørne, også efter valget.
+                Et select med etiket, når der er noget at skifte imellem; med ét værk står det som tekst. */}
+            <div className="fs-vaerk" id={trinId(0)} data-maal="true" tabIndex={-1}>
+                <DataTilstand h={vaerker} højde={32}>
+                    {(v) => (v.length > 1 || !vaerk ? (
+                        <label className="fs-vaerk-valg">
+                            <span>Værk</span>
+                            <select className="fjv-felt" value={vaerk?.kode ?? ""} onChange={(e) => skiftVaerk(e.target.value)}>
+                                {!vaerk && <option value="">Vælg et værk</option>}
+                                {v.map((x) => <option key={x.id} value={x.kode}>{x.navn}</option>)}
+                            </select>
+                        </label>
+                    ) : <><span>Værk</span><b>{vaerk.navn}</b></>)}
+                </DataTilstand>
+            </div>
             <Trinlinje nu={trinNu} findes={knap && blade && vaerk ? [0, 1, 2, 3] : [0, 1]} />
             {/* Tre spalter (trin 9): valgene, opsætningen i fuld bredde og et ordrepanel, der bliver stående ved rul (E2: før stod
                 "Bekræft og kør" i et 4/12-kort under folden). Spalterne har egen højde. */}
             {/* data-fase: før et spørgsmål er valgt, er der kun valgspalten; den får da hele bredden (scenarier.css). */}
             <div className="fs-nyt" data-fase={knap && blade && vaerk ? "opsaetning" : "valg"}>
             <div className="fs-nyt-valg">
-                <div id={trinId(0)} data-maal="true" tabIndex={-1}>
-                <Kort titel="1 · Værk" afgraensning="aktive værker"
-                    budskab={vaerk ? `${vaerk.navn} (revision ${vaerk.revision}).` : vaerker.data ? "Vælg et værk." : undefined}>
-                    <DataTilstand h={vaerker}>
-                        {(v) => (
-                            <Tabel rækker={v} nøgle={(x) => x.id} valgt={vaerk?.id} tom="Ingen værker."
-                                onVælg={(x) => { setVaerkKode(x.kode); setKnapId(undefined); setMedBal(undefined); setVarmelast(""); nyt(); }}
-                                kolonner={[{ navn: "Værk", vis: (x) => x.navn }, { navn: "Kode", vis: (x) => <span className="fs-lille">{x.kode}</span> }]} />
-                        )}
-                    </DataTilstand>
-                </Kort>
-                </div>
                 <div id={trinId(1)} data-maal="true" tabIndex={-1}>
                 <Kort titel="2 · Spørgsmål" afgraensning={vaerk?.navn}
                     budskab={statusser ? (knap ? `Valgt: ${knap.spoergsmaal}` : `${mulige} spørgsmål kan stilles; de øvrige kræver noget, værket ikke har.`) : undefined}

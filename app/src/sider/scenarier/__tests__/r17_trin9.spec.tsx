@@ -112,7 +112,7 @@ describe("tre spalter: valg, opsætning og et ordrepanel, der følger med", () =
         const { container } = render(side(["nyt", "andeby", "tankens_vaerdi", "vinter"]));
         const ramme = container.querySelector(".fs-nyt")!;
         expect([...ramme.children].map((c) => c.className)).toEqual(["fs-nyt-valg", "fs-nyt-opsaetning", "fs-nyt-ordre"]);
-        expect(ramme.querySelector(".fs-nyt-valg")!.querySelectorAll("h2")).toHaveLength(2);                // 1 · Værk, 2 · Spørgsmål
+        expect(ramme.querySelector(".fs-nyt-valg")!.querySelectorAll("h2")).toHaveLength(1);                // 2 · Spørgsmål (værket står over, del G)
         expect(ramme.querySelector(".fs-nyt-opsaetning h2")?.textContent).toMatch(/^3 · Reference og scenarie/);
         const ordre = ramme.querySelector(".fs-nyt-ordre [data-layout='kort']")!;
         expect(ordre.querySelector("h2")?.textContent).toMatch(/^4 · Bekræft og kør/);

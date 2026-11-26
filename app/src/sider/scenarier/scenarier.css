@@ -57,9 +57,12 @@
 @media (min-width: 1400px) {
   .fs-nyt { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 20rem); }
 }
-/* Værkstabellen i den smalle spalte: to lige brede kolonner, og koden må ombryde (den rullede vandret — set i billedet). */
-.fs-nyt-valg .fjv-tabel { table-layout: fixed; }
-.fs-nyt-valg .fjv-tabel td { overflow-wrap: anywhere; }
+/* Værket som sidens kontekst (del G, trin 3): én linje med etiket og navn — eller et select, når der er flere værker. */
+.fs-vaerk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: var(--l-kontrol-h); font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); }
+.fs-vaerk > span, .fs-vaerk-valg > span { font-weight: 650; color: var(--dash-ink-2); }
+.fs-vaerk-valg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.fs-vaerk-valg select { max-width: 100%; width: auto; }
+.fs-vaerk:focus { outline: none; }
 /* Trinlinjen: hvor i bestillingen man er. Tilstanden bæres af nummerets form og af teksten (aria-current), ikke kun farve. */
 .fs-trin ol { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); }
 .fs-trin li { display: inline-flex; align-items: center; gap: 8px; }

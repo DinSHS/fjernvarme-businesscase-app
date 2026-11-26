@@ -29,7 +29,8 @@ afterEach(cleanup);
 
 const side = (sti: string[]) => <Scenarier sti={sti} gåTil={() => {}} bruger="a@example.org" />;
 const valgtSpoergsmaal = () => screen.queryAllByRole("button", { pressed: true }).map((b) => b.querySelector("strong")?.textContent).filter(Boolean);
-const valgtVaerk = () => document.querySelector('tr[aria-selected="true"] td')?.textContent;
+// Del G, trin 3: værket står i værklinjen (et select, når der er flere værker), ikke som en valgt række i en tabel.
+const valgtVaerk = () => document.querySelector<HTMLSelectElement>(".fs-vaerk select")?.selectedOptions[0]?.textContent ?? document.querySelector(".fs-vaerk b")?.textContent;
 
 describe("Nyt scenarie følger adressen, også når siden allerede er åben", () => {
     it("et link til et bestemt spørgsmål vælger spørgsmålet", () => {
