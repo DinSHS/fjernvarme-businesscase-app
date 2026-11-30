@@ -66,7 +66,7 @@ tidsgrænsen bandt ikke; på den belastede maskine bandt den for Spor B: HiGHS s
 gabet, og objektivet er det samme som ved 106b9fc til øren. Forskellen kommer af maskinens belastning, ikke af data
 (afsnit 2).
 
-**Ikke regnet igen:** Billund rullende år (22.492.900,32, *intet optimum*: kodens tidsgrænse 600 s ramt med gab 2,59 %)
+**Ikke regnet igen (brugerens beslutning 30. november: helåret springes over):** Billund rullende år (22.492.900,32, *intet optimum*: kodens tidsgrænse 600 s ramt med gab 2,59 %)
 og Andeby helår med balancering (24.235.821,54, *intet optimum*: tidsgrænsen 3.600 s ramt med gab 0,13 %, ca. 3,5 GB).
 Begge er tidsbegrænsede løsninger, ikke optima; en ny kørsel på en delt, fuldt belastet maskine ville give en anden øvre
 grænse af samme grund som Spor B ovenfor, ikke af data. Deres input er målt ens ved de to SHA'er (afsnit 2). Tallene står

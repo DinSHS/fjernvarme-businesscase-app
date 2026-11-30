@@ -232,7 +232,8 @@
           "loesetid": "ca. 8 minutter (sandkasse, 2 kerner)",
           "kommando": "python run_case.py cases/billund_sporA_rullende.yaml --data-source github --with-balancing --heat-csv data/billund_abvaerk_hourly_splejset_jun2026.csv",
           "noter": [
-            "Rapport v4 tabel 4.1 (20.341.652, med tank og balancemarked) er regnet før rettelserne 19/10 og kan ikke sammenlignes."
+            "Rapport v4 tabel 4.1 (20.341.652, med tank og balancemarked) er regnet før rettelserne 19/10 og kan ikke sammenlignes.",
+            "Ikke regnet igen ved df-data 1e9a595 (30. november 2026, brugerens beslutning: helåret springes over; tallet er en tidsbegrænset løsning, ikke et optimum). De gamle målinger står med deres pin: 90fb16e og 939228a / df-data 106b9fc. Modellens indlæste input er målt ens ved 106b9fc og 1e9a595 (noter/maaling_dfdata_1e9a595.md)."
           ],
           "kilde": "README.md:187; README.md:197-198",
           "genskabt": [
@@ -306,7 +307,8 @@
           "noter": [
             "Optimal inden for casens gab (0,1 %) i README's kørsel.",
             "Regn den på forhånd; kør ikke helår live.",
-            "Andebys balancetal er et potentiale ved fuld tilgængelighed, ikke hvad et værk vil tjene."
+            "Andebys balancetal er et potentiale ved fuld tilgængelighed, ikke hvad et værk vil tjene.",
+            "Ikke regnet igen ved df-data 1e9a595 (30. november 2026, brugerens beslutning: helåret springes over; > 1 time og ca. 3,5 GB, og tallet er en tidsbegrænset løsning, ikke et optimum). Den gamle måling står med sin pin: 90fb16e / df-data 106b9fc, 14. november 2026. Modellens indlæste input for helåret med balancering er målt ens ved 106b9fc og 1e9a595 (noter/maaling_dfdata_1e9a595.md)."
           ],
           "kilde": "README.md:188; README.md:193; README.md:199-201; README.md:210-212",
           "regnet_igen": [
