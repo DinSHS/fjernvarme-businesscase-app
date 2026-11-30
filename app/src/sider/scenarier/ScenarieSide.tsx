@@ -197,7 +197,10 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
     const arkivRef = useRef<HTMLButtonElement>(null), bekræftRef = useRef<HTMLButtonElement>(null);
     const gemRef = useRef<HTMLButtonElement>(null), oversigtRef = useRef<HTMLButtonElement>(null);
     useFokusVedSkift(`${arkivTrin}|${s.arkiveret}`, () => (arkivTrin ? bekræftRef.current : arkivRef.current));
-    useFokusVedSkift(`${ændret}|${gemmer}`, () => (gemRef.current && !gemRef.current.disabled ? gemRef.current : oversigtRef.current));
+    // Nøglen skifter KUN ved Gem og Fortryd (efterprøvningen af 2151dff): med `ændret` i nøglen flyttede "Fjern" på en
+    // ændringsrække fokus op til Gem eller Oversigten, når fjernelsen vendte `ændret` (r18_fjern_fokus.spec.tsx).
+    const [fortrudt, setFortrudt] = useState(0);
+    useFokusVedSkift(`${fortrudt}|${gemmer}`, () => (gemRef.current && !gemRef.current.disabled ? gemRef.current : oversigtRef.current));
 
     const koersler = useKoersler({ scenarieId: s.id });
     const levende = useKoerselStatus(koersler.data);
@@ -288,7 +291,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
         <Side omraade="Scenarier" titel={s.navn} budskab={budskab}
             handlinger={<>
                 <Knap ref={gemRef} onClick={gem} disabled={!ændret || blokeret || gemmer}>{gemmer ? "Gemmer…" : ændret ? "Gem ændringer" : "Gemt"}</Knap>
-                {ændret && <Knap variant="sekundaer" onClick={() => setK(start)}>Fortryd</Knap>}
+                {ændret && <Knap variant="sekundaer" onClick={() => { setK(start); setFortrudt((n) => n + 1); }}>Fortryd</Knap>}
                 <Knap ref={oversigtRef} variant="sekundaer" onClick={() => gåTil("scenarier")}>Oversigten</Knap>
                 <Knap variant="sekundaer" onClick={() => gåTil(`scenarier/arkiv/${s.id}`)} title="Scenariet, dets reference og kørslerne som Excel-arkiv (backup og flytning)">Eksportér til Excel</Knap>
                 {s.arkiveret
@@ -468,6 +471,10 @@ function SætListe({ rækker, blade, onChange }: { rækker: readonly SætRække[
         return [...m.entries()];
     }, [stier]);
     const ret = (i: number, r: Partial<SætRække>) => onChange(rækker.map((x, j) => (j === i ? { ...x, ...r } : x)));
+    // "Fjern" forsvinder med sin række; fokus faldt til <body>. Det lander på "Tilføj ændring" lige under listen.
+    const tilføjRef = useRef<HTMLButtonElement>(null);
+    const [fjernet, setFjernet] = useState(0);
+    useFokusVedSkift(fjernet, () => tilføjRef.current);
     return (
         <div className="fs-blok">
             {rækker.length === 0 && <p className="fs-lille">Ingen værdier ændret.</p>}
@@ -490,14 +497,14 @@ function SætListe({ rækker, blade, onChange }: { rækker: readonly SætRække[
                             hjælp={r.sti ? `Værket: ${visVaerdi(blade.get(r.sti))}` : undefined}>
                             <span className="fs-raekke">
                                 <input className="fjv-felt" style={{ flex: 1, width: "auto", minWidth: 0 }} value={r.input} disabled={!r.sti} onChange={(e) => ret(i, { input: e.target.value })} />
-                                <Knap variant="sekundaer" onClick={() => onChange(rækker.filter((_, j) => j !== i))} title="Fjern ændringen">Fjern</Knap>
+                                <Knap variant="sekundaer" onClick={() => { onChange(rækker.filter((_, j) => j !== i)); setFjernet((n) => n + 1); }} title="Fjern ændringen">Fjern</Knap>
                             </span>
                         </Felt>
                     </div>
                 );
             })}
             <div className="fs-raekke">
-                <Knap variant="sekundaer" onClick={() => onChange([...rækker, { nøgle: `ny-${rækker.length}-${Math.random().toString(36).slice(2)}`, sti: "", input: "" }])}>Tilføj ændring</Knap>
+                <Knap ref={tilføjRef} variant="sekundaer" onClick={() => onChange([...rækker, { nøgle: `ny-${rækker.length}-${Math.random().toString(36).slice(2)}`, sti: "", input: "" }])}>Tilføj ændring</Knap>
             </div>
         </div>
     );
