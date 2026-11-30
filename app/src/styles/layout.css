@@ -155,10 +155,15 @@
   .fjv-skinne { gap: 8px; }
   .fjv-appnavn { flex: 1 0 100%; min-width: 0; }
   .fjv-skinne nav { flex: 1 0 100%; }
-  .fjv-skinne nav + nav { flex: 1 1 0; }
-  .fjv-skinne-fod { flex: none; margin-left: 0; }
-  .fjv-skinne-trin { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-  .fjv-skinne-opslag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  /* Runde 17, del I (I1): punkterne ombrydes; de skrumper aldrig under deres ord. Før var trinnene tre lige store celler
+     (minmax(0, 1fr)), og opslagene delte linje med knapperne: ved 320 px stod "Konfiguratio" og "InformationDokumentation"
+     (layout.mjs R1). Ombrydning frem for rul: arbejdsgangens trin skal alle kunne ses (I3, S20), og et temas bredere skrift
+     giver blot én linje mere. Er der plads, deler punkterne bredden næsten ligeligt (flex-grow 1); ellers kommer Opdatér og
+     tema på deres egen linje til højre, og ved 320 px står Analyser under de to første trin. */
+  .fjv-skinne nav + nav { flex: 1 0 auto; }
+  .fjv-skinne-fod { flex: none; margin-left: auto; }
+  .fjv-skinne-trin, .fjv-skinne-opslag { display: flex; flex-wrap: wrap; gap: 4px; }
+  .fjv-skinne-trin > li, .fjv-skinne-opslag > li { flex: 1 0 auto; }
   .fjv-skinne nav a { justify-content: center; min-height: 44px; padding: 0 4px; gap: 6px; }
   .fjv-skinne-opslag a { min-height: var(--l-kontrol-h); }
   .fjv-kontekst { position: static; min-height: 0; padding-block: 8px; }

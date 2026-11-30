@@ -144,9 +144,19 @@ describe("skallens form (layout.css)", () => {
         // Uden for mediereglen er skallen én spalte.
         expect(regel(css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, ""), /^\.fjv-app$/)).not.toMatch(/grid-template-columns:\s*var\(--l-skinne\)/);
     });
-    it("telefon: arbejdsgangens tre trin deler bredden ligeligt — det aktive punkt kan ikke rulle ud af syne", () => {
+    it("telefon: punkterne ombrydes og skrumper aldrig under deres ord — intet ruller, intet skæres af (I1)", () => {
+        // Runde 17, del I (leads afgørelse I1; AF17A-5, DG-D3): ved 320 px stod "Konfiguratio" og "InformationDokumentation",
+        // fordi trinnene var tre lige store celler (minmax(0, 1fr)) med `white-space: nowrap`, og opslagene delte linje med
+        // knapperne. jsdom har intet layout og ingen medieregler; layout.mjs R1 måler afskæringen i Chrome.
         const smal = blok(/@media \(max-width: 899px\)\s*\{/);
-        expect(regel(smal, /^\.fjv-skinne-trin$/)).toMatch(/grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
+        for (const liste of [/^\.fjv-skinne-trin(, \.fjv-skinne-opslag)?$/, /^(\.fjv-skinne-trin, )?\.fjv-skinne-opslag$/]) {
+            const r = regel(smal, liste);
+            expect(r).not.toMatch(/minmax\(0/);
+            expect(r).toMatch(/flex-wrap:\s*wrap/);
+        }
+        // Hvert punkt er mindst så bredt som sit ord (flex-shrink 0), og opslagene skrumper heller ikke for knapperne.
+        expect(regel(smal, /^\.fjv-skinne-trin > li, \.fjv-skinne-opslag > li$/)).toMatch(/flex:\s*1 0 auto/);
+        expect(regel(smal, /^\.fjv-skinne nav \+ nav$/)).toMatch(/flex:\s*1 0 auto/);
         expect(regel(smal, /\.fjv-skinne/)).not.toMatch(/overflow-x:\s*auto/);
     });
     it("sidefoden står nederst i vinduet, også når siden er kort (I26) — og en kort side ruller ikke", () => {

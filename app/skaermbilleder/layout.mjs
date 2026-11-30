@@ -2,7 +2,9 @@
 //   npx vite build --config vite.skaerm.config.ts && node skaermbilleder/layout.mjs [rute …]   (rute fx konfiguration/andeby)
 // Uden ruter: med FJV_URL alle sider fra lokal-ruter.mjs; ellers områdernes forsider (RUTER nedenfor). Bredder: 1440 og 500 px
 // (headless Chrome kan ikke være smallere end 500 — målt). Exit 1 ved brud. Regler:
-//   R1 ingen vandret scroll på siden (document.scrollWidth <= innerWidth)
+//   R1 ingen vandret scroll på siden (document.scrollWidth <= innerWidth); i skallens navigation intet afskåret punkt og
+//      mindst 4 px mellem to punkters tekst på samme linje (del I). Negativ kontrol: FJV_INJICER med stilarket
+//      ".fjv-skinne nav a{max-width:60px;overflow:hidden}" -> brud ved alle bredder.
 //   R2 kort i samme gitter-række har samme top og samme højde (±1 px). Undtagelse (runde 17, trin 6; leads afgørelse):
 //      et gitter mærket data-hoejde="egen" (<Gitter hoejde="egen">) kræver kun samme top — kortene må have egen højde.
 //      Undtagelsen står i markup, så et utilsigtet ulige par uden mærket stadig er et brud. Negative kontroller:
@@ -115,6 +117,25 @@ const TJEK = (W) => `(() => {
   const detalje = [];
   const W = ${W};
   if (document.documentElement.scrollWidth > W + 1) brud.push("R1 vandret scroll: scrollWidth " + document.documentElement.scrollWidth + " > " + W);
+  // R1 i skallens navigation (runde 17, del I, leads afgørelse I1): et punkt må ikke være afskåret (scrollWidth > clientWidth),
+  // og teksten i to punkter på samme linje må ikke røre hinanden (mindst 4 px). Dokumentets bredde ser ingen af delene: ved
+  // 320 px stod "Konfiguratio" og "InformationDokumentation" (efter15/320_lys_intet.png), mens scrollWidth var 320.
+  const punkter = [...document.querySelectorAll(".fjv-skinne nav a")].filter((a) => a.getBoundingClientRect().height > 0).map((a) => {
+    const rg = document.createRange(); rg.selectNodeContents(a);
+    const t = [...rg.getClientRects()].filter((r) => r.width > 0);
+    const ar = a.getBoundingClientRect();
+    return { a, navn: a.textContent.trim(), ar, venstre: Math.min(...t.map((r) => r.left)), hoejre: Math.max(...t.map((r) => r.right)), top: Math.min(...t.map((r) => r.top)), bund: Math.max(...t.map((r) => r.bottom)) };
+  });
+  for (const p of punkter) {
+    if (p.a.scrollWidth > p.a.clientWidth + 1 || p.hoejre > p.ar.right + 1 || p.venstre < p.ar.left - 1)
+      brud.push("R1 navigationspunkt afskåret (" + p.a.scrollWidth + " > " + p.a.clientWidth + "): " + p.navn);
+  }
+  for (let i = 0; i < punkter.length; i++) for (let j = i + 1; j < punkter.length; j++) {
+    const [p, q] = [punkter[i], punkter[j]];
+    if (Math.min(p.bund, q.bund) - Math.max(p.top, q.top) <= 0) continue; // ikke på samme linje
+    const mellem = Math.max(q.venstre - p.hoejre, p.venstre - q.hoejre);
+    if (mellem < 4) brud.push("R1 navigationspunkter uden mellemrum (" + Math.round(mellem) + " px): " + p.navn + " | " + q.navn);
+  }
   for (const g of document.querySelectorAll(".fjv-gitter")) {
     const kort = [...g.children].filter((c) => c.getBoundingClientRect().height > 0);
     const rækker = new Map();
@@ -213,7 +234,8 @@ for (const rute of RUTER) {
         await send("Emulation.setDeviceMetricsOverride", { width: b, height: b <= 360 ? 568 : b < 500 ? 844 : 1000, deviceScaleFactor: 1, mobile: b < 500 }, sessionId);
         if (b < 500) await send("Emulation.setTouchEmulationEnabled", { enabled: true }, sessionId);
         await send("Page.enable", {}, sessionId);
-        await send("Page.navigate", { url: `${grund}/${rute}` }, sessionId);
+        // FJV_MODUS=moerk måler det mørke udseende (del I, I1: "hverken lyst eller mørkt").
+        await send("Page.navigate", { url: `${grund}/${process.env.FJV_MODUS ? `?modus=${process.env.FJV_MODUS}` : ""}${rute}` }, sessionId);
         // Vent til <main> har indhold (højst 10 s), ikke en fast tid: under fuld last (156 sider) nåede en side
         // ikke at blive tegnet på 2,5 s og gav et falsk R4 (målt 10:26). En reelt tom side fejler stadig efter 10 s.
         const KLAR = `!!document.querySelector('main [data-layout="kort"], main .fjv-tilstand, main [data-layout="side"]')`;
