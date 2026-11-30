@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Knap, Kort, Maerke } from "@/components/layout";
 import { kvitter } from "@/lib/kvittering";
 import { rutehref } from "@/lib/rute";
+import { nytScenarieHref } from "../scenarier/nyt-rute";
 import { tal } from "@/lib/format";
 import { ANNUITET_HREF, ANNUITET_SKRIDT, HELAAR_DOEGN, type Par, type Vurdering } from "./anbefaling";
 import { AARSTAL, KATEGORIER } from "./anbefaling.data";
@@ -16,7 +17,8 @@ import { AARSTAL, KATEGORIER } from "./anbefaling.data";
  */
 export function NaesteSkridt({ skridt, vaerkKode, knap, tidsgraense }: { skridt: readonly string[]; vaerkKode: string | null; knap: string | null; tidsgraense?: Vurdering["tidsgraense"] }) {
     if (!skridt.length) return null;
-    const href = vaerkKode ? rutehref("scenarier", "nyt", vaerkKode, ...(knap ? [knap] : [])) : rutehref("scenarier");
+    // Med helåret i ruten (del I, I3; UX-3.1j-B): uden periodesegmentet åbnede siden med standarden, vintervinduet.
+    const href = vaerkKode ? nytScenarieHref(vaerkKode, knap ?? undefined, "helaar") : rutehref("scenarier");
     return (
         <ol className="fjv-a-liste">
             {skridt.map((s) => (
