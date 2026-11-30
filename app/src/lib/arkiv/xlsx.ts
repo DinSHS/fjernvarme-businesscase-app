@@ -152,6 +152,13 @@ export function skrivXlsx(ark: readonly Ark[], egenskaber: { titel: string; skri
 
 export type Læst = string | number | boolean;
 
+/**
+ * Excels grænser: 1.048.576 rækker og 16.384 kolonner (XFD). Runde 18 (ultracode-reviewet): arkivlæseren havde ingen
+ * øvre grænse, så én celle som A999999999999 fik tabellæseren (bog.ts) til at gennemløbe en billion rækkenumre, og
+ * fanen frøs. Samme grænse og ordlyd som værksarkets læser (sider/konfiguration/eksport/xlsx.ts › delRef).
+ */
+const MAKS_RAEKKE = 1_048_576, MAKS_KOLONNE = 16_384;
+
 export interface LæstArk {
     navn: string;
     skjult: boolean;
@@ -204,10 +211,13 @@ export function læsXlsx(bytes: Uint8Array): LæstArk[] {
             else if (t === "b") værdi = v === undefined ? undefined : v === "1" || v === "true";
             else if (v !== undefined && v !== "") værdi = Number(v);
             if (værdi === undefined) continue;
-            const række = Number(ref[2]);
+            const række = Number(ref[2]), kol = kolNummer(ref[1]);
+            if (!(række >= 1 && række <= MAKS_RAEKKE && kol <= MAKS_KOLONNE)) {
+                throw new Error(`Arket ${navn}: cellen ${(ref[1] + ref[2]).slice(0, 24)} ligger uden for et regnearks grænser (række ${MAKS_RAEKKE}, kolonne XFD).`);
+            }
             let rk = celler.get(række);
             if (!rk) { rk = new Map(); celler.set(række, rk); }
-            rk.set(kolNummer(ref[1]), værdi);
+            rk.set(kol, værdi);
         }
         ud.push({ navn, skjult, celler, skjulteRækker });
     }
