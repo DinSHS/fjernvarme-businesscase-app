@@ -36,10 +36,21 @@ describe("gem af scenariets ændringer efter en fejl (r18 fund 5)", () => {
         const nye: ÆndringUdkast[] = ["a", "b", "c"].map((sti) => ({ type: "disable", sti }));
 
         st.fejlVed = "b";
-        await expect(gemOgGenindlæs(() => gemÆndringer("s", eksisterende, nye), genindlæs)).rejects.toThrow(/netværket/);
-        await gemOgGenindlæs(() => gemÆndringer("s", eksisterende, nye), genindlæs);
+        await expect(gemOgGenindlæs(() => gemÆndringer("s", nye, async () => eksisterende), genindlæs)).rejects.toThrow(/netværket/);
+        await gemOgGenindlæs(() => gemÆndringer("s", nye, async () => eksisterende), genindlæs);
 
         expect([...rækker.values()].map((r) => r.sti).sort()).toEqual(["a", "b", "c"]);
         expect(eksisterende).toHaveLength(3);
+    });
+    it("et andet gem, før en genlæsning er landet (siden ser stadig den tomme liste), opretter ikke A igen: forskellen regnes mod databasen", async () => {
+        const { rækker, st } = lager();
+        const gemte = async () => [...rækker.values()];       // databasens liste, læst ved gemmet
+        const nye: ÆndringUdkast[] = ["a", "b", "c"].map((sti) => ({ type: "disable", sti }));
+
+        st.fejlVed = "b";
+        await expect(gemÆndringer("s", nye, gemte)).rejects.toThrow(/netværket/);
+        await gemÆndringer("s", nye, gemte);
+
+        expect([...rækker.values()].map((r) => r.sti).sort()).toEqual(["a", "b", "c"]);
     });
 });

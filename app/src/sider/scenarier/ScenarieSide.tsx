@@ -231,7 +231,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
             } as unknown as Parameters<typeof opdaterScenarie>[1];
             await gemOgGenindlæs(async () => {
                 await opdaterScenarie(s.id, felter);
-                await gemÆndringer(s.id, aendringer, æSvar.ændringer.map((x) => ({ type: x.type, sti: x.sti, vaerdi_json: x.vaerdi_json ?? null })));
+                await gemÆndringer(s.id, æSvar.ændringer.map((x) => ({ type: x.type, sti: x.sti, vaerdi_json: x.vaerdi_json ?? null })));
             });
             setGemSvar({ ok: true, tekst: "Gemt." });
         } catch (e) {
