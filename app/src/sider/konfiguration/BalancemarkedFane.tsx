@@ -207,7 +207,8 @@ export function TilfoejBalancemarked({ kode, rt, gåTil }: { kode: string; rt: R
                         <Knap onClick={gem} disabled={!kan}>{rt.sender ? "Gemmer…" : "Gem blokken"}</Knap>
                         <Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/balancering`)}>Annullér</Knap>
                         {rt.red.aktiv && <span className="kf-svar" data-tone="fejl">Gem eller fortryd rettelserne i værket først.</span>}
-                        {rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}
+                        {/* Runde 18 (ultracode-reviewet): liveområdet står fast, så et afvist gem annonceres; før blev svaret indsat uden live region. */}
+                        <span role="status">{rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}</span>
                     </div>
                 </Kort>
             </Gitter>
@@ -238,7 +239,8 @@ export function FjernBalancemarked({ kode, rt, gåTil, scenarieAendringer, scena
                     <Knap variant="fare" disabled={!kan} onClick={async () => { if (await rt.send(plan.ændringer)) gåTil(`konfiguration/${kode}/balancering`); }}>
                         {rt.sender ? "Fjerner…" : "Fjern blokken"}</Knap>
                     <Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/balancering`)}>Annullér</Knap>
-                    {rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}
+                    {/* Runde 18 (ultracode-reviewet): liveområdet står fast, så et afvist gem annonceres; før blev svaret indsat uden live region. */}
+                    <span role="status">{rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}</span>
                 </div>
             </Kort>
         </Gitter>
