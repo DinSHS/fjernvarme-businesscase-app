@@ -76,7 +76,7 @@ function periodeTekst(start: string | undefined, slut: string | undefined, doegn
  * Find en eksisterende referencekørsel med præcis det frosne input, referencen ville få.
  * Et fast antal hook-kald (MAKS_KANDIDATER), så hook-reglerne holder.
  */
-function useGenbrugeligReference(
+export function useGenbrugeligReference(
     kandidater: readonly Koersel[], forventet: ReadonlyMap<string, string> | undefined, pins: Pins | undefined, pinsHentes: boolean,
 ): { fundet?: Koersel; pins?: Pins; søger: boolean } {
     const k = kandidater.slice(0, MAKS_KANDIDATER);
@@ -90,6 +90,9 @@ function useGenbrugeligReference(
     let søger = false;
     for (let i = 0; i < k.length; i++) {
         const d = input[i].data;
+        // Runde 18: en kandidat, hvis input ikke kunne læses, kan ikke genbruges. Før talte den som "henter stadig", og
+        // "Leder efter en referencekørsel …" blev stående med Bekræft deaktiveret.
+        if (!d && input[i].fejl) continue;
         if (!d) { søger = true; continue; }
         if (!sammeKort(forventet, frosset(d))) continue;
         // Samme model- og df-data-SHA som en ny kørsel ville få; begge skal kendes (K3-N4, §6b).
