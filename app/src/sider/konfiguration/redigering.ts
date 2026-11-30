@@ -169,7 +169,8 @@ export function fjernObjekt(sektion: "units" | "storage", navn: string, blade: r
     const pre = `${sektion}.${navn}.`;
     const egne = blade.filter((b) => b.sti.startsWith(pre)).map((b) => b.sti);
     const medslettes = sektion === "units"
-        ? blade.map((b) => b.sti).filter((s) => s.startsWith(`balancing.ancillary_caps.per_unit_mw.${navn}`) && s.split(".").length === 4
+        // Præcis sti (runde 18): et præfiks uden afsluttende punktum tog `vp_ny`'s loft med, når `vp` blev fjernet.
+        ? blade.map((b) => b.sti).filter((s) => s === `balancing.ancillary_caps.per_unit_mw.${navn}`
             || s.startsWith(`balancing.ancillary_caps.per_unit_market_mw.${navn}.`))
         : [];
     const nævnt = sektion === "units"
