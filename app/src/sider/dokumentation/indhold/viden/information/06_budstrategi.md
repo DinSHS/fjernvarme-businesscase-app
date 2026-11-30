@@ -29,6 +29,10 @@ til 3.441.004, 3.011.915, 3.220.386 og 3.346.957 kr., og balancens værdi til 42
 94.047 kr. Rækkefølgen holder. Kolonnen "Prognosen lovede" er ikke regnet igen.
 (Kilde: referencetal.json › budstrategi_andeby_vinter › regnet_igen; README.md:20-27)
 
+Ved appens df-data-pin 1e9a595 (fra 30. november 2026) er de fire kørsler regnet igen med `run_case.py`
+direkte: samme tal til kronen, alle med gab 0. Skiftet ændrer ingen df-data-række før 23. oktober 2026.
+(Kilde: referencetal.json › budstrategi_andeby_vinter › regnet_igen; noter/maaling_dfdata_1e9a595.md)
+
 Den første er et loft, ingen kan nå. Den anden lover mest, men skuffer mest: modellen kører
 elkedlen for at fange aktiveringer, der ikke kommer. Den sidste lover mindre, men holder.
 (Kilde: doc/BUDSTRATEGI.md:337)

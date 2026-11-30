@@ -367,6 +367,16 @@ ca. 8 minutter; på en pc med 24 kerner Andeby uden balancering 1 minut og med b
 hukommelse. Regn helår på forhånd (README.md:197-201). Tal fra før 19. oktober 2026 — herunder rapport v4's
 balancetal og firkanten nedenfor — er regnet før rettelserne og kan ikke sammenlignes (README.md:203-206).
 
+**Ved appens df-data-pin 1e9a595** (fra 30. november 2026; datarepoet pr. 23. november) er Spor A-ankeret,
+Spor B og Andeby uden balancering regnet igen med `run_case.py` direkte: 5.204.555, 4.428.864 og 30.495.431 kr.,
+de samme som ved 106b9fc til kronen, alle optimale inden for casens gab. Skiftet ændrer ingen df-data-række
+før 23. oktober 2026, og modellens indlæste input er det samme ved de to versioner i alle fem vinduer (målt). Spor A og
+B er regnet med tidsgrænsen hævet til 3.600 s, fordi maskinen var fuldt belastet af andet arbejde: med kodens 600 s
+stoppede Spor B på tiden med 4.432.653 kr. (gab 0,238 %, ikke et optimum). De to tal uden optimum ovenfor er ikke
+regnet igen ved 1e9a595 (brugerens beslutning: helåret springes over); de gamle målinger ved 106b9fc står.
+Et nyt tidsstop afhænger af maskinen, ikke af data, og deres input er målt ens.
+(Kilde: referencetal.json › regnet_igen; noter/maaling_dfdata_1e9a595.md)
+
 Firkanten, tankstørrelsen og Andeby nedenfor er rapport v4's tal: regnet før rettelserne 19. oktober og før
 spotrettelsen, og ikke regnet igen (README.md:20-27; README.md:203-206).
 

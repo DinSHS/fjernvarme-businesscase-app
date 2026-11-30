@@ -11,7 +11,7 @@ sammenlignes med tal efter.
 
 ## [Ikke udgivet] — 0.6.0
 
-Model **`939228a`**, df-data **`106b9fc`** (begge uændrede). Runde 16, del 1: de små fund fra UX-gennemgangen
+Model **`939228a`** (uændret), df-data **`1e9a595`** (før `106b9fc`; runde 17, del K, se *Ændret*). Runde 16, del 1: de små fund fra UX-gennemgangen
 18. november 2026. Ingen beregning er ændret; det er anbefalingens regler og tekster, tilgængelighed og nogle små ting
 i bestillingen.
 
@@ -21,6 +21,9 @@ dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i
 
 Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og linjemål, én linkstil, én knapfamilie og
 ét segment) og to fejl fra designgennemgangen 24. november 2026. Ingen tal, grafer eller faglige tekster er ændret.
+
+**Dataskiftet (runde 17, del K) kræver** `deploy.py kode` og appen (`rayfin-up`), ikke `fjv_importer_vaerker`; en
+bestilling i køen med den gamle data-SHA afvises og skal bestilles igen ([`doc/FABRIC.md`](doc/FABRIC.md)).
 
 ### Tilføjet
 - **To nye temaer, og formen er nu en del af temaet** (runde 17, del C, trin 3; ejerens valg af designretning).
@@ -51,6 +54,18 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   negativ kontrol). Se `app/skaermbilleder/README.md`.
 
 ### Ændret
+- **df-data-pinnen fra `106b9fc` til `1e9a595`** (runde 17, del K; brugerens beslutning 30. november 2026).
+  `1e9a595` er datarepoet pr. 23. november 2026 ("Automatisk dataopdatering 2026-11-23"), det nyeste pr. 30. november;
+  modelpinnen `939228a` er uændret. Skiftet tilføjer data fra 26. oktober til 22. november 2026 og ændrer ingen række
+  før 23. oktober 2026 (målt række for række); modellens indlæste input er det samme ved de to versioner i alle
+  referencevinduer. Regnet igen med `run_case.py` direkte ved den nye pin: Andeby 5.–6. januar 2026 uden
+  balancemarked **866.567,72 kr.** (facit, også gennem fladen på en frisk demo-datamappe, hvor `data_zip_sha256` er
+  ny), budstrategiens fire kontroltal, Spor A-ankeret, Spor B og Andeby helår uden balancering — alle de samme til
+  øren. De to tal uden optimum (Billunds rullende år, Andeby helår med balancering) er ikke regnet igen
+  (`noter/maaling_dfdata_1e9a595.md`). Appen genkender kørsler ved begge versioner som README-referencer
+  (`referencetal.json` › `datakrav.df_data_kendt`), men et par med hver sin df-data-version er stadig ikke direkte
+  sammenligneligt: bestil begge kørsler ved samme pin. Pinnen står i `fabric/fjv/konstanter.py`, `CREDITS.md`,
+  `kilde.ts`, kreditterne og `viden/modelspejl.json`; df-datas licens og README er byte-ens ved de to versioner.
 - ***Nyt scenarie* er én side: spørgsmål og kør** (runde 17, del G; UX-gennemgangen 26. november 2026, retning B).
   Før var siden fire trin for én beslutning: en værkstabel, 16 ens knapper med forklaringen kun i `title`, opsætningen
   og et ordrepanel i tre spalter og en trinlinje. På telefon lå *Bekræft og kør* 2.581 px under det valgte spørgsmål,

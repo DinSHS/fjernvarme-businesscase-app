@@ -71,6 +71,9 @@ class Konvertering:
     lag: object = None
     #: Scriptets egen læsning (før laget) — revision 1 i revisionssporet, når laget ændrer noget.
     script_params: list = field(default_factory=list)
+    #: Runde 17, del L: hvordan værkets kode blev valgt, når appen bad om arkets egen (brugt eller ignoreret, med grund).
+    #: En egen linje i importens log — ikke en advarsel, som loggen afkorter til seks.
+    kodenote: str | None = None
 
 
 # ------------------------------------------------------------------ ressourcegrænser (K5-F3)
@@ -331,6 +334,9 @@ def oprettet_log(k: Konvertering, blade: list, ts_ud: list) -> list[str]:
               f"({sum(1 for b in blade if b['bekraeft'])} skal bekræftes)"
               + (f" som revision {rev}: revision 1 er modelscriptets læsning af arket, revision 2 appens egne faner."
                  if rev == 2 else ".")]
+    # Del L (Codex 6, P3 · J5): koden står altid i loggen — før lå den blandt advarslerne og røg ud efter seks.
+    if k.kodenote:
+        linjer.append(k.kodenote)
     if k.lag is not None:
         linjer += LAG.logtekst(k.lag)
     for t in ts_ud:
@@ -625,8 +631,8 @@ def anvend_oensket_kode(k: Konvertering, kode: str | None) -> None:
     """Giv det nye værk den ønskede kode i stedet for modelscriptets (slug af værkets navn), og sig det i loggen.
     Findes koden allerede, afviser ``gem_vaerk`` i sin transaktion som før."""
     if kode and kode != k.kode:
-        k.advarsler.append(f"Værket får arkets egen kode {kode!r} (værket, arket er eksporteret fra); af navnet på arket "
-                           f"Priser ville koden være {k.kode!r}.")
+        k.kodenote = (f"Værket får arkets egen kode {kode!r} (værket, arket er eksporteret fra); af navnet på arket "
+                      f"Priser ville koden være {k.kode!r}.")
         k.kode = kode
 
 
@@ -636,12 +642,19 @@ def bekraeft_oensket_kode(k: Konvertering, kode: str | None, ark: Path) -> str |
         return None
     from . import revision as REV
     m = REV.laes_markering(ark)
-    egen = (m or {}).get("vaerk_kode") or ""
+    # Del L (Codex 6, P3 · J5): kun en GYLDIG appmarkering — samme krav som uploadkortet (eksporter.ts › læsMarkering):
+    # et af appens formater, et værks-id, en heltallig revision, sha256 og grundlag. Før fik et _app-ark med
+    # format=other-application og koden, men uden id og hashfelter, koden tildelt.
+    gyldig = bool(m) and m.get("format") in (REV.FORMAT, REV.FORMAT_FOER) \
+        and bool(re.fullmatch(r"[0-9a-f-]{36}", m.get("vaerk_id") or "")) and isinstance(m.get("revision"), int) \
+        and bool(re.fullmatch(r"[0-9a-f]{64}", m.get("sha256") or "")) and bool(re.fullmatch(r"[0-9a-f]{64}", m.get("grundlag") or ""))
+    egen = (m or {}).get("vaerk_kode") or "" if gyldig else ""
     if egen == kode:
         return kode
-    k.advarsler.append(f"Den ønskede kode {kode!r} ignoreres: "
-                       + (f"arkets markering bærer koden {egen!r}" if egen else "arket har ingen markering med en værkskode")
-                       + f"; værket får koden {k.kode!r} af navnet på arket Priser.")
+    k.kodenote = (f"Den ønskede kode {kode!r} ignoreres: "
+                  + (f"arkets markering bærer koden {egen!r}" if egen
+                     else "arket har ingen gyldig appmarkering med en værkskode" if m else "arket har ingen markering med en værkskode")
+                  + f"; værket får koden {k.kode!r} af navnet på arket Priser.")
     return None
 
 

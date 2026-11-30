@@ -109,11 +109,16 @@ Rækkefølgen betyder noget: motoren (og dermed `dbo.Motors`) før appen, så de
 `MODEL_COMMIT` (`939228a`) og skemaet er uændrede. Kør `deploy.py kode` (motoren og pins i `dbo.Motors`; df-data hentes
 som zip ved den nye SHA ved første kørsel) og appen (`rayfin-up` eller de to deltrin): frontenden bærer den nye pin i
 *Om og kredit* og genkender kørsler ved `1e9a595` som README-referencer. `fjv_importer_vaerker` er ikke nødvendig
-(modellen og casefilerne er de samme). En bestilling i køen med den gamle data-SHA afvises; bestil den igen. Kørsler ved
-`106b9fc` kan sammenlignes med nye i hvert vindue til og med 22. oktober 2026: målt 30. november 2026 ændrer skiftet
-ingen df-data-række før 23. oktober 2026, og modellens indlæste input er det samme ved de to SHA'er i alle
-referencevinduerne (Andeby 5.–6. januar 2026 uden balancering: 866.567,72 kr. ved begge). **Ikke udrullet og ikke
-afprøvet i Fabric.**
+(modellen og casefilerne er de samme). En bestilling i køen med den gamle data-SHA afvises; bestil den igen.
+
+*Målingen* og *appens regel* er to ting. Målt 30. november 2026 ændrer skiftet ingen df-data-række før 23. oktober 2026,
+og modellens indlæste input er det samme ved de to SHA'er i alle referencevinduerne; Andeby 5.–6. januar 2026 uden
+balancering giver 866.567,72 kr. ved begge (`noter/maaling_dfdata_1e9a595.md`). Appen kalder alligevel en kørsel ved
+`106b9fc` og en ved `1e9a595` *ikke direkte sammenlignelige*, uanset vindue: dommen kræver samme df-data-SHA
+(`app/src/sider/analyser/beregn.ts` › `nødvendig("data_commit", …)`; METODE §6). Parret vises side om side med
+grunden, ikke som en differens. Skal et par regnes som differens, så bestil begge kørsler igen ved den nye pin.
+README-mærket følger en anden regel: det godtager begge SHA'er (`referencetal.json` › `datakrav.df_data_kendt`).
+**Ikke udrullet og ikke afprøvet i Fabric.**
 
 **Modelskiftet `90fb16e` → `939228a` (version 0.5.0, oliekedel).** Kun `MODEL_COMMIT` skifter; `DF_DATA_SHA` (`106b9fc`) og
 skemaet er uændrede, og tallene er de samme (målt lokalt: Andeby 5.–6. januar 2026 866.567,72 kr. ved begge versioner).

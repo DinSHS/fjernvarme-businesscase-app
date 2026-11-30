@@ -21,9 +21,11 @@ DF_DATA_REPO = "skj-1964/df-data"
 #: uændrede, og 2026-filernes rækker til og med juni har samme værdier (kun id/created_at/updated_at skifter).
 #: Skiftet 2026-11-30 (runde 17, del K; brugerens beslutning) fra 106b9fc til 1e9a595 = HEAD pr. 2026-11-30,
 #: "Automatisk dataopdatering 2026-11-23" (commit-dato 2026-11-23T04:10:16Z). Målt samme dag: 106b9fc→1e9a595
-#: ændrer kun de fjorten 2026-CSV'er (+ DATA_VERSION.md); ingen række før 2026-10-23 skifter, og af de ældre rækker
-#: skifter kun fire kvarterer 2026-10-25 kl. 23 UTC værdi (spot, aFRR/mFRR-kapacitet, ubalance), resten kun
-#: updated_at. Andeby 5.–6. januar 2026 uden balancering = 866.567,7207 kr. ved begge (run_case.py direkte).
+#: ændrer kun 13 CSV'er for 2026 (spot ×2, dmi ×4, afrr DK1, mfrr_cap ×2, mfrr_act ×2, imbalance ×2) og
+#: DATA_VERSION.md; ingen række før 2026-10-23 skifter. Af de eksisterende rækker skifter værdien kun i spot (fire
+#: kvarterer 2026-10-25 kl. 23 UTC), afrr og mfrr_cap (2026-10-25 kl. 23) og mfrr_act og imbalance (2026-10-25 kl. 01);
+#: resten af spot 23.–25. oktober skifter kun updated_at. Andeby 5.–6. januar 2026 uden balancering =
+#: 866.567,7207 kr. ved begge (run_case.py direkte; noter/maaling_dfdata_1e9a595.md).
 DF_DATA_SHA = "1e9a5953061b0ae5b749e99ccccaaa2223e81adb"
 
 #: Pakkeversioner der SKAL matche modelrepoets requirements.txt-pins. Resten

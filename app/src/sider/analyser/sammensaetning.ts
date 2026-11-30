@@ -285,12 +285,18 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
         const sorteret = [...xs].sort(nyest);
         primærPrNøgle.set(n, sorteret.find((x) => somScen.has(id(x)) || somRef.has(id(x))) ?? sorteret.find((x) => x.k.status === "faerdig") ?? sorteret[0]);
     }
-    /** Kørslens primære: den, dens egen (værk, navn, periode) samles om. */
-    const primærAf = (s: Side) => primærPrNøgle.get(sNøgle(s)) ?? s;
+    // Runde 17, del L (Codex 6, P2 · J2/J3): en kørsel, der bærer et gyldigt par (som reference eller scenarie), er altid
+    // sin egen primære kørsel og kan ikke være en gentagelse. Før valgte listen én primær pr. nøgle: samme reference kørt med
+    // 100 kr. og siden 50 kr. i absolut gab (gabet er en del af den direkte sammenlignelighed) gjorde den ældre reference til
+    // "gentagelse", og balancemarkedsscenariet, der var parret med den, røg til "uden par".
+    const iPar = (s: Side) => somScen.has(id(s)) || somRef.has(id(s));
+    /** Kørslens primære: den selv, hvis den er i et par; ellers den, dens egen (værk, revision, data, navn, periode) samles om. */
+    const primærAf = (s: Side) => (iPar(s) ? s : primærPrNøgle.get(sNøgle(s)) ?? s);
+    const primære = [...new Set([...primærPrNøgle.values(), ...ægte.filter(iPar)])];
     /** Et scenaries primære kørsel set fra `fra`: helst i samme periode og på samme værksrevision (I6), så i samme
      *  periode, ellers scenariets nyeste primære. */
     const primærForScenarie = (scenarieId: string, fra: Side): Side | undefined => {
-        const kandidater = [...primærPrNøgle.values()].filter((x) => x.k.scenarie_id === scenarieId).sort(nyest);
+        const kandidater = primære.filter((x) => x.k.scenarie_id === scenarieId).sort(nyest);
         const data = (s: Side) => frosneDataNøgle(s.k, s.input);
         return kandidater.find((x) => pNøgle(x) === pNøgle(fra) && x.k.vaerk_revision === fra.k.vaerk_revision && data(x) === data(fra))
             ?? kandidater.find((x) => pNøgle(x) === pNøgle(fra) && x.k.vaerk_revision === fra.k.vaerk_revision)
@@ -300,7 +306,7 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
     // Scenarier uden par, der er oprettet med en reference (reference_scenarie_id), hænges på referencens primære kørsel.
     const forældre = new Map<string, Side>();
     for (const p of par) forældre.set(id(p.scen), p.ref);
-    for (const s of primærPrNøgle.values()) {
+    for (const s of primære) {
         if (forældre.has(id(s)) || somRef.has(id(s))) continue;
         const ref = scen(s)?.reference_scenarie_id;
         const r = ref ? primærForScenarie(ref, s) : undefined;
@@ -315,13 +321,13 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
     }
     for (const xs of børn.values()) xs.sort(ældst);
     const plads = new Map<string, { gruppe: string; plads: number; dybde: number }>();
-    const rødder = [...primærPrNøgle.values()].filter((s) => !forældre.has(id(s)) && børn.has(id(s))).sort(ældst);
+    const rødder = primære.filter((s) => !forældre.has(id(s)) && børn.has(id(s))).sort(ældst);
     for (const rod of rødder) {
         let i = 0;
         const besøg = (s: Side, dybde: number) => {
             if (plads.has(id(s))) return;
             plads.set(id(s), { gruppe: id(rod), plads: i++, dybde });
-            for (const gentagelse of (prScenarie.get(sNøgle(s)) ?? []).filter((x) => x !== s).sort(ældst)) {
+            for (const gentagelse of (prScenarie.get(sNøgle(s)) ?? []).filter((x) => x !== s && primærAf(x) === s).sort(ældst)) {
                 plads.set(id(gentagelse), { gruppe: id(rod), plads: i++, dybde });
             }
             for (const b of børn.get(id(s)) ?? []) besøg(b, dybde + 1);

@@ -43,6 +43,16 @@ versioner 0.10.0 og 0.11.0 flytter ingen tal. Ved eef950a genskabte samme vej RE
 for Spor A, Spor B og Andeby uden balancering til kronen. (Kilde: referencetal.json › regnet_igen;
 demo_scenarier.json › koersel_status)
 
+**Ved appens df-data-pin 1e9a595** (fra 30. november 2026; datarepoet pr. 23. november) er Spor A-ankeret,
+Spor B og Andeby uden balancering regnet igen med `run_case.py` direkte: 5.204.555, 4.428.864 og 30.495.431 kr.,
+de samme som ved 106b9fc til kronen, alle optimale inden for casens gab. Skiftet ændrer ingen df-data-række
+før 23. oktober 2026, og modellens indlæste input er det samme ved de to versioner i alle fem vinduer (målt). Spor A og
+B er regnet med tidsgrænsen hævet til 3.600 s, fordi maskinen var fuldt belastet af andet arbejde: med kodens 600 s
+stoppede Spor B på tiden med 4.432.653 kr. (gab 0,238 %, ikke et optimum). De to tal uden optimum ovenfor er ikke
+regnet igen ved 1e9a595 (brugerens beslutning: helåret springes over); de gamle målinger ved 106b9fc står.
+Et nyt tidsstop afhænger af maskinen, ikke af data, og deres input er målt ens.
+(Kilde: referencetal.json › regnet_igen; noter/maaling_dfdata_1e9a595.md)
+
 **Modelrepoets kontroltal efter rettelsen**: Spor A-anker med balancering 5.204.555 kr. (2. marts–23.
 juni 2026) og for juli 2025–juni 2026 Andeby kun spot 30.495.431 kr., Billund i dag kun spot
 26.777.743 kr. og Billund i dag faktisk marked 11.378.359 kr. Appens kæde ramte Spor A og Andeby til
