@@ -34,6 +34,16 @@ describe("useKoerselStatus (r18 fund 8)", () => {
         rerender({ k: [række("koerer", { annullering_anmodet: true })] });
         expect((result.current[0] as unknown as K).annullering_anmodet).toBe(true);
     });
+    it("et svar på en poll, sendt FØR siden genhentede rækken, vinder ikke over den nye række", async () => {
+        let svar: (v: unknown) => void = () => {};
+        læs.mockImplementation(() => new Promise((r) => { svar = r; }));
+        const { result, rerender } = renderHook(({ k }) => useKoerselStatus(k), { initialProps: { k: [række("koerer")] } });
+        await act(async () => { await vi.advanceTimersByTimeAsync(POLL_MS); });
+        expect(læs).toHaveBeenCalledTimes(1);                 // pollen er sendt, svaret er undervejs
+        rerender({ k: [række("koerer", { annullering_anmodet: true })] });
+        await act(async () => { svar([række("koerer")]); });  // det ældre svar lander efter genhentningen
+        expect((result.current[0] as unknown as K).annullering_anmodet).toBe(true);
+    });
     it("en fane, der bliver synlig igen efter mere end POLL_MS, spørger med det samme", async () => {
         læs.mockResolvedValue([række("koerer")]);
         renderHook(() => useKoerselStatus([række("koerer")]));

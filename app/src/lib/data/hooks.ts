@@ -336,9 +336,12 @@ export function useKoerselStatus(koersler: readonly R<"Koersel">[] | undefined):
         const hent = async () => {
             if (document.visibilityState !== "visible") return;
             sidst.current = Date.now();
+            // Basis fanges, når forespørgslen SENDES: genhenter siden rækken, mens svaret er undervejs, er svaret ældre end
+            // den nye række og må ikke flettes oven på den.
+            const basis = new Map(viste.current);
             try {
                 const rækker = await læs("Koersel", { filter: { or: ids.map((id) => ({ id: { eq: id } })) } });
-                setFriske((m) => { const n = new Map(m); for (const r of rækker) n.set(r.id, { basis: viste.current.get(r.id), ny: r }); return n; });
+                setFriske((m) => { const n = new Map(m); for (const r of rækker) n.set(r.id, { basis: basis.get(r.id), ny: r }); return n; });
             } catch { /* næste tik prøver igen; fejlen vises ikke som et sidebrud */ }
         };
         // Første gang regnes listen som netop hentet (siden har lige læst den); derefter loftet fra sidste forespørgsel.
