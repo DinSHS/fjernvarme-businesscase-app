@@ -7,7 +7,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel, Udelt } from "@/components/layout";
 import { useKoersler, useKoerselInput, useKoerselStatus, useScenarie, useScenarieAendringer, useScenarier, useVaerker } from "@/lib/data/hooks";
-import { gemScenarieAendringer, opdaterScenarie, type ÆndringUdkast } from "@/lib/data/skriv";
+import { opdaterScenarie } from "@/lib/data/skriv";
+import { gemOgGenindlæs, gemÆndringer } from "./gem";
 import { STATUS_TEKST, erAktiv } from "@/lib/data/koersel-status";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { kodVaerdi, visVaerdi } from "@/lib/data/vaerdi";
@@ -144,18 +145,6 @@ function kladdeFelter(k: Kladde, serier: readonly TidsserieInfo[]): { felter: Sc
     };
 }
 
-/**
- * Gemmer ændringslisten. `gemScenarieAendringer` matcher eksisterende rækker på
- * sti og retter kun værdi/rækkefølge — ikke typen. En til/fra-ændring der skifter
- * type (enable <-> disable) slettes derfor først og oprettes så igen.
- */
-async function gemÆndringer(id: string, eksisterende: readonly ScenarieAendring[], nye: readonly ÆndringUdkast[]): Promise<void> {
-    const skift = new Set(eksisterende.filter((e) => e.type !== "set" && nye.some((n) => n.type !== "set" && n.sti === e.sti && n.type !== e.type)).map((e) => e.sti));
-    if (skift.size === 0) return gemScenarieAendringer(id, eksisterende, nye);
-    await gemScenarieAendringer(id, eksisterende, nye.filter((n) => !(n.type !== "set" && skift.has(n.sti))));
-    await gemScenarieAendringer(id, [], nye.filter((n) => n.type !== "set" && skift.has(n.sti)));
-}
-
 function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, serierFejl, gåTil, bruger }: {
     s: Scenarie; aendringer: readonly ScenarieAendring[]; vaerk: Vaerk; vaerker: readonly Vaerk[]; blade: Blade; bekraeft: ReadonlySet<string>;
     serier: readonly TidsserieInfo[]; serierFejl?: Error;
@@ -240,10 +229,11 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                 med_balancering: f.med_balancering, balancing_method: f.balancing_method, mip_rel_gap: f.mip_rel_gap,
                 mip_abs_gap: f.mip_abs_gap, tidsgraense_s: f.tidsgraense_s, ekstra_flag: f.ekstra_flag, heat_csv: f.heat_csv,
             } as unknown as Parameters<typeof opdaterScenarie>[1];
-            await opdaterScenarie(s.id, felter);
-            await gemÆndringer(s.id, aendringer, æSvar.ændringer.map((x) => ({ type: x.type, sti: x.sti, vaerdi_json: x.vaerdi_json ?? null })));
+            await gemOgGenindlæs(async () => {
+                await opdaterScenarie(s.id, felter);
+                await gemÆndringer(s.id, aendringer, æSvar.ændringer.map((x) => ({ type: x.type, sti: x.sti, vaerdi_json: x.vaerdi_json ?? null })));
+            });
             setGemSvar({ ok: true, tekst: "Gemt." });
-            opdaterAlt();
         } catch (e) {
             setGemSvar({ ok: false, tekst: e instanceof Error ? e.message : String(e) });
         } finally {

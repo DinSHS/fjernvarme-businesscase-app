@@ -1,0 +1,32 @@
+//-----------------------------------------------------------------------
+// Gem af et scenaries ændringsliste (flyttet fra ScenarieSide.tsx i runde 18, så forløbet kan testes uden siden).
+//-----------------------------------------------------------------------
+
+import { gemScenarieAendringer, type ÆndringUdkast } from "@/lib/data/skriv";
+import { opdaterAlt } from "@/lib/data/opdatering";
+import type { ScenarieAendring } from "../../../rayfin/data/ScenarieAendring";
+
+/**
+ * Gemmer ændringslisten. `gemScenarieAendringer` matcher eksisterende rækker på
+ * sti og retter kun værdi/rækkefølge — ikke typen. En til/fra-ændring der skifter
+ * type (enable <-> disable) slettes derfor først og oprettes så igen.
+ */
+export async function gemÆndringer(id: string, eksisterende: readonly ScenarieAendring[], nye: readonly ÆndringUdkast[]): Promise<void> {
+    const skift = new Set(eksisterende.filter((e) => e.type !== "set" && nye.some((n) => n.type !== "set" && n.sti === e.sti && n.type !== e.type)).map((e) => e.sti));
+    if (skift.size === 0) return gemScenarieAendringer(id, eksisterende, nye);
+    await gemScenarieAendringer(id, eksisterende, nye.filter((n) => !(n.type !== "set" && skift.has(n.sti))));
+    await gemScenarieAendringer(id, [], nye.filter((n) => n.type !== "set" && skift.has(n.sti)));
+}
+
+/**
+ * Kører et gem og genindlæser siden bagefter — OGSÅ når det fejler (runde 18). Gemmet er flere kald og ikke atomisk:
+ * fejlede oprettelsen af B efter A, regnede næste gem forskellen mod den forældede liste, oprettede A igen, og hvert
+ * senere gem (og startBestilling) afviste scenariet med "A står to gange".
+ */
+export async function gemOgGenindlæs(gem: () => Promise<void>, genindlæs: () => void = opdaterAlt): Promise<void> {
+    try {
+        await gem();
+    } finally {
+        genindlæs();
+    }
+}
