@@ -3,7 +3,8 @@
 // tekst og lister som tabel. Alt kodes med kodVaerdi via `kladde()`.
 //-----------------------------------------------------------------------
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { kodVaerdi } from "@/lib/data/vaerdi";
 import { BRAENDSEL, enhedstypeNavn, type FeltPost } from "./katalog";
 
 /** Dansk navn i valglisten for enhedstype og brændsel; værdien er stadig modellens nøgle. */
@@ -30,6 +31,7 @@ interface FeltProps {
 }
 
 export function FeltInput({ sti, post, gammel, k, sæt, valg, etiket }: FeltProps) {
+    const fejlId = useId();
     const nu = k?.json ?? gammel;
     const aria = etiket ?? post?.etiket ?? sti;
     const ændr = (tekst: string) => {
@@ -64,10 +66,12 @@ export function FeltInput({ sti, post, gammel, k, sæt, valg, etiket }: FeltProp
     const talfelt = post?.type === "number" || post?.type === "integer";
     return (
         <span>
+            {/* Runde 18 (ultracode-reviewet): fejlteksten er feltets beskrivelse, så en skærmlæser hører, hvorfor feltet er ugyldigt. */}
             <input className={`fjv-felt${talfelt ? " kf-tal-input" : ""}`} aria-label={aria} aria-invalid={k?.fejl ? true : undefined}
+                aria-describedby={k?.fejl ? fejlId : undefined}
                 inputMode={talfelt ? "decimal" : undefined}
                 value={k?.tekst ?? redigerbarTekst(gammel)} onChange={(e) => ændr(e.target.value)} />
-            {k?.fejl && <div className="kf-felt-fejl">{k.fejl}</div>}
+            {k?.fejl && <div className="kf-felt-fejl" id={fejlId}>{k.fejl}</div>}
         </span>
     );
 }
@@ -92,7 +96,16 @@ function cellerFra(jv: JV): { kolonner: string[] | null; rækker: Celle[][] } {
     return { kolonner: null, rækker: jv.v.map((x) => { const base = serialiserJV(x); return [{ tekst: redigerbarTekst(base), base }]; }) };
 }
 
+/**
+ * Er cellen ugyldig? Samme kodning som listeJson (redigering.ts), pr. celle. Runde 18 (ultracode-reviewet): før stod
+ * kun listens fælles fejltekst under tabellen; cellen selv var hverken markeret (aria-invalid, rød ramme) eller beskrevet.
+ */
+function celleUgyldig(c: Celle): boolean {
+    try { kodVaerdi(c.base === "null" ? null : c.base, c.tekst); return false; } catch { return true; }
+}
+
 function ListeInput({ sti, post, gammel, k, sæt, aria }: { sti: string; post: FeltPost | null; gammel: string; k: Kladde | undefined; sæt: (k: Kladde | null) => void; aria: string }) {
+    const fejlId = useId();
     const [tilstand, setTilstand] = useState(() => {
         try { return cellerFra(parseJV(k?.json ?? gammel)); } catch { return null; }
     });
@@ -101,8 +114,9 @@ function ListeInput({ sti, post, gammel, k, sæt, aria }: { sti: string; post: F
         return (
             <span>
                 <textarea className="fjv-felt" aria-label={aria} rows={3} value={k?.tekst ?? gammel}
+                    aria-invalid={k?.fejl ? true : undefined} aria-describedby={k?.fejl ? fejlId : undefined}
                     onChange={(e) => { const ny = kladde(null, gammel, e.target.value); sæt(ny.json === gammel ? null : ny); }} />
-                {k?.fejl && <div className="kf-felt-fejl">{k.fejl}</div>}
+                {k?.fejl && <div className="kf-felt-fejl" id={fejlId}>{k.fejl}</div>}
             </span>
         );
     }
@@ -123,6 +137,11 @@ function ListeInput({ sti, post, gammel, k, sæt, aria }: { sti: string; post: F
         opdater([...rækker, skabelon.map((c) => ({ ...c }))]);
     };
     const fjern = (i: number) => opdater(rækker.filter((_, a) => a !== i));
+    // En ugyldig celle er markeret. Listens fejltekst nævner kun den FØRSTE ugyldige celle (listeJson kaster ved den, i
+    // rækkefølgen række for række, kolonne for kolonne), så kun den er beskrevet af teksten; ellers blev cellen i række 3
+    // beskrevet som "række 1, …" (efterprøvningen af ff37032).
+    const førsteUgyldige = rækker.flat().find(celleUgyldig);
+    const celleFejl = (c: Celle) => (celleUgyldig(c) ? { "aria-invalid": true, ...(k?.fejl && c === førsteUgyldige ? { "aria-describedby": fejlId } : {}) } : {});
 
     return (
         <div className="kf-liste" data-sti={sti}>
@@ -137,7 +156,7 @@ function ListeInput({ sti, post, gammel, k, sæt, aria }: { sti: string; post: F
                                     {r.map((c, j) => (
                                         <td key={j} className="fjv-h">
                                             <input className="fjv-felt kf-tal-input" aria-label={`${aria}: række ${i + 1}, ${kolonner[j]}`} inputMode="decimal"
-                                                value={c.tekst} onChange={(e) => ret(i, j, e.target.value)} />
+                                                {...celleFejl(c)} value={c.tekst} onChange={(e) => ret(i, j, e.target.value)} />
                                         </td>
                                     ))}
                                     <td><button type="button" className="fjv-knap" data-variant="sekundaer" onClick={() => fjern(i)} aria-label={`Fjern række ${i + 1}`}>Fjern</button></td>
@@ -147,11 +166,13 @@ function ListeInput({ sti, post, gammel, k, sæt, aria }: { sti: string; post: F
                     </table>
                 </div>
             ) : (
+                // Runde 18 (ultracode-reviewet): det synlige indeks er 0-baseret (grundlastprofilen er time 0–23); navnet sagde
+                // "element 1" ud for "0". Navnet og fejlteksten (listeJson) bruger nu det synlige indeks.
                 <div className="kf-liste-gitter">
                     {rækker.map((r, i) => (
                         <label key={i}>
                             {i}
-                            <input className="fjv-felt kf-tal-input" aria-label={`${aria}: element ${i + 1}`} value={r[0].tekst} onChange={(e) => ret(i, 0, e.target.value)} />
+                            <input className="fjv-felt kf-tal-input" aria-label={`${aria}: element ${i}`} {...celleFejl(r[0])} value={r[0].tekst} onChange={(e) => ret(i, 0, e.target.value)} />
                         </label>
                     ))}
                 </div>
@@ -163,7 +184,7 @@ function ListeInput({ sti, post, gammel, k, sæt, aria }: { sti: string; post: F
                 )}
                 <span className="kf-kilde">{rækker.length} {kolonner ? "rækker" : "elementer"}</span>
             </div>
-            {k?.fejl && <div className="kf-felt-fejl">{k.fejl}</div>}
+            {k?.fejl && <div className="kf-felt-fejl" id={fejlId}>{k.fejl}</div>}
         </div>
     );
 }

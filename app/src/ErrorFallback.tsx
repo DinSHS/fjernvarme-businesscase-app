@@ -5,6 +5,10 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
+import type { ReactNode } from "react";
+import { ErrorBoundary } from "react-error-boundary";
+import { useHash } from "@/lib/rute";
+
 export const ErrorFallback = ({ error, resetErrorBoundary }: { error: unknown; resetErrorBoundary: () => void }) => {
     const message = error instanceof Error ? error.message : String(error);
 
@@ -28,4 +32,13 @@ export const ErrorFallback = ({ error, resetErrorBoundary }: { error: unknown; r
             </div>
         </div>
     );
+}
+
+/**
+ * Appens yderste fejlgrænse. Runde 18 (ultracode-reviewet): uden `resetKeys` blev "Noget gik galt" stående, også når
+ * brugeren skiftede til en anden adresse (frem/tilbage eller et rettet link). Grænsen nulstilles nu, når hashen skifter.
+ */
+export function RodGraense({ children }: { children: ReactNode }) {
+    const hash = useHash();
+    return <ErrorBoundary FallbackComponent={ErrorFallback} resetKeys={[hash]}>{children}</ErrorBoundary>;
 }

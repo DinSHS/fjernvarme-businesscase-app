@@ -10,7 +10,7 @@ function tilføjEt(sti: string, tekst: string) {
     const sæt = vi.fn();
     const { unmount } = render(<FeltInput sti={sti} post={findFelt(sti)} gammel="[]" k={undefined} sæt={sæt} etiket="liste" />);
     fireEvent.click(screen.getByRole("button", { name: "Tilføj element" }));
-    fireEvent.change(screen.getByLabelText("liste: element 1"), { target: { value: tekst } });
+    fireEvent.change(screen.getByLabelText("liste: element 0"), { target: { value: tekst } });
     unmount();
     return sæt.mock.calls.at(-1)?.[0];
 }

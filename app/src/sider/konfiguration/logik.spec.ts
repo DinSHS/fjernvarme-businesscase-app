@@ -96,7 +96,7 @@ describe("lister", () => {
     });
     it("skalarliste (måneder) bevarer heltal og navngiver den fejlende celle", () => {
         expect(listeJson(null, [[{ tekst: "4", base: "4" }], [{ tekst: "5", base: "4" }]])).toBe("[4,5]");
-        expect(() => listeJson(null, [[{ tekst: "4,5", base: "4" }]])).toThrow(/element 1/);
+        expect(() => listeJson(null, [[{ tekst: "4,5", base: "4" }]])).toThrow(/element 0/);   // runde 18: samme indeks som det synlige (0-baseret)
     });
 });
 

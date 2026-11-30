@@ -4,7 +4,7 @@
 // tokens (src/styles/temaer/*.json, se app/TEMAER.md).
 //-----------------------------------------------------------------------
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import type { Farvning } from "@/lib/tabelfarve";
 import { CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import type { Hentet } from "@/lib/data/hooks";
@@ -274,11 +274,12 @@ export type KnapVariant = "primaer" | "sekundaer" | "fare" | "stille";
 /** Primær er knappens grundform og har intet data-variant (som før, så stilark og tests for den står uændret). */
 const variantAttr = (v: KnapVariant | undefined) => (v && v !== "primaer" ? v : undefined);
 
-export function Knap({ children, onClick, variant, disabled, title }: {
-    children: ReactNode; onClick?: () => void; variant?: KnapVariant; disabled?: boolean; title?: string;
+/** `ref` (React 19: en almindelig prop) bruges, hvor fokus skal flyttes til knappen (lib/fokus.ts, runde 18). */
+export function Knap({ children, onClick, variant, disabled, title, ref }: {
+    children: ReactNode; onClick?: () => void; variant?: KnapVariant; disabled?: boolean; title?: string; ref?: Ref<HTMLButtonElement>;
 }) {
     return (
-        <button type="button" className="fjv-knap" data-variant={variantAttr(variant)}
+        <button type="button" className="fjv-knap" data-variant={variantAttr(variant)} ref={ref}
             onClick={onClick} disabled={disabled} title={title}>
             {children}
         </button>

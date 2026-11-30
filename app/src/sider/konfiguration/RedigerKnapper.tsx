@@ -1,14 +1,21 @@
 // Redigér / Gem / Fortryd og svaret fra gem — fælles for alle afsnit.
+import { useRef } from "react";
 import { Knap } from "@/components/layout";
+import { useFokusVedSkift } from "@/lib/fokus";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import type { RedigeringsTilstand } from "./useRedigering";
 
 export function RedigerKnapper({ rt }: { rt: RedigeringsTilstand }) {
-    if (!rt.red.aktiv) return <Knap variant="sekundaer" onClick={rt.start}>Redigér</Knap>;
+    // Runde 18 (ultracode-reviewet): Redigér, Gem og Fortryd forsvinder eller slås fra, når man trykker på dem, og fokus
+    // faldt til <body>. Fokus flytter nu til den første knap, der kan bruges: Fortryd efter Redigér (Gem er slået fra uden
+    // ændringer), Redigér efter Gem og Fortryd, Gem igen efter et fejlet gem.
+    const boks = useRef<HTMLSpanElement>(null);
+    useFokusVedSkift(`${rt.red.aktiv}|${rt.sender}`, () => boks.current?.querySelector<HTMLElement>("button:not(:disabled)"));
+    if (!rt.red.aktiv) return <span className="kf-handlinger" ref={boks}><Knap variant="sekundaer" onClick={rt.start}>Redigér</Knap></span>;
     const n = rt.ændringer.length;
     const blokeret = rt.blokerende.length > 0 || rt.inputFejl.length > 0;
     return (
-        <span className="kf-handlinger">
+        <span className="kf-handlinger" ref={boks}>
             <Knap onClick={rt.gem} disabled={n === 0 || blokeret || rt.sender}
                 title={blokeret ? "Ret fejlene først" : n === 0 ? "Ingen ændringer endnu" : undefined}>
                 {rt.sender ? "Gemmer…" : n === 0 ? "Gem" : `Gem ${n} ${n === 1 ? "ændring" : "ændringer"}`}

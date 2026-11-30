@@ -6,10 +6,9 @@
 //-----------------------------------------------------------------------
 
 import { createRoot } from 'react-dom/client';
-import { ErrorBoundary } from "react-error-boundary";
 
 import App from './App.tsx';
-import { ErrorFallback } from './ErrorFallback';
+import { RodGraense } from './ErrorFallback';
 import { AuthProvider } from './hooks/use-auth';
 import { bootstrapAuth } from '@/backend/auth';
 import { installérIndlaesningsvagt } from '@/lib/genindlaes';
@@ -26,13 +25,13 @@ const authService = bootstrapAuth();
 // Tema og lys/mørk ejes af src/styles/tema.ts (temavælgeren i App.tsx); her er ingen tema-kontekst.
 function Root() {
     return (
-        <ErrorBoundary FallbackComponent={ErrorFallback}>
+        <RodGraense>
             <AuthProvider authService={authService}>
                 <AuthGate>
                     <App />
                 </AuthGate>
             </AuthProvider>
-        </ErrorBoundary>
+        </RodGraense>
     );
 }
 
