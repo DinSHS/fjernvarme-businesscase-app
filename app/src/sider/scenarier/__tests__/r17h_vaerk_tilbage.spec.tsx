@@ -36,6 +36,8 @@ const ro = async () => { for (let i = 0; i < 6; i++) await act(async () => { awa
 const titel = () => screen.getByRole("heading", { level: 1 }).textContent;
 const bestilKnap = () => screen.getAllByRole("button").find((k) => /Bekræft og kør|Prøv igen|Opretter|Bestiller|Arbejder|Kontrollerer/.test(k.textContent ?? ""))!;
 
+// Målt 2026-11-30: 1 s alene, over 5 s under hele suiten i rest-udgaven (dovent hentede dele) — samme grænse som de andre sideprøver.
+vi.setConfig({ testTimeout: 20_000 });
 beforeEach(() => { nulstilParbestillinger(); nulstilKvitteringer(); localStorage.clear(); data.vaerker = [ANDEBY, BETA]; localStorage.setItem(SIDSTE_VAERK_NOEGLE, "andeby"); });
 afterEach(() => { cleanup(); sætSkriveKilde(null); });
 
