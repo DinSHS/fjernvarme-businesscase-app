@@ -459,6 +459,30 @@ describe("en familie, hvis kørsler ikke kan importeres, springes helt over (I7)
         expect(mål.Scenarie.size).toBe(0);                                               // før: scenarierne uden kørsler
         expect(mål.ScenarieAendring.size).toBe(0);
     });
+    // Runde 17, del J, J4 (Codex 5, P2.4): en kørsel i KONFLIKT kan heller ikke skrives. Før sprang planen kun familien
+    // over ved "afvist": med en afvigende, allerede gemt KoerselInput-række (en tidligere delimport fra et andet arkiv)
+    // gav forhåndsvisningen to scenarier og én kørsel til oprettelse og én konflikt, og importen skrev dem.
+    it("en kørsel i konflikt stopper hele familien; konfliktgrunden bevares (J4)", async () => {
+        const kilde = eksempelDb(5);
+        const e = await eksportérFra(kilde);
+        const mål = målMedVaerk(kilde);
+        const fremmede = rækkerFra(kilde, "KoerselInput").filter((r) => r[kolonnenavne("KoerselInput").indexOf("koersel_id")] === ID.koersel).slice(0, 1);
+        fremmede[0][kolonnenavne("KoerselInput").indexOf("vaerdi_json")] = "\"afviger\"";
+        await skriverTil(mål)(...((): [string, string, string] => {
+            const tekst = delTekst({ arkiv: "d".repeat(64), tabel: "KoerselInput", raekker: fremmede });
+            return [importAnmodningJson({ arkiv: "d".repeat(64), sha256: sha256Tekst(tekst), tabel: "KoerselInput", nr: 1, af: 1, koersel_ider: [], filnavn: "a" }), tekst, "i@example.org"];
+        })());
+        const scenarierFør = mål.Scenarie.size, kørslerFør = mål.Koersel.size;
+        const { plan } = await importérTil(mål, e.bytes);
+        const k = plan.poster.find((x) => x.id === ID.koersel)!;
+        expect(k.udfald).toBe("konflikt");                                               // konfliktgrunden bevares
+        expect(k.grund).toMatch(/tidligere import afviger/);
+        expect(plan.poster.filter((x) => x !== k).every((x) => x.udfald === "afvist")).toBe(true);   // før: "opret"
+        expect(plan.oversprunget).toMatch(/i konflikt/);
+        expect(plan.oversprunget).toMatch(/tidligere import afviger/);
+        expect(plan.trin).toEqual([]);
+        expect([mål.Scenarie.size, mål.Koersel.size]).toEqual([scenarierFør, kørslerFør]);       // før: 2 scenarier og 1 kørsel skrevet
+    });
     it("kontrol: kan alle kørsler importeres, skrives familien som før", async () => {
         const kilde = eksempelDb(5);
         const e = await eksportérFra(kilde);
