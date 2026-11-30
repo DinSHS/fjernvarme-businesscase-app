@@ -1472,6 +1472,8 @@ export function sammenligningsBudskab(varians: readonly EnhedVarians[], d: Diffe
     if (d) {
         if (d.indenForTolerance || d.retning === "ens") dele.push("og forskellen i driftsomkostning kan ikke skelnes fra nul");
         else dele.push(`og driften bliver ${tal(Math.abs(d.delta))} kr. ${d.retning}`);
+        // Runde 18: Δ tegnes i farve, også når tolerancen er ukendt; budskabet må da ikke stå uden forbehold.
+        if (d.tolerance === null && d.retning !== "ens") return `${dele.join(", ")} — men solverens tolerance kendes ikke, så det kan ikke afgøres, om forskellen kan skelnes fra nul.`;
     }
     return `${dele.join(", ")}.`;
 }
