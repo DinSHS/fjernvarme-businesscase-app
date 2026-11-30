@@ -31,14 +31,13 @@ export async function gemÆndringer(
 }
 
 /**
- * Kører et gem og genindlæser siden bagefter — OGSÅ når det fejler (runde 18). Gemmet er flere kald og ikke atomisk:
- * fejlede oprettelsen af B efter A, regnede næste gem forskellen mod den forældede liste, oprettede A igen, og hvert
- * senere gem (og startBestilling) afviste scenariet med "A står to gange".
+ * Kører et gem og genindlæser siden bagefter — KUN når det lykkes. Runde 18 genindlæste også efter en fejl (mod
+ * dubletten ovenfor), men det kasserede kladden: var backenden nede, fejlede genlæsningen også, og siden viste
+ * Indlæser-kortet i stedet for redigeringen; var gemmet delvist, gav de genlæste rækker et nyt stempel, Redigering blev
+ * monteret på ny, og både de ugemte ændringer og fejlbeskeden forsvandt. Dubletten undgås nu i gemÆndringer, der regner
+ * mod databasens liste, så en fejl lader kladden og beskeden stå, og brugeren kan prøve igen.
  */
 export async function gemOgGenindlæs(gem: () => Promise<void>, genindlæs: () => void = opdaterAlt): Promise<void> {
-    try {
-        await gem();
-    } finally {
-        genindlæs();
-    }
+    await gem();
+    genindlæs();
 }
