@@ -223,6 +223,18 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   lukkes. Handlingen står lige efter sætningen og svaret, og knappens advarsler står før den. Foden skelner en aktiv og en
   færdig genbrugt reference, "som modelrepoets kørsel" står kun, når den kørsel findes, og profilens dækning tjekkes på
   den profil, hver side faktisk bruger. `layout.mjs` R8 måler nu også ved 320 × 568 og et spørgsmål i en fold.
+- **Rettelser før prod efter overholdelsesrevisionen og den ekstra test** (runde 17, del I). Skallens navigation
+  ombrydes ved 320 px i stedet for at skære ord af ("Konfiguratio", "InformationDokumentation"); `layout.mjs` R1 måler
+  afskæring og mellemrum i navigationen. Knappens advarsel på spørgsmålssiden står i driftssprog (appens gengivelse i
+  `viden/spoergsmaal_visning.json`, egen antagelse); modelrepoets ordlyd med fil- og linjehenvisninger står under
+  *Grundlag og antagelser*. *Bestil helårskørsel* på anbefalingskortet åbner med helåret, ikke vintervinduet.
+  Balancemarkedets fortegnskrav stilles ikke, når scenariets kapacitetsprisgate er i mode `driven`, eller modet ikke kan
+  aflæses (TROFASTHED §5). En varmelast med et hul, så den dækker under 95 % af kørslens periode, spærrer knappen før
+  klik, og beskeden nævner kørslens periode. En kørsel på en anden værksrevision kaldes ikke længere "Gentagelse", og et
+  scenarie beholder sit par med en reference på sin egen revision. Flytning: et værksark fra et værk, der ikke findes
+  her, får arkets egen kode, når den er ledig (arbejderen læser den af anmodningen; intet skemaskift); en familie, hvis
+  kørsler ikke kan importeres, springes helt over i stedet for at efterlade scenarier uden kørsler; og teksterne lover
+  ikke længere, at det er nok at uploade værksarket. README-billederne af spørgsmålssiden og sammenligningen er taget om.
 - **Scenarieoversigten sorterer nyeste først på tidspunktet** (runde 17, del G, fund 13). Scenarier fra 26.11.2026 stod
   under dem fra 24.11: rækkerne blev sorteret på `String(oprettet)`, og for en `Date` er det "Thu Nov 26 …" mod
   "Tue Nov 24 …", så ugedagens navn afgjorde rækkefølgen.
