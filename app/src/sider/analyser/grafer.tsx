@@ -15,7 +15,7 @@ import { useState, type ReactNode } from "react";
 import { tal } from "@/lib/format";
 import type { DispatchPunkt } from "./beregn";
 import { farve, lagerFarve, paeneTicks, useBredde, type DispatchSkala } from "./graf-hjaelp";
-import { dec, dkDagEtiket, dkTidspunkt } from "./fmt";
+import { dec, dkDagEtiket, dkDoegnstarter, dkTidspunkt } from "./fmt";
 import { useSkalagruppe } from "./ibcs-grafer";
 
 // ---------------------------------------------------------------- fælles
@@ -276,12 +276,8 @@ export function Dispatch({ punkter, enheder, lagre, skala, visLager = true, visS
     };
 
     // Dagsstreger og etiketter (dansk tid); ved mange døgn kun hver n'te etiket.
-    const dage: number[] = [];
-    if (n) {
-        const første = new Date(t0);
-        første.setUTCHours(0, 0, 0, 0);
-        for (let t = første.getTime(); t <= t1; t += 86_400_000) if (t >= t0) dage.push(t);
-    }
+    // Runde 18: ved dansk midnat (dkDoegnstarter), ikke UTC-midnat, som etiketten ellers ville lyve om.
+    const dage: number[] = n ? dkDoegnstarter(t0, t1) : [];
     const hverN = Math.max(1, Math.ceil(dage.length / Math.max(1, Math.floor(plotB / 64))));
 
     const vælg = (e: React.PointerEvent<SVGRectElement>) => {
