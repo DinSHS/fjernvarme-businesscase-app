@@ -143,7 +143,8 @@ export const README_PINS: { model_commit: string; df_data_fra: string; df_data_k
  "df_data_fra": "2026-10-05",
  "df_data_kendt": {
   "392992c7fe35992e79fba8d1ba7b91967e8d1481": "2026-10-12",
-  "106b9fce9a2e3610090b1a542559024056449b88": "2026-10-26"
+  "106b9fce9a2e3610090b1a542559024056449b88": "2026-10-26",
+  "1e9a5953061b0ae5b749e99ccccaaa2223e81adb": "2026-11-23"
  }
 };
 

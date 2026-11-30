@@ -61,3 +61,21 @@ describe("README-mærket følger referencens egne modelversioner (referencetal.j
         expect(type("billund_spora", P93, D10, SPOR_A, P93, [0.01, 5000]).type).toBe("app");
     });
 });
+
+// Runde 17, del K: DF_DATA_SHA flyttes til 1e9a595 (df-data 23. november 2026). Genskabt FØR rettelsen: README_PINS
+// kendte kun 392992c og 106b9fc, så en Spor A-kørsel ved den nye pin stod som "Bestilt i appen" — ingen kørsel ved
+// pinnen kunne længere genkendes som README-referencen.
+describe("df-data-pinnen 1e9a595 er en kendt commit med målt dato (runde 17, del K)", () => {
+    const D1E = "1e9a5953061b0ae5b749e99ccccaaa2223e81adb";
+    it("1e9a595 har commit-datoen 2026-11-23 (git log -1 --format=%cI: 2026-11-23T04:10:16Z)", () => {
+        expect(README_PINS.df_data_kendt[D1E]).toBe("2026-11-23");
+    });
+    it("Spor A ved 939228a og df-data 1e9a595 ER README-referencen 5.204.555", () => {
+        const o = type("billund_spora", P93, D1E, SPOR_A);
+        expect(o.type).toBe("readme");
+        expect(o.detalje).toContain("5.204.555");
+    });
+    it("den gamle pin 106b9fc kendes stadig: kørsler fra før skiftet beholder mærket", () => {
+        expect(type("billund_spora", P93, D10, SPOR_A).type).toBe("readme");
+    });
+});

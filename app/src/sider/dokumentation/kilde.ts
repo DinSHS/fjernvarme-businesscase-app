@@ -21,8 +21,8 @@ export const MODELREPO = {
 export const DATAREPO = {
     navn: "skj-1964/df-data",
     url: "https://github.com/skj-1964/df-data",
-    commit: "106b9fce9a2e3610090b1a542559024056449b88",
-    kort: "106b9fc",
+    commit: "1e9a5953061b0ae5b749e99ccccaaa2223e81adb",
+    kort: "1e9a595",
 } as const;
 
 export const DATAREPO_URL = DATAREPO.url;

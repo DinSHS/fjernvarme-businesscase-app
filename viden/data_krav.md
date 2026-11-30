@@ -2,7 +2,7 @@
 
 Kilde for maskinerne: `data_krav.json` (genereret af `vaerktoej/byg_data_krav.py`). Orakel:
 `vaerktoej/valider_tidsserie.py` (kun standardbibliotek). Port: `vaerktoej/tjek_data_krav.py`. Modelrepoet er
-pinnet på `939228a`; df-data er målt ved `392992c` (2026-10-12; januar–juni 2026 og 2025 har samme værdier ved den pinnede `106b9fc`). Denne fil er *hvorfor*; JSON'en er *hvad*.
+pinnet på `939228a`; df-data er målt ved `392992c` (2026-10-12; januar–juni 2026 og 2025 har samme værdier ved `106b9fc` og ved den pinnede `1e9a595`, og modellens indlæste input for hvert referencevindue er det samme ved de to, målt 30. november 2026). Denne fil er *hvorfor*; JSON'en er *hvad*.
 
 ## 1. Hvilke data modellen bruger — og hvornår
 

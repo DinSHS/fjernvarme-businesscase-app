@@ -5,11 +5,11 @@
   "regnet_igen_betyder": "Egne målinger ved en senere modelversion end model_commit, hver med sin egen model_commit. De er ikke forventet-tallene og bruges ikke af appens sammenligning (referencer.ts læser kun forventet, model_commit og en references regnet_ved). Ved 939228a er README's Spor A-anker regnet igen efter spotrettelsen (README.md:185, fodnote ³ README.md:195); de fire øvrige tal i README-tabellen, doc/ og rapport v4 er stadig regnet før (README.md:20-27).",
   "kontrakt_version": 2,
   "datakrav": {
-    "df_data": "fra 5. oktober 2026 eller senere; nye dataopdateringer ændrer ikke januar–juni 2026 (målt 26/10: 10be997→106b9fc har samme værdier for 2025 og januar–juni 2026)",
+    "df_data": "fra 5. oktober 2026 eller senere; nye dataopdateringer ændrer ikke januar–juni 2026 (målt 26/10: 10be997→106b9fc har samme værdier for 2025 og januar–juni 2026; målt 30/11: 106b9fc→1e9a595 rører ingen række før 23. oktober 2026, og kun fire kvarterer 25. oktober kl. 23 UTC skifter værdi)",
     "datakilde": "github (df-data)",
     "kilde": "README.md:175-176",
-    "df_data_kendt": {"106b9fce9a2e3610090b1a542559024056449b88": "2026-10-26"},
-    "df_data_kendt_betyder": "df-data-commits, hvis dato er målt (commit-datoen i df-data, git log -1 --format=%cI: 106b9fc = 2026-10-26T04:10:16Z) og ligger efter datakravet. Sammen med data_krav.json → maalt_daekning er det de datagrundlag, en kørsel må have for at blive genkendt som en README-reference i Analyser (README_PINS)."
+    "df_data_kendt": {"106b9fce9a2e3610090b1a542559024056449b88": "2026-10-26", "1e9a5953061b0ae5b749e99ccccaaa2223e81adb": "2026-11-23"},
+    "df_data_kendt_betyder": "df-data-commits, hvis dato er målt (commit-datoen i df-data, git log -1 --format=%cI: 106b9fc = 2026-10-26T04:10:16Z, 1e9a595 = 2026-11-23T04:10:16Z) og ligger efter datakravet. Sammen med data_krav.json → maalt_daekning er det de datagrundlag, en kørsel må have for at blive genkendt som en README-reference i Analyser (README_PINS)."
   },
   "objektiv_betyder": "Modellens samlede driftsomkostning i kr. for vinduet (manifest noegletal.objektiv_dkk). Med settle realized er det trin 2-objektivet, afregnet på det realiserede.",
   "grupper": [

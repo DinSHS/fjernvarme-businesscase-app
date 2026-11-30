@@ -13,7 +13,7 @@ viser, hvordan du selv kan efterprøve det på en halv time (det meste er instal
 | | Commit | Står i |
 |---|---|---|
 | Modellen | `939228aa048563c8498382a79d207c8b03fbda57` ("Udgiv 0.11.0: oliekedel som enhedstype", november 2026; oliekedlen fra `131f305`, UTF-8 fra `3cf753a`, spot midles over tidsskridtet fra `5021a5e`) | `MODEL_COMMIT` i [`fabric/fjv/konstanter.py`](../fabric/fjv/konstanter.py) |
-| df-data | `106b9fce9a2e3610090b1a542559024056449b88` | `DF_DATA_SHA` samme sted |
+| df-data | `1e9a5953061b0ae5b749e99ccccaaa2223e81adb` ("Automatisk dataopdatering 2026-11-23"; før 30. november 2026: `106b9fc`) | `DF_DATA_SHA` samme sted |
 
 Pinnen står også i [`CREDITS.md`](../CREDITS.md), `app/src/sider/dokumentation/kilde.ts` og `viden/*.json`, og gaten
 (`python scripts/tjek.py`) fejler, hvis de ikke er ens. Appen distribuerer ikke modellens kode: regnemotoren henter præcis den
@@ -77,7 +77,7 @@ git clone https://github.com/DinSHS/fjernvarme-businesscase-app.git app
 git clone https://github.com/skj-1964/fjernvarme-businesscase.git model
 git -C model checkout 939228aa048563c8498382a79d207c8b03fbda57
 git clone https://github.com/skj-1964/df-data.git model/data/df-data
-git -C model/data/df-data checkout 106b9fce9a2e3610090b1a542559024056449b88
+git -C model/data/df-data checkout 1e9a5953061b0ae5b749e99ccccaaa2223e81adb
 
 python -m venv .venv
 source .venv/bin/activate                     # Windows: .venv\Scripts\activate

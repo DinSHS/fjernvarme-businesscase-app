@@ -19,7 +19,12 @@ DF_DATA_REPO = "skj-1964/df-data"
 #: er regnet 19/10 med "df-data fra 5. oktober eller senere"; den præcise SHA står ikke nogen steder, så
 #: pinnen er seneste (brief 30, punkt 6). Målt 2026-10-26: mellem 10be997 (5/10) og 106b9fc er 2025-filerne
 #: uændrede, og 2026-filernes rækker til og med juni har samme værdier (kun id/created_at/updated_at skifter).
-DF_DATA_SHA = "106b9fce9a2e3610090b1a542559024056449b88"
+#: Skiftet 2026-11-30 (runde 17, del K; brugerens beslutning) fra 106b9fc til 1e9a595 = HEAD pr. 2026-11-30,
+#: "Automatisk dataopdatering 2026-11-23" (commit-dato 2026-11-23T04:10:16Z). Målt samme dag: 106b9fc→1e9a595
+#: ændrer kun de fjorten 2026-CSV'er (+ DATA_VERSION.md); ingen række før 2026-10-23 skifter, og af de ældre rækker
+#: skifter kun fire kvarterer 2026-10-25 kl. 23 UTC værdi (spot, aFRR/mFRR-kapacitet, ubalance), resten kun
+#: updated_at. Andeby 5.–6. januar 2026 uden balancering = 866.567,7207 kr. ved begge (run_case.py direkte).
+DF_DATA_SHA = "1e9a5953061b0ae5b749e99ccccaaa2223e81adb"
 
 #: Pakkeversioner der SKAL matche modelrepoets requirements.txt-pins. Resten
 #: (xarray, pandas, numpy …) er ">="-krav, og hvad runtime faktisk fik, står i

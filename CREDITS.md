@@ -57,7 +57,7 @@ og dokumenter bundtes i appen.
 | Repo | https://github.com/skj-1964/df-data |
 | Vedligeholdes af | Steen Kramer Jensen, Dansk Fjernvarme (efter datarepoets egen README) |
 | Licens | scripts MIT; data CC BY 4.0 (se nedenfor) |
-| Pinnet commit | `106b9fce9a2e3610090b1a542559024056449b88` |
+| Pinnet commit | `1e9a5953061b0ae5b749e99ccccaaa2223e81adb` |
 | Licenstekst | [`LICENSES/df-data_LICENSE.txt`](LICENSES/df-data_LICENSE.txt) — bytes fra den pinnede commit |
 
 Datarepoets egen beskrivelse af indholdet, ordret fra dets `README.md`:
