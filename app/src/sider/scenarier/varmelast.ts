@@ -31,6 +31,8 @@ export interface TidsserieInfo {
     slut?: string | Date | null;
     antal_huller?: number | null;
     oploesning?: string | null;
+    /** Valideringen (kompakt JSON); `huller` giver hullernes placering til dækningstjekket (del I, I5). */
+    validering_json?: string | null;
 }
 
 export type Varmelastvalg = { type: "aktiv" } | { type: "syntetisk" } | { type: "tidsserie"; id: string } | { type: "repo"; fil: string };
@@ -169,19 +171,44 @@ export function tjekVarmelast(valg: Varmelastvalg, serier: readonly TidsserieInf
     let start = periode.start, slut = periode.slut;
     if ((!start || !slut) && blade) { const v = værksperiode(blade); start = v?.start ?? null; slut = v?.slut ?? null; }
     const a = iso(s.start), b = iso(s.slut);
+    let hullerKendt = false;
     if (start && slut && a && b) {
-        // Som startBestilling: andelen af periodens timer (hele døgn, timens start i UTC), serien dækker.
+        // Som startBestilling (manglendeTimer): kørslens timer (hele døgn, timens start i UTC) uden for serien PLUS seriens
+        // egne huller i kørslens akse (validering_json.huller). Runde 17, del I, I5 (ekstra test N4): før talte klienten kun
+        // timerne uden for seriens første og sidste time; et hul på 48 timer midt i serien gav en advarsel, en aktiv knap og
+        // først backendens afvisning — med seriens periode i beskeden. Nu nævner beskeden kørslens periode.
         const fra = Date.parse(`${start}T00:00:00Z`), til = Date.parse(`${slut}T23:00:00Z`);
-        const dækning = Math.max(0, Math.min(til, Date.parse(b)) - Math.max(fra, Date.parse(a)) + TIME) / (til - fra + TIME);
-        if (dækning < 1) {
-            const tekst = `Tidsserien "${s.navn}" dækker ${serieperiode(s)} — ${Math.floor(dækning * 100)} % af scenariets periode ${datoTilFelt(start)} – ${datoTilFelt(slut)}.`;
+        const timer = (til - fra) / TIME + 1;
+        const h = hulTimer(s.validering_json, fra, til);
+        hullerKendt = h.kendt;
+        const uden = Date.parse(a) > til || Date.parse(b) < fra ? timer : Math.max(0, (Date.parse(a) - fra) / TIME) + Math.max(0, (til - Date.parse(b)) / TIME);
+        const mangler = Math.min(timer, Math.round(uden + h.timer));
+        const dækning = 1 - mangler / timer;
+        if (mangler > 0) {
+            const tekst = `Varmelasten "${s.navn}" mangler ${mangler} af kørslens ${timer} timer i perioden ${datoTilFelt(start)} – ${datoTilFelt(slut)} (dækker ${Math.floor(dækning * 100)} %).`;
             fund.push(dækning < MIN_DAEKNING_VARMELAST
-                ? { niveau: "fejl", tekst: `${tekst} Bestillingen afvises under ${MIN_DAEKNING_VARMELAST * 100} %; vælg en periode inden for serien eller en anden varmelast.` }
+                ? { niveau: "fejl", tekst: `${tekst} Bestillingen afvises under ${MIN_DAEKNING_VARMELAST * 100} %; vælg en periode, hvor serien er hel, eller en anden varmelast.` }
                 : { niveau: "advarsel", tekst: `${tekst} De manglende timer mangler også i kørslen.` });
         }
     }
-    if (s.antal_huller) fund.push({ niveau: "advarsel", tekst: `Tidsserien "${s.navn}" har ${s.antal_huller} huller; se valideringen under Konfiguration → Tidsserier.` });
+    // Kendes hullernes placering ikke (listen er afkortet, eller valideringen mangler), afgør backenden det ved bestilling.
+    if (s.antal_huller && !hullerKendt) fund.push({ niveau: "advarsel", tekst: `Tidsserien "${s.navn}" har ${s.antal_huller} huller; ligger for mange i perioden, afvises bestillingen. Se valideringen under Konfiguration → Tidsserier.` });
     return fund;
+}
+
+/** Timer af seriens huller inden for [fra, til] (validering_json.huller = [[fra, til, antal], …], begge inklusive, UTC).
+ *  `kendt` = listen er fuld og kunne læses — som backendens manglendeTimer (rayfin/functions/src/logik.ts). */
+function hulTimer(validering: string | null | undefined, fra: number, til: number): { timer: number; kendt: boolean } {
+    if (!validering) return { timer: 0, kendt: false };
+    try {
+        const v = JSON.parse(validering) as { huller?: [string, string, number][]; huller_fuld?: boolean };
+        let timer = 0;
+        for (const h of v.huller ?? []) {
+            const x = Math.max(fra, Date.parse(h[0])), y = Math.min(til, Date.parse(h[1]));
+            if (y >= x) timer += (y - x) / TIME + 1;
+        }
+        return { timer, kendt: Array.isArray(v.huller) && v.huller_fuld !== false };
+    } catch { return { timer: 0, kendt: false }; }
 }
 
 /** Markøren i `units.<sol>.production_profile_path`, når værkets solprofil er en tidsserie (backendens SOLPROFIL_MARKOER). */
