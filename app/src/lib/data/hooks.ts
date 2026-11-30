@@ -6,7 +6,7 @@
 // Ingen hook poller — undtagen useKoerselStatus, og kun efter §6-reglen.
 //-----------------------------------------------------------------------
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { FjvSchema } from "../../../rayfin/data/schema";
 import { berigFejl } from "@/backend/fejl";
 import { læs, læsÉn } from "./laes";
@@ -323,7 +323,8 @@ export function useKoerselStatus(koersler: readonly R<"Koersel">[] | undefined):
     const [friske, setFriske] = useState<Map<string, { basis: R<"Koersel"> | undefined; ny: R<"Koersel"> }>>(new Map());
     const synlig = useFaneSynlig();
     const viste = useRef(new Map<string, R<"Koersel">>());
-    viste.current = new Map((koersler ?? []).map((k) => [k.id, k]));
+    // Opdateres efter hver tegning (ikke under den: react-hooks/refs). Pollen læser den først, når den SENDES.
+    useLayoutEffect(() => { viste.current = new Map((koersler ?? []).map((k) => [k.id, k])); });
     const sidst = useRef<number | null>(null);
 
     const flettet = useMemo(() => (koersler ?? []).map((k) => { const f = friske.get(k.id); return f && f.basis === k ? f.ny : k; }), [koersler, friske]);
