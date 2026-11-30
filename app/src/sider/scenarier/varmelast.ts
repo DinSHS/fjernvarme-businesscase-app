@@ -191,13 +191,21 @@ export function tjekVarmelast(valg: Varmelastvalg, serier: readonly TidsserieInf
             const tekst = `Varmelasten "${s.navn}" mangler ${mangler} af kørslens ${timer} timer i perioden ${periodeTekst} (dækker ${Math.floor(dækning * 100)} %).`;
             fund.push(dækning < MIN_DAEKNING_VARMELAST
                 ? { niveau: "fejl", tekst: `${tekst} Bestillingen afvises under ${MIN_DAEKNING_VARMELAST * 100} %; vælg en periode, hvor serien er hel, eller en anden varmelast.` }
-                : { niveau: "advarsel", tekst: `${tekst} De manglende timer mangler også i kørslen.` });
+                : { niveau: "advarsel", tekst: `${tekst} ${UDFYLDNING}` });
         }
     }
     // Kendes hullernes placering ikke (listen er afkortet, eller valideringen mangler), afgør backenden det ved bestilling.
     if (s.antal_huller && !hullerKendt) fund.push({ niveau: "advarsel", tekst: `Tidsserien "${s.navn}" har ${s.antal_huller} huller; ligger for mange i perioden, afvises bestillingen. Se valideringen under Konfiguration → Tidsserier.` });
     return fund;
 }
+
+/**
+ * Runde 17, del J, J7 (Codex 5, P3.2): ved mindst 95 % dækning mangler MÅLINGERNE, men ikke timerne i kørslen — modellen
+ * udfylder dem (lineær interpolation, kanterne med nærmeste værdi; modelrepoets src/data_loader.py:952-967). Kilden står
+ * i forslagets fold (NytScenarie, UDFYLDNING_KILDE), ikke i teksten.
+ */
+export const UDFYLDNING = "Målingerne for de timer mangler; modellen udfylder dem ud fra timerne omkring.";
+export const UDFYLDNING_KILDE = "Små huller i en målt varmelast (højst 5 % af kørslens timer) udfylder modellen ved lineær interpolation og kanterne med nærmeste måling (modelrepoets src/data_loader.py:952-967); flere manglende timer stopper kørslen.";
 
 /** Kørslens effektive akse (UTC ms, timens start) og dens tekst; undefined, hvis den ikke kan læses. */
 function effektivAkse(periode: { start: string | null; slut: string | null }, blade?: Blade): { fra: number; til: number; tekst: string } | undefined {

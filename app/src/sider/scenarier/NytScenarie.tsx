@@ -26,7 +26,7 @@ import { Felt, Fundliste } from "./faelles";
 import { Forloeb } from "./forloeb";
 import { enhedAf, gabProcent, rodKode, stiEtiket, useBlade, useVaerketsTidsserier } from "./hjaelp";
 import {
-    aktivSerie, anvendVarmelast, læsVarmelast, maalteMuligheder, standardVarmelastvalg, maaltVarmelastMulig, tjekSolprofil, tjekVarmelast, valgFraNøgle, valgNøgle, varmelastMuligheder, varmelastTekst,
+    aktivSerie, anvendVarmelast, UDFYLDNING, UDFYLDNING_KILDE, læsVarmelast, maalteMuligheder, standardVarmelastvalg, maaltVarmelastMulig, tjekSolprofil, tjekVarmelast, valgFraNøgle, valgNøgle, varmelastMuligheder, varmelastTekst,
     type TidsserieInfo, type Varmelastvalg,
 } from "./varmelast";
 import {
@@ -517,6 +517,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         ) : null}
                         {par.par && <Parforskel par={par.par} blade={blade} serier={serier} mk={mk} standardVarmelast={standardVarmelast} />}
                         <p className="fs-lille">{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
+                        {fund.some((f) => f.tekst.includes(UDFYLDNING)) && <p className="fs-lille">{UDFYLDNING_KILDE}</p>}
                         <p className="fs-lille">Ét spørgsmål ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md). De korte forklaringer i listen og udvælgelsen Mest brugt er appens egne (egen antagelse).</p>
                     </div>
                 </details>
