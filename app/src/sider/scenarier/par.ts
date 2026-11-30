@@ -93,13 +93,31 @@ function felter(input: ParInput, f: Forslag, navn: string, beskrivelse: string):
  * Teksterne i trinnet "Bekræft og kør" (runde 15, fund 3.6): knappen hed "Bekræft og kør begge" og kortet "to
  * kørsler", også når referencen blev genbrugt, og kun scenariet blev bestilt.
  */
-export function parTekster(referenceGenbruges: boolean): { knap: string; afgraensning: string; bestilt: string } {
+export function parTekster(referenceGenbruges: boolean, referenceAktiv = false): { knap: string; afgraensning: string; bestilt: string; fod: string } {
+    // Foden følger genbruget som resten (runde 17, del G, fund 9): den sagde fast "Referencen bestilles først", også når
+    // budskabet over den sagde, at referencen allerede var regnet.
     return referenceGenbruges
-        ? { knap: "Bekræft og kør scenariet", afgraensning: "én kørsel — referencen genbruges", bestilt: "Scenariet er bestilt; referencen er genbrugt — følg det på scenariets side." }
-        : { knap: "Bekræft og kør begge", afgraensning: "to kørsler", bestilt: "Begge er bestilt — følg dem på scenariets side." };
+        ? { knap: "Bekræft og kør scenariet", afgraensning: "én kørsel — referencen genbruges", bestilt: "Scenariet er bestilt; referencen er genbrugt — følg det på scenariets side.",
+            // Del H, P3.6: en genbrugt reference i kø eller under kørsel er ikke "regnet før".
+            fod: referenceAktiv
+                ? "Referencen er bestilt og regnes allerede; den genbruges, og kun scenariet kommer i køen. Status opdateres på scenariets side."
+                : "Referencen er regnet før og genbruges; kun scenariet står i køen. Status opdateres på scenariets side." }
+        : { knap: "Bekræft og kør begge", afgraensning: "to kørsler", bestilt: "Begge er bestilt — følg dem på scenariets side.",
+            fod: "Referencen bestilles først, så køen regner den først. Status opdateres på scenariets side." };
 }
 
-export type ParSvar = { ok: true; tilstand: ParTilstand } | { ok: false; tilstand: ParTilstand; afvist: string };
+/**
+ * Kvitteringen efter en bestilling (runde 17, review): den sagde "Parret er bestilt", også når referencen blev genbrugt,
+ * og kun scenariet blev bestilt. Afgøres af parrets TILSTAND — det, der faktisk skete — ikke af det, siden forventede
+ * (genbruget kan være droppet undervejs, fordi df-data skiftede; da er begge bestilt).
+ */
+export function parKvittering(tilstand: ParTilstand, spørgsmål: string, vaerkNavn: string): { titel: string; tekst: string } {
+    return tilstand.refGenbrugt
+        ? { titel: "Scenariet er bestilt", tekst: `${spørgsmål} ${vaerkNavn}. Referencen er genbrugt.` }
+        : { titel: "Parret er bestilt", tekst: `${spørgsmål} ${vaerkNavn}.` };
+}
+
+export type ParSvar ={ ok: true; tilstand: ParTilstand } | { ok: false; tilstand: ParTilstand; afvist: string };
 
 /** Scenariets beskrivelse: spørgsmålet og knappens forklaring. Referencen står i `reference_scenarie_id`. */
 export function scenarieBeskrivelse(spørgsmål: string, forklaring: string): string {

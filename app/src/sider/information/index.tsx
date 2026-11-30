@@ -66,7 +66,7 @@ export default function Information({ sti }: OmraadeProps) {
         return (
             <Side omraade="Information" titel="Emnet findes ikke" budskab={`Der er intet emne med navnet «${id}».`}
                 handlinger={<LinkKnap href={rutehref("information")}>← Oversigt</LinkKnap>}>
-                <Gitter form="3-9">
+                <Gitter form="3-9" hoejde="egen">
                     <Emneliste emner={e.emner} />
                     <Kort titel="Prøv et af emnerne til venstre" budskab="Linket er forkert, eller emnet er omdøbt." />
                 </Gitter>

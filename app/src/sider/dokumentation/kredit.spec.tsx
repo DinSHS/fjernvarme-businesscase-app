@@ -97,8 +97,11 @@ describe("Om og kredit", () => {
         const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href"));
         expect(hrefs).toContain(`https://github.com/skj-1964/fjernvarme-businesscase/tree/${MODELREPO.commit}`);
         expect(hrefs).toContain(`https://github.com/skj-1964/df-data/tree/${DATAREPO.commit}`);
-        expect(container.textContent).toContain(MODELREPO.commit);
-        expect(container.textContent).toContain(DATAREPO.commit);
+        // Del F (Codex P2.2): id'et står forkortet til 7 tegn; det fulde står i linkets title og navn (r17f_versioner.spec.tsx).
+        for (const c of [MODELREPO.commit, DATAREPO.commit]) {
+            expect(container.textContent).toContain(c.slice(0, 7));
+            expect(screen.getByRole("link", { name: `commit ${c}` })).toHaveAttribute("title", c);
+        }
     });
 
     it("begge licenstekster kan læses i fuld længde, med deres ophavsret", async () => {

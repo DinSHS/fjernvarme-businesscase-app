@@ -1,5 +1,5 @@
 //-----------------------------------------------------------------------
-// Driftsforhold: prøvekapacitetens udløb og hvilke versioner af kode og data kørslerne er regnet med.
+// Driftsforhold: kapacitetens udløb (når installationen har oplyst det) og hvilke versioner af kode og data kørslerne er regnet med.
 // Ren logik — ingen React.
 //-----------------------------------------------------------------------
 
@@ -8,24 +8,44 @@ import { dageMellem } from "./tal";
 
 type Koersel = FjvSchema["Koersel"];
 
-/** FTL64 Trial startede 2026-10-08 og udløber ca. 2026-12-07 (KONTRAKT §2) — "ca.": datoen er ikke bekræftet af administratoren. */
-export const KAPACITET = {
-    navn: "FTL64 Trial",
-    start: new Date("2026-10-08T00:00:00Z"),
-    udloeb: new Date("2026-12-07T00:00:00Z"),
-} as const;
+/** En kapacitet med en udløbsdag — installationens egen oplysning. */
+export interface Kapacitet { navn: string; udloeb: Date }
 
-export function dageTilUdloeb(nu: Date): number {
-    return dageMellem(nu, KAPACITET.udloeb);
+/**
+ * Installationens kapacitet, eller `null`, når der ingen udløbsdag er oplyst (runde 16, punkt 3).
+ *
+ * Før stod én installations prøvekapacitet — navn, start og udløbsdag — som konstanter her, så enhver kopi af appen
+ * (også den lokale udgave, der regner på egen maskine) fortalte, at "regnekapaciteten udløber" den dag. Nu kommer
+ * værdierne fra `@/backend/installation` (Fabric: påført lokalt af `scripts/installation.py paafoer` fra
+ * config/installation.json › kapacitet; lokal udgave: altid tomme). Uden en gyldig dato (ÅÅÅÅ-MM-DD, en dag der
+ * findes) er der intet at vise, og siden tier: en skrivefejl må ikke blive til en opdigtet udløbsdag.
+ */
+export function kapacitet(navn: string, udloeb: string): Kapacitet | null {
+    const dato = udloeb.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dato)) return null;
+    const d = new Date(`${dato}T00:00:00Z`);
+    // "2031-02-30" bliver ellers til 2. marts: kræv, at datoen læses tilbage, som den blev skrevet.
+    if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== dato) return null;
+    return { navn: navn.trim(), udloeb: d };
 }
 
-/** "Prøvekapaciteten udløber om 52 dage (omkring 7. december 2026)." / "…er udløbet …". */
-export function udloebsTekst(nu: Date): string {
-    const d = dageTilUdloeb(nu);
-    if (d > 1) return `Prøvekapaciteten udløber om ${d} dage (omkring 7. december 2026).`;
-    if (d === 1) return "Prøvekapaciteten udløber i morgen (omkring 7. december 2026).";
-    if (d === 0) return "Prøvekapaciteten udløber i dag (omkring 7. december 2026).";
-    return `Prøvekapaciteten udløb for ${-d} ${d === -1 ? "dag" : "dage"} siden (omkring 7. december 2026) — nye kørsler kan ikke regnes, før workspacet er flyttet til en betalt kapacitet.`;
+const MAANEDER = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
+/** "15. marts 2031" (UTC — datoen er en kalenderdag, ikke et tidspunkt). */
+export function udloebsdag(k: Kapacitet): string {
+    return `${k.udloeb.getUTCDate()}. ${MAANEDER[k.udloeb.getUTCMonth()]} ${k.udloeb.getUTCFullYear()}`;
+}
+
+export function dageTilUdloeb(nu: Date, k: Kapacitet): number {
+    return dageMellem(nu, k.udloeb);
+}
+
+/** "Kapaciteten udløber om 52 dage (15. marts 2031)." / "…udløb for 2 dage siden …". */
+export function udloebsTekst(nu: Date, k: Kapacitet): string {
+    const d = dageTilUdloeb(nu, k), dag = udloebsdag(k);
+    if (d > 1) return `Kapaciteten udløber om ${d} dage (${dag}).`;
+    if (d === 1) return `Kapaciteten udløber i morgen (${dag}).`;
+    if (d === 0) return `Kapaciteten udløber i dag (${dag}).`;
+    return `Kapaciteten udløb for ${-d} ${d === -1 ? "dag" : "dage"} siden (${dag}) — nye kørsler kan ikke regnes, før workspacet er flyttet til en kapacitet, der ikke er udløbet.`;
 }
 
 export interface Version { model: string; data: string; antal: number; seneste: Date | undefined }

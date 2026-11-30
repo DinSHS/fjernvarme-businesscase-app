@@ -30,12 +30,12 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
     const budskab = !rækker ? undefined : rækker.length === 0
         ? "Der er endnu ingen sammenlignelige reference/scenarie-par — bestil et under Scenarier."
         : `${rækker.length} par: ${[["anbefalet", "anbefalet"], ["undersoeg_naermere", "bør undersøges nærmere"], ["fraraades", "frarådes"], ["foelsomhed", "følsomheder"], ["kan_ikke_afgoeres", "kan ikke afgøres"]]
-            .filter(([k]) => tæl(k)).map(([k, t]) => `${tæl(k)} ${t}`).join(", ")}.`;
+            .filter(([k]) => tæl(k)).map(([k, t]) => `${tæl(k)} ${t === "følsomheder" && tæl(k) === 1 ? "følsomhed" : t}`).join(", ")}.`;
     const alt = (rækker ?? []).map((x) => `${x.v.maerke}: ${x.p.scen.navn}\n${x.h}`).join("\n\n");
     return (
         <Side omraade="Analyser" titel="Anbefalinger — hvad bør vi gøre?" budskab={budskab}
             handlinger={<>
-                <Knap sekundaer onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
+                <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
                 {rækker && rækker.length > 0 && <KopierKnap tekst={alt} etiket="Kopiér alle som tekst" />}
             </>}>
             {rækker && rækker.some((x) => x.v.delta !== null) && (
@@ -55,7 +55,7 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
                 </Gitter>
             )}
             <Gitter>
-                <Kort titel="Reference/scenarie-par" afgraensning="seneste kørsel pr. scenarie, sorteret efter kategori og værdi"
+                <Kort titel="Reference/scenarie-par" afgraensning="nyeste sammenlignelige kørsel pr. scenarie, sorteret efter kategori og værdi"
                     budskab={rækker?.[0] ? `Øverst: "${rækker[0].p.scen.navn}" — ${rækker[0].v.maerke.toLowerCase()}.` : undefined}
                     fod={<>Et par er to direkte sammenlignelige kørsler (differensmetoden), hvor scenariet bærer præcis én knaps ændring ift. referencen.
                         Kategorierne og forbeholdene følger appens anbefalingsregler. Følsomheder og metodevalg får mærket

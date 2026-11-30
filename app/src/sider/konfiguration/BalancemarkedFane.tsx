@@ -29,7 +29,7 @@ export function BalancemarkedKort({ kode, rt, gåTil }: { kode: string; rt: Redi
         return (
             <Kort titel="Balancemarked" afgraensning="balancing-blokken"
                 budskab="Værket har en balancing-blok. Den beskriver, hvordan værket byder; om der regnes med balancemarked, vælger du på scenariet."
-                handling={<Knap sekundaer disabled={rt.red.aktiv} title={rt.red.aktiv ? "Gem eller fortryd rettelserne først." : undefined}
+                handling={<Knap variant="sekundaer" disabled={rt.red.aktiv} title={rt.red.aktiv ? "Gem eller fortryd rettelserne først." : undefined}
                     onClick={() => gåTil(`konfiguration/${kode}/balancering/fjern`)}>Fjern balancemarkedet…</Knap>}
                 fod="Blokken kan rettes felt for felt med Redigér nedenfor." />
         );
@@ -205,7 +205,7 @@ export function TilfoejBalancemarked({ kode, rt, gåTil }: { kode: string; rt: R
                     </div>
                     <div className="kf-handlinger">
                         <Knap onClick={gem} disabled={!kan}>{rt.sender ? "Gemmer…" : "Gem blokken"}</Knap>
-                        <Knap sekundaer onClick={() => gåTil(`konfiguration/${kode}/balancering`)}>Annullér</Knap>
+                        <Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/balancering`)}>Annullér</Knap>
                         {rt.red.aktiv && <span className="kf-svar" data-tone="fejl">Gem eller fortryd rettelserne i værket først.</span>}
                         {rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}
                     </div>
@@ -235,9 +235,9 @@ export function FjernBalancemarked({ kode, rt, gåTil, scenarieAendringer, scena
                 {navne.length > 0 && <p className="kf-svar" data-tone="fejl">Kan ikke fjernes: scenarierne {navne.join(", ")} ændrer felter i blokken. Ret eller arkivér dem først.</p>}
                 {nyFund.length > 0 && <div className="kf-fund">{nyFund.map((x) => <span key={x.sti + x.besked} className="kf-felt-fejl">{x.sti}: {x.besked}</span>)}</div>}
                 <div className="kf-handlinger">
-                    <Knap disabled={!kan} onClick={async () => { if (await rt.send(plan.ændringer)) gåTil(`konfiguration/${kode}/balancering`); }}>
+                    <Knap variant="fare" disabled={!kan} onClick={async () => { if (await rt.send(plan.ændringer)) gåTil(`konfiguration/${kode}/balancering`); }}>
                         {rt.sender ? "Fjerner…" : "Fjern blokken"}</Knap>
-                    <Knap sekundaer onClick={() => gåTil(`konfiguration/${kode}/balancering`)}>Annullér</Knap>
+                    <Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/balancering`)}>Annullér</Knap>
                     {rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}
                 </div>
             </Kort>

@@ -47,6 +47,7 @@ cp config/installation.eksempel.json config/installation.json
 | `notebooks.koer_scenarie`, `.importer_vaerksark` (`.importer_vaerker`, `.selvtest`) | notebook-id'erne | efter `deploy.py notebook` (se trin 3) |
 | `sql_server`, `sql_database` | appens SQL-database (servernavn **uden** port; databasenavn) | portalen: SQL-databasen, `rayfin up` oprettede — *Indstillinger → Forbindelsesstrenge* (trin 4) |
 | `app.redirect_uris` | appens adresse efter første udrulning | `hostingUrl` i `app/rayfin/.deployments.json` (trin 4) |
+| `kapacitet.udloeb`, `kapacitet.navn` (valgfri) | dagen, workspacets kapacitet udløber (`ÅÅÅÅ-MM-DD`), og kapacitetens navn. Sat: appen viser nedtællingen under *Information › Hvor regnes der*. Tom: appen siger intet om et udløb | Fabric-administratoren (en prøvekapacitet udløber; en betalt gør ikke) |
 
 `python scripts/installation.py vis` viser, hvad der er udfyldt (id'er forkortet). Vil du drive flere installationer fra samme kopi, så peg på en anden
 fil med miljøvariablen `FJV_INSTALLATION` (eller `--config`).
@@ -104,6 +105,16 @@ python fabric/deploy.py koer fjv_importer_vaerker   # kun hvis MODEL_COMMIT er �
 Rækkefølgen betyder noget: motoren (og dermed `dbo.Motors`) før appen, så den første bestilling efter opdateringen fryser de nye pins.
 `CHANGELOG.md` siger for hver version, hvilke af trinene den kræver.
 
+**Dataskiftet `106b9fc` → `1e9a595` (runde 17, del K; df-data 23. november 2026).** Kun `DF_DATA_SHA` skifter;
+`MODEL_COMMIT` (`939228a`) og skemaet er uændrede. Kør `deploy.py kode` (motoren og pins i `dbo.Motors`; df-data hentes
+som zip ved den nye SHA ved første kørsel) og appen (`rayfin-up` eller de to deltrin): frontenden bærer den nye pin i
+*Om og kredit* og genkender kørsler ved `1e9a595` som README-referencer. `fjv_importer_vaerker` er ikke nødvendig
+(modellen og casefilerne er de samme). En bestilling i køen med den gamle data-SHA afvises; bestil den igen. Kørsler ved
+`106b9fc` kan sammenlignes med nye i hvert vindue til og med 22. oktober 2026: målt 30. november 2026 ændrer skiftet
+ingen df-data-række før 23. oktober 2026, og modellens indlæste input er det samme ved de to SHA'er i alle
+referencevinduerne (Andeby 5.–6. januar 2026 uden balancering: 866.567,72 kr. ved begge). **Ikke udrullet og ikke
+afprøvet i Fabric.**
+
 **Modelskiftet `90fb16e` → `939228a` (version 0.5.0, oliekedel).** Kun `MODEL_COMMIT` skifter; `DF_DATA_SHA` (`106b9fc`) og
 skemaet er uændrede, og tallene er de samme (målt lokalt: Andeby 5.–6. januar 2026 866.567,72 kr. ved begge versioner).
 Kør `deploy.py kode` (motoren, feltkataloget med oliekedlen og pins i `dbo.Motors`), appen (`rayfin-up` eller de to
@@ -148,7 +159,7 @@ stopper resten. Er skemaet uændret (`app/rayfin/data/` er den samme som ved sid
 hver for sig, fra `app/`:
 
 ```
-python ../scripts/installation.py paafoer     # installationens værdier i konfig.ts og rayfin.yml
+python ../scripts/installation.py paafoer     # installationens værdier i konfig.ts, rayfin.yml og brugerfladens installation.ts
 npx rayfin up switch <deployment>             # kun hvis app/rayfin/.env mangler RAYFIN_PUBLIC_API_URL (se nedenfor)
 npx rayfin up functions deploy                # bygger og udruller Functions
 npx rayfin up staticapp deploy                # bygger (build:fabric) og udruller brugerfladen

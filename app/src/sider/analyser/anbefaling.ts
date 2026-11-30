@@ -15,7 +15,7 @@ import { effektivtInput, KOERSEL_PRAEFIKS, type InputRække } from "@/lib/data/a
 import { tal } from "@/lib/format";
 import { GRAENSER } from "../../../rayfin/data/fjv.constants";
 import {
-    absolutGab, co2Opgoerelse, feltInfo, inputDiff, kendtDelta, METADATA_FLAG, MODELLENS_TIDSGRAENSE_S, modtaget, sammeVaerdi, produktionsvarians, sammenlignelighed, sammenlignelighedStatus, spor,
+    frosneDataNøgle, absolutGab, co2Opgoerelse, feltInfo, inputDiff, kendtDelta, METADATA_FLAG, MODELLENS_TIDSGRAENSE_S, modtaget, sammeVaerdi, produktionsvarians, sammenlignelighed, sammenlignelighedStatus, spor,
     tidsgraenseForslag, toleranceKr, visJson,
     type InputForskel, type Koersel, type Profil, type Samlet, type TidsgraenseForslag,
 } from "./beregn";
@@ -216,6 +216,12 @@ export function ordnPar(a: Side, b: Side, relation: Retning | null = null): Par 
 
 // ================================================================= vurdering
 
+/** Næste skridt, der kun giver mening for et par UDEN balancemarked (viden/knapper.json › anbefaling_om). */
+const MED_BALANCE_SKRIDT = /^Kør parret igen med balancemarkedet slået til/;
+/** Næste skridt om investeringens annuitet — og stedet i appen, hvor formlen står (METODE §6a, *Investeringer*). */
+export const ANNUITET_SKRIDT = /^Beregn annuiteten/;
+export const ANNUITET_HREF = "#/dokumentation/appens_metode%236a-fra-differens-til-anbefaling";
+
 export interface Forbehold { id: string; virkning: string; tekst: string }
 
 export interface Vurdering {
@@ -292,11 +298,72 @@ function blad(s: Pick<Side, "input">, sti: string): unknown {
 const harBalance = (s: Side) => s.samlet.balance !== null;
 const gabTekstKort = (k: Koersel) => `${k.oensket_rel_gap != null ? `${dec(k.oensket_rel_gap * 100, 3)} %` : "?"} / ${k.oensket_abs_gap != null ? `${tal(k.oensket_abs_gap)} kr.` : "?"}`;
 
+/**
+ * Kan lageret stå URØRT hele perioden i modellen — ingen ladning, ingen afladning? Kun da er løsningen uden tanken
+ * også en gyldig løsning med tanken, og kun da kan tanken ikke gøre driften dyrere (runde 16, punkt 1).
+ *
+ * Modellen ved 939228a binder to ting: indholdet er mellem 0 og e_max i HVERT interval (src/model.py:224-228; ingen
+ * anden nedre grænse), og med cycle_binding skal sidste interval være e_initial_mwh (:276-282). Uden ladning og
+ * afladning er indholdet e_initial × (1 − tab)^(t+1) (:255-271). Urørt er derfor lovligt i præcis tre tilfælde:
+ *   · tanken er tom ved start (indholdet er 0 hele vejen, uanset tabet);
+ *   · tabet er 0 (indholdet står stille på e_initial, som også er slutkravet);
+ *   · der er ingen slutbinding, OG tabet er en andel i [0, 1] (indholdet falder mod nul og bliver i [0, e_initial]).
+ * Med slutbinding, tab og startindhold skal tabet lades ind igen. Og UDEN slutbinding er et tab uden for [0, 1] ikke
+ * bevist lovligt (Codex-review af runde 16): over 1 bliver indholdet negativt allerede i første interval, så tanken
+ * SKAL lades; under 0 vokser det og kan sprænge e_max. Tabsandelen har ingen grænser i appens validering.
+ *
+ * Målt med run_case.py uændret (Andeby 5.–7. januar 2026, tank_lav 0,05 %/h, 122 MWh ved start, cycle_binding; alle
+ * løst til gab 0): uden tank_lav 1.148.826,78 kr., med 1.149.877,73 kr. (+1.050,95 — UX-gennemgangen 18. november
+ * 2026 kaldte det "fortegnet kan ikke passe"); uden cyklusbinding 1.045.158,56, uden tab 1.148.733,07, tom ved start
+ * 1.148.826,78. Og billund_idag 1.–2. januar 2023 med tab 1,5 pr. time, 20 MWh ved start, uden slutbinding og
+ * uden afladeeffekt: 152.168,85 kr. med tanken mod 150.675,81 kr. uden (+1.493,04) — før kaldt umuligt, fordi
+ * `cycle_binding: false` alene blev taget som bevis. Reglen står i viden/anbefalingsregler.json ›
+ * fortegn.tank_kan_staa_uroert.
+ *
+ * Læst af det frosne input, og kun `true`, når det er BEVIST: et felt, der mangler eller ikke er et tal, beviser
+ * intet. Mangler cycle_binding, er modellens standard true (src/config.py:565). Et startindhold over kapaciteten
+ * sætter modellen til halvfuld (src/config.py:580-594), aldrig til nul, så 0 er det eneste "tom".
+ */
+export function tankKanStaaUroert(s: Pick<Side, "input">, lager: string): boolean {
+    const felt = (navn: string) => blad(s, `storage.${lager}.${navn}`);
+    const tab = felt("self_discharge_per_hour");
+    if (felt("e_initial_mwh") === 0 || tab === 0) return true;
+    return felt("cycle_binding") === false && typeof tab === "number" && tab >= 0 && tab <= 1;
+}
+
+/** Gælder tankknappens fortegnskrav for parret? Kun når HVER tank, parret slår til eller fra, kan stå urørt. */
+function tankeKanStaaUroert(p: Par): boolean {
+    const lagre = p.diff.map((d) => /^storage\.([^.]+)\.enabled$/.exec(d.sti)?.[1]).filter((x): x is string => !!x);
+    // Tankens øvrige felter er ens i de to kørsler (ellers var parret ikke genkendt som knappen); læs den med tanken.
+    const med = p.knap === "tankens_vaerdi" ? p.ref : p.scen;
+    return lagre.length > 0 && lagre.every((l) => tankKanStaaUroert(med, l));
+}
+
+/**
+ * Er det BEVIST, at scenariets kapacitetsprisgate ikke er i mode `driven`? (Runde 17, del I, I4; TRO-6.) Regelfilen
+ * (knapper.json › balancemarkedets_vaerdi › anbefaling.forventet_fortegn, efter modelrepoets doc/BUDSTRATEGI.md:56): med en
+ * driven-gate tvinger en fast blok buddet ind, når gaten er åben, og det kan koste — intet fortegnskrav. Leads afgørelse:
+ * kan modet ikke aflæses af kørslen, stilles intet krav. Bevist er derfor kun: gaten slået fra, eller slået til i et
+ * andet, aflæst mode. Før var kravet ubetinget ("≤0").
+ */
+function gateIkkeDriven(s: Side): boolean {
+    const til = blad(s, "balancing.reservation_gate.enabled"), mode = blad(s, "balancing.reservation_gate.mode");
+    // Del J, J6 (Codex 5, P3.1): kun pinnens gyldige modes (bound, driven) er aflæst. `bound` er altid en øvre grænse
+    // (modelrepoets src/config.py:326-327, :1047-1048), så et aflæst bound beviser det — også uden `enabled`. En ukendt
+    // tekst er ikke aflæst.
+    return til === false || mode === "bound";
+}
+
 /** Forventet fortegn for knappens Δ (scenarie − reference); null = intet krav. */
 function forventetFortegn(p: Par): "≥0" | "≤0" | null {
     switch (p.knap) {
-        case "tankens_vaerdi": case "enhedens_vaerdi": return "≥0";
-        case "balancemarkedets_vaerdi": case "ny_enhed": case "praekvalifikation": case "robust_reservation": return "≤0";
+        // Tankknapperne har kun et krav, når tanken kan stå urørt (knapper.json › anbefaling.fortegn_betingelse). Før
+        // runde 16: "≥0" ubetinget for tankens_vaerdi — og intet tjek for tankstoerrelse, selv om regelfilen havde et.
+        case "tankens_vaerdi": return tankeKanStaaUroert(p) ? "≥0" : null;
+        case "tankstoerrelse": return tankeKanStaaUroert(p) ? "≤0" : null;
+        case "enhedens_vaerdi": return "≥0";
+        case "balancemarkedets_vaerdi": return gateIkkeDriven(p.scen) ? "≤0" : null;
+        case "ny_enhed": case "praekvalifikation": case "robust_reservation": return "≤0";
         case "braendselspris": case "co2_pris": case "elafgift": {
             const d = p.diff[0];
             const a = Number(json(d?.a)), b = Number(json(d?.b));
@@ -350,6 +417,19 @@ function knapSaetning(p: Par, delta: number, skaleret: string): string {
     const type = unit ? (blad(p.ref, `units.${unit}.type`) as string | undefined) : undefined;
     const [bestemt, ubestemt] = type && TYPENAVN[type] ? TYPENAVN[type] : ["enheden", "enhed"];
     const a = Number(json(d0?.a)), b = Number(json(d0?.b));
+    // {vaerdi} er tankens volumen i scenariet. Før runde 16 blev den læst af diffets FØRSTE række, og diffet er
+    // sorteret efter sti: for tankstørrelsesknappen er det `…enabled` (false → true), så sætningen sagde
+    // "En tank på 1 m³" (Number(true) = 1). Volumenrækken findes altid, når parret er genkendt som knappen.
+    const volRække = p.diff.find((d) => d.sti.endsWith(".volume_m3")) ?? d0;
+    const volumen = Number(json(volRække?.b));
+    // {reference}: hvad tankstørrelsens differens er målt imod (Codex-review af runde 16). Spørgsmålets reference slår
+    // kun DEN VALGTE tank fra (knapper.json › tankstoerrelse › reference); værkets øvrige tanke er med i begge kørsler.
+    // Før sagde sætningen "end ingen tank" — også for Andeby, hvor tank_hoej stadig var i drift i referencen.
+    const valgtTank = p.diff.map((d) => /^storage\.([^.]+)\.enabled$/.exec(d.sti)?.[1]).find((x): x is string => !!x);
+    const oevrigeTanke = valgtTank
+        ? [...effektivtInput(p.ref.input).blade.entries()].filter(([s, x]) => /^storage\.[^.]+\.enabled$/.test(s) && x.vaerdi_json === "true")
+            .map(([s]) => s.split(".")[1]).filter((n) => n !== valgtTank).sort()
+        : [];
     const brændsel = d0 ? /^prices\.([^.]+)\./.exec(d0.sti)?.[1] : undefined;
     // P2-5: knappen *Målt varmelast* ændrer ikke en talværdi; dens {pct} er forskellen i forhold til referencens
     // driftsomkostning. Før stod der en tom parentes: "flytter driftsomkostningen 30.000 kr. () —".
@@ -358,14 +438,21 @@ function knapSaetning(p: Par, delta: number, skaleret: string): string {
     const v: Record<string, string> = {
         abs, skaleret,
         enhed: p.knap === "ny_enhed" ? `${ubestemt} ${unit ?? ""}`.trim() : `${bestemt} ${unit ?? ""}`.trim(),
-        vaerdi: Number.isFinite(b) ? `${tal(b)} m³` : "",
+        vaerdi: Number.isFinite(volumen) ? `${tal(volumen)} m³` : "",
+        reference: valgtTank ? `referencen uden ${valgtTank}${oevrigeTanke.length ? ` (${liste(oevrigeTanke)} er stadig med)` : ""}` : "referencen",
         brændsel: brændsel ? (VISNINGSNAVNE.braendsel?.[brændsel] ?? brændsel) : "",
         pct: p.knap === "maalt_varmelast" ? afReference : Number.isFinite(a) && Number.isFinite(b) && a !== 0 ? procentRund(((b - a) / a) * 100) : "",
         pr_enhed: Number.isFinite(a) && Number.isFinite(b) && b !== a ? tal(Math.abs(delta / (b - a))) : "",
         a: d0 ? visJson(d0.a) : "", b: d0 ? visJson(d0.b) : "",
     };
     let t: string | undefined;
-    if (anb?.type === "beslutning") t = (delta < 0 ? anb.hvis_billigere : anb.hvis_dyrere) as string | undefined;
+    if (anb?.type === "beslutning") {
+        // Runde 16: har knappen en fortegnsbetingelse, og er den ikke opfyldt (en tank med varmetab, startindhold og
+        // slut-som-start), er "den forkerte retning" et resultat — ikke noget, der "ikke kan passe".
+        const frit = forventetFortegn(p) === null;
+        t = ((delta < 0 ? (frit && anb.hvis_billigere_uden_fortegnskrav) || anb.hvis_billigere
+            : (frit && anb.hvis_dyrere_uden_fortegnskrav) || anb.hvis_dyrere) || undefined) as string | undefined;
+    }
     else if (anb) t = anb.tekst as string | undefined;
     // P2-5: knappens sætning gælder dens egen retning (syntese → måling). De to andre retninger har hver sin, valgt
     // af SAMME klassifikation, som sætning 1 fortæller varmelasten efter (`varmelastskift`).
@@ -421,7 +508,12 @@ export function vurder(p: Par, bekraeft: ReadonlySet<string> = new Set()): Vurde
     // Det afgørende forbehold først: nedgrader_begge (trin 6) før nedgrader (trin 8).
     const nedgrader = [...fb.filter((f) => f.virkning === "nedgrader_begge"), ...fb.filter((f) => f.virkning === "nedgrader")];
     const noter = fb.filter((f) => f.virkning === "note");
-    const næste = ((anb?.naeste_skridt as string[] | undefined) ?? []).length ? (anb!.naeste_skridt as string[]) : ["Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab"];
+    // Runde 16, punkt 2b (UX-gennemgangen 18. november 2026, 3.2): "Kør parret igen med balancemarkedet slået til" blev
+    // foreslået for et par, der var regnet med balancemarked. Det frosne flag afgør det — det, der blev bestilt.
+    const medBalance = (s: Side) => blad(s, `${KOERSEL_PRAEFIKS}med_balancering`) === true;
+    const alleredeMedBalance = medBalance(ref) && medBalance(scen);
+    const næste = (((anb?.naeste_skridt as string[] | undefined) ?? []).length ? (anb!.naeste_skridt as string[]) : ["Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab"])
+        .filter((s) => !(alleredeMedBalance && MED_BALANCE_SKRIDT.test(s)));
     const d = doegn(scen.profil);
     const delta = ref.k.objektiv_dkk != null && scen.k.objektiv_dkk != null ? scen.k.objektiv_dkk - ref.k.objektiv_dkk : null;
     const ga = absolutGab(ref.k).kr, gb = absolutGab(scen.k).kr;
@@ -709,12 +801,17 @@ export function historie(p: Par, v: Vurdering): string {
  * referencerne selv) får intet par.
  */
 export function findPar(sider: readonly Side[], referenceScenarie: (scenarieId: string) => string | null | undefined = () => null): Par[] {
-    const seneste = new Map<string, Side>();
-    for (const s of sider.filter((x) => x.k.status === "faerdig")) {
-        const før = seneste.get(s.k.scenarie_id);
-        if (!før || modtaget(s.k).getTime() > modtaget(før.k).getTime()) seneste.set(s.k.scenarie_id, s);
-    }
-    const kørsler = [...seneste.values()];
+    // Runde 17, del J, J2 (Codex 5, P2.2): ALLE færdige kørsler er kandidater. Før blev kun seneste færdige kørsel pr.
+    // scenarie-id beholdt, FØR det blev afprøvet, om den kunne sammenlignes: et referencescenarie genkørt på en ny
+    // værksrevision tog parrene fra scenarierne på den gamle. Nu vælges pr. scenarie den nyeste kørsel, der HAR en
+    // sammenlignelig reference.
+    const nyestFørst = (x: Side, y: Side) => modtaget(y.k).getTime() - modtaget(x.k).getTime();
+    const kørsler = sider.filter((x) => x.k.status === "faerdig").sort(nyestFørst);
+    // J3 (Codex 5, P2.3): ét par pr. scenarie, værksrevision og frosne data (varmelast, solprofil, pins) — et scenarie,
+    // der regnes igen efter at en målt varmelast er aktiveret, er et andet grundlag og beholder sit gamle par.
+    const prScenarie = new Map<string, Side[]>();
+    const gruppe = (s: Side) => `${s.k.scenarie_id}|${s.k.vaerk_revision ?? "?"}|${frosneDataNøgle(s.k, s.input)}`;
+    for (const s of kørsler) prScenarie.set(gruppe(s), [...(prScenarie.get(gruppe(s)) ?? []), s]);
     const egne = (s: Side) => aendringsResume(s.input.filter((x) => x.kilde !== "vaerk")).length;
     const ud: Par[] = [];
     /** Parrelationen mellem to kørslers scenarier (gennemgangens fund 5): den går forud for, hvem der bærer ændringen. */
@@ -722,15 +819,18 @@ export function findPar(sider: readonly Side[], referenceScenarie: (scenarieId: 
         const ab = referenceScenarie(b.k.scenarie_id) === a.k.scenarie_id, ba = referenceScenarie(a.k.scenarie_id) === b.k.scenarie_id;
         return ab === ba ? null : ab ? "ab" : "ba";
     };
-    for (const b of kørsler) {
-        const ref = referenceScenarie(b.k.scenarie_id);
-        const kandidater = kørsler
-            .filter((a) => a.k.id !== b.k.id && sammenlignelighedStatus(sammenlignelighed(a.profil, b.profil)) === "ja")
-            .map((a) => ({ a, p: ordnPar(a, b, relation(a, b)) }))
-            .filter(({ p }) => !p.byttet && p.diff.length > 0 && !p.flere)
-            .sort((x, y) => Number(y.a.k.scenarie_id === ref) - Number(x.a.k.scenarie_id === ref)
-                || egne(x.a) - egne(y.a) || modtaget(y.a.k).getTime() - modtaget(x.a.k).getTime());
-        if (kandidater[0]) ud.push(kandidater[0].p);
+    for (const bs of prScenarie.values()) {
+        const sid = bs[0].k.scenarie_id;
+        const ref = referenceScenarie(sid);
+        for (const b of bs) {
+            const kandidater = kørsler
+                .filter((a) => a.k.scenarie_id !== sid && sammenlignelighedStatus(sammenlignelighed(a.profil, b.profil)) === "ja")
+                .map((a) => ({ a, p: ordnPar(a, b, relation(a, b)) }))
+                .filter(({ p }) => !p.byttet && p.diff.length > 0 && !p.flere)
+                .sort((x, y) => Number(y.a.k.scenarie_id === ref) - Number(x.a.k.scenarie_id === ref)
+                    || egne(x.a) - egne(y.a) || modtaget(y.a.k).getTime() - modtaget(x.a.k).getTime());
+            if (kandidater[0]) { ud.push(kandidater[0].p); break; }
+        }
     }
     return ud;
 }

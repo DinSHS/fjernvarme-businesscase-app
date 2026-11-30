@@ -29,15 +29,30 @@ const NOEGLE = "fjv.tema.v1";
 // De neutrale temaer (./temaer/*.json) er med i begge udgaver; privat/ (en installations lokale og de uofficielle) kommer KUN
 // gennem udgavens backend-modul (src/backend/rayfin/temaer.ts), så en rest-bundle aldrig får en installations
 // lokale tema med — heller ikke når den bygges fra en kopi, hvor temaet ligger lokalt (tjek_bundle.mjs håndhæver det).
-const filer = { ...import.meta.glob<TemaFil>("./temaer/*.json", { eager: true, import: "default" }), ...Object.fromEntries(UDGAVETEMAER.map((f, i) => [`udgave:${i}`, f])) };
+const OFFENTLIGE: readonly TemaFil[] = Object.values(import.meta.glob<TemaFil>("./temaer/*.json", { eager: true, import: "default" }));
 
-function byg(raa: readonly TemaFil[]): Tema[] {
+/**
+ * Registret af de offentlige temaer og installationens egne (udgavens bundtede, derefter `temaer.json`).
+ *
+ * Det første tema med et givet id vinder, og INSTALLATIONENS EGNE står før de offentlige (runde 17, review): da de
+ * offentlige stod først, tog et nyt offentligt tema (fx "arbejdsbord") pladsen fra en installations eget tema med
+ * samme id — og en bruger, der havde gemt det valg, fik andre farver. Basistemaet er undtaget: alle temaer arver fra
+ * det offentlige, og et eget tema med dets id har aldrig erstattet det.
+ */
+/** Egne før offentlige (første med et id vinder) — men basistemaet er altid det offentlige. */
+const REKKEFOELGE = (offentlige: readonly TemaFil[], egne: readonly TemaFil[]): TemaFil[] => {
+    const harBasis = offentlige.some((f) => f?.id === BASISTEMA);
+    return [...egne.filter((f) => !(harBasis && f?.id === BASISTEMA)), ...offentlige];
+};
+
+export function bygTemaer(offentlige: readonly TemaFil[], egne: readonly TemaFil[]): Tema[] {
+    const raa = REKKEFOELGE(offentlige, egne);
     const gyldige = raa.filter((f) => {
         const fejl = validerFil(f, String((f as { id?: unknown })?.id ?? "tema"));
         if (fejl.length) console.warn("Tema afvist:", fejl.join("; "));
         return !fejl.length;
     });
-    const basisFil = gyldige.find((f) => f.id === BASISTEMA);
+    const basisFil = offentlige.find((f) => f.id === BASISTEMA && gyldige.includes(f)) ?? gyldige.find((f) => f.id === BASISTEMA);
     const basis = basisFil ? loes(basisFil, undefined) : undefined;
     const ud: Tema[] = [];
     for (const f of gyldige) {
@@ -49,7 +64,7 @@ function byg(raa: readonly TemaFil[]): Tema[] {
     return ud.sort((a, b) => b.standard - a.standard || a.navn.localeCompare(b.navn, "da"));
 }
 
-let temaer: Tema[] = byg(Object.values(filer));
+let temaer: Tema[] = bygTemaer(OFFENTLIGE, UDGAVETEMAER);
 
 export function alleTemaer(): readonly Tema[] { return temaer; }
 export function standardTema(): Tema { return temaer[0]; }
@@ -129,7 +144,7 @@ async function hentInstallerede(): Promise<void> {
         if (!svar.ok || !(svar.headers.get("content-type") ?? "").includes("json")) return;
         const data = (await svar.json()) as unknown;
         const ekstra = (Array.isArray(data) ? data : [data]) as TemaFil[];
-        temaer = byg([...Object.values(filer), ...ekstra]);
+        temaer = bygTemaer(OFFENTLIGE, [...UDGAVETEMAER, ...ekstra]);
         anvend(); // et gemt valg af et installationstema træder i kraft nu, hvor temaet findes
     } catch { /* ingen installationstemaer */ }
 }

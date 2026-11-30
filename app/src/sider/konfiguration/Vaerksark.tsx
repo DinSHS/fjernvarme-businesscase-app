@@ -45,6 +45,10 @@ import type { Ændring } from "./eksport/genkend";
 
 type Vaerkrad = { id: string; kode: string; navn: string; revision: number };
 
+/** Arbejderens regler for en værkskode (fabric/fjv/vaerksark.py › _KODE, RESERVEREDE_KODER). */
+const GYLDIG_KODE = /^[a-z0-9_]{1,60}$/;
+const RESERVEREDE_KODER = new Set(["nyt"]);
+
 /** Ét filvalg: filen, dens bytes og analysen af netop de bytes mod netop den værksliste (`nøgle`). */
 interface Valg { id: number; fil: File; nøgle: string; bytes?: Uint8Array; analyse?: Uploadanalyse; fejl?: string; /** Upload som nyt værk, selv om arket har en markering. */ somNyt?: boolean }
 
@@ -75,8 +79,14 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
     const fraAppen = !!analyse?.fraAppen;
     const somNyt = markeret && !!valg?.somNyt;
     const revision = !somNyt && analyse?.art === "revision" ? analyse : undefined;
-    // Et nyt værk får koden af 'værkets navn' i Priser; findes den, skal værket have et nyt navn først.
-    const kodeFindes = !!analyse && (somNyt || analyse.art === "nyt") && !!analyse.arkKode && vaerker.some((x) => x.kode === analyse.arkKode);
+    // Et nyt værk får koden af 'værkets navn' i Priser; findes den, skal værket have et nyt navn først. Runde 17, del I (I7;
+    // ekstra test N1): er arket eksporteret fra et værk, der ikke findes her, får det nye værk arkets EGEN kode, når den er
+    // ledig — ellers kunne arkivets kørsler ikke flyttes med (de matcher på koden). Er den optaget, navnets kode som før.
+    const markeret_ = analyse?.art === "nyt" ? analyse.markeretKode : undefined;
+    const egenOptaget = !!markeret_ && vaerker.some((x) => x.kode === markeret_);
+    const egenKode = markeret_ && GYLDIG_KODE.test(markeret_) && !RESERVEREDE_KODER.has(markeret_) && !egenOptaget ? markeret_ : undefined;
+    const nyKode = egenKode ?? analyse?.arkKode;
+    const kodeFindes = !!analyse && (somNyt || analyse.art === "nyt") && !!nyKode && vaerker.some((x) => x.kode === nyKode);
     const blokeret = kodeFindes || analyse?.art === "afvist" || (!somNyt && (analyse?.art === "konflikt" || analyse?.art === "anden_eksport" || analyse?.art === "ingen_aendringer"));
     const kan = !!valg?.bytes && !filFejl && !!analyse && !blokeret && !forældet && !!bruger && !sender;
     const seneste = (importer.data ?? []).slice(0, 4);
@@ -136,7 +146,9 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
             // En revision sammenlignes med en eksport, der er stemplet med timens START i UTC — derfor intet --timeslut.
             const s = a.art === "revision" && !v.somNyt
                 ? await uploadVaerksark(v.fil.name, b64, false, bruger, { vaerkId: a.vaerk.id, revision: a.vaerk.revision, basisBase64: tilBase64(a.basis) })
-                : await uploadVaerksark(v.fil.name, b64, timeslut && !a.fraAppen, bruger);
+                : egenKode && !v.somNyt
+                    ? await uploadVaerksark(v.fil.name, b64, timeslut && !a.fraAppen, bruger, undefined, { kode: egenKode })
+                    : await uploadVaerksark(v.fil.name, b64, timeslut && !a.fraAppen, bruger);
             setSvar({ ok: s.ok, tekst: s.svar });
             if (s.ok) { importer.genindlæs(); opdaterAlt(); }
         } catch (e) {
@@ -161,7 +173,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
                 {filFejl && <span className="kf-felt-fejl">{filFejl}</span>}
                 {læser && <p className="kf-kilde" role="status">Læser arket …</p>}
                 {analyseFejl && <p className="kf-svar" data-tone="fejl" role="alert">Arket kunne ikke læses: {analyseFejl}</p>}
-                {analyse && !somNyt && <Analyse a={analyse} />}
+                {analyse && !somNyt && <Analyse a={analyse} kode={{ egen: egenKode, optaget: egenOptaget ? markeret_ : undefined, navn: analyse.arkKode }} />}
                 {analyse && markeret && "vaerk" in analyse && (
                     <label className="kf-kontakt" data-tilstand="som_nyt">
                         <input type="checkbox" checked={somNyt} onChange={(e) => setValg((x) => (x ? { ...x, somNyt: e.target.checked } : x))} />
@@ -173,12 +185,12 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
                 )}
                 {kodeFindes && (
                     <p className="kf-svar" data-tone="fejl" role="alert" data-tilstand="kode_findes">
-                        Et værk med koden <strong>{analyse?.arkKode}</strong> findes allerede. Skriv et nyt navn i Priser (værkets navn), gem arket, og vælg det igen.
+                        Et værk med koden <strong>{nyKode}</strong> findes allerede. Skriv et nyt navn i Priser (værkets navn), gem arket, og vælg det igen.
                     </p>
                 )}
                 {analyse && forældet && (
                     <p className="kf-svar" data-tone="fejl" role="alert" data-tilstand="forældet">
-                        Et værk er ændret, siden arket blev læst — analysen gælder ikke længere. <Knap sekundaer onClick={læsIgen}>Læs arket igen</Knap>
+                        Et værk er ændret, siden arket blev læst — analysen gælder ikke længere. <Knap variant="sekundaer" onClick={læsIgen}>Læs arket igen</Knap>
                     </p>
                 )}
                 {!revision && !blokeret && !markeret && !fraAppen && (
@@ -190,7 +202,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
                             {sender ? "Sender…" : revision ? `Gem som revision ${revision.vaerk.revision + 1} af ${revision.vaerk.navn}` : "Upload og importér"}
                         </Knap>
                     )}
-                    {aktive > 0 && <Knap sekundaer onClick={importer.genindlæs}>Opdatér status</Knap>}
+                    {aktive > 0 && <Knap variant="sekundaer" onClick={importer.genindlæs}>Opdatér status</Knap>}
                     <TomSkabelonKnap />
                     {!bruger && <span className="kf-kilde">Kræver en indlogget bruger.</span>}
                 </div>
@@ -208,7 +220,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
 }
 
 /** Det, analysen fandt — før noget sendes. */
-function Analyse({ a }: { a: Uploadanalyse }) {
+function Analyse({ a, kode }: { a: Uploadanalyse; kode?: { egen?: string; optaget?: string; navn?: string } }) {
     if (a.art === "afvist") {
         return (
             <p className="kf-svar" data-tone="fejl" role="alert" data-tilstand="afvist">
@@ -217,7 +229,15 @@ function Analyse({ a }: { a: Uploadanalyse }) {
         );
     }
     if (a.art === "nyt") {
-        return a.grund ? <p className="kf-svar" role="status"><Maerke>nyt værk</Maerke> {a.grund}</p> : null;
+        if (!a.grund) return null;
+        return (
+            <p className="kf-svar" role="status" data-tilstand="nyt"><Maerke>nyt værk</Maerke> {a.grund}{" "}
+                {/* Runde 17, del J, J8 (Codex 5, P3.3): samme forbehold som arkivsiden — koden alene flytter ingen kørsler. */}
+                {kode?.egen ? <>Det får koden <strong>{kode.egen}</strong> (arkets egen kode). Kørsler fra en backup kan kun importeres til værket, hvis det her får præcis de samme parametre, som de blev regnet med — det giver et uploadet værksark ikke altid; forhåndsvisningen ved importen viser, hvad der ikke kan komme med.</>
+                    : kode?.optaget ? <>Arkets egen kode {kode.optaget} er optaget her, så det får koden <strong>{kode.navn}</strong> (af værkets navn i Priser).</>
+                        : null}
+            </p>
+        );
     }
     const eksport = <a href={rutehref("konfiguration", a.vaerk.kode, "eksport")}>Eksportér {a.vaerk.navn} igen</a>;
     if (a.art === "konflikt") {

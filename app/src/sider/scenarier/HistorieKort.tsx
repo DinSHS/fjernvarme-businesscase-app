@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { Knap, Kort, Maerke } from "@/components/layout";
 import { tidspunkt } from "@/lib/format";
+import { kvitter } from "@/lib/kvittering";
 import type { InputRække } from "@/lib/data/afflad";
 import { useNoegletal, useScenarie, useScenarieAendringer } from "@/lib/data/hooks";
 import type { Koersel } from "../../../rayfin/data/Koersel";
@@ -25,12 +26,14 @@ export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod }
     sammenlignHref?: string;
     fod?: string;
 }) {
-    const [kopieret, setKopieret] = useState<"ja" | "fejl" | undefined>();
+    // Det lykkedes: en kvittering (runde 17). Det mislykkedes: beskeden står i kortet, hvor teksten kan markeres.
+    const [kopieret, setKopieret] = useState<"fejl" | undefined>();
     const tekst = saetninger.join(" ");
     const kopiér = async () => {
         try {
             await navigator.clipboard.writeText(tekst);
-            setKopieret("ja");
+            setKopieret(undefined);
+            kvitter({ titel: "Kopieret", tekst: "Teksten ligger i udklipsholderen." });
         } catch {
             setKopieret("fejl");
         }
@@ -39,8 +42,8 @@ export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod }
         <Kort titel="Scenariet fortalt" afgraensning={fase === "før" ? "hvad vi ændrer" : "hvad det gav"}
             budskab={saetninger[0]}
             handling={<span className="fs-fast">
-                <Knap sekundaer onClick={kopiér} disabled={!tekst} title="Kopiér hele teksten til udklipsholderen">
-                    {kopieret === "ja" ? "Kopieret" : "Kopiér som tekst"}
+                <Knap variant="sekundaer" onClick={kopiér} disabled={!tekst} title="Kopiér hele teksten til udklipsholderen">
+                    Kopiér som tekst
                 </Knap>
             </span>}
             fod={fod}>
@@ -49,7 +52,7 @@ export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod }
                     {saetninger.slice(1).map((s, i) => <p key={i} className="fs-tekst">{s}</p>)}
                     <div className="fs-raekke">
                         {kategori && <Maerke tone={kategori.tone}>{kategori.tekst}</Maerke>}
-                        {sammenlignHref && <a className="fs-link" href={sammenlignHref}>Se hele sammenligningen</a>}
+                        {sammenlignHref && <a className="fjv-lnk" href={sammenlignHref}>Se hele sammenligningen</a>}
                     </div>
                 </div>
             )}

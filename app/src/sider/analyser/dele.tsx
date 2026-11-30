@@ -25,7 +25,7 @@ export function Commit({ sha }: { sha: string | null | undefined }) {
 }
 
 export function KoerselLink({ id, children }: { id: string; children: ReactNode }) {
-    return <a className="fjv-a-link" href={rutehref("analyser", id)}>{children}</a>;
+    return <a className="fjv-lnk" href={rutehref("analyser", id)}>{children}</a>;
 }
 
 /**

@@ -94,7 +94,7 @@ function Guide({ gåTil, bruger, s }: OmraadeProps & { s: NytVaerkSkabelon }) {
                     {trin === "priser" && <TrinPriser u={u} s={s} opdater={opdater} />}
                     {trin === "gennemse" && vaerk && <TrinGennemse vaerk={vaerk} />}
                     <div className="kf-handlinger">
-                        {i > 0 && <Knap sekundaer onClick={() => setTrin(TRIN[i - 1].id)}>Tilbage</Knap>}
+                        {i > 0 && <Knap variant="sekundaer" onClick={() => setTrin(TRIN[i - 1].id)}>Tilbage</Knap>}
                         {trin !== "gennemse" && <Knap onClick={() => setTrin(TRIN[i + 1].id)} disabled={fejl.length > 0}>Næste</Knap>}
                         {trin === "gennemse" && (
                             <Knap onClick={opret} disabled={fejl.length > 0 || sender || !bruger}>
@@ -240,7 +240,7 @@ function TrinEnheder({ u, s, opdater }: { u: Udkast; s: NytVaerkSkabelon; opdate
                                 );
                             })}
                         </div>
-                        <div className="kf-handlinger"><Knap sekundaer onClick={() => opdater((x) => ({ ...x, enheder: x.enheder.filter((_, k) => k !== j) }))}>Fjern enheden</Knap></div>
+                        <div className="kf-handlinger"><Knap variant="sekundaer" onClick={() => opdater((x) => ({ ...x, enheder: x.enheder.filter((_, k) => k !== j) }))}>Fjern enheden</Knap></div>
                     </fieldset>
                 );
             })}
@@ -248,7 +248,7 @@ function TrinEnheder({ u, s, opdater }: { u: Udkast; s: NytVaerkSkabelon; opdate
                 <select className="fjv-felt kf-smal" aria-label="Enhedstype" value={nyType} onChange={(e) => setNyType(e.target.value)}>
                     {Object.entries(ENHEDSTYPER).map(([k, t]) => <option key={k} value={k}>{t.navn}</option>)}
                 </select>
-                <Knap sekundaer onClick={tilføj}>Tilføj enhed</Knap>
+                <Knap variant="sekundaer" onClick={tilføj}>Tilføj enhed</Knap>
             </div>
         </div>
     );
@@ -272,12 +272,12 @@ function TrinLager({ u, opdater }: { u: Udkast; opdater: Opdater }) {
                             <label>Maks. ladeeffekt <small>MW</small><input className="fjv-felt kf-tal-input" inputMode="decimal" value={l.pLad} onChange={(e) => sæt(j, "pLad", e.target.value)} /></label>
                             <label>Maks. afladeeffekt <small>MW</small><input className="fjv-felt kf-tal-input" inputMode="decimal" value={l.pAflad} onChange={(e) => sæt(j, "pAflad", e.target.value)} /></label>
                         </div>
-                        <div className="kf-handlinger"><Knap sekundaer onClick={() => opdater((x) => ({ ...x, lagre: x.lagre.filter((_, k) => k !== j) }))}>Fjern lageret</Knap></div>
+                        <div className="kf-handlinger"><Knap variant="sekundaer" onClick={() => opdater((x) => ({ ...x, lagre: x.lagre.filter((_, k) => k !== j) }))}>Fjern lageret</Knap></div>
                     </fieldset>
                 );
             })}
             <div className="kf-handlinger">
-                <Knap sekundaer onClick={() => opdater((x) => ({ ...x, lagre: [...x.lagre, { navn: x.lagre.length ? `tank_${x.lagre.length + 1}` : "tank", volumen: "", deltaT: "", pLad: "", pAflad: "" }] }))}>Tilføj lager</Knap>
+                <Knap variant="sekundaer" onClick={() => opdater((x) => ({ ...x, lagre: [...x.lagre, { navn: x.lagre.length ? `tank_${x.lagre.length + 1}` : "tank", volumen: "", deltaT: "", pLad: "", pAflad: "" }] }))}>Tilføj lager</Knap>
             </div>
         </div>
     );

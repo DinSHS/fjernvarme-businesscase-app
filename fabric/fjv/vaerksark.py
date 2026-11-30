@@ -209,7 +209,7 @@ def konverter_output(ud: Path, tidszone: str, timeslut: bool, sol_tidszone: str 
     case_fil = cases[0]
     tekst = case_fil.read_text(encoding="utf-8")
     kode = case_fil.stem.lower()
-    if not _KODE.match(kode):
+    if not _KODE.fullmatch(kode):
         raise ArkFejl(f"værkets kode {kode!r} (fra værkets navn på arket Priser) er ikke "
                       "små bogstaver, cifre og _ (højst 60 tegn)")
     if kode in RESERVEREDE_KODER:
@@ -581,6 +581,9 @@ class SqlImportLager:
     def revision_for(self, import_id: str) -> dict | None:
         return revision_for(self.db, import_id)
 
+    def oensket_kode(self, import_id: str) -> str | None:
+        return oensket_kode_for(self.db, import_id)
+
     def gem_revision(self, imp: dict, rev: dict, laesning: dict, serier: dict, scriptlog: str,
                      files: str | None = None) -> dict:
         return gem_revision(self.db, imp, rev, laesning, serier, scriptlog, files=files)
@@ -600,6 +603,52 @@ def basis_sti(sti: str) -> str:
     if not sti.endswith(".xlsx"):
         raise ArkFejl(f"uventet sti til det uploadede ark: {sti}")
     return sti[:-len(".xlsx")] + "_basis.xlsx"
+
+
+def laes_oensket_kode(aendringer_json: str | None) -> str | None:
+    """Runde 17, del I (I7): koden, appen beder et NYT værk om (``kode`` i en upload_vaerksark-anmodning uden basis), eller
+    None. Appen sender arkets egen kode, når arket er eksporteret fra et værk, der ikke findes her, og koden er ledig;
+    kun en gyldig, ikke-reserveret kode bruges. En revision (``basis_sha256``) får aldrig en ny kode."""
+    try:
+        v = json.loads(aendringer_json or "[]")
+    except (TypeError, ValueError):
+        return None
+    if not (isinstance(v, list) and v and isinstance(v[0], dict) and v[0].get("handling") == "upload_vaerksark"):
+        return None
+    kode = v[0].get("kode")
+    if v[0].get("basis_sha256") or not isinstance(kode, str) or not _KODE.fullmatch(kode) or kode in RESERVEREDE_KODER:
+        return None
+    return kode
+
+
+def anvend_oensket_kode(k: Konvertering, kode: str | None) -> None:
+    """Giv det nye værk den ønskede kode i stedet for modelscriptets (slug af værkets navn), og sig det i loggen.
+    Findes koden allerede, afviser ``gem_vaerk`` i sin transaktion som før."""
+    if kode and kode != k.kode:
+        k.advarsler.append(f"Værket får arkets egen kode {kode!r} (værket, arket er eksporteret fra); af navnet på arket "
+                           f"Priser ville koden være {k.kode!r}.")
+        k.kode = kode
+
+
+def bekraeft_oensket_kode(k: Konvertering, kode: str | None, ark: Path) -> str | None:
+    """Den ønskede kode, hvis arkets egen markering (``_app``) bærer netop den; ellers None og en linje i loggen."""
+    if not kode:
+        return None
+    from . import revision as REV
+    m = REV.laes_markering(ark)
+    egen = (m or {}).get("vaerk_kode") or ""
+    if egen == kode:
+        return kode
+    k.advarsler.append(f"Den ønskede kode {kode!r} ignoreres: "
+                       + (f"arkets markering bærer koden {egen!r}" if egen else "arket har ingen markering med en værkskode")
+                       + f"; værket får koden {k.kode!r} af navnet på arket Priser.")
+    return None
+
+
+def oensket_kode_for(db, import_id: str) -> str | None:
+    """Anmodningen bag importen (samme id): den ønskede kode, eller None."""
+    rk = db.alle("SELECT aendringer_json FROM dbo.Aendringsanmodnings WHERE id=?", import_id)
+    return laes_oensket_kode(rk[0]["aendringer_json"]) if rk else None
 
 
 def laes_revision(aendringer_json: str | None) -> str | None:
@@ -808,6 +857,11 @@ def importer_et(db, imp: dict, model_sha: str, timeslut: bool, rap,
             res.update(status="faerdig", sekunder=round(time.time() - t0, 1))
             rap.trin("faerdig", {x: res.get(x) for x in ("vaerk_id", "revision", "aendringer")})
             return res
+        # Runde 17, del I (I7): arkets egen kode, når appen beder om den (et ark fra et værk, der ikke findes her).
+        # Del J, J5 (Codex 5, P2.5): kun når den er lig med koden i arkets EGEN markering — ellers kunne en almindelig
+        # upload få en vilkårlig ledig kode, og loggen kaldte den "arkets egen".
+        oensket = lager.oensket_kode(imp["id"]) if hasattr(lager, "oensket_kode") else None
+        anvend_oensket_kode(k, bekraeft_oensket_kode(k, oensket, ark))
         afslut_nyt_vaerk(k)
         res = lager.gem_vaerk(imp, k, model_sha, log, files=files)
         res.update(status="faerdig", sekunder=round(time.time() - t0, 1), advarsler=k.advarsler)

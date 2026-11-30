@@ -240,7 +240,7 @@ def importer(app, data: bytes, bruger: str, ny_kode: str | None = None) -> dict:
         fund.append(f"pakken er fra skemaversion {pakke.get('skemaversion')}, databasen er {app.skema.version}")
     vk = pakke.get("vaerk") or {}
     kode = (ny_kode or vk.get("kode") or "").strip().lower()
-    if not _KODE.match(kode) or kode in ("nyt",):
+    if not _KODE.fullmatch(kode) or kode in ("nyt",):
         fund.append(f"koden {kode!r} er ikke gyldig (små bogstaver, cifre og _, højst 60 tegn; 'nyt' er reserveret)")
     navn = str(vk.get("navn") or kode)[:200]
     blade = pakke.get("blade")

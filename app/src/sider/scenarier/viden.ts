@@ -52,6 +52,31 @@ export interface Knap {
     kilde: string;
 }
 
+/**
+ * Appens egen visning af spørgsmålene (viden/spoergsmaal_visning.json; runde 17, del G, G2). Egen antagelse: udvælgelsen
+ * *Mest brugt*, gruppernes navne og de korte forklaringer er appens, ikke modelrepoets. Modelrepoets forklaring og kilde
+ * (Knap.forklaring, Knap.kilde) står uændret under *Grundlag og antagelser*.
+ */
+export interface Spoergsmaalsvisning {
+    beskrivelse: string;
+    egen_antagelse: string;
+    mest_brugt: string[];
+    grupper: { gruppe: string; navn: string }[];
+    korte: Record<string, string>;
+    /** Grunden, når et spørgsmål ikke kan stilles; `{vaerk}` er værkets navn. Nævner aldrig et andet værk (fund 11). */
+    kan_ikke: Record<string, string>;
+    /** Værkets fane, hvor det, der mangler, kan tilføjes (#/konfiguration/<kode>/<fane>). */
+    kan_ikke_fane: Record<string, string>;
+    /** Svaret i spørgsmålets retning (del H, H9): hvad skabelonerne betyder. */
+    svar_betyder: string;
+    /** Pr. spørgsmål: tekst for Δ = scenarie − reference > 0 (`positiv`) og < 0 (`negativ`); {beløb} uden fortegn. */
+    svar: Record<string, { positiv: string; negativ: string } | undefined>;
+    /** Del I (I2): hvad gengivelserne af knappens advarsler er. */
+    advarsler_betyder: string;
+    /** Pr. spørgsmål: knappens advarsler i driftssprog, én pr. advarsel i knapper.json og i samme rækkefølge. */
+    advarsler: Record<string, string[] | undefined>;
+}
+
 export interface Feltpost {
     sti: string;
     sektion: string;

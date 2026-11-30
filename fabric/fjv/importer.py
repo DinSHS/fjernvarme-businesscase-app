@@ -30,7 +30,7 @@ _KODE = re.compile(r"^[a-z0-9_]{1,60}$")
 
 def kode_af(filnavn: str) -> str:
     k = Path(filnavn).stem.lower()
-    if not _KODE.match(k):
+    if not _KODE.fullmatch(k):
         raise ValueError(f"{filnavn}: koden {k!r} er ikke [a-z0-9_], 1-60 tegn")
     return k
 

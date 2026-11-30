@@ -51,7 +51,7 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
                                 tom={filter ? "Ingen ændringer matcher filteret." : visImport ? "Loggen er tom." : "Ingen ændringer siden importen."}
                                 kolonner={[
                                     { navn: "Rev.", vis: (r) => r.revision, tal: true },
-                                    { navn: "Hvornår", vis: (r) => tidspunkt(r.tidspunkt) },
+                                    { navn: "Hvornår", fast: true, vis: (r) => tidspunkt(r.tidspunkt) },
                                     { navn: "Af", vis: (r) => r.aendret_af },
                                     { navn: "Handling", vis: (r) => <Maerke tone={r.handling === "slet" ? "fejl" : r.handling === "opret" ? "ok" : "neutral"}>{r.handling}</Maerke> },
                                     { navn: "Felt", vis: (r) => <>{etiket(r.sti) && <span className="kf-feltnavn">{etiket(r.sti)} </span>}<div className="kf-sti">{r.sti}</div></> },
@@ -70,7 +70,7 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
                             <Tabel rækker={revs} nøgle={(r) => String(r.revision)}
                                 kolonner={[
                                     { navn: "Rev.", vis: (r) => r.revision, tal: true },
-                                    { navn: "Hvornår", vis: (r) => tidspunkt(r.tid) },
+                                    { navn: "Hvornår", fast: true, vis: (r) => tidspunkt(r.tid) },
                                     { navn: "Af", vis: (r) => r.af },
                                     { navn: "Felter", vis: (r) => r.antal, tal: true },
                                     { navn: "Hvad", vis: (r) => r.resume },
@@ -85,7 +85,7 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
                         {(rk) => (
                             <Tabel rækker={rk} nøgle={(a) => a.id} tom="Ingen anmodninger."
                                 kolonner={[
-                                    { navn: "Anmodet", vis: (a) => tidspunkt(a.anmodet) },
+                                    { navn: "Anmodet", fast: true, vis: (a) => tidspunkt(a.anmodet) },
                                     { navn: "Af", vis: (a) => a.anmodet_af },
                                     { navn: "Status", vis: (a) => <Maerke tone={a.status === "udfoert" ? "ok" : a.status === "afvist" ? "fejl" : "advarsel"}>{a.status === "udfoert" ? "udført" : a.status}</Maerke> },
                                     { navn: "Forv. rev.", vis: (a) => a.forventet_revision, tal: true },
@@ -117,14 +117,14 @@ export function AendringerSidenKoersel({ vaerk, blade, koerselId, gåTil }: { va
     return (
         <>
             <Gitter form="4-8">
-                <Kort titel="Kørsler" afgraensning="af dette værk" budskab={koersler.data ? (koersler.data.length ? `${koersler.data.length} kørsler; vælg én at sammenligne med.` : "Værket er ikke kørt endnu.") : undefined}
+                <Kort titel="Kørsler" afgraensning="af dette værk" budskab={koersler.data ? (koersler.data.length ? `${koersler.data.length} ${koersler.data.length === 1 ? "kørsel" : "kørsler"}; vælg én at sammenligne med.` : "Værket er ikke kørt endnu.") : undefined}
                     fod="Sammenligningen bruger kørslens frosne input (KoerselInput, kilde = værk).">
                     <DataTilstand h={koersler}>
                         {(rk) => (
                             <Tabel rækker={rk} nøgle={(k) => k.id} valgt={valgt?.id} onVælg={(k) => gåTil(`konfiguration/${vaerk.kode}/aendringer/${k.id}`)}
                                 tom="Ingen kørsler."
                                 kolonner={[
-                                    { navn: "Bestilt", vis: (k) => tidspunkt(k.bestilt) },
+                                    { navn: "Bestilt", fast: true, vis: (k) => tidspunkt(k.bestilt) },
                                     { navn: "Status", vis: (k) => <StatusMaerke status={k.status} /> },
                                     { navn: "Rev.", vis: (k) => k.vaerk_revision, tal: true },
                                 ]} />

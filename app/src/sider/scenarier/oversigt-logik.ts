@@ -96,6 +96,12 @@ export function oversigtsbudskab(rækker: readonly ScenarieRække[], aktive: rea
     const par = rækker.filter((r) => (r.reference?.art === "par" && r.reference.direkte) || r.reference?.art === "sammenlignelig").length;
     const regner = aktive.filter((k) => k.status !== "koe").length;
     const venter = aktive.filter((k) => k.status === "koe").length;
-    const kø = regner + venter === 0 ? "Køen er tom." : `${regner} kørsel${regner === 1 ? "" : "er"} regner, ${venter} venter.`;
-    return `${rækker.length} scenarier på ${værker} værk${værker === 1 ? "" : "er"}; ${færdige} har en færdig seneste kørsel, og ${par} kan sammenlignes direkte med en reference. ${kø}`;
+    const kø = regner + venter === 0 ? "Køen er tom." : `${regner} ${regner === 1 ? "kørsel" : "kørsler"} regner, ${venter} venter.`;
+    return `${rækker.length} ${rækker.length === 1 ? "scenarie" : "scenarier"} på ${værker} værk${værker === 1 ? "" : "er"}; ${færdige} har en færdig seneste kørsel, og ${par} kan sammenlignes direkte med en reference. ${kø}`;
+}
+
+/** Et tidspunkt (Date eller ISO-streng) som millisekunder; ukendt = ældst. Til "nyeste først" (del G, trin 10; fund 13). */
+export function tidspunktMs(v: unknown): number {
+    const t = v instanceof Date ? v.getTime() : typeof v === "string" ? Date.parse(v) : Number.NaN;
+    return Number.isNaN(t) ? 0 : t;
 }

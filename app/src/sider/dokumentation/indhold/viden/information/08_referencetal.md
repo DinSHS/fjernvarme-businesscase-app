@@ -7,8 +7,8 @@ modellens samlede driftsomkostning (objektiv) for vinduet. (Kilde: README.md:173
 
 **Fire af tabellens fem tal er fra før spotrettelsen.** Fra 3. november 2026 (modelversion 5021a5e;
 appens versioner 90fb16e og 939228a) regner modellen spotprisen som middel af timens fire
-kvarterer; før tog den kun timens første kvarter. Det ændrer alle kørsler, der omfatter perioden fra
-1. oktober 2025, også vinduerne nedenfor. Spor A-ankeret er regnet igen 18. november 2026 efter
+kvarterer; før tog den kun timens første kvarter. Det ændrer alle kørsler, der omfatter perioden
+fra 1. oktober 2025, også vinduerne nedenfor. Spor A-ankeret er regnet igen 18. november 2026 efter
 rettelsen: 5.204.555 kr., før 5.069.729 kr. De fire øvrige tal i README-tabellen, tallene i `doc/`
 og rapport v4 er endnu regnet før ændringen og opdateres senere; en afvigelse fra dem er derfor
 ikke en fejl. (Kilde: README.md:20-27; README.md:195)

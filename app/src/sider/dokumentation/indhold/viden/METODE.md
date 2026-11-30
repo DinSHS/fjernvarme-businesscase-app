@@ -275,10 +275,21 @@ tydelig, når den er mere end to gange tolerancen og mere end 0,1 % af reference
 (mindst 1.000 kr.). Faktoren to dækker solverstøj mellem miljøer og at gabet er et loft.
 (Kilde: anbefalingsregler.json; KONTRAKT §6b)
 
-**Fortegnet skal kunne passe.** At fjerne en enhed eller en tank kan ikke gøre driften billigere, og
+**Fortegnet skal kunne passe.** At fjerne en enhed kan ikke gøre driften billigere, og
 at tilføje en enhed eller hæve et loft kan ikke gøre den dyrere — mulighederne bliver kun færre eller
 flere. Brydes det med mere end tolerancen, er tallet ikke til at stole på. Det var præcis sådan, et
 for løst gab blev opdaget: en ekstra elkedel gjorde driften 1.262 kr. dyrere. (Kilde: cases/andeby.yaml:122-126)
+
+**En tank er kun omfattet, når den kan stå urørt.** "En tank kan kun hjælpe" forudsætter, at driften
+uden tanken også er lovlig med tanken — at tanken kan stå hele perioden uden at blive ladet eller
+afladet. Det kan den i modellen, når den ikke har varmetab, er tom ved start eller ikke skal slutte med
+samme indhold, som den startede med (og tabet er en andel mellem 0 og 1, så indholdet bliver inden for
+tankens grænser). Har den varmetab, startindhold og slutkrav, som Andebys tanke, skal tabet lades ind
+igen inden periodens slut, og i en kort periode kan det koste mere, end tanken tjener: Andeby
+5.–7. januar 2026 blev 1.051 kr. dyrere med det lave lag end uden (egen måling ved 939228a; uden
+varmetab, uden slutkravet eller med tom tank var den billigere eller ens). Det er et resultat, ikke en
+fejl, og appen stiller da intet fortegnskrav. (Kilde: anbefalingsregler.json; src/model.py:255-260;
+src/model.py:276-282)
 
 **Forbehold, der nedgraderer "Anbefalet" til "Undersøg nærmere":** under 14 døgn; en investering
 regnet på under et år; Spor A (øvre grænse); at modellen kender aktiveringerne; [BEKRÆFT]-værdier i
@@ -343,8 +354,8 @@ også tidsgrænsen (gab 2,03 %). (Kilde: referencetal.json › readme › billun
 over casens 0,1 %, så løsningen 24.235.822 kr. er en øvre grænse, ikke
 optimal inden for casens gab. (Kilde: referencetal.json › readme › andeby_helaar_bal › regnet_igen)
 
-I README's kørsler er alle optimale inden for casens gab (README.md:191-195). *Regnet ved 939228a* er kørt
-23. november 2026 med df-data 106b9fc på 8 kerner gennem appens kæde (som `fabric/koer_minne.py`): README's egen
+I README's kørsler er alle optimale inden for casens gab (README.md:191-195). *Regnet ved 939228a* er
+kørt 23. november 2026 med df-data 106b9fc på 8 kerner gennem appens kæde (som `fabric/koer_minne.py`): README's egen
 kommando med casens gab, og for Andeby uden balancering demo-kørslen D11. Hvert tal er det samme som ved 90fb16e
 (14. november 2026) til øren: modelrepoets versioner 0.10.0 og 0.11.0 flytter ingen tal. Ved eef950a genskabte samme vej
 README's daværende tal for Spor A, Spor B og Andeby uden balancering til kronen (26. oktober 2026). Af modelrepoets egne

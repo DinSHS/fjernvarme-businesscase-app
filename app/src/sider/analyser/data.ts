@@ -48,10 +48,11 @@ export function parRelation(a: ParScenarie | null | undefined, b: ParScenarie | 
  * `byttet`: rollerne er omvendt af rutens. `grund`: hvad der fastlagde dem. `fri`: intet peger en af kørslerne ud —
  * så gælder brugerens rækkefølge, og "Byt reference og scenarie" giver mening.
  */
-export function sideRoller(a: Pakke, b: Pakke): { ref: Pakke; scen: Pakke; byttet: boolean; fri: boolean; grund: Par["grund"] } {
-    const { byttet, grund } = ordnPar(tilSide(a), tilSide(b), parRelation(a.scenarie, b.scenarie));
+export function sideRoller(a: Pakke, b: Pakke): { ref: Pakke; scen: Pakke; byttet: boolean; fri: boolean; grund: Par["grund"]; knap: string | null } {
+    const { byttet, grund, knap } = ordnPar(tilSide(a), tilSide(b), parRelation(a.scenarie, b.scenarie));
     const [ref, scen] = byttet ? [b, a] : [a, b];
-    return { ref, scen, byttet, fri: grund === "valg", grund };
+    // `knap`: spørgsmålet, parret stammer fra (skabelonen i rollernes retning) — til svaret i spørgsmålets retning (del H, H9).
+    return { ref, scen, byttet, fri: grund === "valg", grund, knap };
 }
 
 export interface Pakke {

@@ -91,7 +91,7 @@ describe("tjek: gyldighed og dækning af scenariets periode", () => {
         expect(f[0].niveau).toBe("fejl");
         expect(f[0].tekst).toMatch(/\d+ %/);
         expect(f[0].tekst).toMatch(/Billund vinter/);
-        expect(f[0].tekst).toMatch(/01-01-2026/);
+        expect(f[0].tekst).toMatch(/30-06-2026/);                                     // del I (I5): kørslens periode, ikke seriens
         expect(f[0].tekst).toMatch(/01-07-2025/);
     });
     it("sidste døgn mangler en time (≥ 95 % dækket): advarsel, ikke fejl", () => {

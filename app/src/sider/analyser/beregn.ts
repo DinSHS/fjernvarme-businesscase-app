@@ -391,10 +391,19 @@ export function toleranceKlasse(d: Difference): "nul" | "inden" | "lig" | "stoer
     return "stoerre";
 }
 
+/**
+ * Beløbet i en differens: "under 1 kr." for en forskel, der ikke er nul, men afrundes til 0 (runde 17, del H, P3.2: 42 øre
+ * blev til "koster det samme"). Samme ord i Analyser og i *Regnet før* på Nyt scenarie.
+ */
+export function beløbOrd(delta: number): string {
+    const t = tal(Math.abs(delta));
+    return delta !== 0 && t === "0" ? "under 1 kr." : `${t} kr.`;
+}
+
 export function differenceTekst(d: Difference): string {
-    const beløb = `${tal(Math.abs(d.delta))} kr.`;
+    const beløb = beløbOrd(d.delta);
     const kl = toleranceKlasse(d);
-    const kerne = kl === "nul" || tal(Math.abs(d.delta)) === "0"
+    const kerne = kl === "nul"
         ? "Scenariet og referencen koster det samme"
         : d.retning === "dyrere" ? `Scenariet koster ${beløb} mere end referencen` : `Scenariet koster ${beløb} mindre end referencen`;
     const tol = d.tolerance === null ? "" : toleranceKr(d.tolerance);
@@ -582,6 +591,15 @@ export function tidsseriekilde(input: readonly InputRække[], rolle: "varmelast"
 }
 
 const serieNøgle = (k: Tidsseriekilde): string => (k.art === "serie" ? `serie:${k.sha256 ?? `id:${k.id ?? "?"}`}` : k.art === "fil" ? `fil:${k.fil}` : k.repo ? `serie:${k.repo.sha256}` : "standard");
+/**
+ * Runde 17, del J, J3 (Codex 5, P2.3): kørslens frosne DATA som én nøgle — varmelastens og solprofilens kilde (sha256 for
+ * en tidsserie, en repo-fil eller syntesen) og pins (model og df-data). Kørselslistens gentagelsesnøgle bruger den: at
+ * aktivere en målt varmelast ændrer ingen værksrevision, men giver andre tal.
+ */
+export function frosneDataNøgle(k: Pick<Koersel, "model_commit" | "data_commit">, input: readonly InputRække[]): string {
+    return [serieNøgle(tidsseriekilde(input, "varmelast")), serieNøgle(tidsseriekilde(input, "solprofil")), k.model_commit ?? "?", k.data_commit ?? "?"].join("|");
+}
+
 const erUbrugt = (k: Tidsseriekilde): boolean => k.art === "serie" && k.brug === "ubrugt";
 
 /**

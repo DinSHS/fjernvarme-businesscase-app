@@ -160,9 +160,11 @@ export const KNAPPER: Readonly<Record<string, { spoergsmaal: string; anbefaling:
   "anbefaling": {
    "type": "beslutning",
    "kraever_helaar": true,
-   "forventet_fortegn": "≥ 0 (uden tank er der færre muligheder)",
+   "forventet_fortegn": "≥ 0 (tanken kan stå urørt hele perioden, så uden den er der kun færre muligheder)",
+   "fortegn_betingelse": "Kun når hver tank, parret slår til eller fra, kan stå urørt hele perioden i modellen: self_discharge_per_hour = 0, e_initial_mwh = 0, eller cycle_binding = false med et tab mellem 0 og 1, læst af kørslens frosne input (anbefalingsregler.json → fortegn.tank_kan_staa_uroert). Ellers intet fortegnskrav.",
    "hvis_dyrere": "Tanken sparer {abs} i perioden{skaleret} — behold den.",
    "hvis_billigere": "Driften er {abs} billigere uden tanken. Det kan ikke passe ud over solverens tolerance; tjek starttilstand og gab.",
+   "hvis_billigere_uden_fortegnskrav": "Driften er {abs} billigere uden tanken i perioden{skaleret}: tankens varmetab og kravet om samme indhold ved slut som ved start koster her mere, end tanken tjener.",
    "naeste_skridt": [
     "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",
     "Kør parret igen med balancemarkedet slået til",
@@ -175,9 +177,11 @@ export const KNAPPER: Readonly<Record<string, { spoergsmaal: string; anbefaling:
   "anbefaling": {
    "type": "beslutning",
    "kraever_helaar": true,
-   "forventet_fortegn": "≤ 0 mod 'ingen tank' (en tank kan kun hjælpe)",
-   "hvis_billigere": "En tank på {vaerdi} sparer {abs} i perioden mod ingen tank{skaleret}. Tankens annuitet skal holdes op mod besparelsen fra et helt år.",
-   "hvis_dyrere": "Tanken sparer intet mod ingen tank. Det kan ikke passe ud over tolerancen; tjek starttilstand og gab.",
+   "forventet_fortegn": "≤ 0 mod referencen uden den valgte tank (tanken kan stå urørt hele perioden, så den kan kun hjælpe)",
+   "fortegn_betingelse": "Kun når hver tank, parret slår til eller fra, kan stå urørt hele perioden i modellen: self_discharge_per_hour = 0, e_initial_mwh = 0, eller cycle_binding = false med et tab mellem 0 og 1, læst af kørslens frosne input (anbefalingsregler.json → fortegn.tank_kan_staa_uroert). Ellers intet fortegnskrav.",
+   "hvis_billigere": "En tank på {vaerdi} sparer {abs} i perioden{skaleret} mod {reference}. Tankens annuitet skal holdes op mod besparelsen fra et helt år.",
+   "hvis_dyrere": "Tanken sparer intet mod {reference}. Det kan ikke passe ud over tolerancen; tjek starttilstand og gab.",
+   "hvis_dyrere_uden_fortegnskrav": "En tank på {vaerdi} gør driften {abs} dyrere i perioden{skaleret} end {reference}: varmetabet og kravet om samme indhold ved slut som ved start koster her mere, end tanken tjener.",
    "naeste_skridt": [
     "Kør hele rækken 4.000 / 8.000 / 14.000 m³ for at se, hvor værdien mættes",
     "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",
@@ -210,7 +214,7 @@ export const KNAPPER: Readonly<Record<string, { spoergsmaal: string; anbefaling:
    "naeste_skridt": [
     "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",
     "Kør parret igen med balancemarkedet slået til (hvis enheden er el og kan prækvalificeres)",
-    "Beregn annuiteten af investeringen (se anbefalingsregler.json → investering)"
+    "Beregn annuiteten af investeringen (formlen står i Dokumentation › Metoden bag modellen, afsnit 6a)"
    ]
   }
  },

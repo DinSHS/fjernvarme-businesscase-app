@@ -130,7 +130,7 @@ export async function aktiverTidsserie(vaerkId: string, tidsserieId: string, akt
  * eksporteret af appen fra `vaerkId` ved `revision`; `basisBase64` er appens nye eksport af den revision.
  */
 export async function uploadVaerksark(filnavn: string, indholdBase64: string, timeslut: boolean, bruger: string | undefined,
-    revision?: { vaerkId: string; revision: number; basisBase64: string }): Promise<{ ok: boolean; import_id?: string; svar: string }> {
-    const s = await skriv.uploadVaerksark({ navn: filnavn, base64: indholdBase64 }, bruger, { timeslut, ...(revision ? { revision } : {}) });
+    revision?: { vaerkId: string; revision: number; basisBase64: string }, nyt?: { kode?: string }): Promise<{ ok: boolean; import_id?: string; svar: string }> {
+    const s = await skriv.uploadVaerksark({ navn: filnavn, base64: indholdBase64 }, bruger, { timeslut, ...(revision ? { revision } : {}), ...(nyt?.kode ? { kode: nyt.kode } : {}) });
     return { ok: s.ok, import_id: s.import_id, svar: s.svar };
 }

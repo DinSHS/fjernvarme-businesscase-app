@@ -60,7 +60,9 @@ describe("mail 2: 'Scenariet fortalt' og nøgletallene læser samme kørsel i sa
         expect(tekst(container, "Scenariet fortalt")).toMatch(/ca\. 24\.000 kr\. dyrere/);
         // Nøgletallene siger det samme — før: "23,5 t.kr. mindre end referencen" og −23,5 i grønt.
         expect(tekst(container, "Nøgletal")).toMatch(/23,5 t\.kr\. mere end referencen/);
-        expect(tekst(container, "Δ driftsomkostning")).toContain("+23,5");
+        // Runde 17, trin 7: tallet står i svarkortet øverst på siden (Δ-kortet nedenfor har kun det præcise beløb).
+        expect(container.querySelector("[aria-label='Svaret'] .fjv-a-svar-tal")?.textContent).toBe("+23,5");
+        expect(container.querySelector("[aria-label='Svaret'] .fjv-a-svar-tal [data-impact='bad']")).not.toBeNull();
         expect(tekst(container, "Δ driftsomkostning")).toMatch(/koster 23\.516 kr\. mere end referencen/);
         expect(kort(container, "Nøgletal")!.querySelectorAll("[data-impact='good']")).toHaveLength(0);
     });

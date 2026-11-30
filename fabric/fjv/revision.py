@@ -269,7 +269,7 @@ def laes_markering(sti: Path) -> dict | None:
         celler[c.get("r")] = _xml_tekst(tekst or "")
     kv = {celler.get(f"A{r}", ""): celler.get(f"B{r}", "") for r in range(1, 41)}
     try:
-        m = {"format": kv.get("format", ""), "vaerk_id": kv.get("vaerk_id", "").lower(),
+        m = {"format": kv.get("format", ""), "vaerk_id": kv.get("vaerk_id", "").lower(), "vaerk_kode": kv.get("vaerk_kode", ""),
              "revision": int(float(kv.get("revision", "nan"))), "sha256": kv.get("sha256", "").lower(),
              "grundlag": kv.get("grundlag", "").lower(), "afvigelser": json.loads(kv.get("afvigelser") or "[]"),
              "former": json.loads(kv.get("former") or "{}")}

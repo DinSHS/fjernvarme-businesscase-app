@@ -22,7 +22,7 @@ import { frossenOpsaetning, kvalificer, laesReferencer, type Reference, type Vae
 import { KOERSEL_STATUSSER } from "../../../rayfin/data/fjv.constants";
 import { aendringsfraser, doegn, findPar, vurder, type Kategori, type Par, type Side, type Vurdering } from "./anbefaling";
 import { KNAPPER } from "./anbefaling.data";
-import { modtaget, spor, type Koersel, type Scenarie } from "./beregn";
+import { frosneDataNøgle, modtaget, spor, type Koersel, type Scenarie } from "./beregn";
 import { varmelastKilde, type Tidsserienavne } from "./datagrundlag";
 import { periodeTekst } from "./fmt";
 import { aendringsResume } from "./kandidater";
@@ -270,8 +270,14 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
     // spørgsmål samme navne ("Hvad er tanken værd? · reference"), så uden perioden blev et 12-døgnspar til "gentagelser"
     // af 2-døgnsparret — eller omvendt, alt efter hvilket der var kørt sidst. Den primære vælges nu også af de SORTEREDE
     // kørsler (nyeste først), ikke af datasættets tilfældige orden, så mærket ikke afhænger af rækkefølgen.
+    //
+    // Runde 17, del I, I6 (ekstra test N2): værksrevisionen hører også med. Tankparret kørt på revision 1 og igen på
+    // revision 2 gav rev. 1-parret mærket "Gentagelse" under rev. 2-parret, og et balancemarkedsscenarie mod rev. 1-referencen
+    // mistede sit par (referencen var ikke længere en primær kørsel, så træet nåede den aldrig).
     const pNøgle = (s: Side) => `${s.profil.periode_fra ?? "?"}|${s.profil.periode_til ?? "?"}`;
-    const sNøgle = (s: Side) => `${s.k.vaerk_id}|${scen(s)?.navn ?? s.k.scenarie_id}|${pNøgle(s)}`;
+    // Runde 17, del J, J3 (Codex 5, P2.3): også de frosne data (varmelast, solprofil, pins). Syntetisk og målt last på
+    // samme revision gav før "gentagelser", og balancemarkedsscenariet mod den syntetiske reference mistede sit par.
+    const sNøgle = (s: Side) => `${s.k.vaerk_id}|${s.k.vaerk_revision ?? "?"}|${frosneDataNøgle(s.k, s.input)}|${scen(s)?.navn ?? s.k.scenarie_id}|${pNøgle(s)}`;
     const prScenarie = new Map<string, Side[]>();
     for (const s of ægte) prScenarie.set(sNøgle(s), [...(prScenarie.get(sNøgle(s)) ?? []), s]);
     const primærPrNøgle = new Map<string, Side>();
@@ -281,10 +287,14 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
     }
     /** Kørslens primære: den, dens egen (værk, navn, periode) samles om. */
     const primærAf = (s: Side) => primærPrNøgle.get(sNøgle(s)) ?? s;
-    /** Et scenaries primære kørsel set fra `fra`: helst i samme periode, ellers scenariets nyeste primære. */
+    /** Et scenaries primære kørsel set fra `fra`: helst i samme periode og på samme værksrevision (I6), så i samme
+     *  periode, ellers scenariets nyeste primære. */
     const primærForScenarie = (scenarieId: string, fra: Side): Side | undefined => {
         const kandidater = [...primærPrNøgle.values()].filter((x) => x.k.scenarie_id === scenarieId).sort(nyest);
-        return kandidater.find((x) => pNøgle(x) === pNøgle(fra)) ?? kandidater[0];
+        const data = (s: Side) => frosneDataNøgle(s.k, s.input);
+        return kandidater.find((x) => pNøgle(x) === pNøgle(fra) && x.k.vaerk_revision === fra.k.vaerk_revision && data(x) === data(fra))
+            ?? kandidater.find((x) => pNøgle(x) === pNøgle(fra) && x.k.vaerk_revision === fra.k.vaerk_revision)
+            ?? kandidater.find((x) => pNøgle(x) === pNøgle(fra)) ?? kandidater[0];
     };
 
     // Scenarier uden par, der er oprettet med en reference (reference_scenarie_id), hænges på referencens primære kørsel.
@@ -382,7 +392,7 @@ export function grupper(rækker: readonly ListeRaekke[]): Gruppe[] {
             continue;
         }
         if (noegle === "roegtest") {
-            ud.push({ noegle, type: "roegtest", titel: "Røgtests og testkørsler", undertitel: `${xs.length} kørsler, der tester kørselsvejen — ikke analyser`, raekker: [...xs].sort((a, b) => modtaget(b.k).getTime() - modtaget(a.k).getTime()) });
+            ud.push({ noegle, type: "roegtest", titel: "Røgtests og testkørsler", undertitel: `${xs.length} ${xs.length === 1 ? "kørsel" : "kørsler"}, der tester kørselsvejen — ikke analyser`, raekker: [...xs].sort((a, b) => modtaget(b.k).getTime() - modtaget(a.k).getTime()) });
             continue;
         }
         const træ = [...xs].sort((a, b) => a.plads - b.plads);

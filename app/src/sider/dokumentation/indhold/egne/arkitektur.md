@@ -47,6 +47,6 @@ og først det er bekræftelsen. Der publiceres aldrig noget efter en annullering
 
 ## Hvor kører det?
 
-I Fabric-workspacet **dit Fabric-workspace**, på prøvekapaciteten FTL64 Trial (startet 8. oktober 2026, udløber
-omkring 7. december 2026). Se *Information → Datadækning og driftsforhold* for, hvad udløbet betyder.
-(Kilde: KONTRAKT §2)
+I Fabric-workspacet **dit Fabric-workspace**, på workspacets Fabric-kapacitet. Udløber kapaciteten (en
+prøvekapacitet gør), og har de, der driver installationen, oplyst dagen, står den under *Information → Datadækning og
+driftsforhold* sammen med, hvad udløbet betyder. (Kilde: KONTRAKT §2)

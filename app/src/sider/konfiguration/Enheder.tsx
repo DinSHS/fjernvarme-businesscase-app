@@ -1,6 +1,10 @@
 //-----------------------------------------------------------------------
 // Fanen "Enheder": én række pr. enhed, den valgte enheds felter (redigér,
 // fjern) og varmepumpens COP-tabel som tabel + kurve.
+//
+// Runde 17, trin 8: den valgte enheds felter står som en INSPEKTØR ved siden af enhedstabellen (8-4, egen højde) — før
+// stod de under tabellen med COP-kortet ved siden af, strakt ca. 1.700 px til feltkortets højde. Enhedstabellen har de
+// otte kolonner, der kan stå ved siden af inspektøren; startomkostning og min. op-/nedetid står i enhedens felter.
 //-----------------------------------------------------------------------
 
 import { useMemo, useState } from "react";
@@ -35,10 +39,11 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
     const type = e?.type ? ENHEDSTYPER[e.type] : undefined;
 
     return (
-        <>
-            <Gitter>
+        <div className="kf-enheder">
+        <Gitter form="8-4" hoejde="egen">
+            <div className="kf-spalte">
                 <Kort titel="Enheder" afgraensning={`${enheder.length} i værket`} budskab={enhederBudskab(enheder)}
-                    handling={<Knap sekundaer onClick={() => gåTil(`konfiguration/${kode}/ny-enhed`)}>Ny enhed</Knap>}
+                    handling={<Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/ny-enhed`)}>Ny enhed</Knap>}
                     fod="Klik på en enhed for at se og redigere alle dens felter. Virkn. = virkningsgrad η (brændsel → varme). Effekt i MW varme; solvarmens maks. er nameplate — loftet er profilen. Balance: kun aktive el-enheder byder (doc/BALANCEMARKED.md:7-8); grå flag har ingen virkning.">
                     <Tabel rækker={enheder} nøgle={(x) => x.navn} valgt={valgtObj?.navn}
                         onVælg={(x) => gåTil(`konfiguration/${kode}/enheder/${x.navn}`)}
@@ -51,8 +56,6 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
                             { navn: "Virkn. / COP", vis: (x) => (x.cop.length ? `${dk(x.cop[0].cop, 2)}–${dk(x.cop[x.cop.length - 1].cop, 2)}` : x.copFraAlpha !== null ? dk(x.copFraAlpha, 2) : x.eta !== null ? dkFri(x.eta, 3) : "–"), tal: true },
                             { navn: "Brændsel", vis: (x) => (x.fuel ? BRAENDSEL[x.fuel] ?? x.fuel : "–") },
                             { navn: "Var. D&V kr./MWh", vis: (x) => dkFri(x.varOm, 2), tal: true },
-                            { navn: "Start kr.", vis: (x) => dkFri(x.startCost, 0), tal: true },
-                            { navn: "Min. op/ned t", vis: (x) => (x.uc ? `${dkFri(x.minOp)}/${dkFri(x.minNed)}` : "–"), tal: true },
                             { navn: "Balance", vis: (x) => {
                                 const flag = [x.afrr && "aFRR", x.mfrr && "mFRR"].filter(Boolean).join(", ");
                                 if (!flag) return "–";
@@ -63,9 +66,9 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
                             } },
                         ]} />
                 </Kort>
-            </Gitter>
+            </div>
             {valgtObj && e && (
-                <Gitter form="8-4">
+                <div className="kf-spalte kf-inspektoer">
                     <Kort titel={valgtObj.navn} afgraensning={enhedstypeNavn(e.type ?? undefined)} budskab={enhedBudskab(e)}
                         handling={<RedigerKnapper rt={rt} />}
                         fod={<RedigerSvar rt={rt} />}>
@@ -105,9 +108,10 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
                             )}
                         </Kort>
                     )}
-                </Gitter>
+                </div>
             )}
-        </>
+        </Gitter>
+        </div>
     );
 }
 
@@ -120,7 +124,7 @@ function FjernEnhed({ navn, blade, rt, scenarieAendringer, scenarier, efter }: {
     const plan = useMemo(() => fjernObjekt("units", navn, blade), [navn, blade]);
     const refs = scenarieAendringer ? [...scenarieReferencer("units", navn, scenarieAendringer)] : undefined;
     const navne = (refs ?? []).map((id) => scenarier.find((s) => s.id === id)?.navn ?? id);
-    if (!åben) return <div className="kf-handlinger"><Knap sekundaer onClick={() => setÅben(true)}>Fjern enheden…</Knap></div>;
+    if (!åben) return <div className="kf-handlinger"><Knap variant="sekundaer" onClick={() => setÅben(true)}>Fjern enheden…</Knap></div>;
     return (
         <div className="fjv-brod" role="group" aria-label="Fjern enhed">
             <p><strong>Fjern {navn}?</strong> {plan.ændringer.length - plan.medslettes.length} felter slettes
@@ -129,9 +133,9 @@ function FjernEnhed({ navn, blade, rt, scenarieAendringer, scenarier, efter }: {
             {navne.length > 0 && <p className="kf-svar" data-tone="fejl">Kan ikke fjernes: scenarierne {navne.join(", ")} bruger enheden. Ret eller arkivér dem først.</p>}
             {plan.nævnt.length > 0 && <p className="kf-svar" data-tone="fejl">Enheden er nævnt i {plan.nævnt.join(", ")} — ret dem først, ellers afviser modellen casen.</p>}
             <div className="kf-handlinger">
-                <Knap disabled={refs === undefined || navne.length > 0 || plan.nævnt.length > 0 || rt.sender}
+                <Knap variant="fare" disabled={refs === undefined || navne.length > 0 || plan.nævnt.length > 0 || rt.sender}
                     onClick={async () => { if (await rt.send(plan.ændringer)) { rt.fortryd(); efter(); } }}>Fjern {navn}</Knap>
-                <Knap sekundaer onClick={() => setÅben(false)}>Annullér</Knap>
+                <Knap variant="sekundaer" onClick={() => setÅben(false)}>Annullér</Knap>
             </div>
         </div>
     );

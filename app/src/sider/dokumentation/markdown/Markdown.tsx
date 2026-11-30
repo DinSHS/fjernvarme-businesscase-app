@@ -5,7 +5,8 @@
 //-----------------------------------------------------------------------
 
 import { Fragment, type ReactNode } from "react";
-import { ANKER_PREFIX, type Blok, type Inline } from "./parse";
+import { erUdelt } from "@/lib/format";
+import { ANKER_PREFIX, inlineTekst, type Blok, type Inline, type Justering } from "./parse";
 import "./markdown.css";
 
 export interface LinkSvar { href: string; ekstern: boolean }
@@ -31,6 +32,14 @@ export function Inl({ b, link }: { b: readonly Inline[]; link: LinkOmskriver }):
     });
 }
 
+/**
+ * Cellens klasse: en højrestillet kolonne er en talcelle (.fjv-h, udelt i forvejen); ellers holdes en celle, der kun er
+ * et tal, en dato eller en periode, på én linje (runde 17, fund 6: "0,109 %" stod over to linjer i Referencetal).
+ */
+function celleKlasse(just: Justering, b: readonly Inline[]): string | undefined {
+    return just === "hojre" ? "fjv-h" : erUdelt(inlineTekst(b).trim()) ? "fjv-fast" : undefined;
+}
+
 function Bl({ b, link }: { b: Blok; link: LinkOmskriver }): ReactNode {
     switch (b.t) {
         case "overskrift": {
@@ -54,11 +63,11 @@ function Bl({ b, link }: { b: Blok; link: LinkOmskriver }): ReactNode {
                 <div className="fjv-tabelrul">
                     <table className="fjv-tabel fjv-md-tabel" data-layout="tabel">
                         <thead>
-                            <tr>{b.hoved.map((h, i) => <th key={i} className={b.just[i] === "hojre" ? "fjv-h" : undefined}><Inl b={h} link={link} /></th>)}</tr>
+                            <tr>{b.hoved.map((h, i) => <th key={i} className={celleKlasse(b.just[i], h)}><Inl b={h} link={link} /></th>)}</tr>
                         </thead>
                         <tbody>
                             {b.raekker.map((r, i) => (
-                                <tr key={i}>{r.map((c, j) => <td key={j} className={b.just[j] === "hojre" ? "fjv-h" : undefined}><Inl b={c} link={link} /></td>)}</tr>
+                                <tr key={i}>{r.map((c, j) => <td key={j} className={celleKlasse(b.just[j], c)}><Inl b={c} link={link} /></td>)}</tr>
                             ))}
                         </tbody>
                     </table>

@@ -145,3 +145,10 @@ export function vaerkBudskab(g: Gruppering, enheder: readonly Enhed[], lagre: re
     return `${flertal(enheder.length, "enhed", "enheder")} (${til.length} slået til: ${effektTekst(til)}) og ${flertal(lagre.length, "lager", "lagre")} på ${dk(kap, 0)} MWh`
         + (bekræft ? `; ${flertal(bekræft, "værdi", "værdier")} er markeret til bekræftelse.` : ".");
 }
+
+/** Værkslistens indledning: enheder og lagre i alt (ental og flertal; del E, B3). */
+export function budskabForTabel(t: readonly ({ enheder: number; enhederTil: number; lagre: number } | undefined)[]): string {
+    const e = t.reduce((s, x) => s + (x?.enheder ?? 0), 0);
+    const l = t.reduce((s, x) => s + (x?.lagre ?? 0), 0);
+    return `I alt ${flertal(e, "enhed", "enheder")} og ${flertal(l, "lager", "lagre")} på tværs af værkerne.`;
+}

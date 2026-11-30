@@ -75,7 +75,7 @@ export default function Kandidatliste({ pakke, alle }: { pakke: Pakke; alle: Hen
                             kørsel referencen, og "Byt reference og scenarie" findes dér.</>}>
                         {anbefalet.length > 0
                             ? <ul className="fjv-a-kand">{anbefalet.map((c) => <Raekke key={c.k.id} c={c} denne={pakke.k.id} />)}</ul>
-                            : <p className="fjv-brod">Bestil en reference under <a className="fjv-a-link" href={rutehref("scenarier")}>Scenarier</a> —
+                            : <p className="fjv-brod">Bestil en reference under <a className="fjv-lnk" href={rutehref("scenarier")}>Scenarier</a> —
                                 samme værk og periode uden ændringer, og med samme gab som denne kørsel.</p>}
                         {andre.length > 0 && (
                             <details open={anbefalet.length === 0}>

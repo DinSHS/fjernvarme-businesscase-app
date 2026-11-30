@@ -1,27 +1,33 @@
 # Temaer
 
-Appens farver, skrift og runding er et **tema**: én JSON-fil med en `lys` og en `moerk` udgave. Brugeren vælger
-tema og lys/mørk/system i topbjælken (palet-knappen); valget huskes i browseren. Uden et gemt valg følger
+Appens farver, skrift og form (runding og skygger) er et **tema**: én JSON-fil med en `lys` og en `moerk` udgave. Brugeren vælger
+tema og lys/mørk/system i skinnen (palet-knappen); valget huskes i browseren. Uden et gemt valg følger
 lys/mørk styresystemets indstilling (`prefers-color-scheme`).
 
 ## De medfølgende temaer
 
 | Fil | Navn | Udgave | Idé |
 |---|---|---|---|
-| `src/styles/temaer/nordisk.json` | Nordisk | begge | **Basistema** og standard i den offentlige udgave. Kølige skifergrå flader, fjordblå handlinger. |
+| `src/styles/temaer/arbejdsbord.json` | Arbejdsbord | begge | **Standard i den offentlige udgave** (runde 17). Bløde, hævede flader: 12/8 px radius, pilleformede segmenter, blød skygge i lys og en kant i mørk, navy handlinger. |
+| `src/styles/temaer/kontrolrum.json` | Kontrolrum | begge | Samme opbygning i et stramt udtryk: 4/3 px radius, hårfine kanter, ingen skygger, blæk som handlingsfarve. |
+| `src/styles/temaer/nordisk.json` | Nordisk | begge | **Basistema**: de andre temaer arver de tokens, de ikke selv sætter. Kølige skifergrå flader, fjordblå handlinger. |
 | `src/styles/temaer/varme.json` | Varme | begge | Fjernvarmens farver: varmrøde handlinger, en signaturstribe fra fremløbsrød til orange. |
 | `src/styles/temaer/hoej_kontrast.json` | Høj kontrast | begge | Sort/hvid, kraftige kanter, en fokusring der ikke kan overses. Til svagsynede og skarpt lys. |
 | `src/styles/temaer/papir.json` | Papir | begge | Som en trykt rapport: serif-brødtekst, sort blæk, farve kun hvor den betyder noget. |
 | `src/styles/temaer/privat/*.json` | **lokale temaer** (en installations eget) | **ikke i repoet** | Mappen er git-ignoreret; se *Dit eget tema, lokalt* nedenfor. |
 
 Standardtemaet er det installerede tema med **højest `standard`**. Et lokalt tema med `standard: 100` er derfor standard i en
-Fabric-installation; uden det er Nordisk standard. `privat/` indlæses kun gennem Fabric-udgavens backend-modul
+Fabric-installation; uden det er Arbejdsbord standard (`standard: 20`).
+
+**Tema er udtryk, ikke tæthed.** Arbejdsbord og Kontrolrum er samme sider og komponenter; de adskiller sig kun i tokens
+(flader, radius, skygge, handlingsfarve). Kontrolhøjde, rækkehøjde og luft står i `src/styles/layout.css` og er ens i
+alle temaer. IBCS-notationens farver (`ac`, `pl`, `delta_*`, `heatmap_*`, `serie`) arver begge uændret fra Nordisk. `privat/` indlæses kun gennem Fabric-udgavens backend-modul
 (`src/backend/rayfin/temaer.ts`; `src/backend/rest/temaer.ts` er tom), så en community-bundle aldrig får dem med
 (`scripts/tjek_bundle.mjs` håndhæver det).
 
 ## Dit eget tema, lokalt (en organisations tema)
 
-Repoet indeholder **ingen organisations tema** — kun de fire neutrale. Vil din installation bruge sit eget (farver efter jeres egen
+Repoet indeholder **ingen organisations tema** — kun de seks neutrale. Vil din installation bruge sit eget (farver efter jeres egen
 profil), så læg det som en fil `src/styles/temaer/privat/<id>.json` i din egen kopi og byg (`npm run build`):
 
 1. Filen følger formatet nedenfor. Giv den `standard: 100`, hvis den skal være standard i Fabric-installationen.
@@ -42,6 +48,10 @@ udgaver (i `privat/` kun i Fabric-udgaven).
 **I en færdig installation (community-udgaven):** læg en fil `temaer.json` ved siden af appens `index.html` — ét
 tema eller en liste af temaer. Appen henter den ved start (kun i et produktionsbyg); findes den ikke, sker der
 intet. Et ugyldigt tema afvises med en advarsel i browserkonsollen, og appen kører videre med de andre.
+
+**Samme id som et offentligt tema:** installationens eget tema vinder (det i `privat/` før det i `temaer.json`), så et
+tema, I allerede har, ikke skifter farver, fordi appen senere får et offentligt tema med samme id. Undtagelsen er
+basistemaet `nordisk`, som alle temaer arver fra: det er altid det offentlige.
 
 ## Formatet
 
@@ -67,7 +77,7 @@ Et tema behøver kun det, der adskiller det: **mangler en nøgle, arves den fra 
 | `maerke` | teksten, vælgeren viser i stedet for beskrivelsen, når temaet ikke er godkendt — den skal sige netop det (mindst 20 tegn) |
 | `kilder` | `[{ "rolle", "farve", "kilde", "dato": "ÅÅÅÅ-MM-DD", "metode"? }]` — hvor hver farve stammer fra |
 | `skrift` | `{ "base"?, "tal"? }` — CSS `font-family`-lister (ingen `; { }`); `tal` bør have faste cifre |
-| `form` | `{ "radius_kort"?, "radius_felt"? }` — px, 0–24 |
+| `form` | `{ "radius_kort"?, "radius_felt"?, "radius_segment"?, "radius_maerke"? }` — px. Kort og felter 0–24; segmenter og mærker 0–999, hvor 999 er pilleform. Uden `radius_segment` følger segmentet feltets radius; uden `radius_maerke` er mærker piller. `form` arves ikke fra Nordisk |
 | `lys`, `moerk` | farvetokens, alle `#rrggbb` (se nedenfor) |
 
 ### Farvetokens (pr. modus)
@@ -75,7 +85,7 @@ Et tema behøver kun det, der adskiller det: **mangler en nøgle, arves den fra 
 | Token | Bruges til | Målt krav (WCAG AA) |
 |---|---|---|
 | `baggrund` | sidens baggrund | — |
-| `flade` | kort, topbjælke, felter | — |
+| `flade` | kort, skinne og kontekstlinje, felter | — |
 | `flade_haevet` | mærker, segmenter, tom-tilstand | — |
 | `flade_hover`, `flade_valgt` | række under musen / valgt række | tekst ≥ 4,5:1 på begge |
 | `tekst`, `tekst_2` | brødtekst, sekundær tekst | ≥ 4,5:1 på alle flader |
@@ -97,7 +107,8 @@ Et tema behøver kun det, der adskiller det: **mangler en nøgle, arves den fra 
 | `sekventiel` (5) | størrelse, svag → stærk | stigende kontrast mod fladen; trin 5 ≥ 3:1 |
 | `divergerende` (5) | negativ ← neutral → positiv | neutral midte; stigende mod polerne; poler ≥ 3:1 |
 | `signatur` (1–4) | striben øverst, 4-1-1 | — |
-| `skygge_kort` | `box-shadow` på kort, eller `"none"` | — |
+| `skygge_kort` | `box-shadow` på kort, eller `"none"`. Kortets kant er **afledt**: et kort med skygge har ingen kant, et kort uden har `streg` (`--fjv-kort-kant`). I mørk modus ses en skygge ikke; brug en ring, fx `"0 0 0 1px #2a313b"` | — |
+| `skygge_valgt` | valgfri: `box-shadow` på det valgte punkt i et segment, som **tillæg** til ringen. Ringen tegnes altid og er **afledt** (`--fjv-segment-ring`): `streg_felt`, mørknet mod `tekst` netop så den står mod både `flade` og `flade_haevet` (segmentets bane) | ringen ≥ 3:1 mod `flade` og `flade_haevet` |
 
 ## Tjek et tema — altid før det tages i brug
 
@@ -110,6 +121,9 @@ Ud over tokens mod rene flader måler scriptet de **sammensatte** flader, skærm
 tonede baggrund, fejlboksen og knapper under mus/tryk. De beregnes i `tema-kerne.ts` (`afledte()`) og skrives selv som
 tokens (`--fjv-maerke-ok-bg` …), så CSS'en aldrig blander bag tekst med `color-mix`, og måling og skærm bruger samme hex.
 Opacity på indhold er forbudt (kun deaktiverede kontroller) — en test håndhæver det.
+
+Som **advarsel** (ikke brud) måles `accent` på `flade_hover` og `flade_valgt`: et link på en række under musen og på en
+valgt række (kørselslisten). Et nyt tema bør holde 4,5:1 også dér; de offentlige temaer gør.
 
 Exit 0 = 0 brud. Scriptet måler hver regel i tabellen ovenfor i begge modi, og farveblindhed med
 Machado-Oliveira-Fernandes (2009) ved fuld styrke. Det er ikke et skøn: tallene står i outputtet. `npx vitest run`

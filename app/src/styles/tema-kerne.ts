@@ -33,7 +33,11 @@ export type Farve = (typeof FARVER)[number];
 export const RAEKKER = { serie: 8, sekventiel: 5, divergerende: 5, signatur: 4 } as const;
 export type Raekke = keyof typeof RAEKKER;
 
-export type ModusTokens = Record<Farve, string> & Record<Raekke, string[]> & { skygge_kort: string };
+/**
+ * `skygge_kort`: kortets box-shadow eller "none". `skygge_valgt` (valgfri): det valgte punkt i et segment; uden den
+ * tegner stilarket en ring i feltkantens farve.
+ */
+export type ModusTokens = Record<Farve, string> & Record<Raekke, string[]> & { skygge_kort: string; skygge_valgt?: string };
 
 export interface Kilde { rolle: string; farve: string; kilde: string; dato: string; metode?: string }
 
@@ -48,7 +52,11 @@ export interface Tema {
     maerke?: string;
     kilder: Kilde[];
     skrift?: { base?: string; tal?: string };
-    form?: { radius_kort?: number; radius_felt?: number };
+    /**
+     * Formen (px). Kort og felter 0–24; segmenter og mærker 0–999, hvor 999 er pilleform. Uden `radius_segment` følger
+     * segmentet feltets radius, og uden `radius_maerke` er mærker piller (som før runde 17).
+     */
+    form?: { radius_kort?: number; radius_felt?: number; radius_segment?: number; radius_maerke?: number };
     lys: ModusTokens;
     moerk: ModusTokens;
 }
@@ -100,9 +108,9 @@ export function validerFil(raa: unknown, filnavn = "temaet"): string[] {
     }
     const fo = t.form as Record<string, unknown> | undefined;
     if (fo !== undefined) {
-        for (const k of ["radius_kort", "radius_felt"]) {
+        for (const [k, maks] of [["radius_kort", 24], ["radius_felt", 24], ["radius_segment", 999], ["radius_maerke", 999]] as const) {
             const v = fo[k];
-            if (v !== undefined && !(typeof v === "number" && v >= 0 && v <= 24)) f.push(`${filnavn}: form.${k} skal være 0–24 (px)`);
+            if (v !== undefined && !(typeof v === "number" && v >= 0 && v <= maks)) f.push(`${filnavn}: form.${k} skal være 0–${maks} (px)`);
         }
     }
     for (const m of MODI) {
@@ -116,8 +124,8 @@ export function validerFil(raa: unknown, filnavn = "temaet"): string[] {
                 const n = RAEKKER[k as Raekke];
                 const ok = Array.isArray(v) && v.every(erHex) && (k === "signatur" ? v.length >= 1 && v.length <= n : v.length === n);
                 if (!ok) f.push(`${filnavn}: ${m}.${k} skal være ${k === "signatur" ? "1–4" : n} farver #rrggbb`);
-            } else if (k === "skygge_kort") {
-                if (typeof v !== "string" || !SKYGGE.test(v)) f.push(`${filnavn}: ${m}.skygge_kort er ikke en gyldig box-shadow`);
+            } else if (k === "skygge_kort" || k === "skygge_valgt") {
+                if (typeof v !== "string" || !SKYGGE.test(v)) f.push(`${filnavn}: ${m}.${k} er ikke en gyldig box-shadow`);
             } else {
                 f.push(`${filnavn}: ukendt nøgle ${m}.${k}`);
             }
@@ -219,6 +227,22 @@ export const ANDEL = { maerke: 0.08, fejl: 0.07, fejl_kant: 0.4, knap_hover: 0.8
 export interface Afledte {
     maerke_ok_bg: string; maerke_advarsel_bg: string; maerke_fejl_bg: string;
     fejl_bg: string; fejl_kant: string; knap_hover: string; knap_aktiv: string;
+    /** Det valgte segments ring (runde 17, review). */
+    segment_ring: string;
+}
+
+/**
+ * Ringen om det valgte segment. Den ER tilstanden og skal kunne ses (WCAG 1.4.11: ≥ 3:1) mod begge de flader, den står
+ * imellem: kortets flade (indeni) og segmentets bane, den hævede flade (udenom). Udgangspunktet er feltkanten; når den
+ * ikke rækker mod banen (målt: 2,74–2,97:1 i fem temaer i lys modus), blandes den mod tekstfarven i skridt på 5 %, til
+ * den gør. Temaets egne farver røres ikke.
+ */
+function segmentRing(v: ModusTokens): string {
+    for (let andel = 1; andel > 0; andel -= 0.05) {
+        const c = bland(v.streg_felt, v.tekst, andel);
+        if (kontrast(c, v.flade) >= GRAFIK && kontrast(c, v.flade_haevet) >= GRAFIK) return c;
+    }
+    return v.tekst;
 }
 
 export function afledte(v: ModusTokens): Afledte {
@@ -233,12 +257,14 @@ export function afledte(v: ModusTokens): Afledte {
         fejl_kant: bland(v.neg, v.flade, ANDEL.fejl_kant),
         knap_hover: bland(v.primaer, vaek, ANDEL.knap_hover),
         knap_aktiv: bland(v.primaer, vaek, ANDEL.knap_aktiv),
+        segment_ring: segmentRing(v),
     };
 }
 
 const AFLEDTE_VARIABLER: Record<keyof Afledte, string> = {
     maerke_ok_bg: "--fjv-maerke-ok-bg", maerke_advarsel_bg: "--fjv-maerke-advarsel-bg", maerke_fejl_bg: "--fjv-maerke-fejl-bg",
     fejl_bg: "--fjv-fejl-bg", fejl_kant: "--fjv-fejl-kant", knap_hover: "--fjv-knap-hover", knap_aktiv: "--fjv-knap-aktiv",
+    segment_ring: "--fjv-segment-ring",
 };
 
 // ---------------------------------------------------------------------------
@@ -302,10 +328,16 @@ export function cssErklaeringer(t: Tema, m: Modus): string[] {
     }
     ud.push(`--fjv-signatur: ${signaturGradient(v.signatur)}`);
     ud.push(`--fjv-skygge-kort: ${v.skygge_kort}`);
+    // Kortets kant er AFLEDT af skyggen (runde 17): et hævet kort har ingen kant, et fladt kort har stregen. Ellers
+    // fik et tema med skygge to afgrænsninger, og et tema uden ville flyde ud i baggrunden.
+    ud.push(`--fjv-kort-kant: ${v.skygge_kort === "none" ? v.streg : "transparent"}`);
+    if (v.skygge_valgt !== undefined) ud.push(`--fjv-skygge-valgt: ${v.skygge_valgt}`);
     if (t.skrift?.base) ud.push(`--font-base: ${t.skrift.base}`, `--font-heading: ${t.skrift.base}`);
     if (t.skrift?.tal) ud.push(`--font-numeric: ${t.skrift.tal}`);
     if (t.form?.radius_kort !== undefined) ud.push(`--r-kort: ${t.form.radius_kort}px`);
     if (t.form?.radius_felt !== undefined) ud.push(`--r-felt: ${t.form.radius_felt}px`);
+    if (t.form?.radius_segment !== undefined) ud.push(`--r-segment: ${t.form.radius_segment}px`);
+    if (t.form?.radius_maerke !== undefined) ud.push(`--r-maerke: ${t.form.radius_maerke}px`);
     return ud;
 }
 
@@ -375,6 +407,9 @@ export const KOMPOSITKRAV: readonly (readonly [string, Vaelg, string, Vaelg, num
     ["neg", (v) => v.neg, "fejl_bg", (_, a) => a.fejl_bg, TEKST, "fejlboksens overskrift"],
     ["primaer_tekst", (v) => v.primaer_tekst, "knap_hover", (_, a) => a.knap_hover, TEKST, "knap under musen"],
     ["primaer_tekst", (v) => v.primaer_tekst, "knap_aktiv", (_, a) => a.knap_aktiv, TEKST, "knap trykket ned"],
+    // Runde 17, review: det valgte segments tilstand. Før var den en hvid flade mod banen (1,13:1) med en svag skygge.
+    ["segment_ring", (_, a) => a.segment_ring, "flade", (v) => v.flade, GRAFIK, "det valgte segments ring mod det valgte (WCAG 1.4.11)"],
+    ["segment_ring", (_, a) => a.segment_ring, "flade_haevet", (v) => v.flade_haevet, GRAFIK, "det valgte segments ring mod banen (WCAG 1.4.11)"],
 ];
 // Opacity på indhold er forbudt i stedet for målt (tema.spec.ts, "dæmper ikke indhold med opacity"): den laver par,
 // intet token beskriver. Analysernes røgtest-kort brugte opacity 0,8 (tekst_3 3,6:1) og er nu stiplet i stedet.
@@ -404,6 +439,13 @@ export function maal(t: Tema): Fund[] {
         for (const [fgNavn, fg, bgNavn, bg, min, hvorfor] of KOMPOSITKRAV) {
             const k = kontrast(fg(v, af), bg(v, af));
             if (k < min) fund("kontrast", `${fgNavn} på ${bgNavn} (${hvorfor})`, k, min);
+        }
+        // Links på en række under musen og på en valgt række (runde 17, review): kørselslistens navne er links, og rækken
+        // skifter flade. Målt som ADVARSEL — kombinationen var ikke et krav, da temaerne blev lavet, og ét installeret tema
+        // står på 4,11:1 og 4,38:1; et nyt tema bør holde 4,5:1 (de offentlige gør).
+        for (const [bg, hvor] of [["flade_hover", "link på en række under musen"], ["flade_valgt", "link på en valgt række"]] as const) {
+            const k = kontrast(v.accent, v[bg]);
+            if (k < TEKST) fund("kontrast", `accent på ${bg} (${hvor})`, k, TEKST, "advarsel");
         }
         // Analysernes lagdelte flader (grafer.tsx: opacity 0,85): seriefarven, som den faktisk står på kortet.
         [...v.serie, v.serie_oevrige].forEach((c, i) => {

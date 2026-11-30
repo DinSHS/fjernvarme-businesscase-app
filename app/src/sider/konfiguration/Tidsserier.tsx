@@ -52,6 +52,8 @@ export function TidsserieFane({ vaerk, blade, valg, gåTil, bruger }: {
     }
     return (
         <>
+            {/* Egen container (del E, B2): oversigten har otte kolonner og går i fuld bredde, når fanen er for smal til begge kort. */}
+            <div className="kf-tidsserier">
             <Gitter form="8-4">
                 <Kort titel="Tidsserier" afgraensning="værkets egne data" budskab={rækker.data ? listeBudskab(rækker.data) : undefined}
                     handling={<a className="fjv-knap" href={rutehref("konfiguration", vaerk.kode, "tidsserier", "ny")}>Upload CSV</a>}
@@ -64,17 +66,18 @@ export function TidsserieFane({ vaerk, blade, valg, gåTil, bruger }: {
                                     { navn: "Rolle", vis: (r) => ROLLE_NAVN[r.rolle] ?? r.rolle },
                                     { navn: "Navn", vis: (r) => <>{r.navn}{r.aktiv && r.status === "gyldig" && <> <Maerke tone="ok">aktiv</Maerke></>}</> },
                                     { navn: "Kilde", vis: (r) => <Maerke>{KILDE_NAVN[r.kilde] ?? r.kilde}</Maerke> },
-                                    { navn: "Periode", vis: (r) => (r.start && r.slut ? `${dkTid(ms(r.start), false)} – ${dkTid(ms(r.slut), false)}` : "–") },
+                                    { navn: "Periode", fast: true, vis: (r) => (r.start && r.slut ? `${dkTid(ms(r.start), false)} – ${dkTid(ms(r.slut), false)}` : "–") },
                                     { navn: "Opl.", vis: (r) => r.oploesning ?? "–" },
                                     { navn: "Huller", vis: (r) => (r.antal_huller ?? null) === null ? "–" : dkFri(r.antal_huller!), tal: true },
                                     { navn: "Status", vis: (r) => <Maerke tone={r.status === "gyldig" ? "ok" : r.status === "afvist" ? "fejl" : "advarsel"}>{STATUS_NAVN[r.status] ?? r.status}</Maerke> },
-                                    { navn: "Uploadet", vis: (r) => tidspunkt(r.uploadet) },
+                                    { navn: "Uploadet", fast: true, vis: (r) => tidspunkt(r.uploadet) },
                                 ]} />
                         )}
                     </DataTilstand>
                 </Kort>
                 <BrugerNu blade={kort} rækker={rækker.data} />
             </Gitter>
+            </div>
         </>
     );
 }
@@ -155,7 +158,7 @@ function Detalje({ vaerk, r, blade, bruger, alle, genindlæs }: {
                     {r.status === "gyldig" && (
                         <div className="kf-handlinger">
                             {r.aktiv
-                                ? <Knap sekundaer onClick={() => skift(false)} disabled={sender || !bruger}>{sender ? "Gemmer…" : r.rolle === "varmelast" ? "Deaktivér (brug varmelastmodellen)" : "Deaktivér"}</Knap>
+                                ? <Knap variant="sekundaer" onClick={() => skift(false)} disabled={sender || !bruger}>{sender ? "Gemmer…" : r.rolle === "varmelast" ? "Deaktivér (brug varmelastmodellen)" : "Deaktivér"}</Knap>
                                 : <Knap onClick={() => skift(true)} disabled={sender || !bruger}>{sender ? "Gemmer…" : `Gør til værkets ${rolleNavn}`}</Knap>}
                             {!r.aktiv && andenAktiv && <span className="kf-kilde">Erstatter "{andenAktiv.navn}".</span>}
                         </div>

@@ -12,16 +12,21 @@
 //-----------------------------------------------------------------------
 
 import { useMemo, useState } from "react";
-import { DataTilstand, Gitter, Knap, Kort, Side } from "@/components/layout";
+import { DataTilstand, Gitter, Knap, Kort, Segment, Side, VisFlere } from "@/components/layout";
 import { useKoerselStatus } from "@/lib/data/hooks";
 import { STATUS_TEKST } from "@/lib/data/koersel-status";
+import { flertal } from "@/lib/format";
+import { useVistAntal } from "@/lib/vist-antal";
 import { KOERSEL_STATUSSER } from "../../../rayfin/data/fjv.constants";
 import type { OmraadeProps } from "../typer";
 import { useAnbefalingsData } from "./anbefaling-data";
 import { sammenligningsRaekkefoelge, type Koersel } from "./beregn";
 import { SammensaetningForklaring } from "./forklaring";
 import { KoerselTabel } from "./liste-tabel";
-import { FØRST_FALDENDE, KOLONNER, sorteringsRute } from "./liste-visning";
+import { begraens, begraensGrupper, FØRST_FALDENDE, KOLONNER, sorteringsRute } from "./liste-visning";
+
+/** Så mange kørsler tegnes ad gangen (hele grupper i den grupperede visning). */
+const VIS_TRIN = 50;
 import {
     eksempel, filtrer, grupper, listeRaekker, OPRINDELSE_ETIKET, sorter, sorterGrupper, titelOpslag,
     type Filtre, type ListeRaekke, type OprindelseType, type Sortering,
@@ -38,6 +43,8 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     const [visRoegtest, setVisRoegtest] = useState(false);
     const [flere, setFlere] = useState(læsFlere);
     const [valgte, setValgte] = useState<string[]>([]);
+    // Runde 17, trin 7 (E8): listen tegner de første VIS_TRIN kørsler; resten kommer med "Vis flere". Antallet hører til
+    // det, der vises lige nu (filtre, visning, sortering): skifter det, begynder listen forfra.
 
     const h = useAnbefalingsData(true);
     const levendeListe = useKoerselStatus(useMemo(() => h.data?.sider.map((s) => s.k), [h.data]));
@@ -52,6 +59,19 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     const visteGrupper = useMemo(() => (kronologisk ? null : sorterGrupper(gs, aktiv)), [kronologisk, gs, aktiv]);
     const visteRækker = useMemo(() => (kronologisk ? sorter(filtreret, aktiv ?? KRONOLOGISK, titelOpslag(gs)) : []), [kronologisk, filtreret, aktiv, gs]);
     const ek = useMemo(() => (alle ? eksempel(alle.filter((r) => r.oprindelse.type !== "roegtest")) : null), [alle]);
+    const visNoegle = JSON.stringify([filtre, kronologisk, aktiv, visRoegtest]);
+    // Husket uden for komponenten pr. visning (del E, P3.2): efter Tilbage fra en kørsel står den stadig på listen.
+    const [visAntal, setVisAntal] = useVistAntal(`analyser:${visNoegle}`, VIS_TRIN);
+    const delG = useMemo(() => (visteGrupper ? begraensGrupper(visteGrupper, visAntal) : null), [visteGrupper, visAntal]);
+    const delR = useMemo(() => begraens(visteRækker as ListeRaekke[], visAntal), [visteRækker, visAntal]);
+    const skjulte = delG ? delG.skjulte : delR.skjulte;
+    /** Fokus til den første nye kørsels link (tabellen og telefonens kort har hver sit; det synlige vælges). */
+    const fokusNy = (nr: number) => {
+        const id = (delG ? delG.viste.flatMap((g) => g.raekker as ListeRaekke[]) : delR.viste)[nr]?.k.id;
+        if (!id) return;
+        const links = [...document.querySelectorAll<HTMLElement>(`a[href="#/analyser/${id}"]`)];
+        (links.find((a) => a.offsetParent !== null) ?? links[0])?.focus();
+    };
 
     const setSortering = (s: Sortering | null) => gåTil(sorteringsRute(kronologisk, s));
     const sorterEfter = (kolonne: string) => setSortering(aktiv?.kolonne === kolonne
@@ -67,7 +87,7 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     const erFiltreret = !!(filtre.vaerkId || filtre.oprindelse || filtre.markeder || filtre.status);
     const budskab = !alle ? undefined : alle.length === 0 ? "Der er ingen kørsler endnu — bestil en under Scenarier."
         : filtreret.length === 0 ? "Ingen kørsler passer til filtrene."
-            : `${filtreret.length} kørsler${erFiltreret ? " passer til filtrene" : ""}: ${tæl("scenarie")} scenarier med en reference, ${tæl("reference")} referencer, ${tæl("gentagelse")} gentagelser og ${tæl("enkelt")} enkeltkørsler${!visRoegtest && roegtests ? ` — ${roegtests} røgtests er skjult` : ""}.`;
+            : `${flertal(filtreret.length, "kørsel", "kørsler")}${erFiltreret ? " passer til filtrene" : ""}: ${flertal(tæl("scenarie"), "scenarie", "scenarier")} med en reference, ${flertal(tæl("reference"), "reference", "referencer")}, ${flertal(tæl("gentagelse"), "gentagelse", "gentagelser")} og ${flertal(tæl("enkelt"), "enkeltkørsel", "enkeltkørsler")}${!visRoegtest && roegtests ? ` — ${flertal(roegtests, "røgtest", "røgtests")} er skjult` : ""}.`;
     const sortNavn = aktiv ? KOLONNER.find((k) => k.id === aktiv.kolonne)?.navn.toLowerCase() : null;
     const afgraensning = kronologisk
         ? (sortering ? `sorteret efter ${sortNavn}` : "kronologisk, nyeste først")
@@ -79,11 +99,11 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
         <Side omraade="Analyser" titel="Kørsler" budskab={budskab}
             handlinger={<>
                 <Knap onClick={() => gåTil("analyser/anbefalinger")} title="Alle reference/scenarie-par med anbefaling og historie">Anbefalinger — hvad bør vi gøre?</Knap>
-                <Knap sekundaer disabled={!par || ikkeFærdig} onClick={() => par && gåTil(`analyser/sammenlign/${par[0]}/${par[1]}`)}
+                <Knap variant="sekundaer" disabled={!par || ikkeFærdig} onClick={() => par && gåTil(`analyser/sammenlign/${par[0]}/${par[1]}`)}
                     title={!par ? "Vælg to kørsler i tabellen" : ikkeFærdig ? "Begge kørsler skal være færdige" : "Scenariet er den kørsel, der bærer ændringen i forhold til værket; ellers er den først modtagne referencen"}>
                     Sammenlign {valgte.length}/2
                 </Knap>
-                {valgte.length > 0 && <Knap sekundaer onClick={() => setValgte([])}>Ryd valg</Knap>}
+                {valgte.length > 0 && <Knap variant="stille" onClick={() => setValgte([])}>Ryd valg</Knap>}
             </>}>
             <Gitter>
                 <SammensaetningForklaring eksempel={ek} />
@@ -94,13 +114,17 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                         : kronologisk ? "Sortér efter spørgsmål for at samle reference, scenarier og gentagelser; klik på en række for at åbne kørslen."
                             : `${familier} ${familier === 1 ? "gruppe" : "grupper"} med reference og scenarier; sortér med en overskrift eller "Sortér efter", og klik på en række for at åbne kørslen.`}
                     fod={<>Δ er scenariet minus parrets reference. Parrene er de samme som under Anbefalinger: to direkte sammenlignelige kørsler, der kun
-                        adskiller sig ved én knap. En gentagelse er en kørsel af samme scenarie i samme periode (samme værk, navn og periode). ⓘ ved en overskrift forklarer kolonnen
+                        adskiller sig ved én knap. En gentagelse er en kørsel af samme scenarie i samme periode (samme værk, værksrevision, navn og periode). ⓘ ved en overskrift forklarer kolonnen
                         og linker til ordlisten. Status opdateres automatisk hvert 20. sekund, så længe en kørsel er i gang og fanen er synlig.</>}>
                     <div className="fjv-a-filtre">
-                        <div className="fjv-a-kl-visning" role="group" aria-label="Visning">
-                            <Knap sekundaer={kronologisk} onClick={() => gåTil(sorteringsRute(false, sortering))} title="Reference, scenarier og gentagelser samlet">Grupperet pr. spørgsmål</Knap>
-                            <Knap sekundaer={!kronologisk} onClick={() => gåTil(sorteringsRute(true, sortering))} title="Alle kørsler i én liste — sorteringen følger med">Kronologisk</Knap>
-                        </div>
+                        {/* Runde 17 (A17): visningen er et valg, ikke en handling — segmentet, ikke to knapper, hvor den valgte var
+                            udfyldt som sidens primærknap ("Anbefalinger — hvad bør vi gøre?" lige over). */}
+                        <Segment navn="Visning" valgt={kronologisk ? "kronologisk" : "grupperet"}
+                            onVælg={(v) => gåTil(sorteringsRute(v === "kronologisk", sortering))}
+                            valg={[
+                                { v: "grupperet", navn: "Grupperet pr. spørgsmål", title: "Reference, scenarier og gentagelser samlet" },
+                                { v: "kronologisk", navn: "Kronologisk", title: "Alle kørsler i én liste — sorteringen følger med" },
+                            ]} />
                         <label>Værk
                             <select className="fjv-felt" value={filtre.vaerkId} onChange={(e) => sætFilter({ vaerkId: e.target.value })}>
                                 <option value="">Alle værker</option>
@@ -143,16 +167,22 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                             <input type="checkbox" checked={visRoegtest} onChange={(e) => setVisRoegtest(e.target.checked)} />
                             Vis røgtests ({roegtests})
                         </label>
-                        <Knap sekundaer onClick={() => setFlere((v) => { gemFlere(!v); return !v; })} title="Værk, modtaget, opnået gab, varighed og bestilt af">
+                        <Knap variant="sekundaer" onClick={() => setFlere((v) => { gemFlere(!v); return !v; })} title="Værk, modtaget, opnået gab, varighed og bestilt af">
                             {flere ? "Færre kolonner" : "Flere kolonner"}
                         </Knap>
-                        {sortering && <Knap sekundaer onClick={() => setSortering(null)}>{kronologisk ? "Nyeste først" : "Standardrækkefølge"}</Knap>}
+                        {sortering && <Knap variant="sekundaer" onClick={() => setSortering(null)}>{kronologisk ? "Nyeste først" : "Standardrækkefølge"}</Knap>}
                     </div>
                     <DataTilstand h={h} højde={260}>
                         {() => (filtreret.length === 0
                             ? <p className="fjv-tilstand">{erFiltreret ? "Ingen kørsler passer til filtrene." : "Ingen kørsler endnu."}</p>
-                            : <KoerselTabel grupper={visteGrupper} raekker={visteRækker as ListeRaekke[]} flere={flere} sortering={aktiv}
-                                onSorter={sorterEfter} valgte={valgte} onVaelg={vælg} onAabn={(id) => gåTil(`analyser/${id}`)} levende={levende} />)}
+                            : <>
+                                <KoerselTabel grupper={delG ? delG.viste : null} raekker={delR.viste} flere={flere} sortering={aktiv}
+                                    onSorter={sorterEfter} valgte={valgte} onVaelg={vælg} onAabn={(id) => gåTil(`analyser/${id}`)} levende={levende} />
+                                {/* Et trin lægges til det, der FAKTISK vises (del E, P2.4): hele grupper kan have vist flere end grænsen,
+                                    og et klik, der kun hævede grænsen, ændrede da intet (målt: 101 af 107 før og efter). */}
+                                <VisFlere vist={filtreret.length - skjulte} iAlt={filtreret.length} navn="kørsler" trin={VIS_TRIN}
+                                    onFlere={() => setVisAntal(filtreret.length - skjulte + VIS_TRIN)} onAlle={() => setVisAntal(Number.MAX_SAFE_INTEGER)} fokusNy={fokusNy} />
+                            </>)}
                     </DataTilstand>
                 </Kort>
             </Gitter>

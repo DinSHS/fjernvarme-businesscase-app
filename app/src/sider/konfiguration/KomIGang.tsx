@@ -93,7 +93,7 @@ export function KomIGang({ vaerk, g, bruger, gåTil }: {
                 fod="Prøven er uden balancemarked, med gab 0,0002 og 100 kr. Tallene er ikke et resultat — kun et bevis for, at modellen accepterer og kan regne værket.">
                 <div className="kf-handlinger">
                     <Knap onClick={() => bestil()} disabled={sender || !bruger || !iVindue}>{sender ? "Bestiller…" : fortsætter ? "Prøv igen" : "Bestil en prøvekørsel (2 døgn)"}</Knap>
-                    {svar?.åben && åbent === "aendret" && <Knap sekundaer onClick={() => bestil(true)} disabled={sender || !bruger || !iVindue}>Bestil ny kørsel</Knap>}
+                    {svar?.åben && åbent === "aendret" && <Knap variant="sekundaer" onClick={() => bestil(true)} disabled={sender || !bruger || !iVindue}>Bestil ny kørsel</Knap>}
                     {!iVindue && <Maerke tone="advarsel">Perioden ligger uden for værkets tidsvindue</Maerke>}
                 </div>
                 {!svar && åbent && <p className="kf-svar" role="status">{åbentTekst(åbent, "prøvekørslen", "værket")}</p>}
@@ -103,7 +103,7 @@ export function KomIGang({ vaerk, g, bruger, gåTil }: {
                     </p>
                 )}
                 <div className="kf-handlinger">
-                    <Knap sekundaer onClick={() => gåTil(`konfiguration/${vaerk.kode}`)}>Til værkets enheder</Knap>
+                    <Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${vaerk.kode}`)}>Til værkets enheder</Knap>
                 </div>
             </Kort>
         </Gitter>

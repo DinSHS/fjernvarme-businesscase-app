@@ -1,7 +1,7 @@
 {
  "_om": "Modelrepoets antagelser, som appen bruger, LÆST ved model_commit (genereres af viden/vaerktoej/byg_modelspejl.py; ret ikke i hånden). tjek_trofasthed.py holder appens værdier op mod dette spejl og spejlet op mod modelrepoet, så en modelopdatering, der ændrer en antagelse, får gaten til at fejle.",
  "model_commit": "939228aa048563c8498382a79d207c8b03fbda57",
- "data_commit": "106b9fce9a2e3610090b1a542559024056449b88",
+ "data_commit": "1e9a5953061b0ae5b749e99ccccaaa2223e81adb",
  "cases": {
   "andeby": {
    "fil": "cases/andeby.yaml",

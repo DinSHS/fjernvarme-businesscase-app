@@ -14,6 +14,7 @@ import { Maerke, StatusMaerke } from "@/components/layout";
 import { tal, tidspunkt } from "@/lib/format";
 import { absolutGab, koerselsVarighed, modtaget, type Koersel } from "./beregn";
 import { gabPct, varighed } from "./fmt";
+import { Hjaelp } from "@/components/layout/Hjaelp";
 import { ANKRE, KOLONNE_FORKLARING, ordHref } from "./liste-tekster";
 import { KOLONNER, type Kol } from "./liste-visning";
 import { deltaOrd, OPRINDELSE_ETIKET, type Gruppe, type ListeRaekke, type Sortering } from "./sammensaetning";
@@ -23,12 +24,22 @@ import { TidsgraenseMaerke } from "./dele";
 
 const stop = (e: React.MouseEvent) => e.stopPropagation();
 
+/**
+ * Kørselslinkets tilgængelige navn: scenariets navn, værket og perioden (Codex-review af runde 16). Linkets synlige
+ * tekst er kun navnet, og parflowet giver alle par af samme spørgsmål samme navne — i en skærmlæsers linkliste stod
+ * samme spørgsmål for januar og juni som to ens links. Den synlige tekst står først i navnet (WCAG 2.5.3).
+ */
+const linknavn = (r: ListeRaekke) => `${r.scenarie?.navn ?? r.side.navn} — ${r.side.vaerkNavn}, ${r.periode.datoer}`;
+
 /** `indryk`: dybden i familiens træ vises kun, når rækkerne står i træets rækkefølge. */
 function Navn({ r, indryk }: { r: ListeRaekke; indryk: boolean }) {
     const d = indryk ? r.dybde : 0;
     return (
         <div className="fjv-a-kl-navn" data-dybde={d || undefined} style={{ marginLeft: d ? `${(d - 1) * 12}px` : undefined }}>
-            <span className="fjv-a-kl-titel">{r.scenarie?.navn ?? r.side.navn}</span>
+            {/* Runde 16 (UX-gennemgangen 3.3): rækken kunne kun åbnes med musen (onClick på <tr>). Navnet er nu et link
+                til kørslen — et fokusstop, som Enter åbner, og som en skærmlæser læser som et link. `stop`: linket
+                navigerer selv, så rækkens klik ikke åbner én gang til. */}
+            <a className="fjv-lnk fjv-a-kl-titel" href={`#/analyser/${r.k.id}`} onClick={stop} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
             {r.spoergsmaal && <span className="fjv-a-kl-spm">{r.spoergsmaal}</span>}
             {/* Fund 3.3: parflowet giver alle par af samme spørgsmål samme navn — perioden skelner dem, lige ved navnet. */}
             <span className="fjv-a-kl-lille fjv-a-svag">{r.side.vaerkNavn} · {r.periode.datoer}</span>
@@ -55,7 +66,7 @@ function Markeder({ r }: { r: ListeRaekke }) {
     return (
         <div className="fjv-a-kl-stak">
             <span>{m.tekst}</span>
-            {m.spor && <a className="fjv-a-kl-lille fjv-a-link" href={ordHref(m.spor === "A" ? ANKRE.sporA : ANKRE.sporB)} onClick={stop}
+            {m.spor && <a className="fjv-a-kl-lille fjv-lnk" href={ordHref(m.spor === "A" ? ANKRE.sporA : ANKRE.sporB)} onClick={stop}
                 title={m.spor === "A" ? "Spor A: en øvre grænse ved fri reservation" : "Spor B: med værkets faktiske reservation som loft"}>Spor {m.spor}</a>}
         </div>
     );
@@ -78,7 +89,7 @@ const VIS: Record<string, (r: ListeRaekke, k: Koersel, indryk: boolean) => React
     aendringer: (r) => <span className="fjv-a-kl-aendr">{r.aendringer}</span>,
     rolle: (r) => <span className={r.rolle.type === "gentagelse" ? "fjv-a-svag" : undefined}>{r.rolle.tekst}</span>,
     oprindelse: (r) => <OprindelseCelle r={r} />,
-    periode: (r) => <div className="fjv-a-kl-stak"><span>{r.periode.laengde ?? "–"}</span><span className="fjv-a-kl-lille fjv-a-svag">{r.periode.datoer}</span></div>,
+    periode: (r) => <div className="fjv-a-kl-stak"><span>{r.periode.laengde ?? "–"}</span><span className="fjv-a-kl-lille fjv-a-svag fjv-fast">{r.periode.datoer}</span></div>,
     markeder: (r) => <Markeder r={r} />,
     varmelast: (r) => (
         <div className="fjv-a-kl-stak" title={r.varmelast.sha256 ? `sha256 ${r.varmelast.sha256}` : r.varmelast.maalt ? undefined : "Regnet af udetemperaturen"}>
@@ -120,9 +131,8 @@ function Overskrift({ k, sortering, onSorter }: { k: Kol; sortering: Sortering |
                     title={`Sortér efter ${k.navn.toLowerCase()}${aktiv ? (sortering!.retning === 1 ? " (faldende)" : " (stigende)") : ""}`}>
                     {k.navn}<span className="fjv-a-kl-pil" aria-hidden="true">{aktiv ? (sortering!.retning === 1 ? " ▲" : " ▼") : " ↕"}</span>
                 </button>
-                {f && (f.href
-                    ? <a className="fjv-a-kl-info" href={f.href} title={f.tekst} aria-label={`Forklaring: ${k.navn}`}>ⓘ</a>
-                    : <span className="fjv-a-kl-info" title={f.tekst} aria-label={`Forklaring: ${k.navn}`} role="img">ⓘ</span>)}
+                {/* Runde 17: forklaringen i en popover (før kun som title på et link — ulæselig på touch og tastatur). */}
+                {f && <Hjaelp navn={`Forklaring: ${k.navn}`}><p>{f.tekst}</p>{f.href && <p><a href={f.href}>Læs mere i ordlisten</a></p>}</Hjaelp>}
             </span>
         </th>
     );
@@ -137,8 +147,9 @@ export function KoerselTabel({ grupper, raekker, flere, sortering, onSorter, val
         return (
             <tr key={r.k.id} data-valgbar="true" aria-selected={valgte.includes(r.k.id) ? true : undefined} onClick={() => onAabn(r.k.id)}
                 data-rolle={r.rolle.type} data-oprindelse={r.oprindelse.type} title="Åbn kørslen">
-                <td><input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)}
-                    onClick={stop} onChange={() => onVaelg(r.k.id)} /></td>
+                {/* Etiketten er klikmålet, 24 × 24 px (del E, B4); et klik på den åbner ikke kørslen (rækkens onClick). */}
+                <td><label className="fjv-a-vaelg-maal" onClick={stop}><input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)}
+                    onChange={() => onVaelg(r.k.id)} /></label></td>
                 {kolonner.map((c) => <td key={c.id} className={c.tal ? "fjv-h" : undefined} data-kolonne={c.id}>{VIS[c.id](r, k, indryk)}</td>)}
             </tr>
         );
@@ -149,8 +160,8 @@ export function KoerselTabel({ grupper, raekker, flere, sortering, onSorter, val
             <li key={r.k.id} className="fjv-a-kl-kort" data-rolle={r.rolle.type} data-oprindelse={r.oprindelse.type}
                 aria-selected={valgte.includes(r.k.id) ? true : undefined}>
                 <div className="fjv-a-kl-kort-top">
-                    <input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)} onChange={() => onVaelg(r.k.id)} />
-                    <a className="fjv-a-kl-kort-navn" href={`#/analyser/${r.k.id}`}>{r.scenarie?.navn ?? r.side.navn}</a>
+                    <label className="fjv-a-vaelg-maal"><input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)} onChange={() => onVaelg(r.k.id)} /></label>
+                    <a className="fjv-lnk fjv-a-kl-kort-navn" href={`#/analyser/${r.k.id}`} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
                 </div>
                 {r.spoergsmaal && <p className="fjv-a-kl-spm">{r.spoergsmaal}</p>}
                 <div className="fjv-a-raekke">

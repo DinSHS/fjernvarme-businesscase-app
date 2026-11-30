@@ -15,7 +15,7 @@
 
 import type { Modelkoersel } from "@/lib/modelspejl";
 import { KNAPPER } from "./viden.data";
-import { datoTilFelt, værksperiode, type Blade, type Fund, type Ændring } from "./logik";
+import { datoTilFelt, type Blade, type Fund, type Ændring } from "./logik";
 
 /** Det, scenarierne bruger af en `Tidsserie` (KONTRAKT §6d). */
 export interface TidsserieInfo {
@@ -31,6 +31,8 @@ export interface TidsserieInfo {
     slut?: string | Date | null;
     antal_huller?: number | null;
     oploesning?: string | null;
+    /** Valideringen (kompakt JSON); `huller` giver hullernes placering til dækningstjekket (del I, I5). */
+    validering_json?: string | null;
 }
 
 export type Varmelastvalg = { type: "aktiv" } | { type: "syntetisk" } | { type: "tidsserie"; id: string } | { type: "repo"; fil: string };
@@ -166,29 +168,78 @@ export function tjekVarmelast(valg: Varmelastvalg, serier: readonly TidsserieInf
         const aktive = varmelastSerier(serier).filter((x) => x.aktiv && x.status === "gyldig");
         if (aktive.length > 1) fund.push({ niveau: "fejl", tekst: `Værket har ${aktive.length} aktive varmelast-serier — gør kun én aktiv under Konfiguration → Tidsserier, eller vælg en bestemt serie her.` });
     }
-    let start = periode.start, slut = periode.slut;
-    if ((!start || !slut) && blade) { const v = værksperiode(blade); start = v?.start ?? null; slut = v?.slut ?? null; }
+    // Kørslens EFFEKTIVE akse, som backendens effektivAkse og tjekSolprofil: scenariets datoer som hele døgn (00–23 UTC),
+    // ellers værkets time.start/time.end PRÆCIST. Runde 17, del J, J1 (Codex 5, P2.1): før blev *Værkets egen* til hele
+    // døgn på værkets datoer — et værk fra 28. marts kl. 23 til 29. marts kl. 22 UTC gav 48 timer, og en serie, backenden
+    // godtog, spærrede knappen ("24 af 48 timer").
+    const akse = effektivAkse(periode, blade);
     const a = iso(s.start), b = iso(s.slut);
-    if (start && slut && a && b) {
-        // Som startBestilling: andelen af periodens timer (hele døgn, timens start i UTC), serien dækker.
-        const fra = Date.parse(`${start}T00:00:00Z`), til = Date.parse(`${slut}T23:00:00Z`);
-        const dækning = Math.max(0, Math.min(til, Date.parse(b)) - Math.max(fra, Date.parse(a)) + TIME) / (til - fra + TIME);
-        if (dækning < 1) {
-            const tekst = `Tidsserien "${s.navn}" dækker ${serieperiode(s)} — ${Math.floor(dækning * 100)} % af scenariets periode ${datoTilFelt(start)} – ${datoTilFelt(slut)}.`;
+    let hullerKendt = false;
+    if (akse && a && b) {
+        // Som startBestilling (manglendeTimer): kørslens timer (hele døgn, timens start i UTC) uden for serien PLUS seriens
+        // egne huller i kørslens akse (validering_json.huller). Runde 17, del I, I5 (ekstra test N4): før talte klienten kun
+        // timerne uden for seriens første og sidste time; et hul på 48 timer midt i serien gav en advarsel, en aktiv knap og
+        // først backendens afvisning — med seriens periode i beskeden. Nu nævner beskeden kørslens periode.
+        const { fra, til, tekst: periodeTekst } = akse;
+        const timer = (til - fra) / TIME + 1;
+        const h = hulTimer(s.validering_json, fra, til);
+        hullerKendt = h.kendt;
+        const uden = Date.parse(a) > til || Date.parse(b) < fra ? timer : Math.max(0, (Date.parse(a) - fra) / TIME) + Math.max(0, (til - Date.parse(b)) / TIME);
+        const mangler = Math.min(timer, Math.round(uden + h.timer));
+        const dækning = 1 - mangler / timer;
+        if (mangler > 0) {
+            const tekst = `Varmelasten "${s.navn}" mangler ${mangler} af kørslens ${timer} timer i perioden ${periodeTekst} (dækker ${Math.floor(dækning * 100)} %).`;
             fund.push(dækning < MIN_DAEKNING_VARMELAST
-                ? { niveau: "fejl", tekst: `${tekst} Bestillingen afvises under ${MIN_DAEKNING_VARMELAST * 100} %; vælg en periode inden for serien eller en anden varmelast.` }
-                : { niveau: "advarsel", tekst: `${tekst} De manglende timer mangler også i kørslen.` });
+                ? { niveau: "fejl", tekst: `${tekst} Bestillingen afvises under ${MIN_DAEKNING_VARMELAST * 100} %; vælg en periode, hvor serien er hel, eller en anden varmelast.` }
+                : { niveau: "advarsel", tekst: `${tekst} ${UDFYLDNING}` });
         }
     }
-    if (s.antal_huller) fund.push({ niveau: "advarsel", tekst: `Tidsserien "${s.navn}" har ${s.antal_huller} huller; se valideringen under Konfiguration → Tidsserier.` });
+    // Kendes hullernes placering ikke (listen er afkortet, eller valideringen mangler), afgør backenden det ved bestilling.
+    if (s.antal_huller && !hullerKendt) fund.push({ niveau: "advarsel", tekst: `Tidsserien "${s.navn}" har ${s.antal_huller} huller; ligger for mange i perioden, afvises bestillingen. Se valideringen under Konfiguration → Tidsserier.` });
     return fund;
+}
+
+/**
+ * Runde 17, del J, J7 (Codex 5, P3.2): ved mindst 95 % dækning mangler MÅLINGERNE, men ikke timerne i kørslen — modellen
+ * udfylder dem (lineær interpolation, kanterne med nærmeste værdi; modelrepoets src/data_loader.py:952-967). Kilden står
+ * i forslagets fold (NytScenarie, UDFYLDNING_KILDE), ikke i teksten.
+ */
+export const UDFYLDNING = "Målingerne for de timer mangler; modellen udfylder dem ud fra timerne omkring.";
+export const UDFYLDNING_KILDE = "Små huller i en målt varmelast (højst 5 % af kørslens timer) udfylder modellen ved lineær interpolation og kanterne med nærmeste måling (modelrepoets src/data_loader.py:952-967); flere manglende timer stopper kørslen.";
+
+/** Kørslens effektive akse (UTC ms, timens start) og dens tekst; undefined, hvis den ikke kan læses. */
+function effektivAkse(periode: { start: string | null; slut: string | null }, blade?: Blade): { fra: number; til: number; tekst: string } | undefined {
+    if (periode.start && periode.slut) {
+        return { fra: Date.parse(`${periode.start}T00:00:00Z`), til: Date.parse(`${periode.slut}T23:00:00Z`), tekst: `${datoTilFelt(periode.start)} – ${datoTilFelt(periode.slut)}` };
+    }
+    if (!blade) return undefined;
+    const tekst = (sti: string) => { try { const v = JSON.parse(blade.get(sti) ?? "null") as unknown; return typeof v === "string" ? v : ""; } catch { return ""; } };
+    const fra = modeltid(tekst("time.start")), til = modeltid(tekst("time.end"));
+    if (!Number.isFinite(fra) || !Number.isFinite(til) || til < fra) return undefined;
+    const kl = (ms: number) => { const d = new Date(ms).toISOString(); return `${datoTilFelt(d.slice(0, 10))} kl. ${d.slice(11, 13)}`; };
+    return { fra, til, tekst: `${kl(fra)} – ${kl(til)} (UTC)` };
+}
+
+/** Timer af seriens huller inden for [fra, til] (validering_json.huller = [[fra, til, antal], …], begge inklusive, UTC).
+ *  `kendt` = listen er fuld og kunne læses — som backendens manglendeTimer (rayfin/functions/src/logik.ts). */
+function hulTimer(validering: string | null | undefined, fra: number, til: number): { timer: number; kendt: boolean } {
+    if (!validering) return { timer: 0, kendt: false };
+    try {
+        const v = JSON.parse(validering) as { huller?: [string, string, number][]; huller_fuld?: boolean };
+        let timer = 0;
+        for (const h of v.huller ?? []) {
+            const x = Math.max(fra, Date.parse(h[0])), y = Math.min(til, Date.parse(h[1]));
+            if (y >= x) timer += (y - x) / TIME + 1;
+        }
+        return { timer, kendt: Array.isArray(v.huller) && v.huller_fuld !== false };
+    } catch { return { timer: 0, kendt: false }; }
 }
 
 /** Markøren i `units.<sol>.production_profile_path`, når værkets solprofil er en tidsserie (backendens SOLPROFIL_MARKOER). */
 export const SOLPROFIL_MARKOER = "tidsserie:solprofil";
 
 /** Et tidsstempel, som modellen læser det (backendens `modeltid`): naivt = UTC, en bar dato = midnat. NaN, hvis det ikke kan læses. */
-function modeltid(s: string): number {
+export function modeltid(s: string): number {
     const x = s.trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(x)) return Date.parse(`${x}T00:00:00Z`);
     return Date.parse(/(Z|[+-]\d{2}:?\d{2})$/i.test(x) ? x : `${x}Z`);

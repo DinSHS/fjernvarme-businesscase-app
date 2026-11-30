@@ -1,10 +1,12 @@
 //-----------------------------------------------------------------------
-// GENERERET af _byg/byg_viden.py fra viden/knapper.json og viden/felt_katalog.json
+// GENERERET af _byg/byg_viden.py fra viden/knapper.json, viden/felt_katalog.json og
+// viden/spoergsmaal_visning.json (appens egen visning, egen antagelse) og profilernes
+// dækning fra viden/data_krav.json
 // (fv-ekspert). Ret ikke i hånden.
 // Modelcommit: 939228aa048563c8498382a79d207c8b03fbda57 · 16 knapper · 152 felter
 //-----------------------------------------------------------------------
 
-import type { Feltpost, Knap, FastVindue, Regel } from "./viden";
+import type { Feltpost, Knap, FastVindue, Regel, Spoergsmaalsvisning } from "./viden";
 
 export const MODEL_COMMIT = "939228aa048563c8498382a79d207c8b03fbda57";
 
@@ -223,9 +225,11 @@ export const KNAPPER: readonly Knap[] = [
   "anbefaling": {
    "type": "beslutning",
    "kraever_helaar": true,
-   "forventet_fortegn": "≥ 0 (uden tank er der færre muligheder)",
+   "forventet_fortegn": "≥ 0 (tanken kan stå urørt hele perioden, så uden den er der kun færre muligheder)",
+   "fortegn_betingelse": "Kun når hver tank, parret slår til eller fra, kan stå urørt hele perioden i modellen: self_discharge_per_hour = 0, e_initial_mwh = 0, eller cycle_binding = false med et tab mellem 0 og 1, læst af kørslens frosne input (anbefalingsregler.json → fortegn.tank_kan_staa_uroert). Ellers intet fortegnskrav.",
    "hvis_dyrere": "Tanken sparer {abs} i perioden{skaleret} — behold den.",
    "hvis_billigere": "Driften er {abs} billigere uden tanken. Det kan ikke passe ud over solverens tolerance; tjek starttilstand og gab.",
+   "hvis_billigere_uden_fortegnskrav": "Driften er {abs} billigere uden tanken i perioden{skaleret}: tankens varmetab og kravet om samme indhold ved slut som ved start koster her mere, end tanken tjener.",
    "naeste_skridt": [
     "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",
     "Kør parret igen med balancemarkedet slået til",
@@ -294,9 +298,11 @@ export const KNAPPER: readonly Knap[] = [
   "anbefaling": {
    "type": "beslutning",
    "kraever_helaar": true,
-   "forventet_fortegn": "≤ 0 mod 'ingen tank' (en tank kan kun hjælpe)",
-   "hvis_billigere": "En tank på {vaerdi} sparer {abs} i perioden mod ingen tank{skaleret}. Tankens annuitet skal holdes op mod besparelsen fra et helt år.",
-   "hvis_dyrere": "Tanken sparer intet mod ingen tank. Det kan ikke passe ud over tolerancen; tjek starttilstand og gab.",
+   "forventet_fortegn": "≤ 0 mod referencen uden den valgte tank (tanken kan stå urørt hele perioden, så den kan kun hjælpe)",
+   "fortegn_betingelse": "Kun når hver tank, parret slår til eller fra, kan stå urørt hele perioden i modellen: self_discharge_per_hour = 0, e_initial_mwh = 0, eller cycle_binding = false med et tab mellem 0 og 1, læst af kørslens frosne input (anbefalingsregler.json → fortegn.tank_kan_staa_uroert). Ellers intet fortegnskrav.",
+   "hvis_billigere": "En tank på {vaerdi} sparer {abs} i perioden{skaleret} mod {reference}. Tankens annuitet skal holdes op mod besparelsen fra et helt år.",
+   "hvis_dyrere": "Tanken sparer intet mod {reference}. Det kan ikke passe ud over tolerancen; tjek starttilstand og gab.",
+   "hvis_dyrere_uden_fortegnskrav": "En tank på {vaerdi} gør driften {abs} dyrere i perioden{skaleret} end {reference}: varmetabet og kravet om samme indhold ved slut som ved start koster her mere, end tanken tjener.",
    "naeste_skridt": [
     "Kør hele rækken 4.000 / 8.000 / 14.000 m³ for at se, hvor værdien mættes",
     "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",
@@ -360,7 +366,7 @@ export const KNAPPER: readonly Knap[] = [
   "id": "ny_enhed",
   "spoergsmaal": "Hvad er en ny enhed værd (investering)?",
   "gruppe": "Enheder",
-  "forklaring": "Enheden skal stå i værket med enabled: false (læg den ind som værksændring). Slå den til i scenariet. Differensen er den årlige driftsbesparelse, som investeringen skal betale sig mod.",
+  "forklaring": "Enheden skal stå i værket med enabled: false (læg den ind som værksændring). Slå den til i scenariet. Differensen er driftsbesparelsen i perioden; kun for et helt år er den den årlige besparelse, som investeringen skal betale sig mod.",
   "valg": [
    {
     "pladsholder": "<enhed>",
@@ -426,7 +432,7 @@ export const KNAPPER: readonly Knap[] = [
    "naeste_skridt": [
     "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",
     "Kør parret igen med balancemarkedet slået til (hvis enheden er el og kan prækvalificeres)",
-    "Beregn annuiteten af investeringen (se anbefalingsregler.json → investering)"
+    "Beregn annuiteten af investeringen (formlen står i Dokumentation › Metoden bag modellen, afsnit 6a)"
    ]
   }
  },
@@ -3017,3 +3023,186 @@ export const FELTER: readonly Feltpost[] = [
   "kan_saettes_i_scenarie": true
  }
 ];
+
+export const SPOERGSMAAL_VISNING: Spoergsmaalsvisning = {
+ "beskrivelse": "Sådan viser *Nyt scenarie* spørgsmålene fra knapper.json: udvælgelsen *Mest brugt*, gruppernes navne og rækkefølge, en kort forklaring i almindeligt sprog pr. spørgsmål og grunden, når et spørgsmål ikke kan stilles til et værk. Runde 17, del G (leads afgørelse G2).",
+ "egen_antagelse": "Alt i denne fil er appens egne formuleringer og egen udvælgelse, ikke modelrepoets. Modelrepoets forklaring og kilde (knapper.json: forklaring, kilde) står uændret under *Grundlag og antagelser* i forslaget og må ikke erstattes af teksterne her. *Mest brugt* er de tre spørgsmål, kurset og vejledningen tager først (tank, balancemarked, enhed); det er et valg om visning, ikke en faglig rangordning.",
+ "mest_brugt": [
+  "tankens_vaerdi",
+  "balancemarkedets_vaerdi",
+  "enhedens_vaerdi"
+ ],
+ "grupper": [
+  {
+   "gruppe": "Priser",
+   "navn": "Priser og afgifter"
+  },
+  {
+   "gruppe": "Lager",
+   "navn": "Tank og lager"
+  },
+  {
+   "gruppe": "Enheder",
+   "navn": "Enheder"
+  },
+  {
+   "gruppe": "Balancemarked",
+   "navn": "Balancemarked i dybden"
+  },
+  {
+   "gruppe": "Grundlag",
+   "navn": "Grundlag og data"
+  },
+  {
+   "gruppe": "Varmelast",
+   "navn": "Varmelast"
+  }
+ ],
+ "korte": {
+  "balancemarkedets_vaerdi": "Regn med og uden aFRR og mFRR. Forskellen i samlet omkostning er markedets værdi.",
+  "tankens_vaerdi": "Regn uden tankene. Forskellen er, hvad tanken sparer i perioden.",
+  "tankstoerrelse": "Prøv en anden volumen. Værdien mættes typisk hurtigt.",
+  "enhedens_vaerdi": "Regn uden én enhed (du vælger hvilken). Forskellen er, hvad det koster at undvære den.",
+  "ny_enhed": "Slå en enhed til, som står i værket, men er slået fra. Forskellen er driftsbesparelsen.",
+  "braendselspris": "Sæt prisen på ét brændsel op eller ned.",
+  "co2_pris": "Sæt en anden pris pr. ton. Rammer kun enheder, der udleder CO₂.",
+  "elafgift": "Sæt en anden afgift pr. MWh el.",
+  "praekvalifikation": "Hæv loftet over, hvor meget værket må byde ind i balancemarkedet.",
+  "budstrategi_viden": "Byd ud fra en prognose i stedet for at kende aktiveringerne. Viser, hvor meget perfekt kendskab puster tallet op.",
+  "beregnet_budpris": "Byd kun, når buddet betaler sig, og sammenlign med at byde uden den grænse.",
+  "indtaegtsmetode": "Regn indtægten fra balancemarkedet med hver sin metode.",
+  "robust_reservation": "Kun til at forstå modellen: slå kravet fra, at driften skal holde uden aktivering.",
+  "nettabsmodel": "Regn varmelasten med den gamle nettabsmodel. Kun til at forstå modellen.",
+  "klimaomraade": "Brug vejret fra et andet DMI-område. Ændrer grundlaget, ikke driften.",
+  "maalt_varmelast": "Brug målt varmelast i stedet for den beregnede. Vurderer beregningen, ikke en businesscase."
+ },
+ "kan_ikke": {
+  "balancemarkedets_vaerdi": "{vaerk} har ingen opsætning af balancemarkedet.",
+  "tankens_vaerdi": "{vaerk} har ingen tank.",
+  "tankstoerrelse": "{vaerk} har ingen tank.",
+  "enhedens_vaerdi": "{vaerk} har ingen enhed at slå fra.",
+  "ny_enhed": "{vaerk} har ingen enhed, der står i værket og er slået fra.",
+  "braendselspris": "{vaerk} har ingen brændselspris.",
+  "co2_pris": "{vaerk} har ingen CO₂-kvotepris.",
+  "elafgift": "{vaerk} har ingen elafgift.",
+  "praekvalifikation": "{vaerk} har intet samlet loft over buddene i balancemarkedet.",
+  "budstrategi_viden": "{vaerk} har ingen budstrategi. Den kan tilføjes under værkets balancemarked.",
+  "beregnet_budpris": "{vaerk} har ingen beregnet budpris og budstrategi.",
+  "indtaegtsmetode": "{vaerk} har ingen budstrategi, som metoden kræver.",
+  "robust_reservation": "Feltet står ikke i {vaerk}, så kravet gælder altid. Tilføj feltet i værket for at kunne sammenligne.",
+  "nettabsmodel": "{vaerk} har ingen fysisk nettabsmodel i værksdataene.",
+  "klimaomraade": "{vaerk} har intet DMI-område i værksdataene.",
+  "maalt_varmelast": "{vaerk} har ingen målt varmelast. Upload en under værkets tidsserier."
+ },
+ "kan_ikke_fane": {
+  "budstrategi_viden": "balancering",
+  "maalt_varmelast": "tidsserier"
+ },
+ "svar_betyder": "Svaret i spørgsmålets retning (runde 17, del H, H9): en skabelon pr. spørgsmål for begge fortegn af differensen Δ = scenarie − reference (kørslernes egen differens, ikke genberegnet). \"positiv\" bruges, når Δ > 0 (scenariet dyrere), \"negativ\", når Δ < 0. {beløb} er beløbet uden fortegn (\"under 1 kr.\" under visningsgrænsen). Formuleringen er appens, ikke modelrepoets (egen antagelse). Spørgsmål uden skabelon får den neutrale tekst \"Ændret koster … end som i dag\".",
+ "svar": {
+  "tankens_vaerdi": {
+   "positiv": "Tanken sparer {beløb}",
+   "negativ": "Tanken koster {beløb} ekstra"
+  },
+  "balancemarkedets_vaerdi": {
+   "positiv": "Balancemarkedet koster {beløb}",
+   "negativ": "Balancemarkedet er {beløb} værd"
+  },
+  "enhedens_vaerdi": {
+   "positiv": "Uden enheden koster driften {beløb} mere",
+   "negativ": "Uden enheden koster driften {beløb} mindre"
+  },
+  "ny_enhed": {
+   "positiv": "Med den nye enhed koster driften {beløb} mere",
+   "negativ": "Den nye enhed sparer {beløb}"
+  },
+  "co2_pris": {
+   "positiv": "Med den nye CO₂-pris koster driften {beløb} mere",
+   "negativ": "Med den nye CO₂-pris koster driften {beløb} mindre"
+  },
+  "braendselspris": {
+   "positiv": "Med den nye brændselspris koster driften {beløb} mere",
+   "negativ": "Med den nye brændselspris koster driften {beløb} mindre"
+  }
+ },
+ "advarsler_betyder": "Runde 17, del I (I2; UXNS-5): knappens advarsler i driftssprog, som de står før »Bekræft og kør«. Én gengivelse pr. advarsel i knapper.json, i samme rækkefølge. Appens egen formulering (egen antagelse); feltnavnene er appens etiketter fra felt_katalog.json. Den tekniske tekst fra knapper.json (appens egen, efter modelrepoet, med fil- og linjehenvisninger) står uændret under *Grundlag og antagelser* som \"Appens tekniske advarsler (efter modelrepoet, med kilder)\".",
+ "advarsler": {
+  "balancemarkedets_vaerdi": [
+   "Perioden skal ligge efter ca. april 2025 (PICASSO). Data om ubalancer og mFRR-aktivering findes fra 4. marts 2025; en kørsel med en tidligere periode stopper.",
+   "Kun el-forbrugende enheder (varmepumpe, elkedel) byder. Gasmotorernes balanceindtægt og nedregulering er ikke med — hos Billund var motorerne 29 % af balanceindtægten i marts–juni 2026.",
+   "Uden et månedligt loft over, hvor meget enhederne er til rådighed, reserverer modellen al den effekt, driften giver plads til. Tallet er en øvre grænse ved fuld tilgængelighed, ikke en prognose.",
+   "Værket skal have el-enheder, der er prækvalificeret til aFRR eller mFRR, og lofter for, hvor meget de må byde."
+  ],
+  "tankens_vaerdi": [
+   "En tank kan skjule en urealistisk antagelse, fx kedler med minimumslast, der er tændt ved start om sommeren. Uden tank kan scenariet blive uløseligt; sæt så »Tændt ved periodens start« til nej for de enheder i værket (det gælder begge kørsler).",
+   "Er tankens værdi ens med og uden balancemarked, begrænser budstrategien mængden så meget, at tanken ikke kommer i spil."
+  ],
+  "tankstoerrelse": [
+   "Virker kun, når tankens »Energikapacitet« ikke er udfyldt (den er tom i alle modelrepoets værker); ellers bestemmer den kapaciteten, og volumen ændrer intet.",
+   "Bliver »Indhold ved start« større end den nye kapacitet, sættes tanken automatisk til halvfuld ved start. Skal det styres, ændres »Indhold ved start« i samme scenarie.",
+   "Forskellen mellem to tankstørrelser er lille (2.000–14.000 kr. ud af en samlet omkostning omkring 5 mio. kr.); brug det anbefalede gab."
+  ],
+  "enhedens_vaerdi": [
+   "Kan de øvrige enheder ikke dække varmebehovet i alle timer, bliver modellen uløselig."
+  ],
+  "ny_enhed": [
+   "Modellen regner kun driften. Investering, afskrivning og rente er ikke med.",
+   "En ny el-enhed skal også have prækvalifikation og lofter, hvis den skal byde i balancemarkedet."
+  ],
+  "braendselspris": [
+   "Står flis ikke med egen pris i værket, bruger flis halmprisen; så flytter en ændret halmpris også flisen. (Alle modelrepoets værker har egen flispris.)",
+   "Prisen skal stå i værket i forvejen."
+  ],
+  "co2_pris": [
+   "Står gasprisen allerede inkl. CO₂-afgift, skal »CO₂-kvotepris« være 0 i begge kørsler — ellers tælles CO₂ to gange."
+  ],
+  "elafgift": [
+   "Er de to tal forskellige, afvises kørslen."
+  ],
+  "praekvalifikation": [
+   "Er grænsen for kapacitetspris slået til i værket, kan dens bud-blokke binde før loftet; så ændrer et større loft intet. Hos Billund gav 47,52 MW uden større blokke samme resultat som 17,52 MW.",
+   "Enhedens eget loft (»Prækvalifikation pr. enhed«) og lofterne pr. marked gælder stadig.",
+   "Store bud bryder antagelsen om, at værket ikke flytter prisen: 17,52 MW svarer til 18 % af den aFRR-opregulering, Energinet i snit købte i DK1."
+  ],
+  "budstrategi_viden": [
+   "Kræver »Indtægtsmetode« = kvarterets aktiveringsværdi.",
+   "Afregnes der på det realiserede, regnes modellen to gange, og regnetiden cirka fordobles.",
+   "Mangler værket opsætningen for aktivering, kan spørgsmålet ikke stilles. Den kan tilføjes som en ændring af værket; modelrepoets vejledning om budstrategi har et færdigt eksempel."
+  ],
+  "beregnet_budpris": [
+   "Kun Andeby har grænsen for kapacitetspris med en beregnet budpris. Billund-værkerne har grænsen med en fast tærskel, og den er slået til i forvejen.",
+   "Giver grænsen 0 kr., ligger værkets alternativomkostning over kapacitetsprisen i perioden. Det er ikke en fejl."
+  ],
+  "indtaegtsmetode": [
+   "Kvarterets aktiveringsværdi kræver, at værket har en budstrategi.",
+   "Har værket sin egen opsætning for aktivering (Andeby og to af Billund-værkerne), bruges den kun med kvarterets aktiveringsværdi. På de værker blander forskellen derfor metoden og måden, aktiveringen regnes på."
+  ],
+  "robust_reservation": [
+   "Slås »Robust reservation« fra, kan modellen melde »kan ikke løses«, når der afregnes på det realiserede uden tank om sommeren."
+  ],
+  "nettabsmodel": [
+   "Ingen af modelrepoets værker har en nettabsmodel; spørgsmålet ændrer intet på dem.",
+   "Med målt varmelast er nettabet allerede i målingen."
+  ],
+  "klimaomraade": [
+   "Valget alene kan flytte den samlede omkostning op til ca. 4 %.",
+   "Klimaområderne Fyn og Vestkyst mangler timer 28. februar 2026 (Fyn også 1. januar 2026); en kørsel hen over de dage stopper."
+  ],
+  "maalt_varmelast": [
+   "Billunds måling passer kun til Billund-værkerne.",
+   "Billunds timefil mangler 161 timer i marts–juni 2026; brug den splejsede fil."
+  ]
+ }
+};
+
+/** Repoets produktionsprofiler (solprofiler) og deres målte dækning, UTC (viden/data_krav.json). */
+export const REPO_PROFILER: Readonly<Record<string, { fra_utc: string; til_utc: string }>> = {
+ "data/solar_andeby_dmi_karup.csv": {
+  "fra_utc": "2025-01-01T00:00:00Z",
+  "til_utc": "2026-10-03T23:00:00Z"
+ },
+ "data/synthetic_solar_andeby.csv": {
+  "fra_utc": "2025-01-01T00:00:00Z",
+  "til_utc": "2026-12-31T23:00:00Z"
+ }
+};

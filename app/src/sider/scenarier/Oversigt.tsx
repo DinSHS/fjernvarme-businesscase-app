@@ -4,19 +4,20 @@
 // kø-panel: hvad regner nu, hvad venter (FIFO), egne bestillinger, grænserne.
 //-----------------------------------------------------------------------
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { formatDelta } from "@/ibcs";
-import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel } from "@/components/layout";
+import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel, VisFlere } from "@/components/layout";
 import { useKoersler, useKoerselStatus, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { STATUS_TEKST, erAktiv } from "@/lib/data/koersel-status";
 import { tal, tidspunkt } from "@/lib/format";
+import { huskAabnet, tagAabnet, useVistAntal } from "@/lib/vist-antal";
 import { TKR, tkr } from "../analyser/ibcs-grafer";
 import { periodeTekst } from "../analyser/fmt";
 import { TidsgraenseMaerke } from "../analyser/dele";
 import { GRAENSER, type KoerselStatus } from "../../../rayfin/data/fjv.constants";
 import type { OmraadeProps } from "../typer";
 import { useKortFrossenProfil } from "@/lib/data/frossen-profil";
-import { findReference, køTid, oversigtsbudskab, type Reference, type ScenarieRække } from "./oversigt-logik";
+import { findReference, køTid, oversigtsbudskab, tidspunktMs, type Reference, type ScenarieRække } from "./oversigt-logik";
 
 /** Kolonnen Reference: én klar tekst pr. udfald (oversigt-logik.ts › Reference). */
 /** Fodteksten under oversigtens tabel (en konstant, så den kan holdes op mod dommens regel i en test). */
@@ -27,16 +28,17 @@ export function ReferenceCelle({ r }: { r: Reference | undefined }) {
     switch (r.art) {
         case "par":
             // Tre udfald (gennemgangens fund 4): grønt kun for et direkte sammenligneligt par; en kendt afvigelse er en
-            // advarsel; et ukendt grundlag er ingen af delene.
-            return r.direkte ? <Maerke tone="ok">{r.navn}</Maerke>
-                : r.dom === "ukendt" ? <Maerke>{`${r.navn} (kan ikke afgøres: ${r.ukendt.join(", ")} kendes ikke for begge)`}</Maerke>
-                    : <Maerke tone="advarsel">{`${r.navn} (${r.afviger.join(", ")} afviger)`}</Maerke>;
+            // advarsel; et ukendt grundlag er ingen af delene. Mærkerne ombrydes (del E, B1): dommen er en hel sætning, og
+            // på én linje gjorde den tabellen bredere end sin ramme — også i den stablede række på telefon.
+            return r.direkte ? <Maerke bryd tone="ok">{r.navn}</Maerke>
+                : r.dom === "ukendt" ? <Maerke bryd>{`${r.navn} (kan ikke afgøres: ${r.ukendt.join(", ")} kendes ikke for begge)`}</Maerke>
+                    : <Maerke bryd tone="advarsel">{`${r.navn} (${r.afviger.join(", ")} afviger)`}</Maerke>;
         case "par_ikke_koert":
             return <span className="fs-lille">{`referencen «${r.navn}» er ikke kørt`}</span>;
         case "seneste_ikke_faerdig":
             return <span className="fs-lille" title="ΔRef vises kun for scenariets seneste kørsel, og kun når den er færdig">{`${r.navn} — seneste kørsel er ikke færdig (${(STATUS_TEKST[r.status as KoerselStatus] ?? r.status).toLowerCase()})`}</span>;
         case "er_reference":
-            return <Maerke>{`reference for ${r.antal} scenarie${r.antal === 1 ? "" : "r"}`}</Maerke>;
+            return <Maerke bryd>{`reference for ${r.antal} scenarie${r.antal === 1 ? "" : "r"}`}</Maerke>;
         case "sammenlignelig":
             return <span className="fs-lille" title="Ikke oprettet som par, men samme værk, periode, opløsning, df-data, model og gab">kan sammenlignes med {r.navn}</span>;
         case "ingen":
@@ -44,7 +46,13 @@ export function ReferenceCelle({ r }: { r: Reference | undefined }) {
     }
 }
 
+/** Så mange scenarier tegnes ad gangen (som kørselslisten). */
+const VIS_TRIN = 50;
+
 export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
+    // Antallet huskes uden for komponenten (del E, P3.2): efter Tilbage fra række 51 skal række 51 stadig stå der.
+    const [vist, setVist] = useVistAntal("scenarier", VIS_TRIN);
+    const liste = useRef<HTMLDivElement>(null);
     const scenarier = useScenarier();
     const vaerker = useVaerker(true);
     const koersler = useKoersler();
@@ -65,8 +73,21 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                 seneste: levende.find((k) => k.scenarie_id === s.id),
                 reference: findReference(s, scenarier.data!, levende, frosset.data),
             }))
-            .sort((a, b) => a.vaerk.localeCompare(b.vaerk, "da") || String(b.s.oprettet).localeCompare(String(a.s.oprettet)));
+            // Nyeste først på TIDSPUNKTET (del G, trin 10; fund 13). Før: String(oprettet), men datalaget leverer en Date, og
+            // "Thu Nov 26 …" kom efter "Tue Nov 24 …" — ugedagens navn afgjorde rækkefølgen.
+            .sort((a, b) => a.vaerk.localeCompare(b.vaerk, "da") || tidspunktMs(b.s.oprettet) - tidspunktMs(a.s.oprettet));
     }, [scenarier.data, vaerker.data, koersler.data, levende, frosset.data]);
+
+    // Efter Tilbage fra et scenarie: fokus på rækken, man kom fra, og rækken frem i vinduet (del F, Codex P3.3). Det sker
+    // én gang, når rækkerne er tegnet — browserens egen rulning kom før dataene og ramte 9.490 px ved siden af.
+    useEffect(() => {
+        if (!rækker) return;
+        const id = tagAabnet("scenarier");
+        const tr = id ? liste.current?.querySelector<HTMLElement>(`tbody tr[data-noegle="${id}"]`) : null;
+        if (!tr) return;
+        tr.focus({ preventScroll: true });
+        tr.scrollIntoView?.({ block: "center" });
+    }, [rækker]);
 
     const aktive = useMemo(() => levende.filter((k) => erAktiv(k.status)), [levende]);
     // ΔRef (driftsomkostning) som almindeligt tal med fortegn i brødtekstens farve: listen er en indgang, ikke en analyse,
@@ -85,15 +106,16 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
             budskab={rækker ? oversigtsbudskab(rækker, aktive) : undefined}
             handlinger={<>
                 <Knap onClick={() => gåTil("scenarier/nyt")}>Nyt scenarie fra et spørgsmål</Knap>
-                <Knap sekundaer onClick={() => gåTil("scenarier/arkiv")} title="Eksportér scenarier og kørsler til Excel, og importér dem igen">Backup og flytning</Knap>
+                <Knap variant="sekundaer" onClick={() => gåTil("scenarier/arkiv")} title="Eksportér scenarier og kørsler til Excel, og importér dem igen">Backup og flytning</Knap>
             </>}>
             <Gitter form="8-4">
                 <Kort titel="Scenarier" afgraensning="pr. værk, nyeste først"
                     budskab={rækker ? (rækker.length ? `${rækker.filter((r) => r.seneste).length} af ${rækker.length} er kørt; vælg et for at redigere, køre og sammenligne.` : "Stil et spørgsmål for at få et reference/scenarie-par.") : undefined}
                     fod={OVERSIGT_FOD}>
                     <DataTilstand h={samlet} højde={260}>
-                        {(r) => (
-                            <Tabel rækker={r} nøgle={(x) => x.s.id} onVælg={(x) => gåTil(`scenarier/${x.s.id}`)}
+                        {(r) => (<div ref={liste}>
+                            {/* De første VIS_TRIN scenarier (break-ui: 164 scenarier gav 47.684 px på telefon, hvor hver række er et kort). */}
+                            <Tabel stablet rækker={r.slice(0, vist)} nøgle={(x) => x.s.id} onVælg={(x) => { huskAabnet("scenarier", x.s.id); gåTil(`scenarier/${x.s.id}`); }}
                                 tom="Ingen scenarier endnu."
                                 kolonner={[
                                     { navn: "Værk", vis: (x) => x.vaerk },
@@ -105,7 +127,10 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                     { navn: "ΔRef (t.kr.)", tal: true, vis: (x) => { const d = delta(x); return d !== null ? formatDelta(d, TKR) : "–"; } },
                                     { navn: "Reference", vis: (x) => <ReferenceCelle r={x.reference} /> },
                                 ]} />
-                        )}
+                            <VisFlere vist={Math.min(vist, r.length)} iAlt={r.length} navn="scenarier" trin={VIS_TRIN}
+                                onFlere={() => setVist(vist + VIS_TRIN)} onAlle={() => setVist(Number.MAX_SAFE_INTEGER)}
+                                fokusNy={(nr) => liste.current?.querySelectorAll<HTMLElement>("tbody tr")[nr]?.focus()} />
+                        </div>)}
                     </DataTilstand>
                 </Kort>
                 <Kort titel="Kø" afgraensning="én kørsel ad gangen, først modtaget først"
@@ -118,7 +143,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                 {regner.length === 0 ? <p className="fs-lille">Intet.</p> : regner.map((k) => (
                                     <div key={k.id} className="fs-raekke">
                                         <StatusMaerke status={k.status} />
-                                        <a className="fs-link" href={`#/scenarier/${k.scenarie_id}`}>{scenarieNavn(k.scenarie_id)}</a>
+                                        <a className="fjv-lnk" href={`#/scenarier/${k.scenarie_id}`}>{scenarieNavn(k.scenarie_id)}</a>
                                         <span className="fs-lille">{k.fase ?? ""}</span>
                                     </div>
                                 ))}
@@ -128,7 +153,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                     <ol className="fs-fund">
                                         {venter.map((k, i) => (
                                             <li key={k.id}>
-                                                {i + 1}. <a className="fs-link" href={`#/scenarier/${k.scenarie_id}`}>{scenarieNavn(k.scenarie_id)}</a>
+                                                {i + 1}. <a className="fjv-lnk" href={`#/scenarier/${k.scenarie_id}`}>{scenarieNavn(k.scenarie_id)}</a>
                                                 {" "}<span className="fs-lille">· {k.bestilt_af === bruger ? "din" : k.bestilt_af} · {tidspunkt(k.bestilt)}</span>
                                             </li>
                                         ))}

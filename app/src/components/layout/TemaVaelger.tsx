@@ -1,89 +1,46 @@
 //-----------------------------------------------------------------------
-// Temavælgeren i topbjælken: tema (med farveprøver) og lys/mørk/system.
-// Native radioknapper bærer tastaturet (pile flytter valget, Tab forlader
-// gruppen); panelet lukker på Escape og klik udenfor og giver fokus tilbage.
+// Temavælgeren i skinnen: knappen. Panelet (tema med farveprøver og lys/mørk/system) er TemaPanel.tsx — base-ui's
+// popover — og hentes første gang, knappen bruges, så biblioteket ikke ligger i startfilen (runde 17, del C, trin 4).
+// Før var panelet håndbygget: Escape og klik udenfor virkede, men fokus blev på knappen, og placeringen var fast.
+//
+// Mens panelet hentes, findes det ikke (runde 17, review): Escape og et forladt fokus lukker derfor knappen selv —
+// ellers stod den som udvidet uden et panel, og panelet åbnede og tog fokus, når filen kom, efter at brugeren var gået videre.
+//
+// Kan panelet ikke hentes (runde 17, review: en 404 på filen væltede hele appen), lukker knappen igen, og skallen
+// beder om genindlæsning (DovenGraense). Næste tryk prøver importen igen med en ny dovne komponent.
 //-----------------------------------------------------------------------
 
-import { useEffect, useId, useRef, useState } from "react";
-import { Check, Monitor, Moon, Palette, Sun } from "lucide-react";
-import { useTema, type ModusValg } from "@/styles/tema";
+import { lazy, Suspense, useId, useRef, useState } from "react";
+import { Palette } from "lucide-react";
+import { useTema } from "@/styles/tema";
+import { DovenGraense } from "./DovenGraense";
 
-const MODI: readonly { v: ModusValg; navn: string; Ikon: typeof Sun }[] = [
-    { v: "lys", navn: "Lys", Ikon: Sun },
-    { v: "moerk", navn: "Mørk", Ikon: Moon },
-    { v: "system", navn: "System", Ikon: Monitor },
-];
+const hentPanel = () => import("./TemaPanel");
 
 export function TemaVaelger() {
-    const { tema, modus, valg, temaer, vaelgTema, vaelgModus } = useTema();
+    const { tema, modus } = useTema();
     const [aaben, setAaben] = useState(false);
-    const rod = useRef<HTMLDivElement>(null);
+    const [TemaPanel, setTemaPanel] = useState(() => lazy(hentPanel));
     const knap = useRef<HTMLButtonElement>(null);
     const id = useId();
 
-    useEffect(() => {
-        if (!aaben) return;
-        const luk = (e: Event) => {
-            if (e instanceof KeyboardEvent) {
-                if (e.key !== "Escape") return;
-                setAaben(false);
-                knap.current?.focus();
-                return;
-            }
-            if (rod.current && !rod.current.contains(e.target as Node)) setAaben(false);
-        };
-        document.addEventListener("keydown", luk);
-        document.addEventListener("pointerdown", luk);
-        return () => { document.removeEventListener("keydown", luk); document.removeEventListener("pointerdown", luk); };
-    }, [aaben]);
-
     return (
-        <div className="fjv-tema" ref={rod}>
-            <button ref={knap} type="button" className="fjv-ikonknap" aria-expanded={aaben} aria-controls={`${id}-panel`}
+        <div className="fjv-tema">
+            {/* Panelet hentes allerede, når musen eller fokus rammer knappen, så det er der ved klikket. Fejler den
+                forhåndshentning, sker der intet her: fejlen kommer igen, når panelet tegnes, og fanges af grænsen. */}
+            <button ref={knap} type="button" className="fjv-ikonknap" aria-expanded={aaben} aria-controls={aaben ? `${id}-panel` : undefined}
                 aria-label={`Tema: ${tema.uofficielt ? "uofficielt" : tema.navn}, ${modus === "moerk" ? "mørk" : "lys"}. Skift tema`}
-                title="Tema og lys/mørk" onClick={() => setAaben((a) => !a)}>
+                title="Tema og lys/mørk" onPointerEnter={() => void hentPanel().catch(() => {})} onFocus={() => void hentPanel().catch(() => {})} onClick={() => setAaben((a) => !a)}
+                onKeyDown={(e) => { if (e.key === "Escape" && aaben) setAaben(false); }}
+                onBlur={() => { if (aaben && !document.getElementById(`${id}-panel`)) setAaben(false); }}>
                 <Palette size={16} strokeWidth={1.75} aria-hidden="true" />
                 {/* Et uofficielt tema må ikke bære organisationens navn i sidehovedet (brief 22). */}
                 <span className="fjv-tema-navn">{tema.uofficielt ? "Tema" : tema.navn}</span>
             </button>
             {aaben && (
-                <div className="fjv-tema-panel" id={`${id}-panel`} role="dialog" aria-label="Tema">
-                    <fieldset className="fjv-tema-gruppe">
-                        <legend>Tema</legend>
-                        {temaer.map((t) => {
-                            const p = t[modus];
-                            return (
-                                <label key={t.id} className="fjv-tema-valg" data-valgt={t.id === tema.id || undefined}>
-                                    <input type="radio" name={`${id}-tema`} value={t.id} checked={t.id === tema.id}
-                                        onChange={() => vaelgTema(t.id)} />
-                                    <span className="fjv-tema-proeve" aria-hidden="true" style={{ background: p.flade, borderColor: p.streg }}>
-                                        <i style={{ background: p.primaer }} />
-                                        <i style={{ background: p.accent }} />
-                                        <i style={{ background: p.signatur[p.signatur.length > 1 ? 1 : 0] }} />
-                                    </span>
-                                    <span className="fjv-tema-tekst">
-                                        <span className="fjv-tema-titel">{t.navn}</span>
-                                        <span className="fjv-tema-besk">{t.uofficielt ? t.maerke : t.beskrivelse}</span>
-                                    </span>
-                                    {t.id === tema.id && <Check size={16} strokeWidth={2} className="fjv-tema-flueben" aria-hidden="true" />}
-                                </label>
-                            );
-                        })}
-                    </fieldset>
-                    <fieldset className="fjv-tema-modi">
-                        <legend>Lys eller mørk</legend>
-                        <div className="fjv-segment">
-                            {MODI.map(({ v, navn, Ikon }) => (
-                                <label key={v} data-valgt={valg.modus === v || undefined}>
-                                    <input type="radio" name={`${id}-modus`} value={v} checked={valg.modus === v} onChange={() => vaelgModus(v)} />
-                                    <Ikon size={14} strokeWidth={1.75} aria-hidden="true" />
-                                    {navn}
-                                </label>
-                            ))}
-                        </div>
-                    </fieldset>
-                    <p className="fjv-fod">Valget huskes i denne browser.</p>
-                </div>
+                <DovenGraense vedFejl={() => { setAaben(false); setTemaPanel(() => lazy(hentPanel)); }}>
+                    <Suspense fallback={null}><TemaPanel id={`${id}-panel`} anker={knap} onLuk={() => setAaben(false)} /></Suspense>
+                </DovenGraense>
             )}
         </div>
     );

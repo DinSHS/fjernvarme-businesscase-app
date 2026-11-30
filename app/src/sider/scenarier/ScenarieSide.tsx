@@ -5,13 +5,13 @@
 //-----------------------------------------------------------------------
 
 import { useCallback, useMemo, useState } from "react";
-import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel } from "@/components/layout";
+import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel, Udelt } from "@/components/layout";
 import { useKoersler, useKoerselInput, useKoerselStatus, useScenarie, useScenarieAendringer, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { gemScenarieAendringer, opdaterScenarie, type ÆndringUdkast } from "@/lib/data/skriv";
 import { STATUS_TEKST, erAktiv } from "@/lib/data/koersel-status";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { kodVaerdi, visVaerdi } from "@/lib/data/vaerdi";
-import { modelDato, tal, tidspunkt } from "@/lib/format";
+import { flertal, modelDato, tal, tidspunkt } from "@/lib/format";
 import { tkr } from "../analyser/ibcs-grafer";
 import { periodeTekst as periodeKort } from "../analyser/fmt";
 import { modelKoersel, type Modelkoersel } from "@/lib/modelspejl";
@@ -34,7 +34,7 @@ import { modReference, sammenlignHref } from "./koersel-logik";
 import { TidsgraenseMaerke } from "../analyser/dele";
 import { importTekst, useArkivimporter } from "@/lib/arkiv/markering";
 import {
-    bestillingsaftryk, datoTilFelt, effektivTidsgraense, erTil, feltTilDato, forventetVarighed, objekter, parretsReference, tjekPeriode, tjekÆndringer, visBeskrivelse,
+    bestillingsaftryk, datoTilFelt, effektivTidsgraense, erTil, feltfejl, feltTilDato, forventetVarighed, objekter, parretsReference, tjekPeriode, tjekÆndringer, visBeskrivelse,
     type Blade, type Fund, type Scenariefelter, type Ændring,
 } from "./logik";
 import { ANBEFALET_GAB, FASTE_VINDUER } from "./viden.data";
@@ -57,7 +57,7 @@ export default function ScenarieSide({ sti, gåTil, bruger }: OmraadeProps) {
     if (s.data === null) {
         return (
             <Side omraade="Scenarier" titel="Scenariet findes ikke" budskab="Det kan være arkiveret eller slettet i databasen."
-                handlinger={<Knap sekundaer onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
+                handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
                 <Kort titel="Ingen data" budskab={`Intet scenarie med id ${id}.`} />
             </Side>
         );
@@ -176,7 +176,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
     const fSvar = kladdeFelter(k, serier);
     const varmelastValg = valgFraNøgle(k.varmelast);
     const varmelastMul = varmelastMuligheder(serier, rod);
-    const periode = tjekPeriode(fSvar.felter.periode_start, fSvar.felter.periode_slut, blade, { medBalancering: k.medBal });
+    const periode = tjekPeriode(fSvar.felter.periode_start, fSvar.felter.periode_slut, blade, { medBalancering: k.medBal, sider: [{ ændringer: æSvar.ændringer, serier }] });
     const fund: Fund[] = [...fSvar.fund, ...periode.fund, ...æSvar.fund, ...tjekÆndringer(æSvar.ændringer.filter((x) => x.type !== "set" || x.vaerdi_json), blade),
         ...tjekVarmelast(varmelastValg, serier, { start: fSvar.felter.periode_start, slut: fSvar.felter.periode_slut }, blade),
         // Fund 3.2: solprofilens dækning kendes før bestilling; backenden afviser ellers først, når bestillingen er oprettet.
@@ -280,14 +280,14 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
         <Side omraade="Scenarier" titel={s.navn} budskab={budskab}
             handlinger={<>
                 <Knap onClick={gem} disabled={!ændret || blokeret || gemmer}>{gemmer ? "Gemmer…" : ændret ? "Gem ændringer" : "Gemt"}</Knap>
-                {ændret && <Knap sekundaer onClick={() => setK(start)}>Fortryd</Knap>}
-                <Knap sekundaer onClick={() => gåTil("scenarier")}>Oversigten</Knap>
-                <Knap sekundaer onClick={() => gåTil(`scenarier/arkiv/${s.id}`)} title="Scenariet, dets reference og kørslerne som Excel-arkiv (backup og flytning)">Eksportér til Excel</Knap>
+                {ændret && <Knap variant="sekundaer" onClick={() => setK(start)}>Fortryd</Knap>}
+                <Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Oversigten</Knap>
+                <Knap variant="sekundaer" onClick={() => gåTil(`scenarier/arkiv/${s.id}`)} title="Scenariet, dets reference og kørslerne som Excel-arkiv (backup og flytning)">Eksportér til Excel</Knap>
                 {s.arkiveret
-                    ? <Knap sekundaer onClick={() => arkivér(false)}>Genskab</Knap>
+                    ? <Knap variant="sekundaer" onClick={() => arkivér(false)}>Genskab</Knap>
                     : arkivTrin
-                        ? <><Knap sekundaer onClick={() => arkivér(true)}>Bekræft arkivering</Knap><Knap sekundaer onClick={() => setArkivTrin(false)}>Annullér</Knap></>
-                        : <Knap sekundaer onClick={() => setArkivTrin(true)} title="Skjuler scenariet i oversigten; kørslerne bevares">Arkivér</Knap>}
+                        ? <><Knap variant="sekundaer" onClick={() => arkivér(true)}>Bekræft arkivering</Knap><Knap variant="sekundaer" onClick={() => setArkivTrin(false)}>Annullér</Knap></>
+                        : <Knap variant="sekundaer" onClick={() => setArkivTrin(true)} title="Skjuler scenariet i oversigten; kørslerne bevares">Arkivér</Knap>}
                 {s.arkiveret && <Maerke>Arkiveret</Maerke>}
                 {gemSvar && <span className="fs-tekst" role="status" style={{ color: gemSvar.ok ? "var(--dash-pos)" : "var(--dash-neg)" }}>{gemSvar.tekst}</span>}
             </>}>
@@ -307,10 +307,10 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                             <textarea className="fjv-felt" value={k.beskrivelse} maxLength={MAKS.beskrivelse - 60} rows={2} onChange={(e) => sæt({ beskrivelse: e.target.value })} />
                         </Felt>
                         <Felt etiket="Fra og med" hjælp={`Værket: ${modelDato(blade.get("time.start")?.replace(/"/g, ""))}`}>
-                            <input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={k.start} onChange={(e) => sæt({ start: e.target.value })} />
+                            <input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={k.start} onChange={(e) => sæt({ start: e.target.value })} {...feltfejl(fund, "periode_start")} />
                         </Felt>
                         <Felt etiket="Til og med" hjælp={`Værket: ${modelDato(blade.get("time.end")?.replace(/"/g, ""))}`}>
-                            <input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={k.slut} onChange={(e) => sæt({ slut: e.target.value })} />
+                            <input className="fjv-felt" inputMode="numeric" placeholder="dd-mm-åååå" value={k.slut} onChange={(e) => sæt({ slut: e.target.value })} {...feltfejl(fund, "periode_slut")} />
                         </Felt>
                         <Felt etiket="Faste vinduer" hjælp={periode.doegn ? `${Math.round(periode.doegn)} døgn` : undefined}>
                             <select className="fjv-felt" value="" onChange={(e) => {
@@ -371,7 +371,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                             <span className="fs-overskrift">Reference</span>
                             <div className="fs-raekke">
                                 {reference ? <StatusMaerke status={reference.status} /> : <span className="fs-lille">ikke kørt</span>}
-                                <a className="fs-link" href={rutehref("scenarier", refId)}>Gå til referencen</a>
+                                <a className="fjv-lnk" href={rutehref("scenarier", refId)}>Gå til referencen</a>
                             </div>
                         </div>
                     )}
@@ -379,7 +379,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
             </Gitter>
             <Gitter form="6-6">
                 <Kort titel="Ændringer" afgraensning="i forhold til værket"
-                    budskab={æSvar.ændringer.length === 0 ? "Ingen ændringer — scenariet regner værket, som det står." : `${Object.keys(k.tilFra).length} til/fra og ${k.sæt.length} værdier ændret.`}
+                    budskab={æSvar.ændringer.length === 0 ? "Ingen ændringer — scenariet regner værket, som det står." : `${Object.keys(k.tilFra).length} til/fra og ${k.sæt.length} ${k.sæt.length === 1 ? "værdi" : "værdier"} ændret.`}
                     fod="Et scenarie kan kun ændre eksisterende værdier; nye enheder og blokke er en værksændring (Konfiguration). Slå en enhed fra i stedet for at sætte kapaciteten til 0.">
                     <span className="fs-overskrift">Enheder og lagre i drift</span>
                     <div className="fs-felter">
@@ -405,13 +405,13 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                     <SætListe rækker={k.sæt} blade={blade} onChange={(r) => sæt({ sæt: r })} />
                 </Kort>
                 <Kort titel="Forhåndsvisning" afgraensning="værkets værdi → scenariets"
-                    budskab={`${forhåndsrækker(k, fSvar.felter, æSvar.ændringer, blade, serier, modelKoersel(rod)).filter((r) => r.ændret).length} værdier afviger fra værket i den kørsel, scenariet vil bestille.`}
+                    budskab={`${flertal(forhåndsrækker(k, fSvar.felter, æSvar.ændringer, blade, serier, modelKoersel(rod)).filter((r) => r.ændret).length, "værdi", "værdier")} afviger fra værket i den kørsel, scenariet vil bestille.`}
                     fod="Det effektive input fryses ved bestilling (værkets revision + scenariets ændringer); en senere værksændring rører ikke en bestilt kørsel.">
                     <Tabel rækker={forhåndsrækker(k, fSvar.felter, æSvar.ændringer, blade, serier, modelKoersel(rod))} nøgle={(r) => r.hvad}
                         kolonner={[
                             { navn: "Hvad", vis: (r) => r.hvad },
-                            { navn: "Værket", vis: (r) => <span className="fs-gammel">{r.vaerk}</span> },
-                            { navn: "Scenariet", vis: (r) => <span className={r.ændret ? "fs-ny" : undefined}>{r.scen}</span> },
+                            { navn: "Værket", vis: (r) => <span className="fs-gammel"><Udelt>{r.vaerk}</Udelt></span> },
+                            { navn: "Scenariet", vis: (r) => <span className={r.ændret ? "fs-ny" : undefined}><Udelt>{r.scen}</Udelt></span> },
                         ]} />
                 </Kort>
             </Gitter>
@@ -422,7 +422,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                         {() => (
                             <Tabel rækker={levende} nøgle={(x) => x.id} tom="Scenariet er ikke kørt endnu."
                                 kolonner={[
-                                    { navn: "Bestilt", vis: (x) => tidspunkt(x.bestilt) },
+                                    { navn: "Bestilt", fast: true, vis: (x) => tidspunkt(x.bestilt) },
                                     { navn: "Status", vis: (x) => { const i = importer.data?.get(x.id); return <><StatusMaerke status={x.status} /> <TidsgraenseMaerke k={x} />{i && <> <Maerke>{importTekst(i)}</Maerke></>}</>; } },
                                     { navn: "Revision", tal: true, vis: (x) => x.vaerk_revision },
                                     { navn: "Driftsomkostning (t.kr.)", tal: true, vis: (x) => tkr(x.objektiv_dkk) },
@@ -445,8 +445,8 @@ function KørselsLinks({ k, reference }: { k: Koersel; reference?: Koersel }) {
     if (k.status !== "faerdig") return null;
     return (
         <span className="fs-raekke">
-            <a className="fs-link" href={rutehref("analyser", k.id)}>Se</a>
-            {reference?.status === "faerdig" && reference.id !== k.id && <a className="fs-link" href={sammenlignHref(reference.id, k.id)}>Sammenlign</a>}
+            <a className="fjv-lnk" href={rutehref("analyser", k.id)}>Se</a>
+            {reference?.status === "faerdig" && reference.id !== k.id && <a className="fjv-lnk" href={sammenlignHref(reference.id, k.id)}>Sammenlign</a>}
         </span>
     );
 }
@@ -482,14 +482,14 @@ function SætListe({ rækker, blade, onChange }: { rækker: readonly SætRække[
                             hjælp={r.sti ? `Værket: ${visVaerdi(blade.get(r.sti))}` : undefined}>
                             <span className="fs-raekke">
                                 <input className="fjv-felt" style={{ flex: 1, width: "auto", minWidth: 0 }} value={r.input} disabled={!r.sti} onChange={(e) => ret(i, { input: e.target.value })} />
-                                <Knap sekundaer onClick={() => onChange(rækker.filter((_, j) => j !== i))} title="Fjern ændringen">Fjern</Knap>
+                                <Knap variant="sekundaer" onClick={() => onChange(rækker.filter((_, j) => j !== i))} title="Fjern ændringen">Fjern</Knap>
                             </span>
                         </Felt>
                     </div>
                 );
             })}
             <div className="fs-raekke">
-                <Knap sekundaer onClick={() => onChange([...rækker, { nøgle: `ny-${rækker.length}-${Math.random().toString(36).slice(2)}`, sti: "", input: "" }])}>Tilføj ændring</Knap>
+                <Knap variant="sekundaer" onClick={() => onChange([...rækker, { nøgle: `ny-${rækker.length}-${Math.random().toString(36).slice(2)}`, sti: "", input: "" }])}>Tilføj ændring</Knap>
             </div>
         </div>
     );

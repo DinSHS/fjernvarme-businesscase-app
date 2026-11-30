@@ -190,10 +190,10 @@ describe("Information", () => {
         expect(screen.getAllByText("106b9fc").length).toBeGreaterThan(0);
     });
 
-    it("driftsforhold: kapacitetens udløb og køen", async () => {
+    // Kapacitetens udløb er fra runde 16 en installationsværdi og står kun, når den er sat (r16_kapacitet.spec.tsx).
+    it("driftsforhold: køen", async () => {
         state.koersler = [k({ status: "koerer" }), k({ id: "b", status: "koe" })];
         vis(["fabric-og-kapacitet"]);
-        expect((await screen.findAllByText(/Prøvekapaciteten udløb/)).length).toBeGreaterThan(0);
         expect(await screen.findByText(/1 kørsel regner, 1 venter i kø/)).toBeInTheDocument();
     });
 });

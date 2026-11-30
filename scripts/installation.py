@@ -2,17 +2,23 @@
 """scripts/installation.py - bind repoet til din egen installation (workspace, lakehouse, database, app) uden at committe noget af det.
 
     python scripts/installation.py vis                 # vis installationen (id'er forkortet)
-    python scripts/installation.py paafoer             # skriv vaerdierne ind i konfig.ts og rayfin.yml (lokalt, skip-worktree)
-    python scripts/installation.py fjern               # rul konfig.ts og rayfin.yml tilbage til det committede
+    python scripts/installation.py paafoer             # skriv vaerdierne ind i konfig.ts, rayfin.yml og brugerfladens installation.ts (lokalt, skip-worktree)
+    python scripts/installation.py fjern               # rul de tre filer tilbage til det committede
     python scripts/installation.py rayfin-up [--tor]   # paafoer + `npx rayfin up --workspace-id <id> --yes` i app/
     python scripts/installation.py rayfin-db-apply [--tor]   # `npx rayfin up db apply` i app/
 
 Alt organisationsspecifikt staar i `config/installation.json` (git-ignoreret; skabelon `config/installation.eksempel.json`) - eller i den
-fil, `FJV_INSTALLATION` / `--config` peger paa. De to sporede filer, Rayfin bygger fra, har tomme vaerdier/pladsholdere i repoet:
+fil, `FJV_INSTALLATION` / `--config` peger paa. De sporede filer, Rayfin og Fabric-udgavens brugerflade bygger fra, har tomme vaerdier/pladsholdere i repoet:
 `paafoer` skriver installationens vaerdier ind LOKALT og saetter `git update-index --skip-worktree`, saa de ikke kan committes ved en
 fejl; `scripts/tjek.py` (pre-commit) er bagstopperen. Se doc/FABRIC.md. Kun standardbibliotek.
+
+Beskyttelsen saettes FOER der skrives, og hver fil kontrolleres: kan `skip-worktree` ikke saettes (fx fordi indekset er laast af et
+andet git-program), stopper `paafoer` uden at have skrevet noget. Ligger installationsfilen uden for `config/` (`--config`,
+`FJV_INSTALLATION`), kender gaten den ikke; `paafoer` laegger derfor de paafoerte vaerdier i `config/installation.paafoert.json`
+(git-ignoreret), som gaten laeser sammen med de oevrige installationsfiler. `fjern` sletter den igen.
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -24,7 +30,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 KONFIG = "app/rayfin/functions/src/konfig.ts"
 YML = "app/rayfin/rayfin.yml"
+#: Fabric-udgavens brugerflade (aliaset `@/backend/installation`). Den lokale udgaves fil (src/backend/rest/) roeres ALDRIG: en wheel
+#: bygget fra en arbejdskopi med paafoerte vaerdier maa ikke baere installationens oplysninger med ud.
+FRONTEND = "app/src/backend/rayfin/installation.ts"
 PLADSHOLDER_URI = "<din-app>"
+#: Sporet af en paafoersel fra en installationsfil, gaten ikke selv laeser (Codex-review af runde 16). Navnet er valgt, saa BAADE
+#: .gitignore (`config/installation.*.json`) og gaten (`tjek_offentlig.installation_vaerdier`: `config/installation*.json`) rammer det.
+SPOR = "config/installation.paafoert.json"
 #: (konstant i konfig.ts, sti i installationen, paakraevet)
 KONSTANTER = [
     ("WORKSPACE_ID", ("workspace_id",), True),
@@ -34,6 +46,13 @@ KONSTANTER = [
     ("ARBEJDER_NOTEBOOK_ID", ("notebooks", "koer_scenarie"), False),
     ("IMPORTER_NOTEBOOK_ID", ("notebooks", "importer_vaerksark"), False),
 ]
+#: (konstant i installation.ts, sti i installationen) - brugerfladens VALGFRI vaerdier (runde 16: kapacitetens udloeb er installationens
+#: forhold og stod foer som en fast dato i koden). Tom eller udeladt = konstanten er tom, og brugerfladen tier om emnet.
+FRONTEND_KONSTANTER = [
+    ("KAPACITET_NAVN", ("kapacitet", "navn")),
+    ("KAPACITET_UDLOEB", ("kapacitet", "udloeb")),
+]
+DATO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 #: Filer, `rayfin up` kraever, og som derfor er committet (runde 7c: host.json var git-ignoreret, saa en frisk klon
 #: udrullede den statiske app og stoppede ved functions - med exitkode 0, se RAYFIN_FEJL).
 PAAKRAEVEDE_FILER = ("app/rayfin/functions/host.json",)
@@ -85,16 +104,40 @@ def kraev(d: dict, felter) -> None:
         raise Stop(f"config/installation.json mangler eller har pladsholdere i: {', '.join(mangler)} (se doc/FABRIC.md)")
 
 
-def konfig_tekst(tekst: str, d: dict) -> str:
-    for navn, sti, _p in KONSTANTER:
+def _konstanter(tekst: str, d: dict, konstanter, rel: str) -> str:
+    """Skriver hver vaerdi ind i sin `export const NAVN = "...";` (praecis een pr. navn); en pladsholder eller tom vaerdi bliver ""."""
+    for navn, sti in konstanter:
         v = hent(d, sti)
         if '"' in v or "\\" in v or "\n" in v:
             raise Stop(f"{'.'.join(sti)} indeholder tegn, der ikke kan skrives som en TypeScript-streng")
         mon = re.compile(r'^(export const ' + navn + r' = )"[^"\n]*";', re.M)
         if len(mon.findall(tekst)) != 1:
-            raise Stop(f"{KONFIG}: forventede praecis een 'export const {navn} = \"...\";'")
+            raise Stop(f"{rel}: forventede praecis een 'export const {navn} = \"...\";'")
         tekst = mon.sub(lambda m: f'{m.group(1)}"{v if udfyldt(v) else ""}";', tekst)
     return tekst
+
+
+def konfig_tekst(tekst: str, d: dict) -> str:
+    return _konstanter(tekst, d, [(n, s) for n, s, _p in KONSTANTER], KONFIG)
+
+
+def er_dato(v: str) -> bool:
+    if not DATO.match(v):
+        return False
+    try:
+        datetime.date.fromisoformat(v)
+    except ValueError:
+        return False
+    return True
+
+
+def frontend_tekst(tekst: str, d: dict) -> str:
+    """Brugerfladens valgfri vaerdier. En udloebsdag, der ikke er en dato, afvises her: brugerfladen ville tie om den, og saa ser en
+    skrivefejl ud som 'ikke oplyst'."""
+    udloeb = hent(d, ("kapacitet", "udloeb"))
+    if udfyldt(udloeb) and not er_dato(udloeb):
+        raise Stop(f"kapacitet.udloeb skal vaere en dato paa formen AAAA-MM-DD (en dag, der findes), ikke {udloeb!r} - eller tom, hvis kapaciteten ikke udloeber")
+    return _konstanter(tekst, d, FRONTEND_KONSTANTER, FRONTEND)
 
 
 def yml_tekst(tekst: str, d: dict) -> str:
@@ -137,18 +180,106 @@ def skriv_fil(rel: str, ny: str) -> None:
     p.write_bytes(ny.replace("\r\n", "\n").replace("\n", kodning).encode("utf-8"))
 
 
+def beskyttet(rel: str) -> bool:
+    """Har filen git `skip-worktree` (bogstavet S i `git ls-files -v`)?"""
+    r = git("ls-files", "-v", "--", rel)
+    return r.returncode == 0 and r.stdout.startswith("S ")
+
+
+def beskyt(filer) -> list:
+    """Saetter `skip-worktree` paa hver fil og KONTROLLERER det. Returnerer dem, der blev sat her (til en tilbagerulning).
+
+    Codex-review af runde 16 (P2): foer blev filerne skrevet foerst, og gits returkode blev ikke laest. Med en indekslaas under
+    paafoerslen meldte scriptet "paafoert ... skip-worktree" uden beskyttelse, og `git add` lagde installationens vaerdier i indekset.
+    Kan en fil ikke beskyttes, tages de flag, der lige er sat, af igen (de filer er endnu ikke skrevet), og der stoppes. Et flag fra en
+    TIDLIGERE paafoersel roeres ikke: den fil har allerede installationens vaerdier paa disken."""
+    sat = []
+    for rel in filer:
+        var = beskyttet(rel)
+        r = git("update-index", "--skip-worktree", rel)
+        if r.returncode != 0 or not beskyttet(rel):
+            for s in sat:
+                git("update-index", "--no-skip-worktree", s)
+            grund = (r.stderr or "").strip()[-200:] or "flaget staar ikke i indekset"
+            raise Stop(f"kunne ikke saette git skip-worktree paa {rel} ({grund}) - intet er skrevet. Koerer et andet git-program "
+                       f"(en laast .git/index.lock)? Proev igen, naar det er faerdigt.")
+        if not var:
+            sat.append(rel)
+    return sat
+
+
+def gaten_laeser(sti: Path) -> bool:
+    """Laeser gaten selv installationsfilen? Kun `config/installation*.json` i repoet (`tjek_offentlig.installation_vaerdier`)."""
+    try:
+        p = Path(sti).resolve()
+    except OSError:
+        return False
+    return (p.parent == (REPO / "config").resolve() and p.name.startswith("installation") and p.suffix == ".json"
+            and p.name != "installation.eksempel.json")
+
+
+def paafoerte_vaerdier(d: dict) -> dict:
+    """De vaerdier, `paafoer` skriver i sporede filer, under SAMME noegler som i installationsfilen - saa gatens regel "ens med
+    eksemplet = offentlig standard" gaelder uaendret for sporet."""
+    ud = {"_om": "Skrevet af scripts/installation.py paafoer: vaerdierne fra en installationsfil uden for config/, som nu staar i de "
+                 "sporede filer. Gaten (scripts/tjek.py) laeser filen, saa vaerdierne ikke kan committes. `fjern` sletter den."}
+    for sti in [s for _n, s, _p in KONSTANTER] + [s for _n, s in FRONTEND_KONSTANTER]:
+        v = hent(d, sti)
+        if udfyldt(v):
+            x = ud
+            for k in sti[:-1]:
+                x = x.setdefault(k, {})
+            x[sti[-1]] = v
+    uris = [u.strip() for u in (d.get("app") or {}).get("redirect_uris", []) if isinstance(u, str) and udfyldt(u.strip())]
+    if uris:
+        ud.setdefault("app", {})["redirect_uris"] = uris
+    return ud
+
+
 def paafoer(sti: Path) -> int:
     d = laes(sti)
     kraev(d, [s for _n, s, p in KONSTANTER if p])
     nyt = {}
-    for rel, fn in ((KONFIG, konfig_tekst), (YML, yml_tekst)):
+    for rel, fn in ((KONFIG, konfig_tekst), (YML, yml_tekst), (FRONTEND, frontend_tekst)):
         nyt[rel] = fn((REPO / rel).read_bytes().decode("utf-8").replace("\r\n", "\n"), d)   # alt beregnes foer noget skrives
-    for rel, tekst in nyt.items():
-        skriv_fil(rel, tekst)
-        if er_git():
-            git("update-index", "--skip-worktree", rel)
+    # 1) Beskyttelsen FOERST (og kontrolleret): fejler den, er intet skrevet.
+    sat = beskyt(list(nyt)) if er_git() else []
+    foer = {rel: (REPO / rel).read_bytes() for rel in nyt}
+    spor = REPO / SPOR
+    spor_foer = spor.read_bytes() if spor.is_file() else None
+    try:
+        # 2) Sporet til gaten, foer vaerdierne staar i en sporet fil. En fil i config/ laeser gaten selv: intet spor (og et gammelt vaek).
+        if gaten_laeser(sti):
+            if spor.is_file():
+                spor.unlink()
+        else:
+            spor.parent.mkdir(parents=True, exist_ok=True)
+            spor.write_text(json.dumps(paafoerte_vaerdier(d), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # 3) Skrivningen.
+        for rel, tekst in nyt.items():
+            skriv_fil(rel, tekst)
+    except OSError as e:
+        # Rul skrivningen tilbage: filerne som de var, sporet som det var, og de flag, der blev sat her, af igen.
+        for rel, b in foer.items():
+            try:
+                (REPO / rel).write_bytes(b)
+            except OSError:
+                pass
+        try:
+            if spor_foer is None:
+                if spor.is_file():
+                    spor.unlink()
+            else:
+                spor.write_bytes(spor_foer)
+        except OSError:
+            pass
+        for rel in sat:
+            git("update-index", "--no-skip-worktree", rel)
+        raise Stop(f"kunne ikke skrive installationens vaerdier ({e}) - filerne er rullet tilbage")
     tomme = [".".join(s) for _n, s, p in KONSTANTER if not p and not udfyldt(hent(d, s))]
-    print(f"paafoert: {KONFIG} og {YML} (lokalt{', skip-worktree' if er_git() else ''}). Fjern igen med: python scripts/installation.py fjern")
+    print(f"paafoert: {KONFIG}, {YML} og {FRONTEND} (lokalt{', skip-worktree' if er_git() else ''}). Fjern igen med: python scripts/installation.py fjern")
+    if not udfyldt(hent(d, ("kapacitet", "udloeb"))):
+        print("bemaerk: kapacitet.udloeb er ikke sat - brugerfladen viser intet om kapacitetens udloeb")
     if tomme:
         print(f"bemaerk: tomme felter ({', '.join(tomme)}) giver tomme konstanter - en tom arbejder-notebook betyder, at ingen arbejder startes automatisk")
     return 0
@@ -156,13 +287,15 @@ def paafoer(sti: Path) -> int:
 
 def fjern() -> int:
     if not er_git():
-        raise Stop("ikke et git-repo: gendan konfig.ts og rayfin.yml fra en frisk kopi")
-    for rel in (KONFIG, YML):
+        raise Stop("ikke et git-repo: gendan konfig.ts, rayfin.yml og installation.ts fra en frisk kopi")
+    for rel in (KONFIG, YML, FRONTEND):
         git("update-index", "--no-skip-worktree", rel)
         r = git("checkout", "--", rel)
         if r.returncode != 0:
             raise Stop(f"git checkout {rel} fejlede: {r.stderr.strip()[-200:]}")
-    print(f"fjernet: {KONFIG} og {YML} er tilbage til det committede")
+    if (REPO / SPOR).is_file():
+        (REPO / SPOR).unlink()
+    print(f"fjernet: {KONFIG}, {YML} og {FRONTEND} er tilbage til det committede")
     return 0
 
 
@@ -252,7 +385,7 @@ def main(argv=None) -> int:
             kraev(d, [s for _n, s, p in KONSTANTER if p])
             tjek_filer()
             if a.tor:
-                print("[TOER] ville foerst paafoere konfig.ts og rayfin.yml (python scripts/installation.py paafoer)")
+                print("[TOER] ville foerst paafoere konfig.ts, rayfin.yml og installation.ts (python scripts/installation.py paafoer)")
             else:
                 paafoer(sti)
             return npx(["rayfin", "up", "--workspace-id", hent(d, ("workspace_id",)), "--yes"], a.tor)

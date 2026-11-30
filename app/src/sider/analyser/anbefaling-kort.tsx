@@ -4,9 +4,11 @@
 
 import { useState } from "react";
 import { Knap, Kort, Maerke } from "@/components/layout";
+import { kvitter } from "@/lib/kvittering";
 import { rutehref } from "@/lib/rute";
+import { nytScenarieHref } from "../scenarier/nyt-rute";
 import { tal } from "@/lib/format";
-import { HELAAR_DOEGN, type Par, type Vurdering } from "./anbefaling";
+import { ANNUITET_HREF, ANNUITET_SKRIDT, HELAAR_DOEGN, type Par, type Vurdering } from "./anbefaling";
 import { AARSTAL, KATEGORIER } from "./anbefaling.data";
 
 /**
@@ -15,34 +17,41 @@ import { AARSTAL, KATEGORIER } from "./anbefaling.data";
  */
 export function NaesteSkridt({ skridt, vaerkKode, knap, tidsgraense }: { skridt: readonly string[]; vaerkKode: string | null; knap: string | null; tidsgraense?: Vurdering["tidsgraense"] }) {
     if (!skridt.length) return null;
-    const href = vaerkKode ? rutehref("scenarier", "nyt", vaerkKode, ...(knap ? [knap] : [])) : rutehref("scenarier");
+    // Med helåret i ruten (del I, I3; UX-3.1j-B): uden periodesegmentet åbnede siden med standarden, vintervinduet.
+    const href = vaerkKode ? nytScenarieHref(vaerkKode, knap ?? undefined, "helaar") : rutehref("scenarier");
     return (
         <ol className="fjv-a-liste">
             {skridt.map((s) => (
-                <li key={s}>{s}{/^Kør helåret/.test(s) && <> — <a className="fjv-a-link" href={href}>Bestil helårskørsel</a></>}
+                <li key={s}>{s}{/^Kør helåret/.test(s) && <> — <a className="fjv-lnk" href={href}>Bestil helårskørsel</a></>}
+                    {/* Runde 16, punkt 2a: før henviste skridtet til en fil i viden/, som brugeren ikke kan se. */}
+                    {ANNUITET_SKRIDT.test(s) && <> — <a className="fjv-lnk" href={ANNUITET_HREF}>Se formlen</a></>}
                     {tidsgraense && s === tidsgraense.tekst && tidsgraense.scenarieIder.map((id, i) => (
-                        <span key={id}> — <a className="fjv-a-link" href={rutehref("scenarier", id)}>Sæt tidsgrænsen på {tidsgraense.roller[i]}</a></span>
+                        <span key={id}> — <a className="fjv-lnk" href={rutehref("scenarier", id)}>Sæt tidsgrænsen på {tidsgraense.roller[i]}</a></span>
                     ))}</li>
             ))}
         </ol>
     );
 }
 
-/** Kopiér tekst til udklipsholderen; viser "Kopieret" et øjeblik. Uden clipboard-API: markér teksten selv. */
+/**
+ * Kopiér tekst til udklipsholderen. Det lykkedes: en kvittering (runde 17 — før skiftede knappens tekst et øjeblik, og det
+ * blev ikke læst op). Det mislykkedes (intet clipboard-API): beskeden bliver ved knappen, hvor brugeren kan markere teksten selv.
+ */
 export function KopierKnap({ tekst, etiket = "Kopiér som tekst" }: { tekst: string; etiket?: string }) {
-    const [status, setStatus] = useState<"" | "ok" | "fejl">("");
+    const [status, setStatus] = useState<"" | "fejl">("");
     const kopiér = async () => {
         try {
             await navigator.clipboard.writeText(tekst);
-            setStatus("ok");
+            setStatus("");
+            kvitter({ titel: "Kopieret", tekst: "Teksten ligger i udklipsholderen." });
         } catch {
             setStatus("fejl");
+            window.setTimeout(() => setStatus(""), 4000);
         }
-        window.setTimeout(() => setStatus(""), 2500);
     };
     return (
-        <Knap sekundaer onClick={kopiér} title="Til en mail eller et bestyrelsesnotat">
-            {status === "ok" ? "Kopieret" : status === "fejl" ? "Kunne ikke kopiere — markér teksten" : etiket}
+        <Knap variant="sekundaer" onClick={kopiér} title="Til en mail eller et bestyrelsesnotat">
+            {status === "fejl" ? "Kunne ikke kopiere — markér teksten" : etiket}
         </Knap>
     );
 }

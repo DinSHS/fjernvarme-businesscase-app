@@ -83,11 +83,13 @@ describe("§6d: tidsserier og værksark i vejledningerne", () => {
 // Runde 13 (KONTRAKT §6e): arkivet — backup og flytning — skal kunne læses i brugervejledningen.
 describe("§6e: backup og flytning i vejledningen", () => {
     const bruger = læs(indhold, "viden", "saadan_bruger_du_appen.md");
-    it("eksport, Læs mig, kontrolsum, forhåndsvisning, historisk kørsel og værksarket først", () => {
+    it("eksport, Læs mig, kontrolsum, forhåndsvisning, historisk kørsel og samme parametre", () => {
         expect(bruger).toMatch(/## 7\. Backup og flytning/);
         expect(bruger).toMatch(/\*\*Eksportér arkiv\*\*/);
         expect(bruger).toMatch(/\*\*Importér arkiv\*\* viser først/);
         expect(bruger).toMatch(/importeret fra arkiv/);
-        expect(bruger).toMatch(/Upload værksarket først/);
+        // Runde 17, del I (I7; ekstra test N1): ikke længere "Upload værksarket først" — det er ikke nok.
+        expect(bruger).toMatch(/præcis de samme parametre/);
+        expect(bruger).not.toMatch(/Upload værksarket først/);
     });
 });

@@ -49,20 +49,20 @@ export default function KoerselSide({ id, gåTil, sammenlign = false }: { id: st
     return (
         <Side omraade="Analyser · Kørsel" titel={titel} budskab={budskab} titelblok={færdig ? titelblok(færdig) : undefined}
             handlinger={<>
-                <Knap sekundaer onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
+                <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
                 {færdig && top?.naturlig && (
                     <Knap onClick={() => gåTil(`analyser/sammenlign/${top.k.id}/${færdig.k.id}`)} title={`${top.navn} bliver referencen`}>
                         Sammenlign med referencen: {top.navn}
                     </Knap>
                 )}
                 {færdig && (
-                    <Knap sekundaer onClick={() => gåTil(sammenlign ? `analyser/${id}` : `analyser/${id}/sammenlign`)}>
+                    <Knap variant="sekundaer" onClick={() => gåTil(sammenlign ? `analyser/${id}` : `analyser/${id}/sammenlign`)}>
                         {sammenlign ? "Luk listen over sammenligninger" : "Hvad kan den sammenlignes med?"}
                     </Knap>
                 )}
             </>}>
             <DataTilstand h={p} højde={300}>
-                {(d) => !d ? <Kort titel="Kørslen findes ikke" budskab="Den kan være slettet, eller linket er forkert."><a className="fjv-a-link" href={rutehref("analyser")}>Til alle kørsler</a></Kort>
+                {(d) => !d ? <Kort titel="Kørslen findes ikke" budskab="Den kan være slettet, eller linket er forkert."><a className="fjv-lnk" href={rutehref("analyser")}>Til alle kørsler</a></Kort>
                     : d.k.status !== "faerdig" ? <IkkeFaerdig d={d} />
                         : <>{sammenlign && <Gitter><Kandidatliste pakke={d} alle={alle} /></Gitter>}<Resultater d={d} /></>}
             </DataTilstand>
@@ -413,7 +413,7 @@ function FrosnetInput({ d }: { d: Pakke }) {
                 <summary className="fjv-a-svag" style={{ cursor: "pointer" }}>Hele det effektive input ({tal(d.input.length)} rækker)</summary>
                 <Tabel rækker={[...d.input].sort((a, b) => a.sti.localeCompare(b.sti))} nøgle={(x) => `${x.kilde}|${x.sti}`} kolonner={[
                     { navn: "Sti", vis: (x) => <span className="fjv-a-tag">{x.sti}</span> },
-                    { navn: "Værdi", vis: (x) => <span className="fjv-a-tag">{x.vaerdi_json.length > 90 ? `${x.vaerdi_json.slice(0, 87)}…` : x.vaerdi_json}</span> },
+                    { navn: "Værdi", vis: (x) => <span className="fjv-a-tag fjv-a-tag-bryd">{x.vaerdi_json.length > 90 ? `${x.vaerdi_json.slice(0, 87)}…` : x.vaerdi_json}</span> },
                     { navn: "Kilde", vis: (x) => x.kilde },
                 ]} />
             </details>

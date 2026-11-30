@@ -27,7 +27,7 @@ import { læsCeller } from "./xlsx";
 /** `arkKode` = koden, et nyt værk fra arket får (modelscriptets slug af 'værkets navn' i Priser). */
 export type Uploadanalyse = (
     | { art: "afvist"; grund: string }
-    | { art: "nyt"; grund?: string }
+    | { art: "nyt"; grund?: string; /** Runde 17, del I (I7): koden i arkets markering — værket, arket er eksporteret fra. */ markeretKode?: string }
     | { art: "konflikt"; vaerk: Vaerkhoved; arkRevision: number }
     | { art: "anden_eksport"; vaerk: Vaerkhoved; /** Arket er i et ældre format (før appens egne faner). */ ældre?: boolean }
     | { art: "ingen_aendringer"; vaerk: Vaerkhoved; ikkeGemt?: Ændring[] }
@@ -56,7 +56,7 @@ export async function analyserUpload(bytes: Uint8Array, vaerker: readonly Vaerkh
     if (g.afvist.length) return ud({ art: "afvist", grund: `${g.afvist.slice(0, 5).join("; ")}${g.afvist.length > 5 ? ` (og ${g.afvist.length - 5} mere)` : ""}.` });
     if (!m) return ud({ art: "nyt" });
     const v = vaerker.find((x) => x.id.toLowerCase() === m.vaerk_id);
-    if (!v) return ud({ art: "nyt", grund: `Arket er eksporteret fra værket "${m.vaerk_kode}" (revision ${m.revision}), som ikke findes her. Det uploades som et nyt værk.` });
+    if (!v) return ud({ art: "nyt", markeretKode: m.vaerk_kode, grund: `Arket er eksporteret fra værket "${m.vaerk_kode}" (revision ${m.revision}), som ikke findes her. Det uploades som et nyt værk.` });
     // Runde 14: et ark i format 2 (uden appens faner) kan ikke sammenlignes med en ny eksport; siges klart.
     if (m.format !== MARKOER_FORMAT) return ud({ art: "anden_eksport", vaerk: v, ældre: true });
     if (v.revision !== m.revision) return ud({ art: "konflikt", vaerk: v, arkRevision: m.revision });

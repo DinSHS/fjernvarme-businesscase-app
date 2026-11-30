@@ -77,7 +77,8 @@ def main() -> None:
     # (data_krav.json -> maalt_daekning).
     dk = laes("data_krav.json")["maalt_daekning"]
     # Runde 15: pinnens df-data (106b9fc) er også en kendt commit med målt dato (referencetal.json -> datakrav.df_data_kendt);
-    # uden den kunne ingen kørsel ved den nuværende pin genkendes. `model_commit` er filens fælles version — en reference
+    # uden den kunne ingen kørsel ved den nuværende pin genkendes. Runde 17, del K: pinnen er nu 1e9a595, som står der
+    # sammen med 106b9fc (kørsler fra før skiftet beholder mærket; r15_readme_pins.spec.ts). `model_commit` er filens fælles version — en reference
     # med sin egen liste (Spor A-ankeret) bruger den, ikke denne (sammensaetning.ts › readmePins).
     readme_pins = {"model_commit": ref["model_commit"], "df_data_fra": "2026-10-05",
                    "df_data_kendt": {dk["df_data_commit"]: dk["df_data_dato"], **ref["datakrav"].get("df_data_kendt", {})}}

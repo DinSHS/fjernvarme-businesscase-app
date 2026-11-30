@@ -16,10 +16,10 @@
 import { kodVaerdi, visVaerdi, Inputfejl } from "@/lib/data/vaerdi";
 import { GRAENSER, TILLADTE_FLAG } from "../../../rayfin/data/fjv.constants";
 import type { Knap, KnapAendring, KnapSide, KnapValg } from "./viden";
-import { ANBEFALET_GAB, VISNINGSNAVNE } from "./viden.data";
+import { ANBEFALET_GAB, REPO_PROFILER, VISNINGSNAVNE } from "./viden.data";
 import { DEMO_KOERSLER, DEMO_PAR } from "../analyser/sammensaetning.data";
 import { FROSSET_SYNTETISK } from "../../../rayfin/functions/src/frysning";
-import { frosneSerier, frossetTidsserie, type TidsserieInfo } from "./varmelast";
+import { frosneSerier, frossetTidsserie, modeltid, type TidsserieInfo } from "./varmelast";
 
 /** Værkets blade som opslag sti -> vaerdi_json. */
 export type Blade = ReadonlyMap<string, string>;
@@ -279,7 +279,36 @@ export const STRAMT_GAB = { mip_rel_gap: ANBEFALET_GAB.mip_rel_gap, mip_abs_gap:
 
 // ------------------------------------------------------------------ ændringer
 
-export interface Fund { niveau: "fejl" | "advarsel"; tekst: string; sti?: string }
+/** Formularfelter, et fund kan høre til (periodens to datofelter). */
+export type Fundfelt = "periode_start" | "periode_slut";
+
+/** `felt`: det formularfelt, fundet handler om — feltet markeres ugyldigt og peger på teksten (`feltfejl`). */
+export interface Fund { niveau: "fejl" | "advarsel"; tekst: string; sti?: string; felt?: Fundfelt }
+
+/**
+ * Id'et på hvert fund i en `Fundliste`: feltets navn og et løbenummer blandt listens fund for samme felt; `undefined`
+ * for fund uden felt. Samme regel i listen (som sætter id'et) og i feltet (som peger på det).
+ */
+export function fundIder(fund: readonly Fund[]): (string | undefined)[] {
+    const n: Partial<Record<Fundfelt, number>> = {};
+    return fund.map((f) => {
+        if (!f.felt) return undefined;
+        n[f.felt] = (n[f.felt] ?? 0) + 1;
+        return `fs-fund-${f.felt}-${n[f.felt]}`;
+    });
+}
+
+/**
+ * Attributterne til et formularfelt med en FEJL (Codex-review af runde 16, P3): `aria-invalid` og `aria-describedby`
+ * mod fejlteksterne i formularens `Fundliste`. Før stod fejlen for en for tidlig startdato kun i listen; med fokus i
+ * feltet fik en skærmlæserbruger ikke at vide, at datoen var afvist, eller hvorfor. En advarsel markerer ikke feltet.
+ * `fund` skal være DEN liste, formularens `Fundliste` viser (id'erne regnes af den).
+ */
+export function feltfejl(fund: readonly Fund[], felt: Fundfelt): { "aria-invalid"?: true; "aria-describedby"?: string } {
+    const ider = fundIder(fund);
+    const mine = fund.map((f, i) => (f.felt === felt && f.niveau === "fejl" ? ider[i] : undefined)).filter((x): x is string => !!x);
+    return mine.length ? { "aria-invalid": true, "aria-describedby": mine.join(" ") } : {};
+}
 
 /** Stier med egne scenariefelter (periode, gab, tidsgrænse) — `set` på dem afvises (KONTRAKT §6c). */
 const FELTSTI = /^(time|solver)\./;
@@ -369,6 +398,19 @@ export interface Periodesvar { fund: Fund[]; start?: string; slut?: string; doeg
 
 /** Dækningsdatoer fra viden/validering.md §2 og knapper.json. */
 export const DAEKNING = {
+    /**
+     * Dækningens begyndelse: spotpriser og DMI-vejr i df-data begynder 31. december 2022 kl. 23 UTC (den seneste
+     * `fra_utc` blandt spot/* og dmi/* i viden/data_krav.json › maalt_daekning — bundet af r16_periode.spec.ts).
+     * Periodens FØRSTE TIME holdes op mod dette tidsstempel (Codex-review af runde 16): scenariets datoer begynder
+     * kl. 00 UTC, men værkets egen timeblok bruges præcis, med klokkeslæt. Målt med run_case.py ved 939228a og df-data
+     * 106b9fc (billund_idag, 24. november 2026): 5.–6. januar 2020 stopper på "Ingen CSV'er fundet for dmi/karup",
+     * 31. december 2022 – 1. januar 2023 på CoverageError (23 af 48 timer uden vejr), og 1.–2. januar 2023 regner;
+     * med værkets timeblok fra 31. december 2022 kl. 23 UTC regner modellen (49 timer, 102.790,20 kr.), og fra kl. 22
+     * stopper den (1 af 50 timer uden vejr).
+     */
+    dfDataFraUtc: "2022-12-31T23:00:00Z",
+    /** Første hele dato (UTC), et scenaries egen periode kan begynde — `dfDataFraUtc` rundet op; til beskeden. */
+    dfDataFra: "2023-01-01",
     balanceringFra: "2025-03-04",
     picasso: "2025-04-01",
     hulFynVestkyst: "2026-02-28",
@@ -378,27 +420,41 @@ export const DAEKNING = {
 } as const;
 
 /**
- * Periodevalidering. Fejl = backenden afviser; advarsler = data kan mangle.
+ * Periodevalidering. Fejl = backenden afviser, eller kørslen kan ikke regnes; advarsler = data kan mangle.
  * Datoerne er inklusive (som CLI'ens --end). Tom periode = værkets time-blok.
  */
 export function tjekPeriode(
     start: string | null | undefined, slut: string | null | undefined, blade: Blade,
-    o: { medBalancering: boolean; idag?: string },
+    o: {
+        medBalancering: boolean; idag?: string;
+        /**
+         * Parrets sider (del H, P3.8): produktionsprofilens dækning tjekkes på den EFFEKTIVE profil for hver side — repoets
+         * fil kun på de aktive enheder, der stadig læser den efter sidens ændringer og en frosset solprofil. Uden sider:
+         * værkets egne felter, som før.
+         */
+        sider?: readonly { ændringer: readonly Ændring[]; serier: readonly TidsserieInfo[] }[];
+    },
 ): Periodesvar {
     const fund: Fund[] = [];
     const s = start?.trim() || null, e = slut?.trim() || null;
     let p: { start: string; slut: string; doegn: number } | undefined;
+    /** Periodens første time (ms, UTC), som modellen bruger den — til dækningens nedre grænse. */
+    let fraMs: number;
     if (s || e) {
         if (!s || !e) return { fund: [{ niveau: "fejl", tekst: "Udfyld både start- og slutdato (eller ingen af dem for værkets egen periode)." }] };
         const a = datoMs(s), b = datoMs(e);
-        if (a === undefined) fund.push({ niveau: "fejl", tekst: `Startdatoen "${s}" er ikke en dato (ÅÅÅÅ-MM-DD).` });
-        if (b === undefined) fund.push({ niveau: "fejl", tekst: `Slutdatoen "${e}" er ikke en dato (ÅÅÅÅ-MM-DD).` });
+        if (a === undefined) fund.push({ niveau: "fejl", tekst: `Startdatoen "${s}" er ikke en dato (ÅÅÅÅ-MM-DD).`, felt: "periode_start" });
+        if (b === undefined) fund.push({ niveau: "fejl", tekst: `Slutdatoen "${e}" er ikke en dato (ÅÅÅÅ-MM-DD).`, felt: "periode_slut" });
         if (a === undefined || b === undefined) return { fund };
-        if (b < a) return { fund: [{ niveau: "fejl", tekst: `Slutdatoen (${e}) ligger før startdatoen (${s}).` }] };
+        if (b < a) return { fund: [{ niveau: "fejl", tekst: `Slutdatoen (${e}) ligger før startdatoen (${s}).`, felt: "periode_slut" }] };
         p = { start: s, slut: e, doegn: Math.round((b - a) / DAG) + 1 };
+        fraMs = a;                                    // scenariets startdato er kl. 00 UTC (run_case._apply_time_override)
     } else {
         p = værksperiode(blade);
         if (!p) return { fund: [{ niveau: "fejl", tekst: "Værket har ingen gyldig time-blok, og scenariet har ingen periode." }] };
+        // Værkets egen timeblok bruges PRÆCIS, med klokkeslæt: naivt = UTC, en bar dato = midnat (samme grammatik som
+        // arbejderens `_modeltid`). Før blev klokkeslættet skåret af, og 31. december 2022 kl. 23 UTC blev afvist.
+        fraMs = modeltid(jsonTekst(blade.get("time.start")) ?? "");
     }
     const opl = jsonTekst(blade.get("time.resolution")) ?? "1h";
     if (opl !== "1h") fund.push({ niveau: "fejl", tekst: `Værket regner i opløsningen ${opl}; appens version 1 kører kun 1h.` });
@@ -407,6 +463,17 @@ export function tjekPeriode(
     }
     const inden = (dato: string) => p!.start < dato;
     const over = (dato: string) => p!.start <= dato && dato <= p!.slut;
+    // Runde 16 (UX-gennemgangen 18. november 2026, top 10 nr. 9): en periode i 2020 blev accepteret og fejlede først i
+    // regnemotoren. Før df-datas begyndelse findes hverken spotpriser eller vejr, så det er en fejl, ikke en advarsel
+    // (i modsætning til periodens SLUTNING, som flytter sig hver mandag og derfor kun advares om nedenfor).
+    // Sammenlignet på TIDSSTEMPLET (Codex-review af runde 16): en periode, modellen kan regne, må ikke afvises. Kan
+    // værkets start ikke læses som et tidspunkt (NaN), afgør tjekket intet — det er ikke en dækningsfejl.
+    if (fraMs < Date.parse(DAEKNING.dfDataFraUtc)) {
+        // Klokkeslættet nævnes kun, når perioden ikke begynder ved midnat (værkets egen timeblok).
+        const kl = new Date(fraMs).getUTCHours();
+        const start = `${datoTilFelt(new Date(fraMs).toISOString())}${fraMs % DAG === 0 ? "" : ` kl. ${kl} UTC`}`;
+        fund.push({ niveau: "fejl", tekst: `Perioden begynder ${start}, men data for spotpriser og vejr begynder 1. januar 2023 dansk tid (31. december 2022 kl. 23 UTC); en kørsel før det kan ikke regnes. Vælg en periode fra ${datoTilFelt(DAEKNING.dfDataFra)} eller senere.`, felt: "periode_start" });
+    }
     if (o.medBalancering && inden(DAEKNING.balanceringFra)) {
         fund.push({ niveau: "advarsel", tekst: `Med balancering skal perioden ligge efter ${DAEKNING.balanceringFra.split("-").reverse().join("-")}: ubalance- og mFRR-data begynder dér, og kørslen stopper på dækningen.` });
     } else if (o.medBalancering && inden(DAEKNING.picasso)) {
@@ -424,9 +491,58 @@ export function tjekPeriode(
     }
     const idag = o.idag ?? new Date().toISOString().slice(0, 10);
     if (p.slut >= idag) fund.push({ niveau: "advarsel", tekst: "Perioden slutter i dag eller senere; df-data dækker højst til den seneste opdatering (mandage)." });
-    const profil = [...blade.keys()].some((k) => /^units\.[^.]+\.production_profile_path$/.test(k));
-    if (profil) fund.push({ niveau: "advarsel", tekst: "Værket bruger en produktionsprofil (fx solvarme); profilen skal dække hele perioden, ellers stopper kørslen." });
+    // Produktionsprofilen (runde 17, del G, fund 12): før stod advarslen altid, når værket havde en profil — også ved et
+    // gyldigt standardvalg. Nu kun, når profilen ikke dækker perioden. En repo-fil holdes op mod sin målte dækning
+    // (viden/data_krav.json › repo_filer, i REPO_PROFILER); en tidsserie (markøren "tidsserie:…") måles af tjekSolprofil;
+    // en fil, appen ikke kender dækningen af, får advarslen som før.
+    // Periodens sidste time: slutdatoen er inklusiv (kl. 23 UTC); værkets egen timeblok bruges præcis.
+    const tilMs = e ? Date.parse(`${e}T23:00:00Z`) : modeltid(jsonTekst(blade.get("time.end")) ?? "");
+    const filer = new Set((o.sider ?? [{ ændringer: [], serier: [] }]).flatMap((x) => effektiveRepoProfiler(blade, x.ændringer, x.serier, !!o.sider)));
+    for (const fil of filer) {
+        const d = REPO_PROFILER[fil];
+        if (!d) { fund.push({ niveau: "advarsel", tekst: `Værket bruger produktionsprofilen ${fil}; profilen skal dække hele perioden, ellers stopper kørslen.` }); continue; }
+        if (fraMs < Date.parse(d.fra_utc) || !(tilMs <= Date.parse(d.til_utc))) {
+            fund.push({ niveau: "advarsel", tekst: `Produktionsprofilen ${fil} dækker ${datoTilFelt(d.fra_utc)} – ${datoTilFelt(d.til_utc)}; perioden ligger uden for, så kørslen stopper.` });
+        }
+    }
     return { fund, ...p };
+}
+
+/**
+ * Repoets profilfiler, en side faktisk læser (del H, P3.8): de AKTIVE enheder (efter sidens ændringer) med en repo-fil i
+ * `production_profile_path` — undtagen den, arbejderen erstatter med sidens frosne solprofil. Arbejderens regel
+ * (fabric/fjv/byg_case.py › _saet_solprofil): findes en frosset solprofil og ingen markør, får den ENE aktive
+ * `solar_thermal`-enhed serien i stedet for sin fil. Sidens solprofil er den valgte (`_tidsserie.solprofil`), ellers
+ * værkets aktive — samme valg som tjekSolprofil. `medSerier`: uden parrets sider kendes serierne ikke; så tæller filen.
+ */
+export function effektiveRepoProfiler(blade: Blade, ændringer: readonly Ændring[], serier: readonly TidsserieInfo[], medSerier = true): string[] {
+    const enheder = new Map<string, { fil?: string; aktiv: boolean; type?: string }>();
+    const enhed = (n: string) => enheder.get(n) ?? enheder.set(n, { aktiv: true }).get(n)!;
+    for (const [sti, v] of blade) {
+        const m = /^units\.([^.]+)\.(production_profile_path|enabled|type)$/.exec(sti);
+        if (!m) continue;
+        const e = enhed(m[1]);
+        if (m[2] === "production_profile_path") e.fil = jsonTekst(v);
+        else if (m[2] === "type") e.type = jsonTekst(v);
+        else e.aktiv = v !== "false";
+    }
+    for (const æ of ændringer) {
+        if (æ.type === "set") {
+            const m = /^units\.([^.]+)\.(production_profile_path|enabled)$/.exec(æ.sti);
+            if (!m || !enheder.has(m[1])) continue;
+            if (m[2] === "enabled") enhed(m[1]).aktiv = æ.vaerdi_json !== "false";
+            else enhed(m[1]).fil = jsonTekst(æ.vaerdi_json ?? undefined);
+        } else if (enheder.has(æ.sti) && enabledSti(æ.sti, blade)?.startsWith("units.")) enhed(æ.sti).aktiv = æ.type === "enable";
+    }
+    const aktive = [...enheder].filter(([, e]) => e.aktiv);
+    const markør = aktive.some(([, e]) => e.fil?.startsWith("tidsserie:"));
+    const valgt = ændringer.find((x) => x.type === "set" && x.sti === "_tidsserie.solprofil");
+    const valgtId = jsonTekst(valgt?.vaerdi_json ?? undefined);
+    const gyldige = serier.filter((x) => x.status === "gyldig" && x.rolle === "solprofil");
+    const frossen = medSerier && (valgtId ? gyldige.some((x) => x.id.toLowerCase() === valgtId.toLowerCase()) : gyldige.filter((x) => x.aktiv).length === 1);
+    const sol = aktive.filter(([, e]) => e.type === "solar_thermal");
+    const erstattet = frossen && !markør && sol.length === 1 ? sol[0][0] : undefined;
+    return aktive.filter(([n, e]) => n !== erstattet && !!e.fil && !e.fil.startsWith("tidsserie:")).map(([, e]) => e.fil!);
 }
 
 /** ISO-dato -> "05-01-2026" til et inputfelt (tom ved ingen dato). */

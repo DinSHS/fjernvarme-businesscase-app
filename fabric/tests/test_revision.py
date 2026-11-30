@@ -310,8 +310,9 @@ class TestK11Binding(unittest.TestCase):
             for delte in (False, True):
                 m = REV.laes_markering(self.xlsx(Path(d) / f"a{delte}.xlsx", self.raekker(), delte))
                 # Runde 14 (format 3): markeringen bærer også skrivemåderne (``former``); uden rækken er den tom.
+                # Runde 17, del J (J5): også værkets kode, som arbejderen holder en ønsket kode op imod.
                 self.assertEqual(m, {**{k: self.MARK[k] for k in ("format", "vaerk_id", "revision", "sha256", "grundlag", "afvigelser")},
-                                     "former": {}})
+                                     "vaerk_kode": "andeby", "former": {}})
             self.assertIsNone(REV.laes_markering(self.xlsx(Path(d) / "x.xlsx", self.raekker(revision="tre"))))
             (Path(d) / "ikke.xlsx").write_bytes(b"ikke en zip")
             self.assertIsNone(REV.laes_markering(Path(d) / "ikke.xlsx"))

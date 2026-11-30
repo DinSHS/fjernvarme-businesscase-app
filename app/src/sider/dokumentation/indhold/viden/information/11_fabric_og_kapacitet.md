@@ -8,10 +8,11 @@ resultaterne tilbage. Notebooken kan også køres i hånden. (Kilde: KONTRAKT §
 have 3 ventende bestillinger; en periode må højst være 366 døgn og tidsgrænsen højst 3.600 sekunder.
 (Kilde: KONTRAKT §3.0)
 
-**Prøvekapacitet.** Workspacet kører på en Fabric-prøvekapacitet (FTL64 Trial), startet 8. oktober
-2026. Den udløber omkring 7. december 2026; derefter kan der ikke regnes nye kørsler, før workspacet
-er flyttet til en betalt kapacitet. Hvad der sker med appen, databasen og de gemte kørsler ved
-udløb, skal afklares med Fabric-administratoren i god tid før. (Kilde: KONTRAKT §2)
+**Kapacitet.** Workspacet regner på en Fabric-kapacitet. Er det en prøvekapacitet, udløber den;
+derefter kan der ikke regnes nye kørsler, før workspacet er flyttet til en betalt kapacitet. Hvad
+der sker med appen, databasen og de gemte kørsler ved udløb, skal afklares med Fabric-administratoren
+i god tid før. Har de, der driver installationen, oplyst en udløbsdag, står den på denne side.
+(Kilde: KONTRAKT §2)
 
 **Hvorfor status ikke opdateres hele tiden:** appens database koster kapacitet, så længe den er
 vågen. Appen spørger derfor kun efter status hvert 20. sekund, mens I selv har en kørsel i gang

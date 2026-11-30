@@ -6,7 +6,7 @@
 //-----------------------------------------------------------------------
 
 import { useMemo, useState } from "react";
-import { DataTilstand, Gitter, Kort, Maerke, Side } from "@/components/layout";
+import { DataTilstand, Gitter, Kort, LinkKnap, Maerke, Side } from "@/components/layout";
 import { useScenarieAendringerForVaerk, useVaerker, useVaerkParametre } from "@/lib/data/hooks";
 import { rutehref } from "@/lib/rute";
 import { AFSNIT, afsnitFor, type AfsnitId } from "./katalog";
@@ -22,6 +22,7 @@ import { TidsserieFane } from "./Tidsserier";
 import { ModelrepoKort } from "./Modelrepo";
 import { VaerdikildeKontekst, vaerdikilde } from "./modelrepo-logik";
 import { rodKode } from "../scenarier/hjaelp";
+import { nytScenarieHref } from "../scenarier/nyt-rute";
 import { EksportKort } from "./eksport/EksportKort";
 import { BalancemarkedKort, FjernBalancemarked, TilfoejBalancemarked } from "./BalancemarkedFane";
 import { StartAdvarselKort } from "./TilfoejFelt";
@@ -50,7 +51,7 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
     if (vaerker.data && !vaerk) {
         return (
             <Side omraade="Konfiguration" titel="Værket findes ikke" budskab={`Der er intet værk med koden "${kode}".`}>
-                <Kort titel="Værker" budskab="Gå tilbage til oversigten og vælg et værk."><a href={rutehref("konfiguration")}>Til værksoversigten</a></Kort>
+                <Kort titel="Værker" budskab="Gå tilbage til oversigten og vælg et værk."><div><LinkKnap href={rutehref("konfiguration")}>Til værksoversigten</LinkKnap></div></Kort>
             </Side>
         );
     }
@@ -71,6 +72,9 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
         <Side omraade="Konfiguration" titel={vaerk?.navn ?? kode}
             budskab={parametre.data ? vaerkBudskab(g, enheder, lagre) : undefined}
             handlinger={<>
+                {/* Fra værket til et spørgsmål (runde 17, del G, trin 8; fund 10): vejledningen siger "find et værk → stil et
+                    spørgsmål", men siden havde ingen vej dertil. */}
+                {vaerk && <a className="fjv-knap" href={nytScenarieHref(vaerk.kode)}>Stil et spørgsmål</a>}
                 <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration")}>Alle værker</a>
                 {vaerk && <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}
                     aria-current={aktiv === "eksport" ? "page" : undefined}>Eksportér værksark (.xlsx)</a>}

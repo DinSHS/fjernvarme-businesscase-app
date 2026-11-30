@@ -1,15 +1,73 @@
 /* Konfiguration — kun det området selv har brug for. KUN tokens fra layout.css/global.css:
    ingen egne skriftstørrelser, farver eller skygger. */
 
-/* ---- faner (værkets afsnit) ---- */
-.kf-faner { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--dash-hairline); }
-.kf-faner a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 10px; white-space: nowrap;
+/* ---- faner (værkets afsnit) ----
+   De 12 faner skal kunne stå på én linje ved 1440 px MED skinnen (indholdet er da 1184 px). Målt i runde 17, del C: med
+   2 px mellemrum og 10 px luft fyldte de 1196 px, og sidste fane (Kildefil) var afskåret uden tegn på rul. Uden
+   mellemrum og med 8 px luft fylder de 1126 px. `layout.mjs` R6 holder øje med det. */
+.kf-faner { display: flex; overflow-x: auto; border-bottom: 1px solid var(--dash-hairline); }
+/* Fra 900 px ombrydes fanerne til to linjer i stedet for at rulle (del D, leads afgørelse 7): mellem 1180 og 1381 px
+   skjulte linjen de sidste faner uden tegn på rul (ved 1280 px manglede 102 px). Kun på telefon ruller den. */
+@media (min-width: 900px) { .kf-faner { flex-wrap: wrap; overflow-x: visible; } }
+.kf-faner a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 8px; white-space: nowrap;
   text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .kf-faner a:hover { color: var(--dash-ink); }
 .kf-faner a[aria-current="page"] { color: var(--dash-ink); border-bottom-color: var(--dash-navy); }
 .kf-faner .kf-antal { font-weight: 400; color: var(--dash-ink-3); margin-left: 4px; }
 
-/* ---- feltliste ---- */
+/* ---- feltliste ----
+   Værdien står VED etiketten (runde 17, trin 8; K1): tabellen strækkes ikke til kortets bredde — før stod værdien
+   600–1050 px fra sit navn. Værdien er rækkens tydeligste tal. Sti, forklaring og kilde står i rækken .kf-mere under
+   feltet, når foldet (ⓘ) er åbent. */
+.kf-felter { width: auto; min-width: min(100%, 26rem); }
+.kf-felter td:first-child { max-width: 46ch; }
+.kf-felter td.fjv-h { padding-left: 28px; }
+.kf-felter .kf-vaerdi { font-weight: 650; }
+.kf-mere-knap { margin-left: 4px; vertical-align: middle; }
+.kf-felter tr:has(+ .kf-mere) td { border-bottom-color: transparent; }
+.kf-mere td { padding-top: 0; max-width: 80ch; white-space: normal; }
+/* E7 (break-ui): lange koder og navne ombrydes i stedet for at skubbe handlingen ud af kortet. Mindstebredden hører
+   med: uden den gør "anywhere" kolonnen så smal, den kan blive ("billund_sporA" stod over fem linjer — set i billedet). */
+.kf-bryd { display: inline-block; min-width: min(18ch, 60vw); overflow-wrap: anywhere; }
+/* ---- inspektør: enhedens felter ved siden af enhedstabellen ---- */
+.kf-spalte { display: flex; flex-direction: column; gap: var(--l-gap); min-width: 0; }
+/* Inspektøren går UNDER tabellen, når der ikke er plads til begge uden vandret rul (del E, B2). Enhedstabellens otte
+   kolonner kræver 715 px (målt); i 8/12 af fanen får den det først, når fanen er ca. 1.140 px bred — det er den ved
+   1440 px (1.184), ikke ved 1366 (1.110) eller 1280 (1.024). Fanen er containeren, så det er dens bredde, der tæller. */
+.kf-enheder { container: kf-enheder / inline-size; }
+@container kf-enheder (max-width: 1139px) {
+  .kf-enheder > .fjv-gitter > * { grid-column: span 12; }
+}
+/* Samme for tidsserieoversigten: dens otte kolonner kræver 804 px (målt; perioden og tidsstemplet brydes ikke), og dem
+   får den i 8/12 først, når fanen er ca. 1.280 px — bredere end ved 1440 px. Fundet af layout.mjs R7. */
+.kf-tidsserier { container: kf-tidsserier / inline-size; }
+@container kf-tidsserier (max-width: 1279px) {
+  .kf-tidsserier > .fjv-gitter > * { grid-column: span 12; }
+}
+/* I den smalle spalte er hver række ét gitter: navnet (må ombryde), værdien og enheden — som i prototypen. En tabel med
+   tre kolonner blev bredere end spalten og rullede (set i billedet, 24. november 2026). */
+@media (min-width: 640px) {
+  .kf-inspektoer .kf-felter, .kf-inspektoer .kf-felter tbody { display: block; width: 100%; min-width: 0; }
+  .kf-inspektoer .kf-felter thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kf-inspektoer .kf-felter tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 6px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--dash-grid); }
+  .kf-inspektoer .kf-felter td, .kf-inspektoer .kf-felter td.fjv-h { padding: 0; border: 0; position: static; max-width: none; }
+  .kf-inspektoer .kf-felter tr > td:last-child { color: var(--dash-ink-2); font-size: var(--t-fodnote); }
+  .kf-inspektoer .kf-felter tr.kf-mere, .kf-inspektoer .kf-felter tr.kf-gruppe { display: block; }
+  .kf-inspektoer .kf-felter tr:has(+ .kf-mere) { border-bottom: 0; padding-bottom: 2px; }
+}
+@media (max-width: 639px) {
+  /* Telefon (K2): tabellen havde tre kolonner i 358 px, og måleenheden blev skåret af ("4,462" uden MW). Hvert felt er nu
+     en blok: navnet, og under det værdien med sin enhed. Hovedet skjules for øjet, ikke for skærmlæseren. */
+  .kf-felter, .kf-felter tbody { display: block; width: 100%; min-width: 0; }
+  .kf-felter thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kf-felter tr { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--dash-grid); }
+  .kf-felter td, .kf-felter td.fjv-h { padding: 1px 0; border: 0; position: static; max-width: none; text-align: left; white-space: normal; }
+  .kf-felter tr > td:first-child { grid-column: 1 / -1; max-width: none; }
+  .kf-felter tr > td:last-child { color: var(--dash-ink-2); }
+  .kf-felter tr.kf-mere, .kf-felter tr.kf-gruppe { display: block; }
+  .kf-felter tr:has(+ .kf-mere) { border-bottom: 0; padding-bottom: 2px; }
+}
+/* ---- feltlistens indhold ---- */
 .kf-feltnavn { font-weight: 650; color: var(--dash-ink); }
 .kf-sti { font-family: var(--font-monospace); font-size: var(--t-fodnote); color: var(--dash-ink-3); word-break: break-all; }
 .kf-forklaring { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); margin-top: 2px; max-width: 70ch; }
@@ -17,7 +75,7 @@
   border-left: 2px solid var(--dash-hairline); padding-left: 6px; max-width: 70ch; }
 .kf-kilde { font-size: var(--t-fodnote); color: var(--dash-ink-3); }
 .kf-maerker { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-left: 6px; vertical-align: middle; }
-.kf-gruppe td { font-size: var(--t-tabelhoved); font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dash-ink-3);
+.kf-gruppe td { font-size: var(--t-tabelhoved); font-weight: 650; color: var(--dash-ink-3);
   padding-top: 14px; }
 .kf-vaerdi { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kf-vaerdi[data-lang="true"] { white-space: normal; word-break: break-word; font-family: var(--font-monospace); font-size: var(--t-fodnote); }
@@ -26,7 +84,8 @@
 .kf-tal-input { text-align: right; font-family: var(--font-numeric); font-variant-numeric: tabular-nums; min-width: 90px; }
 
 /* ---- kontakt (bool) ---- */
-.kf-kontakt { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-brod); cursor: pointer; }
+/* Etiketten er klikmålet (mindst 24 px; del E, B4 — feltet selv er 16 px). */
+.kf-kontakt { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; font-size: var(--t-brod); cursor: pointer; }
 .kf-kontakt input { width: 16px; height: 16px; accent-color: var(--dash-navy); }
 
 /* ---- formular ---- */
@@ -49,7 +108,7 @@
 .kf-liste-gitter label { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-fodnote); color: var(--dash-ink-3); }
 
 /* ---- tarifskema ---- */
-.kf-uge { display: grid; grid-template-columns: 120px repeat(24, minmax(0, 1fr)); gap: 1px; font-size: var(--t-akse); }
+.kf-uge { display: grid; grid-template-columns: 120px repeat(24, minmax(0, 1fr)); gap: 1px; font-size: var(--t-fodnote); }
 .kf-uge > div { min-width: 0; }
 .kf-uge-etiket { color: var(--dash-ink-2); padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: center; }
 .kf-uge-time { color: var(--dash-ink-3); text-align: center; }
@@ -116,7 +175,6 @@
 .kf-signatur i[data-type="model"] { border-top: 2px dashed var(--dash-ink-3); }
 .kf-signatur i[data-type="baand"] { height: 10px; border: 0; background: color-mix(in srgb, var(--dash-series) 28%, transparent); }
 .kf-zoom { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.kf-zoom button[aria-pressed="true"] { background: var(--color-accent); }
 .kf-slip { border: 2px dashed var(--dash-hairline); border-radius: var(--r-felt); padding: 18px; text-align: center; color: var(--dash-ink-2);
   font-size: var(--t-brod); display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .kf-slip[data-over="true"] { border-color: var(--dash-navy); background: var(--color-accent); }
@@ -138,7 +196,7 @@
 
 /* Runde 12: eksport til værksark og genupload som revision. */
 .kf-ikke-med { display: flex; flex-direction: column; gap: 6px; }
-.kf-ikke-med details > summary { cursor: pointer; font-size: var(--t-brod); padding: 2px 0; }
+.kf-ikke-med details > summary { cursor: pointer; font-size: var(--t-brod); padding: 2px 0; min-height: 28px; align-content: center; }
 .kf-ikke-med table, .kf-diff table { width: 100%; border-collapse: collapse; font-size: var(--t-fodnote); margin: 4px 0 8px; table-layout: fixed; }
 .kf-ikke-med th, .kf-ikke-med td, .kf-diff th, .kf-diff td { padding: 3px 8px; border-bottom: 1px solid var(--dash-hairline); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .kf-ikke-med th, .kf-diff th { color: var(--dash-ink-3); font-weight: 600; }
@@ -148,5 +206,5 @@
 
 /* Runde 14c: "Tilføj et felt" under et afsnits felter (fold ud). */
 .kf-tilfoej { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-.kf-tilfoej > summary { cursor: pointer; font-size: var(--t-brod); color: var(--dash-ink-2); padding: 2px 0; }
+.kf-tilfoej > summary { cursor: pointer; font-size: var(--t-brod); color: var(--dash-ink-2); padding: 2px 0; min-height: 28px; align-content: center; }
 .kf-tilfoej[open] { gap: 10px; }

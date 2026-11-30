@@ -32,8 +32,8 @@ export default function Arkiv({ sti, gåTil, bruger }: OmraadeProps) {
     const scenarieId = sti[1];
     return (
         <Side omraade="Scenarier" titel="Backup og flytning"
-            budskab="Gem scenarier og kørsler som Excel-arkiv, og importér arkivet igen — i samme eller en anden installation. Tallene flyttes uændret; intet køres om."
-            handlinger={<Knap sekundaer onClick={() => gåTil(scenarieId ? `scenarier/${scenarieId}` : "scenarier")}>{scenarieId ? "Tilbage til scenariet" : "Oversigten"}</Knap>}>
+            budskab="Gem scenarier og kørsler som Excel-arkiv, og importér arkivet igen — i samme installation, eller i en anden, hvor værket har præcis de samme parametre. Tallene flyttes uændret; intet køres om."
+            handlinger={<Knap variant="sekundaer" onClick={() => gåTil(scenarieId ? `scenarier/${scenarieId}` : "scenarier")}>{scenarieId ? "Tilbage til scenariet" : "Oversigten"}</Knap>}>
             <Gitter form="6-6">
                 {scenarieId ? <EksportérFamilie scenarieId={scenarieId} bruger={bruger} gåTil={gåTil} /> : <EksportérAlt bruger={bruger} gåTil={gåTil} />}
                 <Importér bruger={bruger} />
@@ -76,12 +76,12 @@ function EksportérAlt({ bruger, gåTil }: { bruger: string | undefined; gåTil:
     return (
         <Kort titel="Eksportér arkiv" afgraensning="alle scenarier"
             budskab={valgte ? `${antalScen} ${antalScen === 1 ? "scenarie" : "scenarier"} i ${valgte.length} ${valgte.length === 1 ? "familie" : "familier"} (et scenarie og dets reference), ${antalKørsler} afsluttede ${antalKørsler === 1 ? "kørsel" : "kørsler"}.` : undefined}
-            fod="Én .zip med én Excel-fil pr. familie og manifest.json. Hver fil kan importeres for sig. Kørsler, der ikke er færdige, kommer ikke med. Værker og tidsserier eksporteres ikke — eksportér værksarket under Konfiguration. Hver tabel tælles også i databasen; mangler en række, stopper eksporten. Tal arkiveres med dobbelt præcision (ca. 15–17 betydende cifre), som appen læser dem.">
+            fod="Én .zip med én Excel-fil pr. familie og manifest.json. Hver fil kan importeres for sig. Kørsler, der ikke er færdige, kommer ikke med. Værker og tidsserier eksporteres ikke. Kørsler kan kun flyttes til et værk med præcis de samme parametre, som de blev regnet med — et værksark, der er uploadet igen, giver ikke altid det. Hver tabel tælles også i databasen; mangler en række, stopper eksporten. Tal arkiveres med dobbelt præcision (ca. 15–17 betydende cifre), som appen læser dem.">
             <DataTilstand h={scenarier}>
                 {() => (
                     <div className="fs-blok">
-                        <label className="fs-tekst"><input type="checkbox" checked={medArkiverede} onChange={(e) => setMedArkiverede(e.target.checked)} /> Medtag arkiverede scenarier</label>
-                        <p className="fs-lille">Ét scenarie og dets reference: åbn scenariet og vælg <em>Eksportér til Excel</em>, eller vælg i <a className="fs-link" href="#/scenarier" onClick={(e) => { e.preventDefault(); gåTil("scenarier"); }}>oversigten</a>.</p>
+                        <label className="fs-afkryds"><input type="checkbox" checked={medArkiverede} onChange={(e) => setMedArkiverede(e.target.checked)} /> Medtag arkiverede scenarier</label>
+                        <p className="fs-lille">Ét scenarie og dets reference: åbn scenariet og vælg <em>Eksportér til Excel</em>, eller vælg i <a className="fjv-lnk" href="#/scenarier" onClick={(e) => { e.preventDefault(); gåTil("scenarier"); }}>oversigten</a>.</p>
                         <div className="fs-raekke">
                             <Knap onClick={eksportér} disabled={status.arbejder || !bruger || !valgte?.length}>{status.arbejder ? "Eksporterer …" : "Eksportér arkiv (.zip)"}</Knap>
                         </div>
@@ -132,7 +132,7 @@ function EksportérFamilie({ scenarieId, bruger }: { scenarieId: string; bruger:
                                 { navn: "Med", vis: (k) => <input type="checkbox" aria-label="Med i arkivet" disabled={!afsluttet(k.status)} checked={afsluttet(k.status) && !fravalgt.has(k.id)}
                                     onChange={(e) => setFravalgt((f) => { const n = new Set(f); if (e.target.checked) n.delete(k.id); else n.add(k.id); return n; })} /> },
                                 { navn: "Scenarie", vis: (k) => navn(k.scenarie_id) },
-                                { navn: "Bestilt", vis: (k) => tidspunkt(k.bestilt) },
+                                { navn: "Bestilt", fast: true, vis: (k) => tidspunkt(k.bestilt) },
                                 { navn: "Status", vis: (k) => <StatusMaerke status={k.status} /> },
                             ]} />
                         <div className="fs-raekke">
@@ -196,7 +196,9 @@ function Importér({ bruger }: { bruger: string | undefined }) {
                 fandtes += r.fandtes;
             }
             opdaterAlt();
-            setT({ trin: "færdig", planer: t.planer, resultat: `Importeret: ${oprettet.toLocaleString("da-DK")} rækker skrevet${fandtes ? `, ${fandtes.toLocaleString("da-DK")} fandtes allerede` : ""}. Kørslerne er markeret "importeret fra arkiv".` });
+            // Runde 17, del I (I7): en familie, der blev sprunget over, nævnes i importens resultat med grunden.
+            const over = t.planer.filter((p) => p.oversprunget).map((p) => `${p.filnavn}: ${p.oversprunget}`);
+            setT({ trin: "færdig", planer: t.planer, resultat: `Importeret: ${oprettet.toLocaleString("da-DK")} rækker skrevet${fandtes ? `, ${fandtes.toLocaleString("da-DK")} fandtes allerede` : ""}. Kørslerne er markeret "importeret fra arkiv".${over.length ? ` Sprunget over (${over.length} ${over.length === 1 ? "familie" : "familier"}): ${over.join(" · ")}` : ""}` });
         } catch (e) {
             setT({ ...t, trin: "fejl", fejl: `${tekstFejl(e)} Intet i den del er gemt. Det, der allerede er importeret, springes over, når du importerer igen.` });
         }
@@ -208,7 +210,7 @@ function Importér({ bruger }: { bruger: string | undefined }) {
 
     return (
         <Kort titel="Importér arkiv" afgraensning={t.planer ? t.planer.map((p) => p.filnavn).join(", ") : undefined} budskab={budskab}
-            fod="En kørsel importeres som historisk kørsel med sit frosne input, sine pins og resultater uændret — den køres ikke om. Samme id og samme indhold springes over; samme id og andet indhold er en konflikt og overskrives aldrig. Værket (og en tidsserie, kørslen bygger på) skal findes her med de samme parametre: upload værksarket først. Et arkiv, hvor et tal er rettet, afvises.">
+            fod="En kørsel importeres som historisk kørsel med sit frosne input, sine pins og resultater uændret — den køres ikke om. Samme id og samme indhold springes over; samme id og andet indhold er en konflikt og overskrives aldrig. Kørsler kan kun flyttes, når værket her har præcis de samme parametre (og en tidsserie, kørslen bygger på, samme indhold) — et værksark, der er uploadet igen, giver ikke altid det. Forhåndsvisningen viser, hvad der ikke kan komme med, og hvorfor; kan en af en families kørsler ikke komme med, springes hele familien over. Et arkiv, hvor et tal er rettet, afvises.">
             <div className="fs-blok">
                 <div className="fs-raekke">
                     <label className="fjv-knap" data-variant={t.planer ? "sekundaer" : undefined}>

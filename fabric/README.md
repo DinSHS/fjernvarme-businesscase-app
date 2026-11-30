@@ -13,7 +13,7 @@ SQL-database; notebooken `fjv_koer_scenarie` regner dem og skriver resultaterne 
 | Ting | Tilstand |
 |---|---|
 | Modelkode | `939228aa048563c8498382a79d207c8b03fbda57` (pinnet, `fjv/konstanter.py`; før 2026-11-23: `90fb16e`, før 2026-11-14: `eef950a`, før 2026-10-26: `b49aeb0`) |
-| df-data | `106b9fce9a2e3610090b1a542559024056449b88` (pinnet; opdateres om mandagen — skift bevidst; før 2026-10-26: `392992c`) |
+| df-data | `1e9a5953061b0ae5b749e99ccccaaa2223e81adb` (pinnet; opdateres om mandagen — skift bevidst; før 2026-11-30: `106b9fc`, før 2026-10-26: `392992c`) |
 
 Installationens workspace, lakehouse og item-id'er står **ikke** i kernen: udrulningen læser dem fra
 `fabric_miljoe.py` (udfyld den - se `doc/FABRIC.md`).

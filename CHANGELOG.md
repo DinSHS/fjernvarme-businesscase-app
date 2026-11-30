@@ -9,6 +9,377 @@ Hver version siger, hvilken model- og df-data-commit den er pinnet til, og hvilk
 skal køre ([`doc/FABRIC.md`](doc/FABRIC.md#opdatér-en-eksisterende-installation)). Tal fra før en ny modelpin kan ikke
 sammenlignes med tal efter.
 
+## [Ikke udgivet] — 0.6.0
+
+Model **`939228a`**, df-data **`106b9fc`** (begge uændrede). Runde 16, del 1: de små fund fra UX-gennemgangen
+18. november 2026. Ingen beregning er ændret; det er anbefalingens regler og tekster, tilgængelighed og nogle små ting
+i bestillingen.
+
+**Det kræver af en installation.** Intet skemaskift og ingen migrering. En Fabric-installation, der vil vise, hvornår
+dens kapacitet udløber, sætter `kapacitet.udloeb` (og evt. `kapacitet.navn`) i `config/installation.json` og kører
+`scripts/installation.py paafoer` før `rayfin-up`; uden nøglen siger appen intet om et udløb (se *Ændret*).
+
+Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og linjemål, én linkstil, én knapfamilie og
+ét segment) og to fejl fra designgennemgangen 24. november 2026. Ingen tal, grafer eller faglige tekster er ændret.
+
+### Tilføjet
+- **To nye temaer, og formen er nu en del af temaet** (runde 17, del C, trin 3; ejerens valg af designretning).
+  *Arbejdsbord* er ny standard i den offentlige udgave: bløde, hævede flader (12/8 px radius, pilleformede segmenter,
+  blød skygge i lys og en kant i mørk, navy handlinger). *Kontrolrum* er samme opbygning i et stramt udtryk (4/3 px
+  radius, hårfine kanter, ingen skygger, blæk som handlingsfarve), så brugerne kan vælge mellem de to. Temaformatet har
+  fået `form.radius_segment`, `form.radius_maerke` og `skygge_valgt` pr. modus, og kortets kant afledes af skyggen
+  (et hævet kort har ingen kant). Nordisk er stadig basistemaet, som de andre arver fra, og kan stadig vælges; et lokalt
+  tema med højere `standard` er stadig standard i en Fabric-installation. IBCS-notationens farver er uændrede i alle
+  temaer. `node scripts/kontrast.ts`: 9 temaer × 2 modi, 0 brud. Se `app/TEMAER.md`.
+- **Kvitteringer og forklaringer, der også virker på touch og tastatur** (runde 17, del C, trin 4; designgennemgangens
+  E13 og E14). *Kvittering:* kopiering, gem og bestilling af et par giver en kvittering nederst i vinduet, som en
+  skærmlæser får læst op (Sonner); en fejl står stadig ved det felt eller den knap, den handler om. Ved kopiering
+  skiftede knappens tekst før et øjeblik; ved gem og bestilling står beskeden også stadig i kortet. *Forklaring:* ⓘ i
+  kørselslistens kolonnehoveder åbner en forklaring med link til ordlisten (base-ui Popover); før stod den kun som
+  `title` og kunne ikke læses på touch eller med tastaturet. *Temavælgeren* bruger samme popover: fokus flyttes ind i
+  panelet, og det holder sig inden for vinduet. Bibliotekerne hentes først, når de bruges: startfilen er uændret
+  (92,4 → 92,8 kB gzip inkl. dens statiske importer), og alle filer tilsammen er vokset fra 536,0 til 582,0 kB gzip i
+  den lokale udgave. `THIRD_PARTY_NOTICES.txt` har fået otte MIT-licenser (`@base-ui/react`, `@base-ui/utils`, fire
+  `@floating-ui`-pakker, `use-sync-external-store`, `sonner`). Nye udviklingsafhængighed: `@testing-library/user-event`
+  til tastaturtestene.
+- **Layouttjek og DOM-mål uden harness** (runde 17, trin 0). `app/skaermbilleder/layout.mjs` kunne i forvejen pege på
+  en kørende app med `FJV_URL`, men stoppede alligevel med "Byg først", når harness-bygget manglede; nu måler den en
+  kørende lokal udgave direkte, også ved telefonbredde (`FJV_BREDDER=1440,390`). Nye: `maal.mjs` (andel tekst under
+  12 px, klikmål, læselinje, brudte tal- og kodeceller, vandret rul; `--krav` og `--mod <før.json>`) og `tag_lokal.mjs`
+  (helsidebilleder af alle sidetyper, lyst og mørkt). Vandret overløb måles mod den emulerede bredde: på en emuleret
+  telefon vokser `window.innerWidth` med indholdet, så et kort på 900 px ved 390 px gav intet brud (målt med en
+  negativ kontrol). Se `app/skaermbilleder/README.md`.
+
+### Ændret
+- ***Nyt scenarie* er én side: spørgsmål og kør** (runde 17, del G; UX-gennemgangen 26. november 2026, retning B).
+  Før var siden fire trin for én beslutning: en værkstabel, 16 ens knapper med forklaringen kun i `title`, opsætningen
+  og et ordrepanel i tre spalter og en trinlinje. På telefon lå *Bekræft og kør* 2.581 px under det valgte spørgsmål,
+  og ved 1440 px flyttede spørgsmålet sig 880 px ved klikket. Nu spørger siden "Hvad vil du vide om <værk>?": værket står
+  i en linje (et `select`, når der er flere; uden værk i adressen det sidst brugte), spørgsmålene er en radiogruppe med
+  synlig forklaring, *Mest brugt* (tank, balancemarked, enhed) står åbent, de øvrige grupper er lukkede folder med antal,
+  og de spørgsmål, værket mangler noget til, står i folden *Kan ikke stilles til <værk>* med grunden i almindeligt sprog.
+  Forslaget står lige efter det valgte spørgsmål (fra 1100 px i højre spalte, klæbende) med *Som i dag* og *Ændret*,
+  tid og kørsler og knappen; *Justér* og *Grundlag og antagelser* (modelrepoets forklaring og kilde, gabet som egen
+  antagelse) er foldet sammen. Er netop det par regnet før — begge kørsler færdige med præcis samme frosne input og
+  pins, og Analysers dom siger direkte sammenlignelig — viser forslaget kørslernes egen differens, og *Se svaret* er
+  hovedknappen. Værkets side har fået *Stil et spørgsmål*. *Mest brugt*, gruppenavnene og de korte forklaringer er
+  appens egne (`viden/spoergsmaal_visning.json`, egen antagelse); `knapper.json` er uændret. Ingen beregning er ændret.
+  `layout.mjs` har fået R8 (spørgsmålet må højst flytte sig 24 px ved et valg, og hovedknappen skal stå inden for ét
+  vindue under det; ved 1440 px skal listen stå i første vindue).
+- **Skallen er en skinne med arbejdsgangen** (runde 17, del C, trin 5; ejerens valg af opbygning). Navigationen var
+  fem ligestillede faner i en topbjælke med Dokumentation først. Nu står arbejdsgangen for sig i den rækkefølge,
+  arbejdet har — 1 Konfiguration, 2 Scenarier, 3 Analyser — og opslagene (Information, Dokumentation) for sig, sammen
+  med *Opdatér* og tema. Fra 1180 px er skinnen en fast venstre spalte på 208 px; derunder folder den til en top, så
+  indholdet får hele bredden (også i Fabric-iframen). På telefon deler de tre trin bredden ligeligt: før lå
+  navigationen i en vandret rullende linje, og det aktive punkt kunne ligge uden for skærmen. Tastaturets rækkefølge
+  er den synlige ved alle bredder. En **kontekstlinje** øverst siger, hvor man er (område › underområde › sidens
+  titel), og bliver stående ved rul fra 900 px; sidens egen områdelinje over titlen er derfor skjult. **En adresse,
+  der ikke findes, er sin egen tilstand** med vejene videre; før blev Konfiguration vist under en advarsel med fanen
+  Konfiguration som den aktive. Sidefoden står nederst i vinduet, også på en kort side, og en kort side ruller ikke:
+  det er skallen, ikke indholdsspalten, der har vinduets højde (målt ved 1440, 1180, 1024 og 390 px; i første udgave
+  af trinnet var en kort side 3–159 px højere end vinduet, og sidefoden lå under kanten på telefon). Områdernes navne
+  og adresser er uændrede.
+- **Værkets fanelinje står på én linje ved 1440 px, også med skinnen** (runde 17, del C). Skinnen tog 208 px af
+  bredden, og de 12 faner (1.196 px) fik 1.184: sidste fane, *Kildefil*, var afskåret. Fanerne står nu uden mellemrum
+  og med 8 px luft (1.126 px). `app/skaermbilleder/layout.mjs` har fået reglen R6: fra 1440 px må en navigationslinje
+  i indholdet ikke skjule et punkt. Fra 900 px ombrydes fanerne til to linjer, når de ikke kan stå på én (målt ved
+  1280 og 1366 px, hvor de sidste faner før lå skjult uden tegn på rul); kun på telefon ruller linjen. R6 gælder nu
+  fra 900 px.
+- **Scenarielisten viser de første 50 scenarier og resten med *Vis flere*** (runde 17, del D, trin 11), som
+  kørselslisten. Afprøvet mod værst tænkelige data (164 scenarier, 147 kørsler, en værkskode på 60 tegn): scenarielisten
+  10.788 → 4.043 px ved 1440 px, kørselslisten 18.619 → 9.432 px (kronologisk 18.538 → 5.628 px), *Hvad blev ændret*
+  278 → 40 rækker uden "undefined", og *Eksportér* i værkslisten er synlig ved den lange kode. Ingen side har vandret
+  overløb ved 1440, 720 eller 320 px. Skærmbillederne i `doc/skaermbilleder/` er taget om med den nye flade.
+- **Læsevisningen i Dokumentation og Information** (runde 17, del D, trin 10). Overskrifterne har tre trin, der kan
+  skelnes ved skimning (20 / 18 / 15 px over 14 px brød; før 16 / 14 / 13 px, den sidste grå i brødstørrelse).
+  Læseteksten er 14/22 px på højst 68ch, ca. 78 tegn pr. linje (før 13 px og ca. 96 tegn; målt længste brødlinje på
+  *Information* 86 → 73 tegn). Indholdslisten markerer det afsnit, man læser. **Ordlisten** læses ned ad to spalter
+  (før løb alfabetet på tværs) og har et bogstavregister; opslagsordene er klikmål på mindst 24 px (43 → 1 under
+  24 px). **Ingen versaler:** gruppenavne og tabelhoveder står ikke længere i versaler (husets regel i `layout.css`);
+  i markdown-tabeller ændrede versalerne også teksten, så et commit-id stod som "939228A" og "kr." som "KR.".
+- **Nyt scenarie: trinlinje, grupperede spørgsmål og et ordrepanel, der følger med** (runde 17, del D, trin 9;
+  designgennemgangens fund 7). En linje øverst viser, hvor i bestillingen man er (Værk › Spørgsmål › Opsætning ›
+  Bekræft), og dens punkter ruller til deres kort. Spørgsmålene står som en liste under deres gruppe. Opsætningen har
+  etiketten til venstre og kontrollen med sin hjælp til højre i fuld bredde; før var valget skåret af i en spalte på
+  190 px. *Bekræft og kør* står i en spalte for sig, der bliver stående ved rul (fra 1280 px): knappen står ved
+  y = 523 px ved 1440 px og y = 561 px ved 1280 px; før ca. 1.090 px, under folden. Efter bestillingen viser panelet
+  forløbet for de to kørsler (I kø › Regner › Færdig) og, når begge er færdige, *Se sammenligningen*; linjerne om,
+  hvad der ville blive bestilt, vises ikke længere bagefter. Facit holder gennem den nye flade: et par for Andeby
+  5.–6. januar 2026 bestilt i browseren gav referencen 866.567,72 kr.
+- **Feltlisten: værdien ved etiketten, forklaring bag et fold** (runde 17, del D, trin 8; designgennemgangens fund 3).
+  Værdien stod 600–1.050 px fra sit feltnavn, og fire af fem linjer pr. felt var sti, forklaring og kilde. Nu står
+  værdien lige ved navnet som rækkens tydeligste tal, og sti, forklaring, kommentar og kilde åbnes med ⓘ ved feltet (i
+  redigering er de åbne). Fejl og advarsler er altid synlige. På telefon er hvert felt en blok med værdien og enheden
+  under navnet; før var enheden skåret af ("4,462" uden MW). **Enhedsfanen** viser den valgte enheds felter og
+  COP-kurven som en inspektør ved siden af enhedstabellen; tabellen har derfor otte kolonner (startomkostning og min.
+  op-/nedetid står i enhedens felter). Målt: værkets side 3.412 → 1.929 px ved 1440 px og 6.280 → 3.391 px ved
+  390 px; *El og tarif* 4.503 → 2.574 og 9.041 → 3.972 px. **Værkslisten** er ét kort pr. værk på telefon, og lange
+  koder og navne ombrydes i stedet for at skubbe *Eksportér* ud af kortet.
+- **Svaret står øverst på sammenligningssiden** (runde 17, del D, trin 7; designgennemgangens fund 1 og 10). Før var
+  sidens største tal scenariets niveau, differensen stod i 12,5 px, og anbefalingen kom først 1.200 px nede. Nu
+  begynder siden med et svarkort: Δ driftsomkostning i 32 px med tolerancen og den relative ændring, og ved siden af
+  anbefalingens mærke og sætning (målt: anbefalingen ved y = 396 px ved 1440 px; før y ≈ 1.190). Reglerne er Δ-kortets:
+  et par, der ikke kan sammenlignes, får intet svar. Siden er delt i seks sektioner (Svar, Forklaring, Grundlag,
+  Produktion, Balancemarked og lager, Dispatch) med en linje *På siden* og adresser, der kan deles
+  (`#/analyser/sammenlign/<a>/<b>/<sektion>`). Nøgletallene er en stribe i stedet for kort i kortet. Graferne er
+  uændrede (62 grafer på 18 sider sammenlignet før og efter: samme markup ved samme bredde). **Kørselslisten** tegner
+  de første 50 kørsler (hele grupper) og resten med *Vis flere*; et filter følger ikke længere sin længste
+  valgmulighed, og Rolle-kolonnen brydes ikke over syv linjer. Mangler en kørsel sit frosne input, viser *Hvad blev
+  ændret* én sætning i stedet for en tabel med "undefined".
+- **Ingen tabel ruller vandret ved 1280–1440 px, og klikmål er mindst 24 px** (runde 17, del E; leads afgørelser efter
+  del D). Tabelhoveder og mærker må ombrydes (tal og datoer brydes stadig aldrig): scenarielistens dom om referencen
+  fylder flere linjer i stedet for at gøre en række på telefon over 1.000 px bredere end skærmen. Kørselslistens
+  tekstkolonner deler den plads, rammen har; enheds- og tidsserieoversigten får inspektøren og upload-kortet under sig,
+  når fanen er for smal til begge; referencetallenes tekst har kortets fulde bredde, og kørselssidens frosne input
+  ombrydes. Målt på demo-installationen ved 1440, 1366 og 1280 px: ingen tabel ruller i sin ramme (før
+  rullede scenarielisten, kørselslisten, enheds- og tidsserieoversigten, referencetallenes tabel og det frosne input).
+  Fritstående links, etiketterne om afkrydsningsfelter, sorteringsknapperne, foldene og nøgletallenes ⓘ er mindst
+  24 × 24 px (WCAG 2.5.8; før 135 klikmål under 24 px på målerens 36 sider, nu 0). Måleværktøjerne har fået kravene:
+  `layout.mjs` R7 (ingen stablet tabel ruller på telefon; fra 1280 px ingen tabel) og `maal.mjs` K5 og K6. Information
+  har egen højde på de to rækker med mest tom flade (792 og 453 px).
+- **Tabeller på telefon og kort med egen højde** (runde 17, del D, trin 6; designgennemgangens fund 4 og 8).
+  En tabel, der er bredere end sit kort, viser nu en skygge i den kant, hvor der er mere, og første kolonne bliver
+  stående ved vandret rul. Tre tabeller, hvor dommen står i en af de sidste kolonner (*Kan de to kørsler
+  sammenlignes?*, scenarielisten og *README mod Fabric*), er under 640 px ét kort pr. række med kolonnens navn foran
+  hver værdi; før var "Ens?", ΔRef og Status skåret af uden tegn på rul. Indholdslisten ved siden af en lang tekst
+  (Dokumentation, Information) har sin egen højde og bliver stående under kontekstlinjen ved rul; før var den strakt til
+  tekstens højde (283 px til 4.184 px) og rullede væk efter første skærm. Fodnoten i et kort står lige efter indholdet,
+  ikke i bunden af et strakt kort. Målt ved 1440 px: tom flade i strakte kort 27.511 → 13.988 px. Layoutreglen R2
+  (lige høje kort) har fået en udtrykkelig undtagelse, `<Gitter hoejde="egen">`; uden mærket er et ulige par stadig et
+  brud i `app/skaermbilleder/layout.mjs`.
+- **Ingen tekst under 12 px, og fodnoter med en læselinje** (runde 17, trin 1; designgennemgangens fund 2). Skalaens
+  bund er løftet ét trin i `app/src/styles/layout.css`: fodnote, tabelhoved og mærke 12 px (før 11,5 og 11), tabel 13
+  (før 12,5), sidens budskab 16 (før 15). Målt i DOM på 18 sidetyper ved 1440 og 390 px: andelen af tekst under 12 px
+  faldt fra 4–77 % til 0 på alle 36 målinger. Grafernes tekst (`--t-akse`, `--t-datalabel`, 11 px) er ikke rørt; den
+  følger IBCS-notationen. Fodnoter løb i kortets fulde bredde, op til 236 tegn pr. linje; de holder nu ca. 97, og
+  stregen over kortets fodnote går stadig fra kant til kant. Dokumenternes afsnit følger brødtekstens 80ch (før 100ch).
+- **Tal, datoer og perioder deles ikke over to linjer.** Talceller (`.fjv-h`) brydes aldrig; tabellen ruller i stedet
+  vandret i sit kort. Datokolonner er mærket (`fast` på `Kolonne`), og en værdi af ukendt slags holdes samlet, når den
+  er kort og kun tal, dato eller periode (`erUdelt`, `Udelt`). Før stod fx "24.11.2026, 11.25" og
+  "05-01-2026 – 16-01-2026" over to linjer ved 390 px.
+- **Markdown-tabeller deler ikke tal, datoer og kode** (designgennemgangens fund 6). `overflow-wrap: anywhere` på hele
+  dokumentteksten lod en tabels kolonner krympe til ét tegns bredde: i *Information › Referencetal* stod gabet som
+  "0,10" / "9 %" og perioden "2. marts–23. juni 2026" over fire linjer; i *Dokumentation › Kørsel* var
+  `--start YYYY-MM-DD` og filnavne delt midt i (52 celler ved 390 px). I tabelceller deles ord nu ikke, kode står
+  samlet, og en celle, der kun er tal, dato eller periode (også med månedsnavn), holdes på én linje; er tabellen
+  bredere end kortet, ruller den vandret. Løbende tekst kan stadig dele en lang sti. Periodecellerne i
+  tidsserielisten og i sammenligningens grundlag er mærket på samme måde. Målt med `maal.mjs --krav`: 46 brud ved
+  runde 16's slutning, 0 nu.
+- **Én linkstil** (runde 17, trin 2; designgennemgangens fund 5). Et link er linkfarve og understregning, og kun det:
+  én regel i `layout.css` (`.fjv-lnk` og links uden klasse i indholdet). Før fandtes fem udtryk (blå halvfed uden
+  streg, blå understreget, blå fed, sort uden streg, og links, der lignede brødtekst). Kørselsnavne i listen ser nu ud
+  som de links, de er. På siderne *Værket findes ikke* og *Kørslen findes ikke* stod vejen videre som løs tekst i
+  16 px; den første er nu en knap, og løs tekst i et kort står i brødtekstens størrelse.
+- **Ændret er ikke et link.** En ændret værdi (scenariets ændringer, forhåndsvisningen, parrets forskelle) stod i
+  samme blå, fede skrift som linkene ved siden af. Den står nu i tekstfarven med vægt og en lille firkant foran.
+- **Én knapfamilie med fire typede varianter** (`Knap`, `LinkKnap`: `primaer`, `sekundaer`, `fare`, `stille`).
+  *Fjern blokken* og *Fjern enheden* er `fare` (rød tekst og kant); *Ryd valg* er `stille`. En deaktiveret knap er en
+  neutral flade i stedet for en bleg primærknap (før `opacity: 0,5`). Et tryk giver en lille sammentrækning
+  (`transform: scale(0.97)`, ikke ved `prefers-reduced-motion`). Fareknappens flader er dem, kontrastscriptet i
+  forvejen måler med rød tekst; ingen temafarver er ændret.
+- **Ét segment** (`Segment` i `components/layout/`). Tabellernes farvevalg og farvesæt, målvalget, temavælgerens
+  lys/mørk/system, kørselslistens *Grupperet/Kronologisk* og tidsseriens zoom var fire udformninger i tre højder; nu
+  er det én kontrol i kontrolhøjden. Den valgte visning i kørselslisten var udfyldt som sidens primærknap.
+- **Den aktive fane er en flade med en streg**, ikke primærknappens udfyldte farve (topbjælken og indholdslisten i
+  Dokumentation og Information). Stregen står i tekstfarven: primærfarven mod den valgte flade er kun 2,2:1 i mørk
+  modus (målt i alle temaer).
+- **Mærket *Større end tolerancen* er neutralt** (runde 17, designgennemgangens A8). Som grønt mærke stod det lige under
+  et rødt "+23,5 t.kr. ΔRef" og læstes som en godkendelse af scenariet; det siger kun, at forskellen kan skelnes fra
+  nul. Advarslerne (*Inden for solverens tolerance*, *Præcis på tolerancen*, *Tolerance ukendt*) er uændrede.
+- **Et anker lander under topbjælken** (`scroll-margin-top` fra ét token, `--l-rulmargen`): før lå den valgte
+  overskrift ved y = 16 px bag en topbjælke på 55 px. **Kontroller er 40 px høje på touch** (`pointer: coarse`); med
+  mus er de 32 px som før.
+- **Kapacitetens udløb er installationens egen oplysning.** *Information › Hvor regnes der*, emneteksten og
+  dokumentet *Arkitektur* fortalte enhver, der hentede appen, at regnekapaciteten udløber en bestemt dag — én
+  installations prøvekapacitet (UX-gennemgangen 3.2). Navn og dag er nu valgfri installationsværdier
+  (`config/installation.json` › `kapacitet.navn`, `kapacitet.udloeb` som `ÅÅÅÅ-MM-DD`), som `paafoer` skriver ind i
+  Fabric-udgavens `app/src/backend/rayfin/installation.ts` lokalt (skip-worktree, som `konfig.ts`); `fjern` ruller
+  tilbage. Uden en dag vises hverken kortet eller en nedtælling, og teksterne taler kun om kapaciteter i almindelighed.
+  En dag, der ikke er en dato, afviser `paafoer`. Den lokale udgave har sin egen, altid tomme fil (aliaset
+  `@/backend/installation`), så en wheel aldrig bærer en installations oplysninger. Startdatoen vises ikke længere.
+- **`paafoer` beskytter, før den skriver** (Codex-review af runde 16). Før blev de sporede filer skrevet først, og gits
+  returkode blev ikke læst: med et låst indeks meldte scriptet succes uden `skip-worktree`, og `git add` kunne lægge
+  installationens værdier i indekset. Nu sættes og kontrolleres flaget på hver fil først; kan det ikke sættes, stopper
+  `paafoer` med exitkode 2 uden at have skrevet noget. En installationsfil uden for `config/` (`--config`,
+  `FJV_INSTALLATION`) kendte gaten ikke; `paafoer` lægger derfor de påførte værdier i
+  `config/installation.paafoert.json` (git-ignoreret), som gaten læser, og `fjern` sletter den.
+
+### Fjernet
+- **Det døde komponentlag** (runde 17, designgennemgangens E11): `app/src/components/ui.tsx` (et parallelt sæt knapper,
+  felter og mærker med hårdkodet skygge og farver uden om temaet), `app/src/lib/utils.ts` og `app/components.json`
+  havde ingen importører i nogen af de to udgaver. Pakkerne `clsx` og `tailwind-merge`, som kun `utils.ts` brugte, er
+  fjernet fra `app/package.json`. De blev ikke bundtet før (ingen importerede dem), så `THIRD_PARTY_NOTICES.txt` er
+  uændret.
+
+### Rettet
+- ***Regnet før* og spørgsmålssiden efter fjerde gennemgang** (runde 17, del H). *Regnet før* vises først, når værkets
+  tidsserier er kendt (ikke ved en læsefejl), kun for det oprindelige par (scenariet er oprettet med referencen, så
+  Analyser viser samme retning), og kun med et beløb, når dommen er entydig (begge gab kendt, fortegnet afgjort) — ellers
+  "Regnet før, men svaret er usikkert (…)" med *Regn igen* som hovedknap; afvises den nyeste kombination, prøves den
+  næste. Svaret står i spørgsmålets retning ("Tanken sparer 23.516 kr. i perioden"; skabeloner i
+  `viden/spoergsmaal_visning.json`, egen antagelse), også øverst på Analysers sammenligning, når knappen kendes. En
+  forskel under en krone hedder "under 1 kr. mere/mindre" (også i Analyser). Tilbage genoptager en bestilling på
+  bestillingens eget værk. Tab og pil ned når spørgsmålene i en nyåbnet fold, og folden med det valgte spørgsmål kan ikke
+  lukkes. Handlingen står lige efter sætningen og svaret, og knappens advarsler står før den. Foden skelner en aktiv og en
+  færdig genbrugt reference, "som modelrepoets kørsel" står kun, når den kørsel findes, og profilens dækning tjekkes på
+  den profil, hver side faktisk bruger. `layout.mjs` R8 måler nu også ved 320 × 568 og et spørgsmål i en fold.
+- **Rettelser før prod efter overholdelsesrevisionen og den ekstra test** (runde 17, del I). Skallens navigation
+  ombrydes ved 320 px i stedet for at skære ord af ("Konfiguratio", "InformationDokumentation"); `layout.mjs` R1 måler
+  afskæring og mellemrum i navigationen. Knappens advarsel på spørgsmålssiden står i driftssprog (appens gengivelse i
+  `viden/spoergsmaal_visning.json`, egen antagelse); modelrepoets ordlyd med fil- og linjehenvisninger står under
+  *Grundlag og antagelser*. *Bestil helårskørsel* på anbefalingskortet åbner med helåret, ikke vintervinduet.
+  Balancemarkedets fortegnskrav stilles ikke, når scenariets kapacitetsprisgate er i mode `driven`, eller modet ikke kan
+  aflæses (TROFASTHED §5). En varmelast med et hul, så den dækker under 95 % af kørslens periode, spærrer knappen før
+  klik, og beskeden nævner kørslens periode. En kørsel på en anden værksrevision kaldes ikke længere "Gentagelse", og et
+  scenarie beholder sit par med en reference på sin egen revision. Flytning: et værksark fra et værk, der ikke findes
+  her, får arkets egen kode, når den er ledig (arbejderen læser den af anmodningen; intet skemaskift); en familie, hvis
+  kørsler ikke kan importeres, springes helt over i stedet for at efterlade scenarier uden kørsler; og teksterne lover
+  ikke længere, at det er nok at uploade værksarket. README-billederne af spørgsmålssiden og sammenligningen er taget om.
+- **Efter femte gennemgang** (runde 17, del J). Varmelastens dækning regnes på kørslens effektive akse, også ved
+  *Værkets egen* med værkets klokkeslæt; små huller beskrives som målinger, modellen udfylder. Analyser parrer også en
+  ældre kørsel på samme scenarie, og gentagelser og par skelner kørslernes frosne data (varmelast, solprofil, pins), så
+  et scenarie regnet igen med målt last beholder sit gamle par. En arkivkørsel i konflikt stopper hele familien.
+  Værkskoden tjekkes som hel streng, og importen bruger kun en ønsket kode, der står i arkets egen markering.
+  Balancemarkedets fortegnskrav gælder ved et aflæst `bound`, også uden `enabled`. Uploadkortet lover ikke længere, at
+  kørsler kan flyttes, og folden kalder de tekniske advarsler appens (efter modelrepoet).
+- **Scenarieoversigten sorterer nyeste først på tidspunktet** (runde 17, del G, fund 13). Scenarier fra 26.11.2026 stod
+  under dem fra 24.11: rækkerne blev sorteret på `String(oprettet)`, og for en `Date` er det "Thu Nov 26 …" mod
+  "Tue Nov 24 …", så ugedagens navn afgjorde rækkefølgen.
+- **Profiladvarslen kommer kun, når profilen ikke dækker perioden** (runde 17, del G, fund 12). "Værket bruger en
+  produktionsprofil …" stod gult ved ethvert valg for et værk med solvarme. En af repoets profilfiler holdes nu op mod
+  sin målte dækning (`viden/data_krav.json`); en tidsserie måles som før.
+- **Ordrepanelets fod sagde "Referencen bestilles først", når referencen blev genbrugt** (runde 17, del G, fund 9).
+- **En hjælpefil, der ikke kan hentes, vælter ikke længere appen** (runde 17, review). Kvitteringernes visning og
+  temapanelet hentes først, når de bruges, og lå uden for områdets fejlgrænse: en 404 på filen (en fane, der stod åben
+  hen over en opdatering) gjorde hele vinduet til "Noget gik galt". Nu har hver sin egen fejlgrænse: navigationen og
+  den faste tekst i kortet bliver stående, og skallen viser "Genindlæs appen".
+- **En bestilling overlever browserens Tilbage og Frem** (runde 17, review). *Nyt scenarie* monteres på ny, når
+  adressen skifter, og bestillingens spærring, klientnøgle og delvise resultat lå i siden selv: mens et par var
+  undervejs, stod knappen klar igen efter Tilbage og Frem, og et tryk sendte en ny nøgle — ekstra scenarier og kørsler.
+  Bestillingen huskes nu sammen med formularen, som den stod: knappen er stadig spærret, svaret lander på siden, og
+  *Prøv igen* sender samme nøgle. Et nyt valg på siden er som før et nyt par.
+- **Samme parbestilling kan ikke sendes to gange** (runde 17, anden gennemgang). Spærringen fulgte adressen, og ethvert
+  tryk på siden glemte den: et tryk på det allerede valgte spørgsmål, mens første svar ventede, eller adressen uden
+  periode (samme bestilling som `…/vinter`) gav fire bestillinger og fire kørsler for én uændret formular. Nu følger
+  spærringen og klientnøglen bestillingens indhold — bruger, værk, spørgsmål, den opløste periode og opsætningen — og en
+  bestilling undervejs glemmes aldrig af et tryk.
+- **Forløbet efter bestilling går ikke i stå på *I kø*** (runde 17, anden gennemgang). Forløbet fik kørslernes status fra
+  værkets kørselsliste; fejlede det første opslag, eller var listen tom, blev der aldrig spurgt igen. Nu slår det selv
+  de bestilte kørsler op, straks og derefter hvert 20. sekund, til de er færdige.
+- ***Vis flere* viser flere ved første klik** (runde 17, anden gennemgang). I den grupperede kørselsliste kunne en stor
+  familie allerede vise flere rækker end grænsen, og et klik hævede kun grænsen (målt: *Viser 101 af 107* før og
+  efter). Efter klikket står fokus på den første nye række, og antallet huskes, når man går Tilbage fra en kørsel eller
+  et scenarie.
+- **Kvitteringerne vises foldet ud** (runde 17, anden gennemgang). Sonners sammenfoldede stak skjulte teksten på to af de
+  tre viste, mens deres tid løb. En stille kvittering (gem) er ikke længere et tabstop uden navn.
+- **Mindre rettelser fra anden gennemgang** (runde 17). Trinlinjens genvej flytter fokus til kortet, så næste Tab
+  fortsætter dér; indholdslisten markerer det rigtige afsnit nær dokumentets bund; en feltforklaring, der er åbnet,
+  bliver stående ved *Redigér*; sammenligningens ankre prøves nu på den rigtige side.
+- **Et uafklaret bestillingsforsøg erstattes ikke af et nyt** (runde 17, tredje gennemgang). Svarede serveren 503, efter at
+  referencen var oprettet, glemte et tryk på det valgte spørgsmål forsøget, og en ny bekræftelse gav tre scenarier og tre
+  kørsler. Nu sender den samme nøgle som *Prøv igen*: to scenarier og to kørsler (målt i Chrome).
+- **Pinnede versioner ruller ikke** (runde 17, tredje gennemgang). Commit-id'erne under *Dokumentation › Om og kredit*
+  står forkortet til 7 tegn med det fulde id i linkets titel; tabellen rullede ved 1280–1440 px. `layout.mjs` måler nu
+  alle sider (51 ruter), ikke en håndskrevet liste, som manglede netop den side. Den fandt også et langt ord uden mellemrum, der flød ud
+  over et kort (en sammenligningsside 340 px bred ved 320 px med værst tænkelige data); tekst i et kort brydes nu hellere.
+- **Mindre rettelser fra tredje gennemgang** (runde 17). Forløbet efter bestilling flyttes ikke tilbage af et sent
+  statussvar og spørger højst én gang pr. 20 sekunder; efter Tilbage fra scenarielisten har rækken, man kom fra, fokus og
+  står i vinduet; et klik i indholdslisten vinder kun, indtil man selv ruller; tre prøver måler nu den beregnede stil.
+- **Ental og flertal i indledningerne** (runde 17, del E). »1 referencer«, »1 enkeltkørsler«, »1 scenarier« og
+  »31 kørseler regner« står nu i ental, hvor tallet er 1, og med rigtigt flertal.
+- ***Spring til indhold* ruller ikke længere overskriften ind bag kontekstlinjen** (runde 17, review). Fokus flyttes
+  uden rul, og siden rulles, så indholdet begynder lige under den klæbende linje (målt: overskriften på y = 68, linjen
+  på y = 0–44; før y = 24).
+- **Temapanelet følger fokus** (runde 17, review). Var panelets fil langsom, og gik brugeren videre med Escape eller
+  Tab, stod knappen som udvidet uden et panel, og panelet åbnede og tog fokus, når filen kom. Og Tab forbi panelets
+  sidste kontrol gav et skjult fokusstop og derefter sidens begyndelse, mens panelet stod åbent. Nu lukker knappen selv,
+  mens panelet hentes, og Tab fra sidste kontrol lukker panelet og går til kontrollen efter knappen.
+- **Det valgte punkt i et segment kan ses** (runde 17, review). I temaet Arbejdsbord, lys, var det valgte en hvid flade
+  mod banen (1,13:1) med en svag skygge; intet nåede 3:1. Det valgte har nu altid en ring, og dens farve er afledt i
+  `tema-kerne.ts`: feltkanten, mørknet netop så den står mindst 3:1 mod både det valgte og banen (målt 3,0–3,8:1 i de
+  offentlige temaer; ingen temafarver er ændret). `scripts/kontrast.ts` måler ringen i alle temaer.
+- **Segmentets knapper er 40 px høje på touch** (runde 17, review). Kontrolhøjden på touch er 40 px, men hver knap i
+  et segment var 34 px (rammens luft og kant trukket fra), og måleren talte rammen. `maal.mjs` måler nu hvert klikmål
+  for sig, også i skallen, og har fået kravet K4 (ingen kontrol under 40 px på touch): 21 knapper på tre sider før, 0
+  efter.
+- **En afkortet sammenligningsadresse siger *Adressen findes ikke*** (runde 17, review). `#/analyser/sammenlign/<én
+  kørsel>` viste kørselslisten uden et ord om adressen. Nu står der, at en sammenligning har to kørsler, med en knap til
+  kørselslisten.
+- **Kvitteringen siger *Scenariet er bestilt*, når referencen genbruges** (runde 17, review). Før stod der *Parret er
+  bestilt*, også når kun én kørsel blev bestilt.
+- **Installationens eget tema vinder over et offentligt med samme id** (runde 17, review). De nye offentlige temaer
+  hedder `arbejdsbord` og `kontrolrum`; en installation, der i forvejen havde sit eget tema med et af de id'er, ville
+  have fået de offentlige farver under samme id. Basistemaet `nordisk` er fortsat altid det offentlige.
+- **Højst tre kvitteringer ad gangen; resten venter** (runde 17, review). Kom der flere end tre på én gang, stod de
+  ældste skjult og udløb uden at være set. Nu vises de i rækkefølge, efterhånden som der bliver plads.
+- **Et gem læses kun op én gang** (runde 17, review). Både kortets svar og kvitteringen blev annonceret for en
+  skærmlæser. Kortets tekst er det varige spor og annoncerer; kvitteringen ses, men læses ikke op en gang til.
+- **Kontrasttjekket måler links på en valgt række og under musen** (runde 17, review). `scripts/kontrast.ts` giver en
+  advarsel, når linkfarven står under 4,5:1 på `flade_hover` eller `flade_valgt` (kørselslistens navne er links). De
+  offentlige temaer holder kravet; ingen temaer er ændret.
+- **En dato først på linjen blev til en nummereret liste** (runde 17). I *Information › Referencetal* stod "… perioden
+  fra" efterfulgt af en liste med ét punkt, "1. oktober 2025, også vinduerne nedenfor …", og i *Metoden bag modellen*
+  begyndte en linje med "23. november 2026". Linjeskiftet er flyttet i de to tekster
+  (`viden/app_tekster/information/08_referencetal.md`, `viden/METODE.md`); ordlyden er uændret, og appens kopier er
+  bygget igen. En test finder nu enhver linje i appens egne tekster, der starter en nummereret liste midt i et afsnit.
+- **Nyt scenarie følger adressen, også når siden allerede er åben** (runde 17, designgennemgangens E5). Værk,
+  spørgsmål og periode blev kun læst fra adressen, da siden blev åbnet: et link til et andet spørgsmål (fx *Bestil
+  helårskørsel*) og browserens frem og tilbage viste den gamle tilstand. Målt i browseren før: fire adresser gav
+  samme side; nu vælger hver adresse sit værk, spørgsmål og vindue. Brugerens egne valg nulstilles kun af et link.
+- **En tom installation venter ikke længere for evigt under Nyt scenarie** (runde 17, designgennemgangens S1). Uden
+  værker blev der aldrig hentet parametre, så kortet *2 · Spørgsmål* viste et indlæsningsskelet, der ikke forsvandt
+  (målt: det stod der efter 12 s), og kort 1 bad brugeren vælge i en tom liste. Nu vises én tom-tilstand med en knap
+  til Konfiguration. Et link med en værkskode, der ikke findes, ramte samme fejl; det siger nu, at koden ikke findes,
+  og beder om et valg. Mens værker eller parametre faktisk hentes, vises skelettet som før.
+- **Referencen er kun markeret som ændret, når den afviger fra værket** (runde 17, designgennemgangens E4). I tabellen
+  over parrets forskelle under *Nyt scenarie* stod referencens "Uden" markeret, selv om den var værkets værdi: teksten
+  blev sammenlignet med "Uden (modelrepoet)". Markeringen følger nu værdien.
+- **Fortegnstjekket for tanke kalder kun fortegnet umuligt, når det er det** (UX-gennemgangen 3.1). Reglen "uden tank er
+  der færre muligheder" så bort fra varmetabet og kravet om samme indhold ved slut som ved start: en tank med tab og et
+  startindhold over nul skal lades op igen inden periodens slut, og det kan koste mere, end tanken tjener i en kort
+  periode. Genmålt med `run_case.py` uændret ved `939228a`: Andeby 5.–7. januar 2026 koster 1.149.877,73 kr. med
+  `tank_lav` og 1.148.826,78 kr. uden (+1.050,95 kr., begge løst til gab 0) — appen svarede "Fortegnet kan ikke passe".
+  Nu stilles kravet kun, når kørslens frosne input beviser, at tanken kan stå urørt hele perioden
+  (`self_discharge_per_hour = 0`, `e_initial_mwh = 0` eller `cycle_binding = false`; målt: 1.148.733,07, 1.148.826,78 og
+  1.045.158,56 kr.). Ellers er differensen et resultat, og sætningen siger hvorfor ("varmetabet og kravet om samme
+  indhold ved slut som ved start koster her mere, end tanken tjener") i stedet for "det kan ikke passe". Reglen står i
+  `viden/anbefalingsregler.json` › `fortegn`, i METODE §6a og som *egen antagelse* i `doc/TROFASTHED.md` §5.
+  *Hvor stor skal tanken være?* havde et fortegnskrav i regelfilen, som koden aldrig prøvede; det prøves nu på samme
+  betingelse, og begrundelsen nævner det spørgsmål, parret er genkendt som. Uden slutbinding kræves desuden et tab
+  mellem 0 og 1 (Codex-review af runde 16): tankens indhold skal også blive inden for sine grænser i hvert interval,
+  og med et tab over 1 skal tanken lades i første time (målt: Billund i dag 1.–2. januar 2023, 152.168,85 kr. med
+  tanken mod 150.675,81 kr. uden).
+- *Hvor stor skal tanken være?* skrev "En tank på 1 m³ sparer …": volumen blev læst af inputforskellens første række,
+  som er tankens til/fra (`true` → 1). Sætningen læser nu volumenrækken.
+- *Hvor stor skal tanken være?* siger, hvad der sammenlignes med (Codex-review af runde 16). Sætningerne sagde "mod
+  ingen tank", men spørgsmålets reference slår kun den valgte tank fra; værkets øvrige tanke er med i begge kørsler.
+  Nu står der "referencen uden tank_lav (tank_hoej er stadig med)". Målt: Andeby 5.–7. januar 2026 med 0,2 % tab pr.
+  time i `tank_lav` koster 1.150.643,06 kr. mod referencens 1.148.826,78 kr., hvor `tank_hoej` er i drift.
+- **Tre tekster** (UX-gennemgangen 3.2). Næste skridt *Beregn annuiteten af investeringen* henviste til
+  `anbefalingsregler.json`, som brugeren ikke kan se; det henviser nu til *Dokumentation › Metoden bag modellen*,
+  afsnit 6a, med linket *Se formlen*. *Kør parret igen med balancemarkedet slået til* foreslås ikke længere, når begge
+  parrets kørsler er bestilt med balancemarked (det frosne flag afgør det). Spørgsmålet *Hvad er en ny enhed værd?*
+  kaldte differensen "den årlige driftsbesparelse" uanset periode; forklaringen siger nu, at den er periodens, og kun
+  for et helt år den årlige.
+- **Tilgængelighed** (UX-gennemgangen afsnit 2 og 3.3). ⓘ-linkene i kørselslistens overskrifter har et klikmål på
+  mindst 24 × 24 px (WCAG 2.5.8; før 11,5 × 16 px) uden at rykke overskriften. Rækkerne i kørselslisten kan åbnes med
+  tastaturet: navnet er et link til kørslen (før kun et klik på rækken), og linkets tilgængelige navn bærer værk og
+  periode, så to kørsler af samme spørgsmål kan skelnes i en skærmlæsers linkliste (Codex-review). `aria-label` står ikke længere på et element
+  uden rolle: grafernes forklaring er en `note`, og skelettet *Henter data* en `status`. Skallen har fået *Spring til
+  indhold* som første fokusstop; det flytter fokus til indholdet og lader adressen være (hash-ruterne gør et
+  almindeligt anker til en adresse, der ikke findes). Klikmålet er sat i stilarket og ikke målt i en browser.
+- **En periode før df-datas begyndelse afvises i formularen** (UX-gennemgangen, top 10 nr. 9: "en periode i 2020
+  accepteres"). Spotpriser og vejr begynder 31. december 2022 kl. 23 UTC (`viden/data_krav.json` › `maalt_daekning`),
+  så en periode, der begynder før 1. januar 2023, er nu en fejl under *Scenarier* i stedet for en kørsel, der stopper i
+  regnemotoren. Målt med `run_case.py` ved `939228a` og df-data `106b9fc`: 5.–6. januar 2020 og 31. december 2022 –
+  1. januar 2023 stopper på manglende data, 1.–2. januar 2023 regner. Periodens slutning advares der stadig kun om
+  (den flytter sig hver mandag). Den betroede logik er ikke ændret: en bestilling uden om formularen stopper som før
+  i regnemotoren. Grænsen holdes op mod periodens første time, ikke dens dato (Codex-review af runde 16): værkets
+  egen timeblok bruges med klokkeslæt, og et værk, der begynder 31. december 2022 kl. 23 UTC, kan regnes (målt:
+  49 timer, 102.790,20 kr.; én time tidligere stopper modellen på manglende vejr) og afvises ikke længere.
+  Fejlen er knyttet til feltet *Fra og med* (`aria-invalid`, `aria-describedby`) i begge formularer, så en
+  skærmlæser læser den med feltet; det samme gælder de øvrige datofejl og deres felt.
+
 ## [Ikke udgivet] — 0.5.0
 
 Model **`939228a`** (modelrepoets v0.11.0; før `90fb16e`), df-data **`106b9fc`** (uændret). **Tallene er de samme som ved

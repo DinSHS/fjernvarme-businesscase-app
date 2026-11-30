@@ -5,7 +5,7 @@
 //-----------------------------------------------------------------------
 
 import { useMemo, useState } from "react";
-import { Gitter, Knap, Kort, Maerke, Tabel } from "@/components/layout";
+import { Gitter, Knap, Kort, Maerke, Segment, Tabel } from "@/components/layout";
 import { SKRIDT_MS, type Serie } from "./serie";
 import { analyser, døgnprofil, nedsampl, natteværdier, sammenlign, slutMs, varighedskurve, type Analyse, type Hul, type Sammenligning } from "./tidsserie-analyse";
 import {
@@ -100,14 +100,12 @@ export function TidsserieAnalyse({ serie, rolle, navn, blade, kompakt }: {
             <Gitter>
                 <Kort titel="Profil over tid" afgraensning="MW, dansk tid på aksen" budskab={vinduesBudskab(serie, fra, til)}
                     handling={
-                        <div className="kf-zoom" role="group" aria-label="Zoom">
-                            {VINDUER.filter((v) => v.ms === Infinity || v.ms < slut - start).map((v) => (
-                                <button key={v.id} type="button" className="fjv-knap" data-variant="sekundaer" aria-pressed={vindueId === v.id}
-                                    onClick={() => { setVindueId(v.id); setVinduesSlut(slut); }}>{v.navn}</button>
-                            ))}
+                        <div className="kf-zoom">
+                            <Segment navn="Zoom" valgt={vindueId} onVælg={(v) => { setVindueId(v); setVinduesSlut(slut); }}
+                                valg={VINDUER.filter((v) => v.ms === Infinity || v.ms < slut - start).map((v) => ({ v: v.id, navn: v.navn }))} />
                             {vindueId !== "hele" && <>
-                                <Knap sekundaer onClick={() => flyt(-1)} disabled={fra <= start} title="Tidligere">‹ Før</Knap>
-                                <Knap sekundaer onClick={() => flyt(1)} disabled={til >= slut} title="Senere">Efter ›</Knap>
+                                <Knap variant="sekundaer" onClick={() => flyt(-1)} disabled={fra <= start} title="Tidligere">‹ Før</Knap>
+                                <Knap variant="sekundaer" onClick={() => flyt(1)} disabled={til >= slut} title="Senere">Efter ›</Knap>
                             </>}
                         </div>
                     }

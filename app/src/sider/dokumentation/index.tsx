@@ -17,7 +17,7 @@ import type { OmraadeProps } from "../typer";
 import { Arkitekturdiagram } from "../information/Arkitekturdiagram";
 import { DOKUMENTER, GRUPPER, dokument, erLaesbar, type Dok } from "./dokumenter";
 import { KILDELINJE, MODELREPO, githubUrl } from "./kilde";
-import { delAnker, useMarkdown, useRulTilAnker } from "./hjaelp";
+import { delAnker, useAktivtAfsnit, useMarkdown, useRulTilAnker } from "./hjaelp";
 import { Indholdsliste, LinkKnap } from "./komponenter";
 import { MarkdownBlokke } from "./markdown/Markdown";
 import { kontekstFor, linkOmskriver } from "./markdown/links";
@@ -42,7 +42,7 @@ function DokPost({ d }: { d: Dok }) {
     const eksternt = !erLaesbar(d);
     return (
         <li className="fjv-dok-post">
-            <a className="fjv-dok-titel" href={dokHref(d.id)}>{d.titel}</a>
+            <a className="fjv-lnk fjv-dok-titel" href={dokHref(d.id)}>{d.titel}</a>
             {eksternt && <> <Maerke>{d.format === "pdf" ? "PDF på GitHub" : "Excel · download"}</Maerke></>}
             {d.valgfri && <> <Maerke>valgfri</Maerke></>}
             <span className="fjv-dok-hvad">{d.beskrivelse}</span>
@@ -119,6 +119,7 @@ function Laesevisning({ dok, anker }: { dok: Dok; anker: string | undefined }) {
 
     const alle = md.data ? overskrifter(md.data.blokke) : [];
     const toc = alle.filter((o) => o.niveau >= 2 && o.niveau <= 3);
+    const aktuelt = useAktivtAfsnit(toc.map((o) => o.id), md.data !== undefined, undefined, anker);
     const stat = md.data ? { ...laesetid(md.data.tekst), afsnit: alle.filter((o) => o.niveau === 2).length } : undefined;
     const budskab = stat
         ? `${stat.ord.toLocaleString("da-DK")} ord · ca. ${stat.minutter} min. læsning${stat.afsnit > 0 ? ` · ${stat.afsnit} afsnit` : ""}`
@@ -149,9 +150,9 @@ function Laesevisning({ dok, anker }: { dok: Dok; anker: string | undefined }) {
                 </Kort>
             )}
             {toc.length > 0 ? (
-                <Gitter form="3-9">
-                    <Kort titel="Indhold" budskab={`${toc.length} afsnit`}>
-                        <Indholdsliste etiket="Indhold" grupper={[{ punkter: toc.map((o) => ({
+                <Gitter form="3-9" hoejde="egen">
+                    <Kort titel="Indhold" budskab={`${toc.length} afsnit`} klaeb>
+                        <Indholdsliste etiket="Indhold" aktueltAfsnit={aktuelt} grupper={[{ punkter: toc.map((o) => ({
                             id: o.id, tekst: o.tekst, href: dokHref(dok.id, o.id), niveau: o.niveau === 2 ? 1 : 2,
                         })) }]} />
                     </Kort>
@@ -178,7 +179,7 @@ function Eksternt({ dok }: { dok: Dok }) {
                     fod={<>{KILDELINJE}{dok.note && <> · {dok.note}</>}</>}>
                     <div className="fjv-brod">
                         <p>{dok.beskrivelse}</p>
-                        <p><LinkKnap href={href} ekstern sekundaer={false}>{pdf ? "Åbn PDF på GitHub" : "Hent regnearket"}</LinkKnap></p>
+                        <p><LinkKnap href={href} ekstern variant="primaer">{pdf ? "Åbn PDF på GitHub" : "Hent regnearket"}</LinkKnap></p>
                         {dok.id === "vaerksdata_skabelon" && (
                             <p>Skal arket uploades i appen, så hent i stedet skabelonen med appens faner (Læs først, Start og drift, Balancemarked og Øvrige felter) — de bærer det, modellens faner ikke kan, fx tændt ved start og balancemarkedet. <TomSkabelonKnap /></p>
                         )}

@@ -105,6 +105,10 @@
         "app/src/backend/rayfin/temaer",
         "app/src/backend/rest/temaer"
       ],
+      "@/backend/installation": [
+        "app/src/backend/rayfin/installation",
+        "app/src/backend/rest/installation"
+      ],
       "@/": "app/src/"
     }
   },
