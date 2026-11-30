@@ -798,12 +798,14 @@ export function historie(p: Par, v: Vurdering): string {
  * referencerne selv) får intet par.
  */
 export function findPar(sider: readonly Side[], referenceScenarie: (scenarieId: string) => string | null | undefined = () => null): Par[] {
-    const seneste = new Map<string, Side>();
-    for (const s of sider.filter((x) => x.k.status === "faerdig")) {
-        const før = seneste.get(s.k.scenarie_id);
-        if (!før || modtaget(s.k).getTime() > modtaget(før.k).getTime()) seneste.set(s.k.scenarie_id, s);
-    }
-    const kørsler = [...seneste.values()];
+    // Runde 17, del J, J2 (Codex 5, P2.2): ALLE færdige kørsler er kandidater. Før blev kun seneste færdige kørsel pr.
+    // scenarie-id beholdt, FØR det blev afprøvet, om den kunne sammenlignes: et referencescenarie genkørt på en ny
+    // værksrevision tog parrene fra scenarierne på den gamle. Nu vælges pr. scenarie den nyeste kørsel, der HAR en
+    // sammenlignelig reference.
+    const nyestFørst = (x: Side, y: Side) => modtaget(y.k).getTime() - modtaget(x.k).getTime();
+    const kørsler = sider.filter((x) => x.k.status === "faerdig").sort(nyestFørst);
+    const prScenarie = new Map<string, Side[]>();
+    for (const s of kørsler) prScenarie.set(s.k.scenarie_id, [...(prScenarie.get(s.k.scenarie_id) ?? []), s]);
     const egne = (s: Side) => aendringsResume(s.input.filter((x) => x.kilde !== "vaerk")).length;
     const ud: Par[] = [];
     /** Parrelationen mellem to kørslers scenarier (gennemgangens fund 5): den går forud for, hvem der bærer ændringen. */
@@ -811,15 +813,17 @@ export function findPar(sider: readonly Side[], referenceScenarie: (scenarieId: 
         const ab = referenceScenarie(b.k.scenarie_id) === a.k.scenarie_id, ba = referenceScenarie(a.k.scenarie_id) === b.k.scenarie_id;
         return ab === ba ? null : ab ? "ab" : "ba";
     };
-    for (const b of kørsler) {
-        const ref = referenceScenarie(b.k.scenarie_id);
-        const kandidater = kørsler
-            .filter((a) => a.k.id !== b.k.id && sammenlignelighedStatus(sammenlignelighed(a.profil, b.profil)) === "ja")
-            .map((a) => ({ a, p: ordnPar(a, b, relation(a, b)) }))
-            .filter(({ p }) => !p.byttet && p.diff.length > 0 && !p.flere)
-            .sort((x, y) => Number(y.a.k.scenarie_id === ref) - Number(x.a.k.scenarie_id === ref)
-                || egne(x.a) - egne(y.a) || modtaget(y.a.k).getTime() - modtaget(x.a.k).getTime());
-        if (kandidater[0]) ud.push(kandidater[0].p);
+    for (const [sid, bs] of prScenarie) {
+        const ref = referenceScenarie(sid);
+        for (const b of bs) {
+            const kandidater = kørsler
+                .filter((a) => a.k.scenarie_id !== sid && sammenlignelighedStatus(sammenlignelighed(a.profil, b.profil)) === "ja")
+                .map((a) => ({ a, p: ordnPar(a, b, relation(a, b)) }))
+                .filter(({ p }) => !p.byttet && p.diff.length > 0 && !p.flere)
+                .sort((x, y) => Number(y.a.k.scenarie_id === ref) - Number(x.a.k.scenarie_id === ref)
+                    || egne(x.a) - egne(y.a) || modtaget(y.a.k).getTime() - modtaget(x.a.k).getTime());
+            if (kandidater[0]) { ud.push(kandidater[0].p); break; }
+        }
     }
     return ud;
 }
