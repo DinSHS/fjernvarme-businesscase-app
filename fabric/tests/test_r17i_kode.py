@@ -12,7 +12,6 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 
 from fjv import arklag as LAG
@@ -82,8 +81,12 @@ class ImportenBrugerKoden(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         up = tmp / "Files" / "fjv" / "uploads"
         up.mkdir(parents=True)
-        with zipfile.ZipFile(up / f"{IID}.xlsx", "w") as z:
-            z.writestr("xl/workbook.xml", "<workbook/>")
+        # Del J (J5): arket bærer appens markering med koden andeby — arbejderen bruger kun en ønsket kode, der er lig med den.
+        from tests import test_revision as TR
+        from fjv import revision as REV
+        TR.TestK11Binding.xlsx(up / f"{IID}.xlsx", [("format", REV.FORMAT), ("vaerk_id", "6E84C3A2-0000-4000-8000-000000000001"),
+                                                     ("vaerk_kode", "andeby"), ("revision", "1"), ("sha256", "1" * 64),
+                                                     ("grundlag", "2" * 64), ("afvigelser", "[]")])
         gemt = {}
 
         class Lager:

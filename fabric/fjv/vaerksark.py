@@ -209,7 +209,7 @@ def konverter_output(ud: Path, tidszone: str, timeslut: bool, sol_tidszone: str 
     case_fil = cases[0]
     tekst = case_fil.read_text(encoding="utf-8")
     kode = case_fil.stem.lower()
-    if not _KODE.match(kode):
+    if not _KODE.fullmatch(kode):
         raise ArkFejl(f"værkets kode {kode!r} (fra værkets navn på arket Priser) er ikke "
                       "små bogstaver, cifre og _ (højst 60 tegn)")
     if kode in RESERVEREDE_KODER:
@@ -616,7 +616,7 @@ def laes_oensket_kode(aendringer_json: str | None) -> str | None:
     if not (isinstance(v, list) and v and isinstance(v[0], dict) and v[0].get("handling") == "upload_vaerksark"):
         return None
     kode = v[0].get("kode")
-    if v[0].get("basis_sha256") or not isinstance(kode, str) or not _KODE.match(kode) or kode in RESERVEREDE_KODER:
+    if v[0].get("basis_sha256") or not isinstance(kode, str) or not _KODE.fullmatch(kode) or kode in RESERVEREDE_KODER:
         return None
     return kode
 
@@ -628,6 +628,21 @@ def anvend_oensket_kode(k: Konvertering, kode: str | None) -> None:
         k.advarsler.append(f"Værket får arkets egen kode {kode!r} (værket, arket er eksporteret fra); af navnet på arket "
                            f"Priser ville koden være {k.kode!r}.")
         k.kode = kode
+
+
+def bekraeft_oensket_kode(k: Konvertering, kode: str | None, ark: Path) -> str | None:
+    """Den ønskede kode, hvis arkets egen markering (``_app``) bærer netop den; ellers None og en linje i loggen."""
+    if not kode:
+        return None
+    from . import revision as REV
+    m = REV.laes_markering(ark)
+    egen = (m or {}).get("vaerk_kode") or ""
+    if egen == kode:
+        return kode
+    k.advarsler.append(f"Den ønskede kode {kode!r} ignoreres: "
+                       + (f"arkets markering bærer koden {egen!r}" if egen else "arket har ingen markering med en værkskode")
+                       + f"; værket får koden {k.kode!r} af navnet på arket Priser.")
+    return None
 
 
 def oensket_kode_for(db, import_id: str) -> str | None:
@@ -843,7 +858,10 @@ def importer_et(db, imp: dict, model_sha: str, timeslut: bool, rap,
             rap.trin("faerdig", {x: res.get(x) for x in ("vaerk_id", "revision", "aendringer")})
             return res
         # Runde 17, del I (I7): arkets egen kode, når appen beder om den (et ark fra et værk, der ikke findes her).
-        anvend_oensket_kode(k, lager.oensket_kode(imp["id"]) if hasattr(lager, "oensket_kode") else None)
+        # Del J, J5 (Codex 5, P2.5): kun når den er lig med koden i arkets EGEN markering — ellers kunne en almindelig
+        # upload få en vilkårlig ledig kode, og loggen kaldte den "arkets egen".
+        oensket = lager.oensket_kode(imp["id"]) if hasattr(lager, "oensket_kode") else None
+        anvend_oensket_kode(k, bekraeft_oensket_kode(k, oensket, ark))
         afslut_nyt_vaerk(k)
         res = lager.gem_vaerk(imp, k, model_sha, log, files=files)
         res.update(status="faerdig", sekunder=round(time.time() - t0, 1), advarsler=k.advarsler)
