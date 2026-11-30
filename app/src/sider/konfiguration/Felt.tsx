@@ -162,11 +162,13 @@ function ListeInput({ sti, gammel, k, sæt, aria }: { sti: string; gammel: strin
                     </table>
                 </div>
             ) : (
+                // Runde 18 (ultracode-reviewet): det synlige indeks er 0-baseret (grundlastprofilen er time 0–23); navnet sagde
+                // "element 1" ud for "0". Navnet og fejlteksten (listeJson) bruger nu det synlige indeks.
                 <div className="kf-liste-gitter">
                     {rækker.map((r, i) => (
                         <label key={i}>
                             {i}
-                            <input className="fjv-felt kf-tal-input" aria-label={`${aria}: element ${i + 1}`} {...celleFejl(r[0])} value={r[0].tekst} onChange={(e) => ret(i, 0, e.target.value)} />
+                            <input className="fjv-felt kf-tal-input" aria-label={`${aria}: element ${i}`} {...celleFejl(r[0])} value={r[0].tekst} onChange={(e) => ret(i, 0, e.target.value)} />
                         </label>
                     ))}
                 </div>

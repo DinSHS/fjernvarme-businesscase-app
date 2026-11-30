@@ -85,7 +85,8 @@ export function listeJson(kolonner: readonly string[] | null, rækker: readonly 
     if (kolonner) {
         return `[${rækker.map((r, i) => `{${kolonner.map((n, j) => `${JSON.stringify(n)}:${kod(r[j], `række ${i + 1}, ${n}`)}`).join(",")}}`).join(",")}]`;
     }
-    return `[${rækker.map((r, i) => kod(r[0], `element ${i + 1}`)).join(",")}]`;
+    // Det synlige indeks i en talliste er 0-baseret (Felt.tsx; grundlastprofilen er time 0–23), så fejlen nævner det samme.
+    return `[${rækker.map((r, i) => kod(r[0], `element ${i}`)).join(",")}]`;
 }
 
 // ------------------------------------------------------------------ ny enhed
