@@ -211,6 +211,11 @@ export const KWH_PR_M3_K = 1.163;
  */
 export const MODEL_KWH_PR_M3_K = (1000 * 4.186) / 3600;
 
+/** Lagertabellens fod. Konstanten skrives med fem decimaler (1,16278), så formlen i foden giver det viste tal (runde 18). */
+export const LAGER_KAPACITET_FOD =
+    `Kapacitet = volumen × ${MODEL_KWH_PR_M3_K.toFixed(5).replace(".", ",")} kWh/(m³·K) × ΔT / 1000 (modellens 1000 kg/m³ × 4,186 kJ/(kg·K) / 3600), ` +
+    "når e_max_mwh er tom (markeret 'beregnet'). Et tal i e_max_mwh vinder over volumen.";
+
 export interface Lager {
     navn: string;
     til: boolean;

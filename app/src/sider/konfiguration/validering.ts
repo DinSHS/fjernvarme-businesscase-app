@@ -166,7 +166,9 @@ export function validerVaerk(v: V): Fund[] {
         for (const k of LAGER_PAAKRAEVET) if (værdi(v, `${p}.${k}`) == null) fejl(`${p}.${k}`, `${s}: påkrævet felt "${k}" mangler.`);
         const vol = num(v, `${p}.volume_m3`), dt = num(v, `${p}.delta_t_k`), emax = num(v, `${p}.e_max_mwh`), e0 = num(v, `${p}.e_initial_mwh`);
         const kap = emax ?? (vol !== null && dt !== null ? (vol * MODEL_KWH_PR_M3_K * dt) / 1000 : null);
-        if (kap !== null && e0 !== null && e0 > kap) adv(`${p}.e_initial_mwh`, `${s}: startindholdet (${e0} MWh) er større end kapaciteten (${kap.toFixed(1).replace(".", ",")} MWh) — modellen sætter det til halvfuldt.`);
+        // Kapaciteten rundes NED (to decimaler), så den viste værdi altid er mindre end det viste startindhold — rundet til
+        // nærmeste lød 232,58 MWh-tilfældet "større end kapaciteten (232,6 MWh)" (runde 18).
+        if (kap !== null && e0 !== null && e0 > kap) adv(`${p}.e_initial_mwh`, `${s}: startindholdet (${String(e0).replace(".", ",")} MWh) er større end kapaciteten (${(Math.floor(kap * 100) / 100).toFixed(2).replace(".", ",")} MWh) — modellen sætter det til halvfuldt.`);
     }
     for (const n of units) if (storage.includes(n)) fejl(`storage.${n}`, `"${n}" findes både som enhed og som lager — til/fra i et scenarie kan ikke skelne dem.`);
 

@@ -4,7 +4,7 @@
 // 232,56 MWh, appens 232,60: et startindhold på 232,58 MWh sætter modellen til halvfuldt, men advarslen udeblev.
 import { describe, expect, it } from "vitest";
 import { validerVaerk } from "./validering";
-import { lager } from "./gruppering";
+import { LAGER_KAPACITET_FOD, lager } from "./gruppering";
 
 const tank = (e0: string) => new Map([
     ["storage.tank.volume_m3", "5000.0"], ["storage.tank.delta_t_k", "40.0"], ["storage.tank.e_max_mwh", "null"],
@@ -24,5 +24,16 @@ describe("tankens kapacitet som modellen regner den (r18)", () => {
         const blade = [...tank("100.0")].map(([sti, vaerdi_json]) => ({ sti, rel: sti.slice("storage.tank.".length), vaerdi_json }));
         const l = lager({ sektion: "storage", navn: "tank", blade } as never);
         expect(l.kapacitet).toBeCloseTo((5000 * 1000 * 4.186 * 40) / 3600 / 1000, 9);
+    });
+    it("advarslen modsiger ikke sig selv: den viste kapacitet er mindre end det viste startindhold", () => {
+        const [f] = halvfuld("232.58");
+        const [, start, kap] = /startindholdet \(([\d.,]+) MWh\).*kapaciteten \(([\d.,]+) MWh\)/.exec(f.besked)!;
+        const somTal = (t: string) => Number(t.replace(",", "."));
+        expect(somTal(kap)).toBeLessThan(somTal(start));
+        expect(start).toBe("232,58");                          // dansk decimalkomma, som kapaciteten
+    });
+    it("tabellens fod nævner modellens konstant, så formlen giver det viste tal", () => {
+        expect(LAGER_KAPACITET_FOD).toContain("1,16278 kWh/(m³·K)");
+        expect(LAGER_KAPACITET_FOD).not.toContain("1,163 ");
     });
 });

@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { Gitter, Kort, Maerke, Tabel } from "@/components/layout";
 import { tidspunkt } from "@/lib/format";
 import { BRAENDSEL, findFelt, type AfsnitId } from "./katalog";
-import { lager, tal, tekst, type Afsnit, type Gruppering, type VistBlad } from "./gruppering";
+import { LAGER_KAPACITET_FOD, lager, tal, tekst, type Afsnit, type Gruppering, type VistBlad } from "./gruppering";
 import { balanceringBudskab, elBudskab, lagreBudskab, priserBudskab, tidBudskab, varmelastBudskab } from "./budskaber";
 import { DAGTYPE_NAVN, ELAFGIFT_NET, laesTarif, type Tarif } from "./tarif";
 import { FeltListe } from "./FeltListe";
@@ -53,7 +53,7 @@ export function Lagre({ g, rt, visAlle }: Fælles) {
         <>
             <Gitter>
                 <Kort titel="Lagre" afgraensning={`${lagre.length} i værket`} budskab={lagreBudskab(lagre)}
-                    fod="Kapacitet = volumen × 1,163 kWh/(m³·K) × ΔT / 1000, når e_max_mwh er tom (markeret 'beregnet'). Et tal i e_max_mwh vinder over volumen.">
+                    fod={LAGER_KAPACITET_FOD}>
                     <Tabel rækker={lagre} nøgle={(l) => l.navn} tom="Værket har intet varmelager."
                         kolonner={[
                             { navn: "Lager", vis: (l) => <span className="fjv-mono">{l.navn}</span> },
