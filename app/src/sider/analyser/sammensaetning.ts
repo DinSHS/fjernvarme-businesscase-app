@@ -270,8 +270,12 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
     // spørgsmål samme navne ("Hvad er tanken værd? · reference"), så uden perioden blev et 12-døgnspar til "gentagelser"
     // af 2-døgnsparret — eller omvendt, alt efter hvilket der var kørt sidst. Den primære vælges nu også af de SORTEREDE
     // kørsler (nyeste først), ikke af datasættets tilfældige orden, så mærket ikke afhænger af rækkefølgen.
+    //
+    // Runde 17, del I, I6 (ekstra test N2): værksrevisionen hører også med. Tankparret kørt på revision 1 og igen på
+    // revision 2 gav rev. 1-parret mærket "Gentagelse" under rev. 2-parret, og et balancemarkedsscenarie mod rev. 1-referencen
+    // mistede sit par (referencen var ikke længere en primær kørsel, så træet nåede den aldrig).
     const pNøgle = (s: Side) => `${s.profil.periode_fra ?? "?"}|${s.profil.periode_til ?? "?"}`;
-    const sNøgle = (s: Side) => `${s.k.vaerk_id}|${scen(s)?.navn ?? s.k.scenarie_id}|${pNøgle(s)}`;
+    const sNøgle = (s: Side) => `${s.k.vaerk_id}|${s.k.vaerk_revision ?? "?"}|${scen(s)?.navn ?? s.k.scenarie_id}|${pNøgle(s)}`;
     const prScenarie = new Map<string, Side[]>();
     for (const s of ægte) prScenarie.set(sNøgle(s), [...(prScenarie.get(sNøgle(s)) ?? []), s]);
     const primærPrNøgle = new Map<string, Side>();
@@ -281,10 +285,12 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
     }
     /** Kørslens primære: den, dens egen (værk, navn, periode) samles om. */
     const primærAf = (s: Side) => primærPrNøgle.get(sNøgle(s)) ?? s;
-    /** Et scenaries primære kørsel set fra `fra`: helst i samme periode, ellers scenariets nyeste primære. */
+    /** Et scenaries primære kørsel set fra `fra`: helst i samme periode og på samme værksrevision (I6), så i samme
+     *  periode, ellers scenariets nyeste primære. */
     const primærForScenarie = (scenarieId: string, fra: Side): Side | undefined => {
         const kandidater = [...primærPrNøgle.values()].filter((x) => x.k.scenarie_id === scenarieId).sort(nyest);
-        return kandidater.find((x) => pNøgle(x) === pNøgle(fra)) ?? kandidater[0];
+        return kandidater.find((x) => pNøgle(x) === pNøgle(fra) && x.k.vaerk_revision === fra.k.vaerk_revision)
+            ?? kandidater.find((x) => pNøgle(x) === pNøgle(fra)) ?? kandidater[0];
     };
 
     // Scenarier uden par, der er oprettet med en reference (reference_scenarie_id), hænges på referencens primære kørsel.
