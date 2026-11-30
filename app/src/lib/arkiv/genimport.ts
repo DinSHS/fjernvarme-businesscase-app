@@ -85,6 +85,8 @@ export interface Plan {
     arkiv: LæstArkiv;
     poster: Planpost[];
     trin: Skrivetrin[];
+    /** Runde 17, del I (I7): hvorfor filens familie springes helt over (ellers undefined). */
+    oversprunget?: string;
 }
 
 const kol = (t: ImportTabel, navn: string) => kolonnenavne(t).indexOf(navn);
@@ -266,6 +268,21 @@ export async function planlæg(fil: Arkivfil): Promise<Plan> {
     }
     if (nyeBest.length) trin.push({ tabel: "Bestilling", rækker: nyeBest, tekst: "bestillinger" });
     trin.push(...kørselsTrin);
+    // Runde 17, del I (I7; ekstra test N1): én fil er én familie (eksport.ts). Kan en af familiens kørsler ikke importeres,
+    // springes HELE familien over: før blev scenarierne oprettet uden deres kørsler og stod som "ikke kørt" under
+    // Scenarier (7 tomme Andeby-scenarier, da værkets parametre ikke passede efter et værksark).
+    const afviste = poster.filter((p) => p.slags === "koersel" && p.udfald === "afvist");
+    if (afviste.length) {
+        const kørsler = poster.filter((p) => p.slags === "koersel").length;
+        const oversprunget = `Familien springes over: ${afviste.length} af ${kørsler} kørsler kan ikke importeres (${afviste[0].grund}). Intet fra familien skrives, så der ikke står scenarier uden deres kørsler.`;
+        for (const p of poster) {
+            if (p.udfald !== "opret" && p.udfald !== "genoptag") continue;
+            p.udfald = "afvist";
+            p.grund = oversprunget;
+            p.rækker = 0;
+        }
+        return { filnavn: fil.filnavn, arkiv: fil.arkiv, poster, trin: [], oversprunget };
+    }
     return { filnavn: fil.filnavn, arkiv: fil.arkiv, poster, trin };
 }
 

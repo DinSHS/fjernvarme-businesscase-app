@@ -196,7 +196,9 @@ function Importér({ bruger }: { bruger: string | undefined }) {
                 fandtes += r.fandtes;
             }
             opdaterAlt();
-            setT({ trin: "færdig", planer: t.planer, resultat: `Importeret: ${oprettet.toLocaleString("da-DK")} rækker skrevet${fandtes ? `, ${fandtes.toLocaleString("da-DK")} fandtes allerede` : ""}. Kørslerne er markeret "importeret fra arkiv".` });
+            // Runde 17, del I (I7): en familie, der blev sprunget over, nævnes i importens resultat med grunden.
+            const over = t.planer.filter((p) => p.oversprunget).map((p) => `${p.filnavn}: ${p.oversprunget}`);
+            setT({ trin: "færdig", planer: t.planer, resultat: `Importeret: ${oprettet.toLocaleString("da-DK")} rækker skrevet${fandtes ? `, ${fandtes.toLocaleString("da-DK")} fandtes allerede` : ""}. Kørslerne er markeret "importeret fra arkiv".${over.length ? ` Sprunget over (${over.length} ${over.length === 1 ? "familie" : "familier"}): ${over.join(" · ")}` : ""}` });
         } catch (e) {
             setT({ ...t, trin: "fejl", fejl: `${tekstFejl(e)} Intet i den del er gemt. Det, der allerede er importeret, springes over, når du importerer igen.` });
         }

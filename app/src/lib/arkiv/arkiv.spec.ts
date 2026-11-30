@@ -434,7 +434,38 @@ describe("rundtur eksport -> import", () => {
         sætLæseKilde(() => dabKilde(mål));
         const p2 = await planlæg(læsArkivfil(e.bytes, "a.xlsx")[0]);
         expect(p2.poster.find((x) => x.slags === "koersel")!.grund).toMatch(/aldrig haft de parametre/);
-        expect(p2.poster.find((x) => x.slags === "scenarie" && x.id === ID.scenarie)!.udfald).toBe("opret");
+        // Runde 17, del I (I7): før blev scenariet oprettet uden sine kørsler ("opret"); nu springes familien over.
+        expect(p2.poster.find((x) => x.slags === "scenarie" && x.id === ID.scenarie)!.udfald).toBe("afvist");
+    });
+});
+
+// ------------------------------------------------------------------ runde 17, del I, I7 (ekstra test N1)
+
+describe("en familie, hvis kørsler ikke kan importeres, springes helt over (I7)", () => {
+    // Ekstra test N1: værket var uploadet igen, men dets parametre passede ikke med kørslernes revision. Importen oprettede
+    // 7 Andeby-scenarier uden kørsler, som stod som "ikke kørt" under Scenarier (samme slags tomme rækker som fund 3.2).
+    it("ingen tomme scenarier: hele familien er afvist med én grund, og intet skrives", async () => {
+        const kilde = eksempelDb(5);
+        const e = await eksportérFra(kilde);
+        const mål = målMedVaerk(kilde);
+        mål.Aendringslog.clear();                                                        // værket her har aldrig haft kørslernes parametre
+        const { plan } = await importérTil(mål, e.bytes);
+        const kørsler = plan.poster.filter((x) => x.slags === "koersel");
+        expect(plan.poster.every((x) => x.udfald === "afvist")).toBe(true);              // før: scenarierne "opret"
+        expect(plan.trin).toEqual([]);
+        expect(plan.oversprunget).toMatch(new RegExp(`${kørsler.length} af ${kørsler.length} kørsler kan ikke importeres`));
+        expect(plan.oversprunget).toMatch(/aldrig haft de parametre/);
+        for (const s of plan.poster.filter((x) => x.slags === "scenarie")) expect(s.grund).toMatch(/Familien springes over/);
+        expect(mål.Scenarie.size).toBe(0);                                               // før: scenarierne uden kørsler
+        expect(mål.ScenarieAendring.size).toBe(0);
+    });
+    it("kontrol: kan alle kørsler importeres, skrives familien som før", async () => {
+        const kilde = eksempelDb(5);
+        const e = await eksportérFra(kilde);
+        const mål = målMedVaerk(kilde);
+        const { plan } = await importérTil(mål, e.bytes);
+        expect(plan.oversprunget).toBeUndefined();
+        expect(mål.Scenarie.size).toBe(kilde.Scenarie.size);
     });
 });
 
