@@ -65,3 +65,20 @@ describe("balancemarkedets fortegnskrav gælder ikke med en driven-gate (I4)", (
         expect(v.kategori).not.toBe("fraraades");
     });
 });
+
+// Runde 17, del J, J6 (Codex 5, P3.1): kun de gyldige modes tæller som aflæst. `bound` er altid en øvre grænse (en fast
+// blok tvinges aldrig ind), så et aflæst `bound` beviser, at gaten ikke er driven — også uden `enabled` (pinnens standard
+// er falsk). En ukendt tekst er ikke aflæst: intet krav.
+describe("kun bound og driven tæller som aflæst mode (J6)", () => {
+    it("bound uden enabled: kravet står (før: intet krav)", () => {
+        const v = vurder(dyrere([ind("vaerk", "balancing.reservation_gate.mode", "\"bound\"")]));
+        expect(v.begrundelse).toMatch(UMULIG);
+    });
+    it("en ukendt tekst som mode, gaten slået til: intet krav (før: kravet stod)", () => {
+        expect(vurder(dyrere(gate("true", "fast_blok"))).begrundelse).not.toMatch(UMULIG);
+    });
+    it("kontrol: slået til med driven, og slået til uden mode (modellens standard driven): intet krav", () => {
+        expect(vurder(dyrere(gate("true", "driven"))).begrundelse).not.toMatch(UMULIG);
+        expect(vurder(dyrere(gate("true"))).begrundelse).not.toMatch(UMULIG);
+    });
+});

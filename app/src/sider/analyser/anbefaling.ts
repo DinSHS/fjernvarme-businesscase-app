@@ -348,7 +348,10 @@ function tankeKanStaaUroert(p: Par): boolean {
  */
 function gateIkkeDriven(s: Side): boolean {
     const til = blad(s, "balancing.reservation_gate.enabled"), mode = blad(s, "balancing.reservation_gate.mode");
-    return til === false || (til === true && typeof mode === "string" && mode !== "driven");
+    // Del J, J6 (Codex 5, P3.1): kun pinnens gyldige modes (bound, driven) er aflæst. `bound` er altid en øvre grænse
+    // (modelrepoets src/config.py:326-327, :1047-1048), så et aflæst bound beviser det — også uden `enabled`. En ukendt
+    // tekst er ikke aflæst.
+    return til === false || mode === "bound";
 }
 
 /** Forventet fortegn for knappens Δ (scenarie − reference); null = intet krav. */
