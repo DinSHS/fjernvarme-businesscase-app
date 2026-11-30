@@ -201,8 +201,15 @@ export function enhed(o: Objekt): Enhed {
     };
 }
 
-/** 1 m³ vand pr. K ≈ 1,163 kWh (viden/METODE.md; src/config.py:571-575). */
+/** 1 m³ vand pr. K ≈ 1,163 kWh (viden/METODE.md; src/config.py:571-575). Afrundet: til skøn og visning (nyt værk). */
 export const KWH_PR_M3_K = 1.163;
+/**
+ * Den kapacitet, modellen selv regner, når e_max_mwh er tom: V × RHO_WATER × CP_WATER × ΔT / SEC_PER_HOUR / 1000 med
+ * RHO_WATER = 1000, CP_WATER = 4,186 og SEC_PER_HOUR = 3600 (modelrepoet ved 939228a, src/config.py:22-24, :571-575),
+ * dvs. 1,16278 kWh/(m³·K). Runde 18: validering og visning brugte 1,163, så advarslen om, at modellen sætter et
+ * startindhold til halvfuldt, udeblev i et smalt vindue (5.000 m³, 40 K: 232,556 mod 232,6 MWh).
+ */
+export const MODEL_KWH_PR_M3_K = (1000 * 4.186) / 3600;
 
 export interface Lager {
     navn: string;
@@ -210,7 +217,7 @@ export interface Lager {
     volumen: number | null;
     deltaT: number | null;
     eMax: number | null;
-    /** Kapaciteten modellen bruger: e_max_mwh, ellers volumen × 1,163 × ΔT / 1000. */
+    /** Kapaciteten modellen bruger: e_max_mwh, ellers volumen × 1,16278 × ΔT / 1000 (MODEL_KWH_PR_M3_K). */
     kapacitet: number | null;
     kapacitetBeregnet: boolean;
     eStart: number | null;
@@ -224,7 +231,7 @@ export function lager(o: Objekt): Lager {
     const volumen = tal(m.get("volume_m3"));
     const deltaT = tal(m.get("delta_t_k"));
     const eMax = tal(m.get("e_max_mwh"));
-    const beregnet = volumen !== null && deltaT !== null ? (volumen * KWH_PR_M3_K * deltaT) / 1000 : null;
+    const beregnet = volumen !== null && deltaT !== null ? (volumen * MODEL_KWH_PR_M3_K * deltaT) / 1000 : null;
     return {
         navn: o.navn,
         til: sand(m.get("enabled")) ?? true,
