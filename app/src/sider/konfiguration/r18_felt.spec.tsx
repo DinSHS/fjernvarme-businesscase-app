@@ -41,4 +41,27 @@ describe("fejlen er knyttet til feltet", () => {
         fireEvent.change(celle, { target: { value: "3,5" } });
         expect(celle).not.toHaveAttribute("aria-invalid");
     });
+
+    // Efterprøvningen af ff37032: listeJson kaster ved den FØRSTE ugyldige celle, så fejlteksten nævner kun den. Alle
+    // ugyldige celler pegede på teksten, og cellen i række 2 blev beskrevet som "række 1, …". Nu er alle ugyldige
+    // celler markeret, men kun den, teksten handler om, er beskrevet af den.
+    it("to ugyldige celler: begge markeret, kun den første (som teksten nævner) beskrevet af den", () => {
+        const gammel = '[{"t_ambient":-10.0,"heat_mw":2.55,"el_mw":1.062},{"t_ambient":0.0,"heat_mw":3.4,"el_mw":1.169}]';
+        render(<Med sti="units.vp.cop_curve.points" gammel={gammel} />);
+        fireEvent.change(screen.getByLabelText(/række 2, heat_mw/), { target: { value: "tre" } });
+        fireEvent.change(screen.getByLabelText(/række 1, el_mw/), { target: { value: "en" } });
+        const første = screen.getByLabelText(/række 1, el_mw/), anden = screen.getByLabelText(/række 2, heat_mw/);
+        expect(første).toHaveAttribute("aria-invalid", "true");
+        expect(anden).toHaveAttribute("aria-invalid", "true");
+        expect(første).toHaveAccessibleDescription(/række 1, el_mw/);
+        expect(anden).not.toHaveAttribute("aria-describedby");                         // før: beskrevet som "række 1, el_mw"
+    });
+    it("talliste: kun det første ugyldige element er beskrevet", () => {
+        render(<Med sti="balancing.baseload_profile" gammel="[1.0,2.0,3.0]" />);
+        fireEvent.change(screen.getByLabelText(/element 2$/), { target: { value: "x" } });
+        fireEvent.change(screen.getByLabelText(/element 0$/), { target: { value: "y" } });
+        expect(screen.getByLabelText(/element 0$/)).toHaveAccessibleDescription(/element 0/);
+        expect(screen.getByLabelText(/element 2$/)).toHaveAttribute("aria-invalid", "true");
+        expect(screen.getByLabelText(/element 2$/)).not.toHaveAttribute("aria-describedby");
+    });
 });

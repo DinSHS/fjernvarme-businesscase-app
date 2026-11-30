@@ -136,8 +136,11 @@ function ListeInput({ sti, gammel, k, sæt, aria }: { sti: string; gammel: strin
         opdater([...rækker, skabelon.map((c) => ({ ...c }))]);
     };
     const fjern = (i: number) => opdater(rækker.filter((_, a) => a !== i));
-    // En ugyldig celle er markeret og beskrevet af listens fejltekst (den nævner rækken/elementet og kolonnen).
-    const celleFejl = (c: Celle) => (celleUgyldig(c) ? { "aria-invalid": true, ...(k?.fejl ? { "aria-describedby": fejlId } : {}) } : {});
+    // En ugyldig celle er markeret. Listens fejltekst nævner kun den FØRSTE ugyldige celle (listeJson kaster ved den, i
+    // rækkefølgen række for række, kolonne for kolonne), så kun den er beskrevet af teksten; ellers blev cellen i række 3
+    // beskrevet som "række 1, …" (efterprøvningen af ff37032).
+    const førsteUgyldige = rækker.flat().find(celleUgyldig);
+    const celleFejl = (c: Celle) => (celleUgyldig(c) ? { "aria-invalid": true, ...(k?.fejl && c === førsteUgyldige ? { "aria-describedby": fejlId } : {}) } : {});
 
     return (
         <div className="kf-liste" data-sti={sti}>
