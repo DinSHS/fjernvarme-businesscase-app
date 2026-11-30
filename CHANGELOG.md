@@ -235,6 +235,13 @@ Runde 17, del B: designplanens trin 0–2 (målegrundlag, typografisk skala og l
   her, får arkets egen kode, når den er ledig (arbejderen læser den af anmodningen; intet skemaskift); en familie, hvis
   kørsler ikke kan importeres, springes helt over i stedet for at efterlade scenarier uden kørsler; og teksterne lover
   ikke længere, at det er nok at uploade værksarket. README-billederne af spørgsmålssiden og sammenligningen er taget om.
+- **Efter femte gennemgang** (runde 17, del J). Varmelastens dækning regnes på kørslens effektive akse, også ved
+  *Værkets egen* med værkets klokkeslæt; små huller beskrives som målinger, modellen udfylder. Analyser parrer også en
+  ældre kørsel på samme scenarie, og gentagelser og par skelner kørslernes frosne data (varmelast, solprofil, pins), så
+  et scenarie regnet igen med målt last beholder sit gamle par. En arkivkørsel i konflikt stopper hele familien.
+  Værkskoden tjekkes som hel streng, og importen bruger kun en ønsket kode, der står i arkets egen markering.
+  Balancemarkedets fortegnskrav gælder ved et aflæst `bound`, også uden `enabled`. Uploadkortet lover ikke længere, at
+  kørsler kan flyttes, og folden kalder de tekniske advarsler appens (efter modelrepoet).
 - **Scenarieoversigten sorterer nyeste først på tidspunktet** (runde 17, del G, fund 13). Scenarier fra 26.11.2026 stod
   under dem fra 24.11: rækkerne blev sorteret på `String(oprettet)`, og for en `Date` er det "Thu Nov 26 …" mod
   "Tue Nov 24 …", så ugedagens navn afgjorde rækkefølgen.
