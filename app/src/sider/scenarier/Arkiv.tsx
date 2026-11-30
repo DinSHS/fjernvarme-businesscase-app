@@ -32,7 +32,7 @@ export default function Arkiv({ sti, gåTil, bruger }: OmraadeProps) {
     const scenarieId = sti[1];
     return (
         <Side omraade="Scenarier" titel="Backup og flytning"
-            budskab="Gem scenarier og kørsler som Excel-arkiv, og importér arkivet igen — i samme eller en anden installation. Tallene flyttes uændret; intet køres om."
+            budskab="Gem scenarier og kørsler som Excel-arkiv, og importér arkivet igen — i samme installation, eller i en anden, hvor værket har præcis de samme parametre. Tallene flyttes uændret; intet køres om."
             handlinger={<Knap variant="sekundaer" onClick={() => gåTil(scenarieId ? `scenarier/${scenarieId}` : "scenarier")}>{scenarieId ? "Tilbage til scenariet" : "Oversigten"}</Knap>}>
             <Gitter form="6-6">
                 {scenarieId ? <EksportérFamilie scenarieId={scenarieId} bruger={bruger} gåTil={gåTil} /> : <EksportérAlt bruger={bruger} gåTil={gåTil} />}
@@ -76,7 +76,7 @@ function EksportérAlt({ bruger, gåTil }: { bruger: string | undefined; gåTil:
     return (
         <Kort titel="Eksportér arkiv" afgraensning="alle scenarier"
             budskab={valgte ? `${antalScen} ${antalScen === 1 ? "scenarie" : "scenarier"} i ${valgte.length} ${valgte.length === 1 ? "familie" : "familier"} (et scenarie og dets reference), ${antalKørsler} afsluttede ${antalKørsler === 1 ? "kørsel" : "kørsler"}.` : undefined}
-            fod="Én .zip med én Excel-fil pr. familie og manifest.json. Hver fil kan importeres for sig. Kørsler, der ikke er færdige, kommer ikke med. Værker og tidsserier eksporteres ikke — eksportér værksarket under Konfiguration. Hver tabel tælles også i databasen; mangler en række, stopper eksporten. Tal arkiveres med dobbelt præcision (ca. 15–17 betydende cifre), som appen læser dem.">
+            fod="Én .zip med én Excel-fil pr. familie og manifest.json. Hver fil kan importeres for sig. Kørsler, der ikke er færdige, kommer ikke med. Værker og tidsserier eksporteres ikke. Kørsler kan kun flyttes til et værk med præcis de samme parametre, som de blev regnet med — et værksark, der er uploadet igen, giver ikke altid det. Hver tabel tælles også i databasen; mangler en række, stopper eksporten. Tal arkiveres med dobbelt præcision (ca. 15–17 betydende cifre), som appen læser dem.">
             <DataTilstand h={scenarier}>
                 {() => (
                     <div className="fs-blok">
@@ -210,7 +210,7 @@ function Importér({ bruger }: { bruger: string | undefined }) {
 
     return (
         <Kort titel="Importér arkiv" afgraensning={t.planer ? t.planer.map((p) => p.filnavn).join(", ") : undefined} budskab={budskab}
-            fod="En kørsel importeres som historisk kørsel med sit frosne input, sine pins og resultater uændret — den køres ikke om. Samme id og samme indhold springes over; samme id og andet indhold er en konflikt og overskrives aldrig. Værket (og en tidsserie, kørslen bygger på) skal findes her med de samme parametre: upload værksarket først. Et arkiv, hvor et tal er rettet, afvises.">
+            fod="En kørsel importeres som historisk kørsel med sit frosne input, sine pins og resultater uændret — den køres ikke om. Samme id og samme indhold springes over; samme id og andet indhold er en konflikt og overskrives aldrig. Kørsler kan kun flyttes, når værket her har præcis de samme parametre (og en tidsserie, kørslen bygger på, samme indhold) — et værksark, der er uploadet igen, giver ikke altid det. Forhåndsvisningen viser, hvad der ikke kan komme med, og hvorfor; kan en af en families kørsler ikke komme med, springes hele familien over. Et arkiv, hvor et tal er rettet, afvises.">
             <div className="fs-blok">
                 <div className="fs-raekke">
                     <label className="fjv-knap" data-variant={t.planer ? "sekundaer" : undefined}>

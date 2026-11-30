@@ -201,7 +201,11 @@ findes med andet indhold, er en konflikt og overskrives aldrig — det gælder o
 allerede er skrevet, springes over; en kørsel bliver først synlig, når alle dens rækker er på plads og
 passer med arkivet. (Kilde: KONTRAKT §6e)
 
-Værkerne er ikke med i arkivet. Upload værksarket først (Konfiguration); arkivet finder værket på dets
-kode og tjekker, at værket her har haft præcis de parametre, kørslen bygger på. Det samme gælder en
-varmelast eller solprofil, som kørslen bruger: den skal være uploadet med samme indhold og i samme rolle.
-(Kilde: KONTRAKT §6e)
+Værkerne er ikke med i arkivet. Kørsler kan kun flyttes, når værket her har præcis de samme parametre,
+som kørslen blev regnet med: arkivet finder værket på dets kode og tjekker parametrenes sha256. Det samme
+gælder en varmelast eller solprofil, som kørslen bruger: den skal findes med samme indhold og i samme
+rolle. Et værksark, der er eksporteret og uploadet igen, giver ikke altid de samme parametre (en tidsserie
+kan fx få en anden sha256), så det er ikke nok at uploade værksarket. Forhåndsvisningen viser, hvad der
+ikke kan komme med, og hvorfor; kan en af en families kørsler ikke komme med, springes hele familien over,
+så der ikke står scenarier uden deres kørsler. Et ark fra et værk, der ikke findes her, får arkets egen kode,
+når den er ledig. (Kilde: KONTRAKT §6e)

@@ -118,7 +118,7 @@ export async function planlæg(fil: Arkivfil): Promise<Plan> {
         });
     }
     const arkivSerier = new Map((tabeller.TidsserieRef as [string, string, string, string, string, string | null][]).map((r) => [r[0], { rolle: r[2], sha256: r[5] }]));
-    const ikkeFundetVaerk = (vid: string) => `Værket ${vaerkKode.get(vid) ?? vid} findes ikke her. Upload værksarket for det først (Konfiguration › Upload værksark), og importér arkivet igen.`;
+    const ikkeFundetVaerk = (vid: string) => `Værket ${vaerkKode.get(vid) ?? vid} findes ikke her. Upload værksarket for det (Konfiguration › Upload værksark) og importér arkivet igen; kørslerne kommer kun med, hvis værket så har præcis deres parametre.`;
 
     // Scenarier.
     const arkivScen = new Map(tabeller.Scenarie.map((r) => [r[0] as string, r]));
