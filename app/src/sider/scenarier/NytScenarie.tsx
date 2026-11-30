@@ -370,7 +370,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 )}
                 {/* Knappens advarsler ved påstanden om, hvad der ændres, og før hovedknappen (del H, P3.9): for indtægtsmetoden
                     skifter aktiveringsmodellen også på nogle værker — det lå i den lukkede fold efter knappen. I driftssprog
-                    (del I, I2; UXNS-5): før stod `run_case.py:661-668` lige før knappen. Modelrepoets ordlyd står i folden
+                    (del I, I2; UXNS-5): før stod `run_case.py:661-668` lige før knappen. Den tekniske tekst (knapper.json, efter modelrepoet) står i folden
                     Grundlag og antagelser. */}
                 {advarslerDrift.length ? (
                     <div className="fs-blok fs-vaerd-at-vide">
@@ -511,7 +511,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     <div className="fs-blok">
                         <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>
                         {knap.advarsler?.length ? (
-                            <div className="fs-tekst"><span className="fs-overskrift">Modelrepoets advarsler (ordret, med kilder)</span>
+                            <div className="fs-tekst"><span className="fs-overskrift">Appens tekniske advarsler (efter modelrepoet, med kilder)</span>
                                 <ul className="fs-lille">{knap.advarsler.map((a) => <li key={a}>{a}</li>)}</ul>
                             </div>
                         ) : null}

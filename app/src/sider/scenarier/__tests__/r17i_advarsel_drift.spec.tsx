@@ -76,6 +76,13 @@ describe("knappens advarsler i driftssprog (I2)", () => {
             for (const a of k.advarsler!) expect(grundlag.textContent).toContain(a);
         });
     }
+    // Runde 17, del J, J9 (Codex 5, P3.4): teksterne i folden er appens (knapper.json), ikke citater fra modelrepoet.
+    it("foldens overskrift nævner den faktiske afsender", () => {
+        render(<Scenarier sti={["nyt", "andeby", "indtaegtsmetode", "vinter"]} gåTil={() => {}} bruger="a@example.org" />);
+        const grundlag = [...document.querySelectorAll(".fs-forslag details")].find((d) => /^Grundlag og antagelser$/.test(d.querySelector("summary")?.textContent ?? ""))!;
+        expect(grundlag.textContent).toMatch(/Appens tekniske advarsler \(efter modelrepoet, med kilder\)/);
+        expect(grundlag.textContent).not.toMatch(/Modelrepoets advarsler \(ordret/);
+    });
     it("prøven har set de spørgsmål, der stod med modelsprog før knappen", () => {
         expect(vist).toEqual(expect.arrayContaining(["tankens_vaerdi", "indtaegtsmetode", "balancemarkedets_vaerdi", "co2_pris"]));
     });
