@@ -954,6 +954,20 @@ export function ukendtOverskriftTekst(navn: string, u: { ref: string; ældre: bo
         : `${navn}!${u.ref}: rækken ligner en overskrift ('${String(v ?? "").trim()}'), men er hverken en feltblok ('felt' i kolonne A og en kolonne '${STI_OVERSKRIFT}') eller en tabel ('${STI_OVERSKRIFT}' i kolonne A i rækken under overskriften), så dens felter ville ikke blive læst. Ret overskriften tilbage, eller eksportér værket igen`;
 }
 
+/**
+ * Tabelrækkens navn i kolonne A som stiens nøgle. Excel gør en måned skrevet "2026-03" til en dato (serietal); importen
+ * læser et tal i 20000–80000 som datoens måned (fabric/fjv/arklag.py › _noegle: date(1899, 12, 30) + int(v) dage).
+ * Runde 18 (ultracode-reviewet): forhåndsvisningen brugte serietallet som tekst (…mw_by_month.46082) — et felt,
+ * importen aldrig skriver. Andre navne: som før.
+ */
+function tabelnøgle(v: V, måned: boolean): string {
+    if (måned && typeof v === "number" && v >= 20000 && v <= 80000) {
+        const d = new Date(Date.UTC(1899, 11, 30) + Math.trunc(v) * 86_400_000);
+        return `${String(d.getUTCFullYear()).padStart(4, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+    }
+    return String(v).trim();
+}
+
 export function læsLag(ark: ReadonlyMap<string, ReadonlyMap<string, V>>): Map<string, Lagcelle> {
     const ud = new Map<string, Lagcelle>();
     for (const navn of LAGFANER) {
@@ -984,7 +998,7 @@ export function læsLag(ark: ReadonlyMap<string, ReadonlyMap<string, V>>): Map<s
                     if (nøgle === undefined || !String(nøgle).trim()) continue;
                     for (const [kol, s] of kolonner) {
                         if (s.includes("{måned}") && celle(r, kol) === undefined) continue;
-                        sæt(s.replace(/\{enhed\}|\{tank\}|\{måned\}/, String(nøgle).trim()), r, kol);
+                        sæt(s.replace(/\{enhed\}|\{tank\}|\{måned\}/, tabelnøgle(nøgle, s.includes("{måned}"))), r, kol);
                     }
                 }
             }
