@@ -10,8 +10,17 @@ import { useCallback, useSyncExternalStore } from "react";
 
 export interface Rute { omraade: string; sti: string[] }
 
+/**
+ * Runde 18 (ultracode-reviewet): en fejlformet %-escape (#/konfiguration/%E0) fik `decodeURIComponent` til at kaste i
+ * skallen — uden for områdets fejlgrænse, så hele appen gik ned. Et segment, der ikke kan afkodes, bruges som det står;
+ * skallen siger så, at adressen ikke findes, i stedet for at gå ned.
+ */
+function afkod(d: string): string {
+    try { return decodeURIComponent(d); } catch { return d; }
+}
+
 export function parsRute(hash: string): Rute {
-    const dele = hash.replace(/^#\/?/, "").split("/").filter(Boolean).map((d) => decodeURIComponent(d));
+    const dele = hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(afkod);
     return { omraade: dele[0] ?? "", sti: dele.slice(1) };
 }
 
@@ -24,8 +33,13 @@ const abonnér = (l: () => void) => {
     return () => window.removeEventListener("hashchange", l);
 };
 
+/** Adressen (hele hashen) som React-tilstand. Rodgrænsen nulstilles på den (ErrorFallback.tsx). */
+export function useHash(): string {
+    return useSyncExternalStore(abonnér, () => window.location.hash, () => "");
+}
+
 export function useRute(): Rute & { gåTil: (sti: string) => void } {
-    const hash = useSyncExternalStore(abonnér, () => window.location.hash, () => "");
+    const hash = useHash();
     const gåTil = useCallback((sti: string) => { window.location.hash = `#/${sti.replace(/^#?\/?/, "")}`; }, []);
     const r = parsRute(hash);
     return { ...r, gåTil };
