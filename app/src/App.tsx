@@ -19,6 +19,7 @@ import { UDGAVETEKSTER, genindlaesApp } from "@/backend/auth";
 import { erIndlaesningsfejl, markérForældet, useForældet } from "@/lib/genindlaes";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { useSidekontekst } from "@/lib/sidekontekst";
+import { fokusTabt } from "@/lib/fokus";
 import { OMRAADER, STANDARD_OMRAADE } from "@/sider/omraader";
 
 /**
@@ -93,6 +94,26 @@ function App() {
     // Kontekstlinjen: området kender skallen; underområde og titel melder siden selv (layoutets Side, lib/sidekontekst.ts).
     const kontekst = useSidekontekst();
     const aktiv = ukendtRute ? undefined : valgt.id;
+    // Runde 18 (ultracode-reviewet): ved ruteskift forsvandt det link eller den knap, man brugte (fx "Oversigten" eller et
+    // link i indholdet), og fokus faldt til <body>; fanens titel var "Fjernvarme Businesscase" på alle sider. Nu lander
+    // fokus på <main> (uden rul), når det er tabt, og titlen siger side, område og app.
+    // Et nyt område hentes dovent: mens det hentes, står den gamle side skjult (Suspense), og det link, man brugte, har
+    // stadig fokus. Derfor venter skallen, til den nye side har meldt sig (kontekstens titel), før den afgør, om fokus er
+    // tabt. Fokus i skinnen, eller på en kontrol i siden, der stadig findes (fx en sorteringsknap), røres ikke.
+    const ruteNøgle = [omraade, ...sti].join("/");
+    const venterFokus = useRef(false);
+    const forrigeRute = useRef(ruteNøgle);
+    useEffect(() => {
+        if (forrigeRute.current !== ruteNøgle) { forrigeRute.current = ruteNøgle; venterFokus.current = true; }
+        if (!venterFokus.current) return;
+        if (fokusTabt()) { venterFokus.current = false; indhold.current?.focus({ preventScroll: true }); return; }
+        if (!indhold.current?.contains(document.activeElement)) venterFokus.current = false;
+    }, [ruteNøgle, kontekst?.titel]);
+    useEffect(() => {
+        const side = ukendtRute ? "Adressen findes ikke" : kontekst?.titel;
+        const omr = ukendtRute ? undefined : valgt.navn;
+        document.title = [...new Set([side, omr].filter((x): x is string => !!x)), "Fjernvarme Businesscase"].join(" – ");
+    }, [ukendtRute, kontekst?.titel, valgt.navn]);
     const punkt = (o: (typeof OMRAADER)[number], nr?: number) => (
         <li key={o.id}>
             <a href={rutehref(o.id)} title={o.beskrivelse} aria-current={o.id === aktiv ? "page" : undefined}>

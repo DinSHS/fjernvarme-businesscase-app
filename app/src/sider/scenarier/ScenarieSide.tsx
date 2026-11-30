@@ -4,7 +4,7 @@
 // til sammenligningen med referencen. Arkivér (ingen sletning).
 //-----------------------------------------------------------------------
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel, Udelt } from "@/components/layout";
 import { useKoersler, useKoerselInput, useKoerselStatus, useScenarie, useScenarieAendringer, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { gemScenarieAendringer, opdaterScenarie, type ÆndringUdkast } from "@/lib/data/skriv";
@@ -16,6 +16,7 @@ import { tkr } from "../analyser/ibcs-grafer";
 import { periodeTekst as periodeKort } from "../analyser/fmt";
 import { modelKoersel, type Modelkoersel } from "@/lib/modelspejl";
 import { rutehref } from "@/lib/rute";
+import { useFokusVedSkift } from "@/lib/fokus";
 import { GRAENSER, MAKS, TILLADTE_FLAG } from "../../../rayfin/data/fjv.constants";
 import type { Koersel } from "../../../rayfin/data/Koersel";
 import type { Scenarie } from "../../../rayfin/data/Scenarie";
@@ -190,6 +191,13 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
     }
     const blokeret = fund.some((f) => f.niveau === "fejl");
     const ændret = JSON.stringify([k, null]) !== JSON.stringify([start, null]);
+    // Runde 18 (ultracode-reviewet): Arkivér, Annullér, Genskab og Fortryd forsvinder, når man trykker på dem, og fokus
+    // faldt til <body>. Arkivér -> Bekræft arkivering; Annullér og Genskab -> Arkivér/Genskab; Fortryd og Gem -> Gem,
+    // hvis den kan bruges, ellers Oversigten (Gem er slået fra, når intet er ændret).
+    const arkivRef = useRef<HTMLButtonElement>(null), bekræftRef = useRef<HTMLButtonElement>(null);
+    const gemRef = useRef<HTMLButtonElement>(null), oversigtRef = useRef<HTMLButtonElement>(null);
+    useFokusVedSkift(`${arkivTrin}|${s.arkiveret}`, () => (arkivTrin ? bekræftRef.current : arkivRef.current));
+    useFokusVedSkift(`${ændret}|${gemmer}`, () => (gemRef.current && !gemRef.current.disabled ? gemRef.current : oversigtRef.current));
 
     const koersler = useKoersler({ scenarieId: s.id });
     const levende = useKoerselStatus(koersler.data);
@@ -279,15 +287,15 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
     return (
         <Side omraade="Scenarier" titel={s.navn} budskab={budskab}
             handlinger={<>
-                <Knap onClick={gem} disabled={!ændret || blokeret || gemmer}>{gemmer ? "Gemmer…" : ændret ? "Gem ændringer" : "Gemt"}</Knap>
+                <Knap ref={gemRef} onClick={gem} disabled={!ændret || blokeret || gemmer}>{gemmer ? "Gemmer…" : ændret ? "Gem ændringer" : "Gemt"}</Knap>
                 {ændret && <Knap variant="sekundaer" onClick={() => setK(start)}>Fortryd</Knap>}
-                <Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Oversigten</Knap>
+                <Knap ref={oversigtRef} variant="sekundaer" onClick={() => gåTil("scenarier")}>Oversigten</Knap>
                 <Knap variant="sekundaer" onClick={() => gåTil(`scenarier/arkiv/${s.id}`)} title="Scenariet, dets reference og kørslerne som Excel-arkiv (backup og flytning)">Eksportér til Excel</Knap>
                 {s.arkiveret
-                    ? <Knap variant="sekundaer" onClick={() => arkivér(false)}>Genskab</Knap>
+                    ? <Knap ref={arkivRef} variant="sekundaer" onClick={() => arkivér(false)}>Genskab</Knap>
                     : arkivTrin
-                        ? <><Knap variant="sekundaer" onClick={() => arkivér(true)}>Bekræft arkivering</Knap><Knap variant="sekundaer" onClick={() => setArkivTrin(false)}>Annullér</Knap></>
-                        : <Knap variant="sekundaer" onClick={() => setArkivTrin(true)} title="Skjuler scenariet i oversigten; kørslerne bevares">Arkivér</Knap>}
+                        ? <><Knap ref={bekræftRef} variant="sekundaer" onClick={() => arkivér(true)}>Bekræft arkivering</Knap><Knap variant="sekundaer" onClick={() => setArkivTrin(false)}>Annullér</Knap></>
+                        : <Knap ref={arkivRef} variant="sekundaer" onClick={() => setArkivTrin(true)} title="Skjuler scenariet i oversigten; kørslerne bevares">Arkivér</Knap>}
                 {s.arkiveret && <Maerke>Arkiveret</Maerke>}
                 {gemSvar && <span className="fs-tekst" role="status" style={{ color: gemSvar.ok ? "var(--dash-pos)" : "var(--dash-neg)" }}>{gemSvar.tekst}</span>}
             </>}>
