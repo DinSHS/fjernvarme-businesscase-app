@@ -232,7 +232,8 @@ function Analyse({ a, kode }: { a: Uploadanalyse; kode?: { egen?: string; optage
         if (!a.grund) return null;
         return (
             <p className="kf-svar" role="status" data-tilstand="nyt"><Maerke>nyt værk</Maerke> {a.grund}{" "}
-                {kode?.egen ? <>Det får koden <strong>{kode.egen}</strong> (arkets egen kode), så kørsler fra en backup af værket kan importeres bagefter.</>
+                {/* Runde 17, del J, J8 (Codex 5, P3.3): samme forbehold som arkivsiden — koden alene flytter ingen kørsler. */}
+                {kode?.egen ? <>Det får koden <strong>{kode.egen}</strong> (arkets egen kode). Kørsler fra en backup kan kun importeres til værket, hvis det her får præcis de samme parametre, som de blev regnet med — det giver et uploadet værksark ikke altid; forhåndsvisningen ved importen viser, hvad der ikke kan komme med.</>
                     : kode?.optaget ? <>Arkets egen kode {kode.optaget} er optaget her, så det får koden <strong>{kode.navn}</strong> (af værkets navn i Priser).</>
                         : null}
             </p>

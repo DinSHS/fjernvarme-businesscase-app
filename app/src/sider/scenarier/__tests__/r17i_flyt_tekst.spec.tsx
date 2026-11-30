@@ -8,13 +8,22 @@
 //         viser, hvad der ikke kan komme med.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { strFromU8, unzipSync } from "fflate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bygArkivBog, tomtIndhold } from "@/lib/arkiv/bog";
 import Arkiv from "../Arkiv";
 
 const hentet = <T,>(data: T) => ({ data, fejl: undefined, indlæser: false, genindlæs: () => {} });
+// Del J, J8: uploadkortet med et ark fra et værk, der ikke findes her (eksporten og hentningen som i r17i_kode.spec.tsx).
+vi.mock("@/sider/konfiguration/eksport/hent", async () => {
+    const d = await import("@/sider/konfiguration/eksport/testdata");
+    return { hentEksportkilde: async () => d.andeby(1, {}), hentSkabelon: async () => d.skabelon() };
+});
+vi.mock("@/sider/konfiguration/tidsserie-kilde", async (original) => ({
+    ...(await original<typeof import("@/sider/konfiguration/tidsserie-kilde")>()),
+    useVaerksarkimporter: () => ({ data: [], fejl: undefined, indlæser: false, genindlæs: () => {} }),
+}));
 vi.mock("@/lib/data/hooks", async (original) => ({
     ...(await original<typeof import("@/lib/data/hooks")>()),
     useScenarier: () => hentet([]), useKoersler: () => hentet([]), useVaerker: () => hentet([]),
@@ -39,6 +48,22 @@ describe("teksterne om flytning lover ikke, at værksarket er nok (I7)", () => {
         expect(t).toMatch(SAMME);
         expect(t).toMatch(FORHÅND);
     });
+    // Runde 17, del J, J8 (Codex 5, P3.3): kortet sagde "så kørsler fra en backup af værket kan importeres bagefter".
+    it("uploadkortet ved et ark fra et værk, der ikke findes her", async () => {
+        const { VaerksarkKort } = await import("@/sider/konfiguration/Vaerksark");
+        const { eksporter } = await import("@/sider/konfiguration/eksport/eksporter");
+        const { andeby, skabelon } = await import("@/sider/konfiguration/eksport/testdata");
+        render(<VaerksarkKort vaerker={[]} bruger="a@example.org" />);
+        const bytes = (await eksporter(andeby(), skabelon())).bytes;
+        const fil = new File([bytes as BlobPart], "andeby_rev1.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        await act(async () => { fireEvent.change(screen.getByLabelText("Vælg værksark"), { target: { files: [fil] } }); });
+        await screen.findByText(/som ikke findes her/, {}, { timeout: 15_000 });
+        const t = document.querySelector('[data-tilstand="nyt"]')?.textContent ?? "";
+        expect(t).toMatch(/koden andeby \(arkets egen kode\)/);
+        expect(t).not.toMatch(/så kørsler[^.]*kan importeres/);
+        expect(t).toMatch(SAMME);
+        expect(t).toMatch(FORHÅND);
+    }, 60_000);
     it("arkivets Læs mig-ark", () => {
         const { bytes } = bygArkivBog(tomtIndhold({ titel: "t", eksporteret: "2026-11-30T08:00:00Z", eksporteret_af: "a@example.org", app_version: "x", app_commit: "x",
             model_commit: "x", motor_model_commit: null, motor_data_commit: null, scenarier: [], udeladt: [] }));
