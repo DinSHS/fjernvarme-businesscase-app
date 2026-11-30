@@ -40,8 +40,11 @@ class Helstreng(unittest.TestCase):
         self.assertIsNone(VS.laes_oensket_kode(anmodning("a" * 61)))
 
 
-def ark(sti: Path, kode: str | None) -> Path:
-    """Et ark med (eller uden) appens markering ``_app``; ``kode`` er markeringens vaerk_kode."""
+def ark(sti: Path, kode: str | None, raekker: list | None = None) -> Path:
+    """Et ark med (eller uden) appens markering ``_app``; ``kode`` er markeringens vaerk_kode. ``raekker`` (del L): en
+    vilkårlig markering i stedet for appens gyldige."""
+    if raekker is not None:
+        return TR.TestK11Binding.xlsx(sti, raekker)
     if kode is None:
         import zipfile
         with zipfile.ZipFile(sti, "w") as z:
@@ -51,12 +54,17 @@ def ark(sti: Path, kode: str | None) -> Path:
                                      ("revision", "1"), ("sha256", "1" * 64), ("grundlag", "2" * 64), ("afvigelser", "[]")])
 
 
-def koer(oensket: str | None, markering: str | None) -> tuple[str, list]:
-    """``importer_et`` med modelscriptet udskiftet; giver koden, ``gem_vaerk`` fik, og konverteringens advarsler."""
+SIDST: dict = {}
+
+
+def koer(oensket: str | None, markering: str | None, raekker: list | None = None, advarsler: list | None = None):
+    """``importer_et`` med modelscriptet udskiftet; giver koden, ``gem_vaerk`` fik, og konverteringens advarsler.
+    Del L: ``raekker`` = en vilkårlig markering; ``advarsler`` = konverteringens advarsler før koden afgøres. Konverteringen
+    selv ligger i ``SIDST["k"]`` (til importens fælles log, ``oprettet_log``)."""
     tmp = Path(tempfile.mkdtemp())
     up = tmp / "Files" / "fjv" / "uploads"
     up.mkdir(parents=True)
-    ark(up / f"{IID}.xlsx", markering)
+    ark(up / f"{IID}.xlsx", markering, raekker)
     gemt = {}
 
     class Lager:
@@ -69,7 +77,8 @@ def koer(oensket: str | None, markering: str | None) -> tuple[str, list]:
         def gem_revision(self, *a, **kw): raise AssertionError("ingen revision")
         def motor_pins(self): return {}
 
-    k = VS.Konvertering(kode="andeby_fiktivt_referencevaerk", navn="Andeby", beskrivelse=None, tekst="", params=[])
+    k = VS.Konvertering(kode="andeby_fiktivt_referencevaerk", navn="Andeby", beskrivelse=None, tekst="", params=[], advarsler=list(advarsler or []))
+    SIDST["k"] = k
     gl = {n: getattr(R, n) for n in ("sikr_model", "lokal_kodekopi", "byg_miljoe")}
     gl_vs = {n: getattr(VS, n) for n in ("koer_script", "kildens_tidszone", "konverter_output", "laeg_lag", "afslut_nyt_vaerk", "tjek_zip")}
     gl_lag = LAG.tjek_tavse_raekker

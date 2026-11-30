@@ -636,11 +636,18 @@ def bekraeft_oensket_kode(k: Konvertering, kode: str | None, ark: Path) -> str |
         return None
     from . import revision as REV
     m = REV.laes_markering(ark)
-    egen = (m or {}).get("vaerk_kode") or ""
+    # Del L (Codex 6, P3 · J5): kun en GYLDIG appmarkering — samme krav som uploadkortet (eksporter.ts › læsMarkering):
+    # et af appens formater, et værks-id, en heltallig revision, sha256 og grundlag. Før fik et _app-ark med
+    # format=other-application og koden, men uden id og hashfelter, koden tildelt.
+    gyldig = bool(m) and m.get("format") in (REV.FORMAT, REV.FORMAT_FOER) \
+        and bool(re.fullmatch(r"[0-9a-f-]{36}", m.get("vaerk_id") or "")) and isinstance(m.get("revision"), int) \
+        and bool(re.fullmatch(r"[0-9a-f]{64}", m.get("sha256") or "")) and bool(re.fullmatch(r"[0-9a-f]{64}", m.get("grundlag") or ""))
+    egen = (m or {}).get("vaerk_kode") or "" if gyldig else ""
     if egen == kode:
         return kode
     k.advarsler.append(f"Den ønskede kode {kode!r} ignoreres: "
-                       + (f"arkets markering bærer koden {egen!r}" if egen else "arket har ingen markering med en værkskode")
+                       + (f"arkets markering bærer koden {egen!r}" if egen
+                          else "arket har ingen gyldig appmarkering med en værkskode" if m else "arket har ingen markering med en værkskode")
                        + f"; værket får koden {k.kode!r} af navnet på arket Priser.")
     return None
 
