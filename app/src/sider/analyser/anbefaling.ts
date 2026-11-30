@@ -339,6 +339,18 @@ function tankeKanStaaUroert(p: Par): boolean {
     return lagre.length > 0 && lagre.every((l) => tankKanStaaUroert(med, l));
 }
 
+/**
+ * Er det BEVIST, at scenariets kapacitetsprisgate ikke er i mode `driven`? (Runde 17, del I, I4; TRO-6.) Regelfilen
+ * (knapper.json › balancemarkedets_vaerdi › anbefaling.forventet_fortegn, efter modelrepoets doc/BUDSTRATEGI.md:56): med en
+ * driven-gate tvinger en fast blok buddet ind, når gaten er åben, og det kan koste — intet fortegnskrav. Leads afgørelse:
+ * kan modet ikke aflæses af kørslen, stilles intet krav. Bevist er derfor kun: gaten slået fra, eller slået til i et
+ * andet, aflæst mode. Før var kravet ubetinget ("≤0").
+ */
+function gateIkkeDriven(s: Side): boolean {
+    const til = blad(s, "balancing.reservation_gate.enabled"), mode = blad(s, "balancing.reservation_gate.mode");
+    return til === false || (til === true && typeof mode === "string" && mode !== "driven");
+}
+
 /** Forventet fortegn for knappens Δ (scenarie − reference); null = intet krav. */
 function forventetFortegn(p: Par): "≥0" | "≤0" | null {
     switch (p.knap) {
@@ -347,7 +359,8 @@ function forventetFortegn(p: Par): "≥0" | "≤0" | null {
         case "tankens_vaerdi": return tankeKanStaaUroert(p) ? "≥0" : null;
         case "tankstoerrelse": return tankeKanStaaUroert(p) ? "≤0" : null;
         case "enhedens_vaerdi": return "≥0";
-        case "balancemarkedets_vaerdi": case "ny_enhed": case "praekvalifikation": case "robust_reservation": return "≤0";
+        case "balancemarkedets_vaerdi": return gateIkkeDriven(p.scen) ? "≤0" : null;
+        case "ny_enhed": case "praekvalifikation": case "robust_reservation": return "≤0";
         case "braendselspris": case "co2_pris": case "elafgift": {
             const d = p.diff[0];
             const a = Number(json(d?.a)), b = Number(json(d?.b));
