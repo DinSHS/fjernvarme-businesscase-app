@@ -11,7 +11,7 @@
 // og strukturgrafer er i ibcs-grafer.tsx med IBCS-notation.
 //-----------------------------------------------------------------------
 
-import { useState, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { tal } from "@/lib/format";
 import type { DispatchPunkt } from "./beregn";
 import { farve, lagerFarve, paeneTicks, useBredde, type DispatchSkala } from "./graf-hjaelp";
@@ -349,38 +349,47 @@ export function Dispatch({ punkter, enheder, lagre, skala, visLager = true, visS
             )}
             {/* Runde 18 (ultracode-reviewet): grafen kunne kun læses med musen. Samme tal som hover-tippet, pr. interval, i en
                 visuelt skjult tabel til skærmlæser og tastatur; grafen er uændret. */}
-            {n > 0 && (
-                <div className="fjv-a-visuelt-skjult">
-                    <table>
-                        <caption>Intervaldispatch pr. interval, dansk tid</caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">Interval</th>
-                                <th scope="col">Varmelast (MW)</th>
-                                {enheder.map((e) => <th key={e.navn} scope="col">{e.navn} (MW)</th>)}
-                                {lagre.length > 0 && <><th scope="col">Fra lager, netto (MW)</th><th scope="col">Til lager, netto (MW)</th></>}
-                                {harLager && lagre.map((l) => <th key={l} scope="col">{l} (MWh)</th>)}
-                                {harSpot && <th scope="col">Spotpris (kr./MWh)</th>}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {punkter.map((p) => (
-                                <tr key={p.tid.getTime()}>
-                                    <th scope="row">{dkTidspunkt(p.tid)}</th>
-                                    <td>{dec(p.last, 1)}</td>
-                                    {enheder.map((e) => <td key={e.navn}>{dec(p.prod[e.navn] ?? 0, 1)}</td>)}
-                                    {lagre.length > 0 && <><td>{dec(p.aflad, 1)}</td><td>{dec(p.lad, 1)}</td></>}
-                                    {harLager && lagre.map((l) => <td key={l}>{p.lager[l] == null ? "–" : tal(p.lager[l])}</td>)}
-                                    {harSpot && <td>{p.spot == null ? "–" : tal(p.spot)}</td>}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            )}
+            {n > 0 && <DispatchTabel punkter={punkter} enheder={enheder} lagre={lagre} harLager={harLager} harSpot={harSpot} />}
         </div>
     );
 }
+
+// Efterprøvningen af 82f79a4: Dispatch tegnes igen ved hver pointermove (hover). Tabellen havde op til 744 rækker
+// (31 døgn) × (2 + enheder + lagre + spot) celler, og sammenligningen viser to grafer; den blev bygget og afstemt pr.
+// musebevægelse. Som memoiseret komponent tegnes den kun, når tallene skifter (r18_dispatch_hover.spec.tsx).
+const DispatchTabel = memo(function DispatchTabel({ punkter, enheder, lagre, harLager, harSpot }: {
+    punkter: readonly DispatchPunkt[]; enheder: readonly Serie[]; lagre: readonly string[]; harLager: boolean; harSpot: boolean;
+}) {
+    return (
+        <div className="fjv-a-visuelt-skjult">
+            <table>
+                <caption>Intervaldispatch pr. interval, dansk tid</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Interval</th>
+                        <th scope="col">Varmelast (MW)</th>
+                        {enheder.map((e) => <th key={e.navn} scope="col">{e.navn} (MW)</th>)}
+                        {lagre.length > 0 && <><th scope="col">Fra lager, netto (MW)</th><th scope="col">Til lager, netto (MW)</th></>}
+                        {harLager && lagre.map((l) => <th key={l} scope="col">{l} (MWh)</th>)}
+                        {harSpot && <th scope="col">Spotpris (kr./MWh)</th>}
+                    </tr>
+                </thead>
+                <tbody>
+                    {punkter.map((p) => (
+                        <tr key={p.tid.getTime()}>
+                            <th scope="row">{dkTidspunkt(p.tid)}</th>
+                            <td>{dec(p.last, 1)}</td>
+                            {enheder.map((e) => <td key={e.navn}>{dec(p.prod[e.navn] ?? 0, 1)}</td>)}
+                            {lagre.length > 0 && <><td>{dec(p.aflad, 1)}</td><td>{dec(p.lad, 1)}</td></>}
+                            {harLager && lagre.map((l) => <td key={l}>{p.lager[l] == null ? "–" : tal(p.lager[l])}</td>)}
+                            {harSpot && <td>{p.spot == null ? "–" : tal(p.spot)}</td>}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+});
 
 export function LagerForklaring({ lagre }: { lagre: readonly string[] }) {
     if (lagre.length === 0) return null;
