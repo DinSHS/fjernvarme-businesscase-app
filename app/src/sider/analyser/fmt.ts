@@ -102,3 +102,28 @@ export function dkTidspunkt(d: Date): string {
 export function dkDagEtiket(d: Date): string {
     return dkDag.format(d);
 }
+
+const dkVæg = new Intl.DateTimeFormat("en-GB", { timeZone: DK, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+function vægur(t: number): { år: number; md: number; dag: number; time: number; minut: number } {
+    const p = Object.fromEntries(dkVæg.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+    return { år: Number(p.year), md: Number(p.month), dag: Number(p.day), time: Number(p.hour), minut: Number(p.minute) };
+}
+
+/**
+ * Døgnstarterne (00:00 i Europe/Copenhagen) i [t0, t1], som UTC-millisekunder. Runde 18 (ultracode-reviewet):
+ * dispatchgrafens dagsstreger lå ved UTC-midnat (setUTCHours) og blev mærket med den danske dag — en time (vinter)
+ * eller to (sommer) inde i døgnet. Dansk midnat er 23:00 eller 22:00 UTC; sommertid skifter kl. 02, så midnat findes
+ * altid og er entydig.
+ */
+export function dkDoegnstarter(t0: number, t1: number): number[] {
+    const ud: number[] = [];
+    const v = vægur(t0);
+    for (let i = 0; ; i++) {
+        const utcDag = Date.UTC(v.år, v.md - 1, v.dag + i);
+        const midnat = [3_600_000, 7_200_000].map((o) => utcDag - o).find((c) => { const w = vægur(c); return w.time === 0 && w.minut === 0; });
+        if (midnat === undefined) break;
+        if (midnat > t1) break;
+        if (midnat >= t0) ud.push(midnat);
+    }
+    return ud;
+}

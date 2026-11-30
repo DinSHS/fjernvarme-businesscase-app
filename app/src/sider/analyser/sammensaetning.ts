@@ -20,7 +20,7 @@ import type { InputRække } from "@/lib/data/afflad";
 import { tal } from "@/lib/format";
 import { frossenOpsaetning, kvalificer, laesReferencer, type Reference, type VaerkKilde } from "../information/referencer";
 import { KOERSEL_STATUSSER } from "../../../rayfin/data/fjv.constants";
-import { aendringsfraser, doegn, findPar, vurder, type Kategori, type Par, type Side, type Vurdering } from "./anbefaling";
+import { aendringsfraser, doegn, findPar, HELAAR_DOEGN, vurder, type Kategori, type Par, type Side, type Vurdering } from "./anbefaling";
 import { KNAPPER } from "./anbefaling.data";
 import { frosneDataNøgle, modtaget, spor, type Koersel, type Scenarie } from "./beregn";
 import { varmelastKilde, type Tidsserienavne } from "./datagrundlag";
@@ -119,7 +119,8 @@ export function oprindelse(k: Koersel, scenarie: Scenarie | null, vaerkKode: str
 export function periodeLaengde(s: Side): string | null {
     const d = doegn(s.profil);
     if (d === null) return null;
-    if (d >= 364) return "helår";
+    // Runde 18: samme grænse som anbefalingens årstal (HELAAR_DOEGN); 364 døgn hed "helår" her, men gav intet årstal dér.
+    if (d >= HELAAR_DOEGN) return "helår";
     return `${Math.round(d)} døgn`;
 }
 

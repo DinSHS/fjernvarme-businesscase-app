@@ -20,7 +20,7 @@ describe("kr.-reglen med afrundingsmarkør", () => {
         expect(krRund(30)).toBe("under 100 kr.");
         expect(krRund(0)).toBe("0 kr.");
         expect([krNul(0), krNul(30), krNul(-49.9), krNul(50)]).toEqual([true, true, true, false]);
-        expect(neutralSaetning(30, true)).toBe("Scenariet og referencen har samme driftsomkostning i perioden (forskellen er under 100 kr.).");
+        expect(neutralSaetning(30, 1000, 1000)).toBe("Scenariet og referencen har samme driftsomkostning i perioden (forskellen er under 100 kr.).");
     });
     it("uden markør (ca = false), som nultjekket bruger", () => {
         expect(krRund(170.18, false)).toBe("200 kr.");

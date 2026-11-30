@@ -116,13 +116,15 @@ export function TilfoejBalancemarked({ kode, rt, gåTil }: { kode: string; rt: R
                                     {valgte.includes(e.navn) && (
                                         <div className="kf-formular" data-spalter="3">
                                             <label>Loft pr. enhed <small>MW el · per_unit_mw</small>
-                                                <input className="fjv-felt kf-tal-input" inputMode="decimal" value={loft[e.navn] ?? ""}
+                                                {/* Runde 18 (ultracode-reviewet): lofterne hed ens for hver enhed; navnet har nu enheden. */}
+                                                <input className="fjv-felt kf-tal-input" inputMode="decimal" value={loft[e.navn] ?? ""} aria-label={`Loft pr. enhed for ${e.navn}`}
                                                     aria-invalid={plan.fejl.some((f) => f.sti.endsWith(`.${e.navn}`)) ? true : undefined}
                                                     onChange={(x) => { setLoft((m) => ({ ...m, [e.navn]: x.target.value })); setSet(false); }} />
                                             </label>
                                             {harMarkedsloft && ["afrr", "mfrr"].map((m) => (
                                                 <label key={m}>{m === "afrr" ? "aFRR" : "mFRR"} <small>MW el · tomt = intet loft</small>
                                                     <input className="fjv-felt kf-tal-input" inputMode="decimal" value={markedsloft[e.navn]?.[m] ?? ""}
+                                                        aria-label={`${m === "afrr" ? "aFRR" : "mFRR"}-loft for ${e.navn}`}
                                                         onChange={(x) => { setMarkedsloft((v) => ({ ...v, [e.navn]: { ...v[e.navn], [m]: x.target.value } })); setSet(false); }} />
                                                 </label>
                                             ))}
@@ -207,7 +209,8 @@ export function TilfoejBalancemarked({ kode, rt, gåTil }: { kode: string; rt: R
                         <Knap onClick={gem} disabled={!kan}>{rt.sender ? "Gemmer…" : "Gem blokken"}</Knap>
                         <Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/balancering`)}>Annullér</Knap>
                         {rt.red.aktiv && <span className="kf-svar" data-tone="fejl">Gem eller fortryd rettelserne i værket først.</span>}
-                        {rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}
+                        {/* Runde 18 (ultracode-reviewet): liveområdet står fast, så et afvist gem annonceres; før blev svaret indsat uden live region. */}
+                        <span role="status">{rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}</span>
                     </div>
                 </Kort>
             </Gitter>
@@ -238,7 +241,8 @@ export function FjernBalancemarked({ kode, rt, gåTil, scenarieAendringer, scena
                     <Knap variant="fare" disabled={!kan} onClick={async () => { if (await rt.send(plan.ændringer)) gåTil(`konfiguration/${kode}/balancering`); }}>
                         {rt.sender ? "Fjerner…" : "Fjern blokken"}</Knap>
                     <Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/balancering`)}>Annullér</Knap>
-                    {rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}
+                    {/* Runde 18 (ultracode-reviewet): liveområdet står fast, så et afvist gem annonceres; før blev svaret indsat uden live region. */}
+                    <span role="status">{rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}</span>
                 </div>
             </Kort>
         </Gitter>

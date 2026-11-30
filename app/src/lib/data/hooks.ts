@@ -6,7 +6,7 @@
 // Ingen hook poller — undtagen useKoerselStatus, og kun efter §6-reglen.
 //-----------------------------------------------------------------------
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { FjvSchema } from "../../../rayfin/data/schema";
 import { berigFejl } from "@/backend/fejl";
 import { læs, læsÉn } from "./laes";
@@ -312,26 +312,44 @@ function useFaneSynlig(): boolean {
  * Holder de viste kørsler opdaterede efter §6: genlæser KUN de aktive rækker,
  * højst hvert 20. sekund, kun mens fanen er synlig. Når ingen er aktive,
  * stopper den helt. Returnerer kørslerne med de friske rækker flettet ind.
+ *
+ * Runde 18 (frontend-review fund 8): en afstemt kopi gælder kun, så længe siden viser SAMME række, som den blev hentet
+ * oven på. Genhenter siden listen (Annullér, Opdatér), vinder den nye række — før blev den gamle kopi vist i op til
+ * POLL_MS, så "Annullering anmodet" udeblev, og Annullér-knappen stod aktiv. Rækkens objekt sammenlignes, ikke listens:
+ * analyser/data.ts sender en ny liste ved hver tegning. Bliver fanen synlig igen (eller skifter de aktive), spørges der
+ * med det samme, når der er gået mindst POLL_MS siden sidst — samme loft som skalPolle.
  */
 export function useKoerselStatus(koersler: readonly R<"Koersel">[] | undefined): R<"Koersel">[] {
-    const [friske, setFriske] = useState<Map<string, R<"Koersel">>>(new Map());
+    const [friske, setFriske] = useState<Map<string, { basis: R<"Koersel"> | undefined; ny: R<"Koersel"> }>>(new Map());
     const synlig = useFaneSynlig();
+    const viste = useRef(new Map<string, R<"Koersel">>());
+    // Opdateres efter hver tegning (ikke under den: react-hooks/refs). Pollen læser den først, når den SENDES.
+    useLayoutEffect(() => { viste.current = new Map((koersler ?? []).map((k) => [k.id, k])); });
+    const sidst = useRef<number | null>(null);
 
-    const flettet = useMemo(() => (koersler ?? []).map((k) => friske.get(k.id) ?? k), [koersler, friske]);
+    const flettet = useMemo(() => (koersler ?? []).map((k) => { const f = friske.get(k.id); return f && f.basis === k ? f.ny : k; }), [koersler, friske]);
     const aktive = useMemo(() => flettet.filter((k) => erAktiv(k.status)).map((k) => k.id), [flettet]);
     const aktivNøgle = aktive.join(",");
 
     useEffect(() => {
         if (!synlig || !aktivNøgle) return;
         const ids = aktivNøgle.split(",");
-        // setInterval med POLL_MS ER 20-sekunders-loftet; skalPolle (koersel-status.ts) beskriver reglen og er testet.
-        const tik = window.setInterval(async () => {
+        const hent = async () => {
             if (document.visibilityState !== "visible") return;
+            sidst.current = Date.now();
+            // Basis fanges, når forespørgslen SENDES: genhenter siden rækken, mens svaret er undervejs, er svaret ældre end
+            // den nye række og må ikke flettes oven på den.
+            const basis = new Map(viste.current);
             try {
                 const rækker = await læs("Koersel", { filter: { or: ids.map((id) => ({ id: { eq: id } })) } });
-                setFriske((m) => { const n = new Map(m); for (const r of rækker) n.set(r.id, r); return n; });
+                setFriske((m) => { const n = new Map(m); for (const r of rækker) n.set(r.id, { basis: basis.get(r.id), ny: r }); return n; });
             } catch { /* næste tik prøver igen; fejlen vises ikke som et sidebrud */ }
-        }, POLL_MS);
+        };
+        // Første gang regnes listen som netop hentet (siden har lige læst den); derefter loftet fra sidste forespørgsel.
+        if (sidst.current === null) sidst.current = Date.now();
+        else if (Date.now() - sidst.current >= POLL_MS) void hent();
+        // setInterval med POLL_MS ER 20-sekunders-loftet; skalPolle (koersel-status.ts) beskriver reglen og er testet.
+        const tik = window.setInterval(hent, POLL_MS);
         return () => window.clearInterval(tik);
     }, [synlig, aktivNøgle]);
 

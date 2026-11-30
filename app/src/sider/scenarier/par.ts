@@ -45,6 +45,11 @@ export interface ParTilstand {
     scenKoerselId?: string;
     /** Scenariets frosne pins er sammenlignet med den genbrugte reference (K3-N4). */
     pinsTjekket?: boolean;
+    /**
+     * Den genbrugte references pins, husket fra forsøget, der valgte den (runde 18). "Prøv igen" sender ikke `genbrug`
+     * igen (NytScenarie.tsx › bekræft), så uden dem blev K3-N4-tjekket sprunget over ved hvert senere forsøg.
+     */
+    genbrugPins?: Pins;
     /** Pins passede ikke: den genbrugte reference er droppet, og en ny er bestilt. */
     pinsUdskiftet?: boolean;
     referenceSat?: boolean;
@@ -182,6 +187,7 @@ Reference: ${input.forklaring}`),
         t.refScenarieId = input.genbrug!.scenarie_id;
         t.refKoerselId = input.genbrug!.koersel_id;
         t.refGenbrugt = true;
+        t.genbrugPins = input.genbrug!.pins;
     }
     if (!t.refGenbrugt) {
         const afvist = await nyReference();
@@ -212,11 +218,12 @@ Reference: ${input.forklaring}`),
     }
     // K3-N4: Motor kan have skiftet pins mellem visning og bestilling. Fik scenariet andre frosne
     // pins end den genbrugte reference, er parret ikke sammenligneligt — bestil en ny reference.
-    if (t.refGenbrugt && !t.pinsTjekket && deps.frosnePins && input.genbrug?.pins) {
+    const refPins = t.genbrugPins ?? input.genbrug?.pins;
+    if (t.refGenbrugt && !t.pinsTjekket && deps.frosnePins && refPins) {
         påSkridt?.("Kontrollerer datagrundlaget…");
         const p = await deps.frosnePins(t.scenKoerselId);
         t.pinsTjekket = true;
-        if (!pinsPasser(p, input.genbrug.pins)) {
+        if (!pinsPasser(p, refPins)) {
             t.refGenbrugt = false;
             t.pinsUdskiftet = true;
             t.refScenarieId = undefined;

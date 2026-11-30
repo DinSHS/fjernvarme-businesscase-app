@@ -4,10 +4,11 @@
 // til sammenligningen med referencen. Arkivér (ingen sletning).
 //-----------------------------------------------------------------------
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { DataTilstand, Gitter, Kort, Knap, Maerke, Side, StatusMaerke, Tabel, Udelt } from "@/components/layout";
 import { useKoersler, useKoerselInput, useKoerselStatus, useScenarie, useScenarieAendringer, useScenarier, useVaerker } from "@/lib/data/hooks";
-import { gemScenarieAendringer, opdaterScenarie, type ÆndringUdkast } from "@/lib/data/skriv";
+import { opdaterScenarie } from "@/lib/data/skriv";
+import { gemOgGenindlæs, gemÆndringer } from "./gem";
 import { STATUS_TEKST, erAktiv } from "@/lib/data/koersel-status";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { kodVaerdi, visVaerdi } from "@/lib/data/vaerdi";
@@ -16,6 +17,7 @@ import { tkr } from "../analyser/ibcs-grafer";
 import { periodeTekst as periodeKort } from "../analyser/fmt";
 import { modelKoersel, type Modelkoersel } from "@/lib/modelspejl";
 import { rutehref } from "@/lib/rute";
+import { useFokusVedSkift } from "@/lib/fokus";
 import { GRAENSER, MAKS, TILLADTE_FLAG } from "../../../rayfin/data/fjv.constants";
 import type { Koersel } from "../../../rayfin/data/Koersel";
 import type { Scenarie } from "../../../rayfin/data/Scenarie";
@@ -144,18 +146,6 @@ function kladdeFelter(k: Kladde, serier: readonly TidsserieInfo[]): { felter: Sc
     };
 }
 
-/**
- * Gemmer ændringslisten. `gemScenarieAendringer` matcher eksisterende rækker på
- * sti og retter kun værdi/rækkefølge — ikke typen. En til/fra-ændring der skifter
- * type (enable <-> disable) slettes derfor først og oprettes så igen.
- */
-async function gemÆndringer(id: string, eksisterende: readonly ScenarieAendring[], nye: readonly ÆndringUdkast[]): Promise<void> {
-    const skift = new Set(eksisterende.filter((e) => e.type !== "set" && nye.some((n) => n.type !== "set" && n.sti === e.sti && n.type !== e.type)).map((e) => e.sti));
-    if (skift.size === 0) return gemScenarieAendringer(id, eksisterende, nye);
-    await gemScenarieAendringer(id, eksisterende, nye.filter((n) => !(n.type !== "set" && skift.has(n.sti))));
-    await gemScenarieAendringer(id, [], nye.filter((n) => n.type !== "set" && skift.has(n.sti)));
-}
-
 function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, serierFejl, gåTil, bruger }: {
     s: Scenarie; aendringer: readonly ScenarieAendring[]; vaerk: Vaerk; vaerker: readonly Vaerk[]; blade: Blade; bekraeft: ReadonlySet<string>;
     serier: readonly TidsserieInfo[]; serierFejl?: Error;
@@ -190,6 +180,16 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
     }
     const blokeret = fund.some((f) => f.niveau === "fejl");
     const ændret = JSON.stringify([k, null]) !== JSON.stringify([start, null]);
+    // Runde 18 (ultracode-reviewet): Arkivér, Annullér, Genskab og Fortryd forsvinder, når man trykker på dem, og fokus
+    // faldt til <body>. Arkivér -> Bekræft arkivering; Annullér og Genskab -> Arkivér/Genskab; Fortryd og Gem -> Gem,
+    // hvis den kan bruges, ellers Oversigten (Gem er slået fra, når intet er ændret).
+    const arkivRef = useRef<HTMLButtonElement>(null), bekræftRef = useRef<HTMLButtonElement>(null);
+    const gemRef = useRef<HTMLButtonElement>(null), oversigtRef = useRef<HTMLButtonElement>(null);
+    useFokusVedSkift(`${arkivTrin}|${s.arkiveret}`, () => (arkivTrin ? bekræftRef.current : arkivRef.current));
+    // Nøglen skifter KUN ved Gem og Fortryd (efterprøvningen af 2151dff): med `ændret` i nøglen flyttede "Fjern" på en
+    // ændringsrække fokus op til Gem eller Oversigten, når fjernelsen vendte `ændret` (r18_fjern_fokus.spec.tsx).
+    const [fortrudt, setFortrudt] = useState(0);
+    useFokusVedSkift(`${fortrudt}|${gemmer}`, () => (gemRef.current && !gemRef.current.disabled ? gemRef.current : oversigtRef.current));
 
     const koersler = useKoersler({ scenarieId: s.id });
     const levende = useKoerselStatus(koersler.data);
@@ -240,10 +240,11 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                 med_balancering: f.med_balancering, balancing_method: f.balancing_method, mip_rel_gap: f.mip_rel_gap,
                 mip_abs_gap: f.mip_abs_gap, tidsgraense_s: f.tidsgraense_s, ekstra_flag: f.ekstra_flag, heat_csv: f.heat_csv,
             } as unknown as Parameters<typeof opdaterScenarie>[1];
-            await opdaterScenarie(s.id, felter);
-            await gemÆndringer(s.id, aendringer, æSvar.ændringer.map((x) => ({ type: x.type, sti: x.sti, vaerdi_json: x.vaerdi_json ?? null })));
+            await gemOgGenindlæs(async () => {
+                await opdaterScenarie(s.id, felter);
+                await gemÆndringer(s.id, æSvar.ændringer.map((x) => ({ type: x.type, sti: x.sti, vaerdi_json: x.vaerdi_json ?? null })));
+            });
             setGemSvar({ ok: true, tekst: "Gemt." });
-            opdaterAlt();
         } catch (e) {
             setGemSvar({ ok: false, tekst: e instanceof Error ? e.message : String(e) });
         } finally {
@@ -279,15 +280,15 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
     return (
         <Side omraade="Scenarier" titel={s.navn} budskab={budskab}
             handlinger={<>
-                <Knap onClick={gem} disabled={!ændret || blokeret || gemmer}>{gemmer ? "Gemmer…" : ændret ? "Gem ændringer" : "Gemt"}</Knap>
-                {ændret && <Knap variant="sekundaer" onClick={() => setK(start)}>Fortryd</Knap>}
-                <Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Oversigten</Knap>
+                <Knap ref={gemRef} onClick={gem} disabled={!ændret || blokeret || gemmer}>{gemmer ? "Gemmer…" : ændret ? "Gem ændringer" : "Gemt"}</Knap>
+                {ændret && <Knap variant="sekundaer" onClick={() => { setK(start); setFortrudt((n) => n + 1); }}>Fortryd</Knap>}
+                <Knap ref={oversigtRef} variant="sekundaer" onClick={() => gåTil("scenarier")}>Oversigten</Knap>
                 <Knap variant="sekundaer" onClick={() => gåTil(`scenarier/arkiv/${s.id}`)} title="Scenariet, dets reference og kørslerne som Excel-arkiv (backup og flytning)">Eksportér til Excel</Knap>
                 {s.arkiveret
-                    ? <Knap variant="sekundaer" onClick={() => arkivér(false)}>Genskab</Knap>
+                    ? <Knap ref={arkivRef} variant="sekundaer" onClick={() => arkivér(false)}>Genskab</Knap>
                     : arkivTrin
-                        ? <><Knap variant="sekundaer" onClick={() => arkivér(true)}>Bekræft arkivering</Knap><Knap variant="sekundaer" onClick={() => setArkivTrin(false)}>Annullér</Knap></>
-                        : <Knap variant="sekundaer" onClick={() => setArkivTrin(true)} title="Skjuler scenariet i oversigten; kørslerne bevares">Arkivér</Knap>}
+                        ? <><Knap ref={bekræftRef} variant="sekundaer" onClick={() => arkivér(true)}>Bekræft arkivering</Knap><Knap variant="sekundaer" onClick={() => setArkivTrin(false)}>Annullér</Knap></>
+                        : <Knap ref={arkivRef} variant="sekundaer" onClick={() => setArkivTrin(true)} title="Skjuler scenariet i oversigten; kørslerne bevares">Arkivér</Knap>}
                 {s.arkiveret && <Maerke>Arkiveret</Maerke>}
                 {gemSvar && <span className="fs-tekst" role="status" style={{ color: gemSvar.ok ? "var(--dash-pos)" : "var(--dash-neg)" }}>{gemSvar.tekst}</span>}
             </>}>
@@ -460,6 +461,10 @@ function SætListe({ rækker, blade, onChange }: { rækker: readonly SætRække[
         return [...m.entries()];
     }, [stier]);
     const ret = (i: number, r: Partial<SætRække>) => onChange(rækker.map((x, j) => (j === i ? { ...x, ...r } : x)));
+    // "Fjern" forsvinder med sin række; fokus faldt til <body>. Det lander på "Tilføj ændring" lige under listen.
+    const tilføjRef = useRef<HTMLButtonElement>(null);
+    const [fjernet, setFjernet] = useState(0);
+    useFokusVedSkift(fjernet, () => tilføjRef.current);
     return (
         <div className="fs-blok">
             {rækker.length === 0 && <p className="fs-lille">Ingen værdier ændret.</p>}
@@ -482,14 +487,14 @@ function SætListe({ rækker, blade, onChange }: { rækker: readonly SætRække[
                             hjælp={r.sti ? `Værket: ${visVaerdi(blade.get(r.sti))}` : undefined}>
                             <span className="fs-raekke">
                                 <input className="fjv-felt" style={{ flex: 1, width: "auto", minWidth: 0 }} value={r.input} disabled={!r.sti} onChange={(e) => ret(i, { input: e.target.value })} />
-                                <Knap variant="sekundaer" onClick={() => onChange(rækker.filter((_, j) => j !== i))} title="Fjern ændringen">Fjern</Knap>
+                                <Knap variant="sekundaer" onClick={() => { onChange(rækker.filter((_, j) => j !== i)); setFjernet((n) => n + 1); }} title="Fjern ændringen">Fjern</Knap>
                             </span>
                         </Felt>
                     </div>
                 );
             })}
             <div className="fs-raekke">
-                <Knap variant="sekundaer" onClick={() => onChange([...rækker, { nøgle: `ny-${rækker.length}-${Math.random().toString(36).slice(2)}`, sti: "", input: "" }])}>Tilføj ændring</Knap>
+                <Knap ref={tilføjRef} variant="sekundaer" onClick={() => onChange([...rækker, { nøgle: `ny-${rækker.length}-${Math.random().toString(36).slice(2)}`, sti: "", input: "" }])}>Tilføj ændring</Knap>
             </div>
         </div>
     );

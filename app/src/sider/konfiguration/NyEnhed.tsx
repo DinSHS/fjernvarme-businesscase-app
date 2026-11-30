@@ -104,7 +104,8 @@ export function NyEnhed({ kode, blade, rt, gåTil }: { kode: string; blade: read
                 <div className="kf-handlinger">
                     <Knap onClick={opret} disabled={!kan}>{rt.sender ? "Opretter…" : "Opret enhed"}</Knap>
                     <Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/enheder`)}>Annullér</Knap>
-                    {rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}
+                    {/* Runde 18 (ultracode-reviewet): liveområdet står fast, så et afvist gem annonceres; før blev svaret indsat uden live region. */}
+                    <span role="status">{rt.svar && <span className="kf-svar" data-tone={rt.svar.tone}>{rt.svar.tekst}</span>}</span>
                 </div>
             </Kort>
             <Kort titel={t.navn} afgraensning="typen" budskab={t.beskrivelse} fod="Kilde: viden/enhedstyper.json (src/config.py:492).">

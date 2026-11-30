@@ -357,7 +357,10 @@ function læsTabel(t: ArkivTabel, ark: LæstArk[], m: TabelManifest, timedele: T
             plads.set(v, kol);
         }
         for (const k of ks) if (!plads.has(k.navn)) afvis(`Arket ${a.navn}: kolonnen ${k.navn} mangler.`);
-        const sidste = Math.max(2, ...a.celler.keys());
+        // En løkke, ikke Math.max(...nøgler): spread giver ét argument pr. række, og 131.402 rækker kastede
+        // "RangeError: Maximum call stack size exceeded" i V8 (målt, runde 18) — en gyldig backup kunne ikke gendannes.
+        let sidste = 2;
+        for (const nr of a.celler.keys()) if (nr > sidste) sidste = nr;
         const rækker: { r: Kanonisk[]; celler: Map<number, Læst>; hvor: string }[] = [];
         for (let nr = 3; nr <= sidste; nr++) {
             const celler = a.celler.get(nr) ?? new Map<number, Læst>();

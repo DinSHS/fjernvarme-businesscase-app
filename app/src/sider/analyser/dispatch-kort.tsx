@@ -55,7 +55,10 @@ export default function DispatchKort({ a, b, pladser }: { a: Pakke; b?: Pakke; p
 
     const bal = useMemo(() => (b || !a.samlet.balance ? null : balanceIVindue((ta.data ?? []) as Time[])), [a.samlet.balance, b, ta.data]);
 
-    const budskab = !v ? "Kørslen har ingen kendt periode — intervaldata kan ikke vises." : ta.data
+    // Med to kørsler kræver budskabet BEGGE vinduer hentet uden fejl (runde 18): manglede scenariets, blev det regnet
+    // som nul produktion, og overskriften viste referencens fulde energi som "største forskel".
+    const klar = ta.data && !ta.fejl && (!b || (tb.data && !tb.fejl));
+    const budskab = !v ? "Kørslen har ingen kendt periode — intervaldata kan ikke vises." : klar
         ? b ? (() => {
             const ea = energiPrEnhed(pa), eb = energiPrEnhed(pb);
             const navne = [...new Set([...ea.keys(), ...eb.keys()])];
