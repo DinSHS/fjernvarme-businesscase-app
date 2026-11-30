@@ -11,7 +11,7 @@ describe("fjern enhed — budloftet matches på præcis sti (r18 fund 1)", () =>
             { sti: "balancing.ancillary_caps.per_unit_mw.vp_ny", vaerdi_json: "3.0" },
             { sti: "balancing.ancillary_caps.per_unit_market_mw.vp.afrr", vaerdi_json: "1.0" },
             { sti: "balancing.ancillary_caps.per_unit_market_mw.vp_ny.afrr", vaerdi_json: "1.0" },
-        ];
+        ].map((b) => ({ ...b, sektion: b.sti.split(".")[0] }));
         const f = fjernObjekt("units", "vp", blade);
         expect(f.medslettes.sort()).toEqual([
             "balancing.ancillary_caps.per_unit_market_mw.vp.afrr",
