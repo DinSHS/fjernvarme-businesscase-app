@@ -52,7 +52,10 @@ class AnvendKode(unittest.TestCase):
         k = self.k()
         VS.anvend_oensket_kode(k, "andeby")
         self.assertEqual(k.kode, "andeby")
-        self.assertTrue(any("andeby_fiktivt_referencevaerk" in a and "arkets egen kode" in a for a in k.advarsler), k.advarsler)
+        # Del L: en egen linje i importens log (kodenote), ikke en af de afkortede advarsler.
+        self.assertIn("andeby_fiktivt_referencevaerk", k.kodenote)
+        self.assertIn("arkets egen kode", k.kodenote)
+        self.assertIn(k.kodenote, VS.oprettet_log(k, [], []))
 
     def test_uden_oensket_kode_som_foer(self):
         k = self.k()

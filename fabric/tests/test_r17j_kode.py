@@ -102,7 +102,9 @@ def koer(oensket: str | None, markering: str | None, raekker: list | None = None
             setattr(VS, n, f)
         LAG.tjek_tavse_raekker = gl_lag
     assert r["status"] == "faerdig", gemt.get("fejl")
-    return gemt["kode"], gemt["adv"]
+    # Del L (Codex 6, P3 · J5): det, brugeren ser, er importens FÆLLES log (oprettet_log, som alle lagre skriver) —
+    # ikke konverteringens advarselsliste, der afkortes til seks linjer i loggen.
+    return gemt["kode"], VS.oprettet_log(SIDST["k"], [], [])
 
 
 class Markeringen(unittest.TestCase):
@@ -122,7 +124,9 @@ class Markeringen(unittest.TestCase):
         self.assertTrue(any("ignoreres" in a and "ingen markering" in a for a in adv), adv)
 
     def test_uden_oensket_kode_som_foer(self):
-        self.assertEqual(koer(None, "andeby"), ("andeby_fiktivt_referencevaerk", []))
+        kode, log = koer(None, "andeby")
+        self.assertEqual(kode, "andeby_fiktivt_referencevaerk")
+        self.assertFalse(any("ønskede kode" in a or "arkets egen kode" in a for a in log), log)
 
 
 if __name__ == "__main__":

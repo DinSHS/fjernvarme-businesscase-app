@@ -40,5 +40,26 @@ class GyldigMarkering(unittest.TestCase):
         self.assertEqual(koer("andeby", None, [*uden("format"), ("format", REV.FORMAT_FOER)])[0], "andeby")
 
 
+class LoggenBevarerGrunden(unittest.TestCase):
+    """Del L (Codex 6, P3 · J5): med seks advarsler i forvejen nåede linjen om koden aldrig importens fælles log
+    (``oprettet_log`` tager de seks første advarsler)."""
+    SEKS = [f"Advarsel nr. {i}" for i in range(1, 7)]
+
+    def test_ignoreret_kode_staar_i_loggen_trods_seks_advarsler(self):
+        kode, log = koer("andeby", "gaesby_test", advarsler=self.SEKS)
+        self.assertEqual(kode, "andeby_fiktivt_referencevaerk")
+        self.assertTrue(any("ignoreres" in a and "gaesby_test" in a for a in log), log)       # før: afkortet væk
+
+    def test_brugt_kode_staar_i_loggen_trods_seks_advarsler(self):
+        kode, log = koer("andeby", "andeby", advarsler=self.SEKS)
+        self.assertEqual(kode, "andeby")
+        self.assertTrue(any("arkets egen kode" in a for a in log), log)
+
+    def test_de_seks_advarsler_staar_der_stadig(self):
+        _, log = koer("andeby", "gaesby_test", advarsler=self.SEKS)
+        for a in self.SEKS:
+            self.assertIn(f"Advarsel - {a}", log)
+
+
 if __name__ == "__main__":
     unittest.main()
