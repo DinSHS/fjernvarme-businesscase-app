@@ -474,12 +474,19 @@ function knapSaetning(p: Par, delta: number, skaleret: string): string {
  * en følsomhed inden for tolerancen), beskrives den målte forskel uden "behold",
  * "gennemfør" eller en påstået besparelse. Nul har ingen retning.
  */
-export function neutralSaetning(delta: number, indenTolerance: boolean): string {
+export function neutralSaetning(delta: number, T: number | null, V: number | null): string {
     if (krNul(delta)) return delta === 0
         ? "Scenariet og referencen har samme driftsomkostning i perioden."
         : "Scenariet og referencen har samme driftsomkostning i perioden (forskellen er under 100 kr.).";
     const målt = `Den målte forskel er ${krRund(delta)} ${delta < 0 ? "billigere" : "dyrere"} for scenariet i perioden`;
-    return indenTolerance ? `${målt}, men den kan ikke skelnes fra nul.` : `${målt}; tallet bærer ingen anbefaling — se begrundelsen.`;
+    // Runde 18 (frontend-review fund 7): sætningen siger, hvilken regel der binder — som begrundelsen (trin5Begrundelse).
+    // Før stod "kan ikke skelnes fra nul" for hele trin 5, også når kortet ved siden af viste Δ som "Større end
+    // tolerancen" (kortet bruger |Δ| < T, KONTRAKT §6b; anbefalingen 2 × T), og når kun væsentlighedsgrænsen V bandt.
+    const a = Math.abs(delta);
+    if (T !== null && a <= T) return `${målt}, men den kan ikke skelnes fra nul.`;
+    if (T !== null && a <= 2 * T) return `${målt}. Den er større end solverens tolerance, men højst 2 × tolerancen, så den kan ikke skelnes sikkert fra nul.`;
+    if (V !== null && a <= V) return `${målt}, men den er under væsentlighedsgrænsen på ${krRund(V)} og for lille til at bære en anbefaling.`;
+    return `${målt}; tallet bærer ingen anbefaling — se begrundelsen.`;
 }
 
 /**
@@ -535,7 +542,7 @@ export function vurder(p: Par, bekraeft: ReadonlySet<string> = new Set()): Vurde
     const svar = (kategori: Kategori, begrundelse: string, saetning?: string, sammenlignelig = true): Vurdering => ({
         kategori, maerke: KATEGORIER[kategori]?.maerke ?? kategori, tone: (KATEGORIER[kategori]?.tone ?? "neutral") as Vurdering["tone"],
         saetning: saetning ?? (delta === null ? "Mindst én af kørslerne har ingen driftsomkostning."
-            : kategori === "kan_ikke_afgoeres" || (kategori === "foelsomhed" && indenTol) ? neutralSaetning(delta, indenTol)
+            : kategori === "kan_ikke_afgoeres" || (kategori === "foelsomhed" && indenTol) ? neutralSaetning(delta, T, V)
                 : knapSaetning(p, delta, skaleret)),
         begrundelse, forbehold: nedgrader, noter, naesteSkridt: tg && sammenlignelig ? [tg.tekst, ...næste] : næste, investering, aarligt,
         tidsgraense: sammenlignelig ? tg : null,
