@@ -22,7 +22,7 @@ import { frossenOpsaetning, kvalificer, laesReferencer, type Reference, type Vae
 import { KOERSEL_STATUSSER } from "../../../rayfin/data/fjv.constants";
 import { aendringsfraser, doegn, findPar, vurder, type Kategori, type Par, type Side, type Vurdering } from "./anbefaling";
 import { KNAPPER } from "./anbefaling.data";
-import { modtaget, spor, type Koersel, type Scenarie } from "./beregn";
+import { frosneDataNøgle, modtaget, spor, type Koersel, type Scenarie } from "./beregn";
 import { varmelastKilde, type Tidsserienavne } from "./datagrundlag";
 import { periodeTekst } from "./fmt";
 import { aendringsResume } from "./kandidater";
@@ -275,7 +275,9 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
     // revision 2 gav rev. 1-parret mærket "Gentagelse" under rev. 2-parret, og et balancemarkedsscenarie mod rev. 1-referencen
     // mistede sit par (referencen var ikke længere en primær kørsel, så træet nåede den aldrig).
     const pNøgle = (s: Side) => `${s.profil.periode_fra ?? "?"}|${s.profil.periode_til ?? "?"}`;
-    const sNøgle = (s: Side) => `${s.k.vaerk_id}|${s.k.vaerk_revision ?? "?"}|${scen(s)?.navn ?? s.k.scenarie_id}|${pNøgle(s)}`;
+    // Runde 17, del J, J3 (Codex 5, P2.3): også de frosne data (varmelast, solprofil, pins). Syntetisk og målt last på
+    // samme revision gav før "gentagelser", og balancemarkedsscenariet mod den syntetiske reference mistede sit par.
+    const sNøgle = (s: Side) => `${s.k.vaerk_id}|${s.k.vaerk_revision ?? "?"}|${frosneDataNøgle(s.k, s.input)}|${scen(s)?.navn ?? s.k.scenarie_id}|${pNøgle(s)}`;
     const prScenarie = new Map<string, Side[]>();
     for (const s of ægte) prScenarie.set(sNøgle(s), [...(prScenarie.get(sNøgle(s)) ?? []), s]);
     const primærPrNøgle = new Map<string, Side>();
@@ -289,7 +291,9 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
      *  periode, ellers scenariets nyeste primære. */
     const primærForScenarie = (scenarieId: string, fra: Side): Side | undefined => {
         const kandidater = [...primærPrNøgle.values()].filter((x) => x.k.scenarie_id === scenarieId).sort(nyest);
-        return kandidater.find((x) => pNøgle(x) === pNøgle(fra) && x.k.vaerk_revision === fra.k.vaerk_revision)
+        const data = (s: Side) => frosneDataNøgle(s.k, s.input);
+        return kandidater.find((x) => pNøgle(x) === pNøgle(fra) && x.k.vaerk_revision === fra.k.vaerk_revision && data(x) === data(fra))
+            ?? kandidater.find((x) => pNøgle(x) === pNøgle(fra) && x.k.vaerk_revision === fra.k.vaerk_revision)
             ?? kandidater.find((x) => pNøgle(x) === pNøgle(fra)) ?? kandidater[0];
     };
 

@@ -591,6 +591,15 @@ export function tidsseriekilde(input: readonly InputRække[], rolle: "varmelast"
 }
 
 const serieNøgle = (k: Tidsseriekilde): string => (k.art === "serie" ? `serie:${k.sha256 ?? `id:${k.id ?? "?"}`}` : k.art === "fil" ? `fil:${k.fil}` : k.repo ? `serie:${k.repo.sha256}` : "standard");
+/**
+ * Runde 17, del J, J3 (Codex 5, P2.3): kørslens frosne DATA som én nøgle — varmelastens og solprofilens kilde (sha256 for
+ * en tidsserie, en repo-fil eller syntesen) og pins (model og df-data). Kørselslistens gentagelsesnøgle bruger den: at
+ * aktivere en målt varmelast ændrer ingen værksrevision, men giver andre tal.
+ */
+export function frosneDataNøgle(k: Pick<Koersel, "model_commit" | "data_commit">, input: readonly InputRække[]): string {
+    return [serieNøgle(tidsseriekilde(input, "varmelast")), serieNøgle(tidsseriekilde(input, "solprofil")), k.model_commit ?? "?", k.data_commit ?? "?"].join("|");
+}
+
 const erUbrugt = (k: Tidsseriekilde): boolean => k.art === "serie" && k.brug === "ubrugt";
 
 /**

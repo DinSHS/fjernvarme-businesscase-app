@@ -15,7 +15,7 @@ import { effektivtInput, KOERSEL_PRAEFIKS, type InputRække } from "@/lib/data/a
 import { tal } from "@/lib/format";
 import { GRAENSER } from "../../../rayfin/data/fjv.constants";
 import {
-    absolutGab, co2Opgoerelse, feltInfo, inputDiff, kendtDelta, METADATA_FLAG, MODELLENS_TIDSGRAENSE_S, modtaget, sammeVaerdi, produktionsvarians, sammenlignelighed, sammenlignelighedStatus, spor,
+    frosneDataNøgle, absolutGab, co2Opgoerelse, feltInfo, inputDiff, kendtDelta, METADATA_FLAG, MODELLENS_TIDSGRAENSE_S, modtaget, sammeVaerdi, produktionsvarians, sammenlignelighed, sammenlignelighedStatus, spor,
     tidsgraenseForslag, toleranceKr, visJson,
     type InputForskel, type Koersel, type Profil, type Samlet, type TidsgraenseForslag,
 } from "./beregn";
@@ -804,8 +804,11 @@ export function findPar(sider: readonly Side[], referenceScenarie: (scenarieId: 
     // sammenlignelig reference.
     const nyestFørst = (x: Side, y: Side) => modtaget(y.k).getTime() - modtaget(x.k).getTime();
     const kørsler = sider.filter((x) => x.k.status === "faerdig").sort(nyestFørst);
+    // J3 (Codex 5, P2.3): ét par pr. scenarie, værksrevision og frosne data (varmelast, solprofil, pins) — et scenarie,
+    // der regnes igen efter at en målt varmelast er aktiveret, er et andet grundlag og beholder sit gamle par.
     const prScenarie = new Map<string, Side[]>();
-    for (const s of kørsler) prScenarie.set(s.k.scenarie_id, [...(prScenarie.get(s.k.scenarie_id) ?? []), s]);
+    const gruppe = (s: Side) => `${s.k.scenarie_id}|${s.k.vaerk_revision ?? "?"}|${frosneDataNøgle(s.k, s.input)}`;
+    for (const s of kørsler) prScenarie.set(gruppe(s), [...(prScenarie.get(gruppe(s)) ?? []), s]);
     const egne = (s: Side) => aendringsResume(s.input.filter((x) => x.kilde !== "vaerk")).length;
     const ud: Par[] = [];
     /** Parrelationen mellem to kørslers scenarier (gennemgangens fund 5): den går forud for, hvem der bærer ændringen. */
@@ -813,7 +816,8 @@ export function findPar(sider: readonly Side[], referenceScenarie: (scenarieId: 
         const ab = referenceScenarie(b.k.scenarie_id) === a.k.scenarie_id, ba = referenceScenarie(a.k.scenarie_id) === b.k.scenarie_id;
         return ab === ba ? null : ab ? "ab" : "ba";
     };
-    for (const [sid, bs] of prScenarie) {
+    for (const bs of prScenarie.values()) {
+        const sid = bs[0].k.scenarie_id;
         const ref = referenceScenarie(sid);
         for (const b of bs) {
             const kandidater = kørsler
