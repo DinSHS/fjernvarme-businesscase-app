@@ -12,7 +12,7 @@ function valgEtiket(sti: string, m: string): string {
     if (/^units\.[^.]+\.fuel$/.test(sti) && BRAENDSEL[m]) return `${BRAENDSEL[m]} (${m})`;
     return m;
 }
-import { kladde, listeJson, type Celle, type Kladde } from "./redigering";
+import { kladde, listeElementBase, listeJson, type Celle, type Kladde } from "./redigering";
 import { parseJV, serialiserJV, type JV } from "./jsontekst";
 import { redigerbarTekst } from "./vis";
 
@@ -59,7 +59,7 @@ export function FeltInput({ sti, post, gammel, k, sæt, valg, etiket }: FeltProp
         );
     }
     if (post?.type === "list" || gammel.trim().startsWith("[")) {
-        return <ListeInput sti={sti} gammel={gammel} k={k} sæt={sæt} aria={aria} />;
+        return <ListeInput sti={sti} post={post} gammel={gammel} k={k} sæt={sæt} aria={aria} />;
     }
     const talfelt = post?.type === "number" || post?.type === "integer";
     return (
@@ -92,7 +92,7 @@ function cellerFra(jv: JV): { kolonner: string[] | null; rækker: Celle[][] } {
     return { kolonner: null, rækker: jv.v.map((x) => { const base = serialiserJV(x); return [{ tekst: redigerbarTekst(base), base }]; }) };
 }
 
-function ListeInput({ sti, gammel, k, sæt, aria }: { sti: string; gammel: string; k: Kladde | undefined; sæt: (k: Kladde | null) => void; aria: string }) {
+function ListeInput({ sti, post, gammel, k, sæt, aria }: { sti: string; post: FeltPost | null; gammel: string; k: Kladde | undefined; sæt: (k: Kladde | null) => void; aria: string }) {
     const [tilstand, setTilstand] = useState(() => {
         try { return cellerFra(parseJV(k?.json ?? gammel)); } catch { return null; }
     });
@@ -118,7 +118,8 @@ function ListeInput({ sti, gammel, k, sæt, aria }: { sti: string; gammel: strin
     };
     const ret = (i: number, j: number, tekst: string) => opdater(rækker.map((r, a) => (a === i ? r.map((c, b) => (b === j ? { ...c, tekst } : c)) : r)));
     const tilføj = () => {
-        const skabelon = rækker[rækker.length - 1] ?? (kolonner ?? [""]).map(() => ({ tekst: "", base: "0.0" }));
+        // En tom skalarliste arver elementtypen fra kataloget (runde 18); tabelkolonner (COP-punkter) er decimaltal.
+        const skabelon = rækker[rækker.length - 1] ?? (kolonner ? kolonner.map(() => ({ tekst: "", base: "0.0" })) : [{ tekst: "", base: listeElementBase(post) }]);
         opdater([...rækker, skabelon.map((c) => ({ ...c }))]);
     };
     const fjern = (i: number) => opdater(rækker.filter((_, a) => a !== i));

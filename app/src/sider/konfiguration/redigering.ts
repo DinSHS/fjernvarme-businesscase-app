@@ -75,6 +75,30 @@ export const MAKS_ANMODNING = MAKS.json;
 /** En celle i en liste under redigering: brugerens tekst og den værdi, typen arves fra. */
 export interface Celle { tekst: string; base: string }
 
+/**
+ * Elementtypen i en skalarliste fra kataloget, som den værdi et nyt element arver typen fra (runde 18, fund 3).
+ * Kataloget (`viden/felt_katalog.json`) siger kun `type: "list"`, og en `standard` som [6.0, …] er allerede 6 efter
+ * JSON.parse — derfor er typen slået op på katalogets sti, med modellens læsning ved pin 939228a som kilde:
+ *  - extra_holidays: `list[str]` (src/tariff.py:105, læses som pd.Timestamp(s) i :196-197)
+ *  - ancillary_groups.*.units: enhedsnavne, slås op i `units` (src/config.py:975-977)
+ *  - seasons.*.months, bid_window.months/hours_local: heltal, sammenlignes med np.isin mod lokal.month/hour
+ *    (src/tariff.py:226, src/balancing.py:502-507; casens eksempel [10, 11, 12, 1, 2, 3], scripts/vaerksark_til_yaml.py:1384)
+ *  - baseline_profile_mw: decimaltal (dtype=float, src/data_loader.py:694)
+ * Ukendte lister falder tilbage til decimaltal, som før. Uden typen blev "2026-05-14" afvist som "ikke et tal", og
+ * måneder blev gemt som [10.0].
+ */
+const LISTE_ELEMENT: Readonly<Record<string, string>> = {
+    "electricity.tariff_consumption.extra_holidays": '""',
+    "ancillary_groups.*.units": '""',
+    "electricity.tariff_consumption.net_tariff.seasons.*.months": "0",
+    "units.*.ancillary.bid_window.months": "0",
+    "units.*.ancillary.bid_window.hours_local": "0",
+    "heat_load_params.baseline_profile_mw": "0.0",
+};
+export function listeElementBase(post: FeltPost | null): string {
+    return (post && LISTE_ELEMENT[post.sti]) ?? "0.0";
+}
+
 /** Bygger listens JSON af cellerne; kaster Inputfejl med celleangivelse. */
 export function listeJson(kolonner: readonly string[] | null, rækker: readonly (readonly Celle[])[]): string {
     const kod = (c: Celle, hvor: string) => {
