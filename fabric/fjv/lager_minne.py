@@ -375,6 +375,11 @@ class MinneImportLager:
         return {"vaerk_id": a["vaerk_id"].lower(), "forventet_revision": int(a["forventet_revision"]),
                 "basis_sha256": b} if b else None
 
+    def oensket_kode(self, import_id: str) -> str | None:
+        from .vaerksark import laes_oensket_kode
+        a = self.db.anmodninger.get(import_id)
+        return laes_oensket_kode(a.get("aendringer_json")) if a else None
+
     def gem_revision(self, imp: dict, rev: dict, laesning: dict, serier: dict, scriptlog: str,
                      files: str | None = None) -> dict:
         """Som ``vaerksark.gem_revision`` (Fabric) - alt eller intet under db'ens lås."""

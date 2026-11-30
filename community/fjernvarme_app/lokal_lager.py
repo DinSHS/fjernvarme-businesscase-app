@@ -425,6 +425,14 @@ class LokalImportLager:
         return {"vaerk_id": str(r.vaerk_id).lower(), "forventet_revision": int(r.forventet_revision),
                 "basis_sha256": b} if b else None
 
+    def oensket_kode(self, import_id: str) -> str | None:
+        """Runde 17, del I (I7): den kode, appen beder et nyt værk om (``fjv.vaerksark.laes_oensket_kode``)."""
+        from fjv.vaerksark import laes_oensket_kode
+        a = self.db.t("Aendringsanmodning")
+        with self.db.laes() as cn:
+            r = cn.execute(select(a.c.aendringer_json).where(a.c.id == import_id.lower())).first()
+        return laes_oensket_kode(r.aendringer_json) if r else None
+
     def gem_revision(self, imp: dict, rev: dict, laesning: dict, serier: dict, scriptlog: str,
                      files: str | None = None) -> dict:
         """Revisionen i ÉN transaktion — samme regler som ``fjv.vaerksark.gem_revision`` (Fabric)."""

@@ -161,7 +161,8 @@ describe("upload-kortet genkender et eksporteret ark", () => {
         await screen.findByText(/som ikke findes her/, {}, { timeout: 15_000 });
         expect(screen.queryByLabelText(/timens slut/)).toBeNull();
         await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Upload og importér" })); });
-        expect(t.upload).toHaveBeenLastCalledWith("andeby_rev1.xlsx", expect.any(String), false, "test@example.org");
+        // Runde 17, del I (I7): arkets egen kode (andeby) er ledig her og sendes med.
+        expect(t.upload).toHaveBeenLastCalledWith("andeby_rev1.xlsx", expect.any(String), false, "test@example.org", undefined, { kode: "andeby" });
     }, 60_000);
     it("Codex' andet review: en formel uden gemt resultat i appens faner spærrer, før noget sendes", async () => {
         const e = await eksporter(andeby(), skabelon());

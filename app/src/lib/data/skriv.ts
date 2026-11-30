@@ -428,7 +428,9 @@ export async function hentArkivTal(scenarieIder: readonly string[]): Promise<Ud<
  */
 export async function uploadVaerksark(
     fil: { navn: string; base64: string }, bruger: string | undefined,
-    valg: { timeslut?: boolean | null; revision?: { vaerkId: string; revision: number; basisBase64: string } } = {},
+    // `kode` (runde 17, del I, I7): et nyt værk fra et ark, eksporteret fra et andet værk, får arkets egen kode, når den er
+    // ledig. Arbejderen bruger den (fabric/fjv/vaerksark.py › anvend_oensket_kode); ellers modelscriptets kode af navnet.
+    valg: { timeslut?: boolean | null; revision?: { vaerkId: string; revision: number; basisBase64: string }; kode?: string } = {},
 ): Promise<Ud<"uploadVaerksark">> {
     if (!fil.base64) throw new Afvist("Filen er tom.");
     if ((fil.base64.length * 3) / 4 > MAKS_VAERKSARK_BYTES) throw new Afvist(`Værksarket er for stort (højst ${MAKS_VAERKSARK_BYTES / 1000} kB).`);
@@ -440,6 +442,7 @@ export async function uploadVaerksark(
         aendringer_json: JSON.stringify([{
             handling: "upload_vaerksark", filnavn: fil.navn, timeslut: valg.timeslut ?? null, sha256: await sha256Hex(fil.base64),
             ...(r ? { basis_sha256: await sha256Hex(r.basisBase64) } : {}),
+            ...(!r && valg.kode ? { kode: valg.kode } : {}),
         }]),
     });
     return kald("uploadVaerksark", { anmodningId: a.id, indholdBase64: fil.base64, basisBase64: r?.basisBase64 ?? "" });
