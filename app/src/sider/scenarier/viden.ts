@@ -71,6 +71,10 @@ export interface Spoergsmaalsvisning {
     svar_betyder: string;
     /** Pr. spørgsmål: tekst for Δ = scenarie − reference > 0 (`positiv`) og < 0 (`negativ`); {beløb} uden fortegn. */
     svar: Record<string, { positiv: string; negativ: string } | undefined>;
+    /** Del I (I2): hvad gengivelserne af knappens advarsler er. */
+    advarsler_betyder: string;
+    /** Pr. spørgsmål: knappens advarsler i driftssprog, én pr. advarsel i knapper.json og i samme rækkefølge. */
+    advarsler: Record<string, string[] | undefined>;
 }
 
 export interface Feltpost {

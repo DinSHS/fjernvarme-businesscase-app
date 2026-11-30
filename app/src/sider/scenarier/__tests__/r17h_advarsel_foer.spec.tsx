@@ -6,7 +6,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Scenarier from "../index";
 import { nulstilParbestillinger } from "../parbestilling";
-import { KNAPPER } from "../viden.data";
+import { SPOERGSMAAL_VISNING } from "../viden.data";
 import { PARAMETRE } from "./regnet.testdata";
 
 const hentet = <T,>(d: T) => ({ data: d, fejl: undefined, indlæser: false, genindlæs: () => {} });
@@ -33,7 +33,8 @@ describe("knappens advarsel står ved påstanden om ændringen, før hovedknappe
             const f = document.querySelector(".fs-forslag")!;
             const knap = f.querySelector(".fjv-knap:not([data-variant])")!;
             const sætning = f.querySelector(".fjv-kort-budskab")!;
-            for (const a of KNAPPER.find((k) => k.id === id)!.advarsler!) {
+            // Del I (I2): advarslen før knappen er gengivelsen i driftssprog; modelrepoets ordlyd står i Grundlag og antagelser.
+            for (const a of SPOERGSMAAL_VISNING.advarsler[id]!) {
                 const li = [...f.querySelectorAll("li")].find((l) => l.textContent === a);
                 expect(li, a.slice(0, 40)).toBeDefined();
                 expect(li!.closest("details")).toBeNull();                               // før: i den lukkede fold

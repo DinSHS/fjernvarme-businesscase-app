@@ -44,7 +44,7 @@ import { periodeFelter, periodeFraRute, type Periodevalg } from "./nyt-rute";
 import { opretOgBestilPar, parKvittering, parTekster } from "./par";
 import { formPaaAdresse, glemParbestilling, huskAdresse, paraftryk, parbestilling, parplads, saetParbestilling, useParbestilling, type Parbestilling } from "./parbestilling";
 import type { Knap as KnapT } from "./viden";
-import { ANBEFALET_GAB, FASTE_VINDUER, KNAPPER } from "./viden.data";
+import { ANBEFALET_GAB, FASTE_VINDUER, KNAPPER, SPOERGSMAAL_VISNING } from "./viden.data";
 
 const MAKS_KANDIDATER = 6;
 const INGEN_SERIER: readonly TidsserieInfo[] = [];
@@ -346,6 +346,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
             ? `1 ny kørsel (scenariet); referencen genbruges fra ${tidspunkt(genbrug.fundet.bestilt)} (${genbrug.fundet.status === "faerdig" ? "færdig" : genbrug.fundet.status === "koe" ? "i kø" : "i gang"})`
             : "2 nye kørsler, referencen først"
         : "–";
+    // Knappens advarsler i driftssprog (del I, I2): appens gengivelse, én pr. advarsel i knapper.json (byg_viden.py tjekker).
+    const advarslerDrift = (knap && SPOERGSMAAL_VISNING.advarsler[knap.id]) ?? [];
     const forslagNode = knap && blade && vaerk ? (
         <section className="fs-forslag fjv-kort" data-layout="kort" aria-labelledby="fs-forslag-titel">
             <div className="fjv-kort-hoved">
@@ -367,11 +369,13 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </p>
                 )}
                 {/* Knappens advarsler ved påstanden om, hvad der ændres, og før hovedknappen (del H, P3.9): for indtægtsmetoden
-                    skifter aktiveringsmodellen også på nogle værker — det lå i den lukkede fold efter knappen. */}
-                {knap.advarsler?.length ? (
+                    skifter aktiveringsmodellen også på nogle værker — det lå i den lukkede fold efter knappen. I driftssprog
+                    (del I, I2; UXNS-5): før stod `run_case.py:661-668` lige før knappen. Modelrepoets ordlyd står i folden
+                    Grundlag og antagelser. */}
+                {advarslerDrift.length ? (
                     <div className="fs-blok fs-vaerd-at-vide">
                         <span className="fs-overskrift">Værd at vide om ændringen</span>
-                        <Fundliste fund={knap.advarsler.map((a) => ({ niveau: "advarsel" as const, tekst: a }))} />
+                        <Fundliste fund={advarslerDrift.map((a) => ({ niveau: "advarsel" as const, tekst: a }))} />
                     </div>
                 ) : null}
                 {/* Spørgsmålets egne valg (hvilken enhed, ny værdi): uden dem er der intet par. */}
@@ -506,6 +510,11 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     <summary>Grundlag og antagelser</summary>
                     <div className="fs-blok">
                         <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>
+                        {knap.advarsler?.length ? (
+                            <div className="fs-tekst"><span className="fs-overskrift">Modelrepoets advarsler (ordret, med kilder)</span>
+                                <ul className="fs-lille">{knap.advarsler.map((a) => <li key={a}>{a}</li>)}</ul>
+                            </div>
+                        ) : null}
                         {par.par && <Parforskel par={par.par} blade={blade} serier={serier} mk={mk} standardVarmelast={standardVarmelast} />}
                         <p className="fs-lille">{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
                         <p className="fs-lille">Ét spørgsmål ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md). De korte forklaringer i listen og udvælgelsen Mest brugt er appens egne (egen antagelse).</p>

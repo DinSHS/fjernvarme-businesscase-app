@@ -98,5 +98,73 @@
       "positiv": "Med den nye brændselspris koster driften {beløb} mere",
       "negativ": "Med den nye brændselspris koster driften {beløb} mindre"
     }
+  },
+  "advarsler_betyder": "Runde 17, del I (I2; UXNS-5): knappens advarsler i driftssprog, som de står før »Bekræft og kør«. Én gengivelse pr. advarsel i knapper.json, i samme rækkefølge. Appens egen formulering (egen antagelse); feltnavnene er appens etiketter fra felt_katalog.json. Modelrepoets ordlyd med fil- og linjehenvisninger står uændret under *Grundlag og antagelser*.",
+  "advarsler": {
+    "balancemarkedets_vaerdi": [
+      "Perioden skal ligge efter ca. april 2025 (PICASSO). Data om ubalancer og mFRR-aktivering findes fra 4. marts 2025; en kørsel med en tidligere periode stopper.",
+      "Kun el-forbrugende enheder (varmepumpe, elkedel) byder. Gasmotorernes balanceindtægt og nedregulering er ikke med — hos Billund var motorerne 29 % af balanceindtægten i marts–juni 2026.",
+      "Uden et månedligt loft over, hvor meget enhederne er til rådighed, reserverer modellen al den effekt, driften giver plads til. Tallet er en øvre grænse ved fuld tilgængelighed, ikke en prognose.",
+      "Værket skal have el-enheder, der er prækvalificeret til aFRR eller mFRR, og lofter for, hvor meget de må byde."
+    ],
+    "tankens_vaerdi": [
+      "En tank kan skjule en urealistisk antagelse, fx kedler med minimumslast, der er tændt ved start om sommeren. Uden tank kan scenariet blive uløseligt; sæt så »Tændt ved periodens start« til nej for de enheder i værket (det gælder begge kørsler).",
+      "Er tankens værdi ens med og uden balancemarked, begrænser budstrategien mængden så meget, at tanken ikke kommer i spil."
+    ],
+    "tankstoerrelse": [
+      "Virker kun, når tankens »Energikapacitet« ikke er udfyldt (den er tom i alle modelrepoets værker); ellers bestemmer den kapaciteten, og volumen ændrer intet.",
+      "Bliver »Indhold ved start« større end den nye kapacitet, sættes tanken automatisk til halvfuld ved start. Skal det styres, ændres »Indhold ved start« i samme scenarie.",
+      "Forskellen mellem to tankstørrelser er lille (2.000–14.000 kr. ud af en samlet omkostning omkring 5 mio. kr.); brug det anbefalede gab."
+    ],
+    "enhedens_vaerdi": [
+      "Kan de øvrige enheder ikke dække varmebehovet i alle timer, bliver modellen uløselig."
+    ],
+    "ny_enhed": [
+      "Modellen regner kun driften. Investering, afskrivning og rente er ikke med.",
+      "En ny el-enhed skal også have prækvalifikation og lofter, hvis den skal byde i balancemarkedet."
+    ],
+    "braendselspris": [
+      "Står flis ikke med egen pris i værket, bruger flis halmprisen; så flytter en ændret halmpris også flisen. (Alle modelrepoets værker har egen flispris.)",
+      "Prisen skal stå i værket i forvejen."
+    ],
+    "co2_pris": [
+      "Står gasprisen allerede inkl. CO₂-afgift, skal »CO₂-kvotepris« være 0 i begge kørsler — ellers tælles CO₂ to gange."
+    ],
+    "elafgift": [
+      "Er de to tal forskellige, afvises kørslen."
+    ],
+    "praekvalifikation": [
+      "Er grænsen for kapacitetspris slået til i værket, kan dens bud-blokke binde før loftet; så ændrer et større loft intet. Hos Billund gav 47,52 MW uden større blokke samme resultat som 17,52 MW.",
+      "Enhedens eget loft (»Prækvalifikation pr. enhed«) og lofterne pr. marked gælder stadig.",
+      "Store bud bryder antagelsen om, at værket ikke flytter prisen: 17,52 MW svarer til 18 % af den aFRR-opregulering, Energinet i snit købte i DK1."
+    ],
+    "budstrategi_viden": [
+      "Kræver »Indtægtsmetode« = kvarterets aktiveringsværdi.",
+      "Afregnes der på det realiserede, regnes modellen to gange, og regnetiden cirka fordobles.",
+      "Mangler værket opsætningen for aktivering, kan spørgsmålet ikke stilles. Den kan tilføjes som en ændring af værket; modelrepoets vejledning om budstrategi har et færdigt eksempel."
+    ],
+    "beregnet_budpris": [
+      "Kun Andeby har grænsen for kapacitetspris med en beregnet budpris. Billund-værkerne har grænsen med en fast tærskel, og den er slået til i forvejen.",
+      "Giver grænsen 0 kr., ligger værkets alternativomkostning over kapacitetsprisen i perioden. Det er ikke en fejl."
+    ],
+    "indtaegtsmetode": [
+      "Kvarterets aktiveringsværdi kræver, at værket har en budstrategi.",
+      "Har værket sin egen opsætning for aktivering (Andeby og to af Billund-værkerne), bruges den kun med kvarterets aktiveringsværdi. På de værker blander forskellen derfor metoden og måden, aktiveringen regnes på."
+    ],
+    "robust_reservation": [
+      "Slås »Robust reservation« fra, kan modellen melde »kan ikke løses«, når der afregnes på det realiserede uden tank om sommeren."
+    ],
+    "nettabsmodel": [
+      "Ingen af modelrepoets værker har en nettabsmodel; spørgsmålet ændrer intet på dem.",
+      "Med målt varmelast er nettabet allerede i målingen."
+    ],
+    "klimaomraade": [
+      "Valget alene kan flytte den samlede omkostning op til ca. 4 %.",
+      "Klimaområderne Fyn og Vestkyst mangler timer 28. februar 2026 (Fyn også 1. januar 2026); en kørsel hen over de dage stopper."
+    ],
+    "maalt_varmelast": [
+      "Billunds måling passer kun til Billund-værkerne.",
+      "Billunds timefil mangler 161 timer i marts–juni 2026; brug den splejsede fil."
+    ]
   }
 }

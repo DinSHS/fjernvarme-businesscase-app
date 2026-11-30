@@ -58,6 +58,11 @@ def byg_viden() -> None:
         mangler = sorted(ids - set(visning[navn]))
         if mangler:
             sys.exit(f"spoergsmaal_visning.json › {navn} mangler {', '.join(mangler)}")
+    # Del I (I2): én gengivelse i driftssprog pr. advarsel i knapper.json — ellers stod modelrepoets ord før knappen.
+    for k in knapper["knapper"]:
+        n, m = len(k.get("advarsler") or []), len(visning.get("advarsler", {}).get(k["id"], []))
+        if n != m:
+            sys.exit(f"spoergsmaal_visning.json › advarsler › {k['id']}: {m} gengivelser for {n} advarsler i knapper.json")
     hoved = hoved.replace("// GENERERET af _byg/byg_viden.py fra viden/knapper.json og viden/felt_katalog.json\n",
                           "// GENERERET af _byg/byg_viden.py fra viden/knapper.json, viden/felt_katalog.json og\n"
                           "// viden/spoergsmaal_visning.json (appens egen visning, egen antagelse)\n")
