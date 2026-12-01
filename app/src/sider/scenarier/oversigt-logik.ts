@@ -90,7 +90,7 @@ export function køTid(k: Pick<Koersel, "bestilt"> & { modtaget?: Date | string 
 }
 
 export function oversigtsbudskab(rækker: readonly ScenarieRække[], aktive: readonly Koersel[]): string {
-    if (rækker.length === 0) return "Ingen scenarier endnu — start med et spørgsmål.";
+    if (rækker.length === 0) return "Ingen scenarier endnu. Start med et spørgsmål.";
     const værker = new Set(rækker.map((r) => r.s.vaerk_id)).size;
     const færdige = rækker.filter((r) => r.seneste?.status === "faerdig").length;
     const par = rækker.filter((r) => (r.reference?.art === "par" && r.reference.direkte) || r.reference?.art === "sammenlignelig").length;

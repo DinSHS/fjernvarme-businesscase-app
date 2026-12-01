@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { DataTilstand, Fejl, Gitter, Knap, Kort, Maerke, Side, StatusMaerke, Tabel } from "@/components/layout";
 import { useKoersler, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { opdaterAlt } from "@/lib/data/opdatering";
+import { rutehref } from "@/lib/rute";
 import { tidspunkt } from "@/lib/format";
 import { familier } from "@/lib/arkiv/familier";
 import type { Plan, Planpost, Udfaldstype } from "@/lib/arkiv/genimport";
@@ -32,7 +33,9 @@ export default function Arkiv({ sti, gåTil, bruger }: OmraadeProps) {
     const scenarieId = sti[1];
     return (
         <Side omraade="Scenarier" titel="Backup og flytning"
-            budskab="Gem scenarier og kørsler som Excel-arkiv, og importér arkivet igen — i samme installation, eller i en anden, hvor værket har præcis de samme parametre. Tallene flyttes uændret; intet køres om."
+            // Runde 19 (designplanen afsnit 4 og 3.5.4): budskabet siger først, hvad arkivet ikke rummer. Værkerne stod kun i
+            // eksportkortets fod; flytningens regler står i importkortets fod.
+            budskab="Arkivet gemmer scenarier og kørsler, men ikke værkerne. Hent værksarkene for sig."
             handlinger={<Knap variant="sekundaer" onClick={() => gåTil(scenarieId ? `scenarier/${scenarieId}` : "scenarier")}>{scenarieId ? "Tilbage til scenariet" : "Oversigten"}</Knap>}>
             <Gitter form="6-6">
                 {scenarieId ? <EksportérFamilie scenarieId={scenarieId} bruger={bruger} gåTil={gåTil} /> : <EksportérAlt bruger={bruger} gåTil={gåTil} />}
@@ -85,6 +88,7 @@ function EksportérAlt({ bruger, gåTil }: { bruger: string | undefined; gåTil:
                         <div className="fs-raekke">
                             <Knap onClick={eksportér} disabled={status.arbejder || !bruger || !valgte?.length}>{status.arbejder ? "Eksporterer …" : "Eksportér arkiv (.zip)"}</Knap>
                         </div>
+                        <p className="fs-lille"><a className="fjv-lnk" href={rutehref("konfiguration")}>Værksark hentes pr. værk under Konfiguration</a></p>
                         <Statuslinje status={status} />
                     </div>
                 )}
@@ -138,6 +142,7 @@ function EksportérFamilie({ scenarieId, bruger }: { scenarieId: string; bruger:
                         <div className="fs-raekke">
                             <Knap onClick={eksportér} disabled={status.arbejder || !bruger}>{status.arbejder ? "Eksporterer …" : "Eksportér til Excel (.xlsx)"}</Knap>
                         </div>
+                        <p className="fs-lille"><a className="fjv-lnk" href={rutehref("konfiguration")}>Værksark hentes pr. værk under Konfiguration</a></p>
                         <Statuslinje status={status} />
                     </div>
                 )}

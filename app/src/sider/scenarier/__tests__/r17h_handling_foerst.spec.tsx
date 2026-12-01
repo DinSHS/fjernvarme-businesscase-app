@@ -37,11 +37,11 @@ const før = (a: Element | null, b: Element | null) => !!a && !!b && !!(a.compar
 const hovedknap = () => document.querySelector(".fs-forslag .fjv-knap:not([data-variant])");
 
 describe("hovedhandlingen står før Som i dag/Ændret og detaljelisten", () => {
-    it("ikke regnet før: Bekræft og kør står lige efter sætningen", () => {
+    it("ikke regnet før: Regn begge står lige efter sætningen", () => {
         data.kørsler = [];
         render(<Scenarier sti={["nyt", "andeby", "indtaegtsmetode", "vinter"]} gåTil={() => {}} bruger="a@example.org" />);
         const knap = hovedknap();
-        expect(knap?.textContent).toMatch(/Bekræft og kør/);
+        expect(knap?.textContent).toMatch(/Regn (begge|scenariet)/);
         expect(før(document.querySelector(".fs-forslag .fjv-kort-budskab"), knap)).toBe(true);
         expect(før(knap, document.querySelector(".fs-forslag .fs-to"))).toBe(true);            // før: boksene stod først
         expect(før(knap, document.querySelector(".fs-forslag .fs-dl"))).toBe(true);            // før: detaljelisten stod først

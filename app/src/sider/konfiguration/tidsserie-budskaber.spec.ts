@@ -135,6 +135,18 @@ describe("værksark", () => {
         expect(vaerksarkBudskab({ ...i, status: "fejl" }, v)).toMatch(/fejlede/);
         expect(vaerksarkBudskab({ ...i, status: "koe" }, v)).toMatch(/venter/);
     });
+    // Runde 19: en genupload, der gav værket en ny revision, hed "værket … er oprettet". Loggens resumé siger, hvad der skete
+    // (fabric/fjv/vaerksark.py › revisionstekst og oprettet_log).
+    it("ny revision og uændret værk siges som det, de er", () => {
+        const i = { id: "i", filnavn: "ark.xlsx", uploadet_af: "a", uploadet: "2026-10-16T12:00:00Z", status: "faerdig" as const, vaerk_id: "v1" };
+        expect(vaerksarkBudskab({ ...i, log: "Revision 3 af 'skabelon' er gemt fra arket (2 parameterændring(er), 0 tidsserie(r), revision 2 -> 3).\n  x: 1 -> 2" }, v))
+            .toBe("Importen er færdig: Skabelonværket har fået revision 3.");
+        expect(vaerksarkBudskab({ ...i, log: "Ingen ændringer: arket giver præcis det samme input til modellen som 'skabelon' revision 2. Intet er gemt." }, v))
+            .toBe("Importen er færdig: Skabelonværket er uændret.");
+        // Et nyt værk (også ét, der får revision 2 af appens faner) er stadig "oprettet".
+        expect(vaerksarkBudskab({ ...i, log: "Værket 'Skabelonværket' (kode skabelon) er oprettet med 67 parametre (33 skal bekræftes) som revision 2: …" }, v))
+            .toBe("Seneste import (ark.xlsx) er færdig: værket Skabelonværket er oprettet.");
+    });
     it("base64 i bidder giver det samme som btoa", () => {
         const u = new Uint8Array(100_000).map((_, i) => (i * 7) % 256);
         expect(tilBase64(u.buffer)).toBe(Buffer.from(u).toString("base64"));

@@ -34,7 +34,7 @@ const SOMMER = ["nyt", "andeby", "tankens_vaerdi", "sommer"], VINTER = ["nyt", "
 const side = (sti: string[]) => <Scenarier sti={sti} gåTil={() => {}} bruger="a@example.org" />;
 const ro = async () => { for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); }); };
 /** Bestillingsknappen i forslaget, hvad den end hedder lige nu. */
-const bestilKnap = () => screen.getAllByRole("button").find((k) => /Bekræft og kør|Prøv igen|Opretter|Bestiller|Arbejder|Kontrollerer/.test(k.textContent ?? ""))!;
+const bestilKnap = () => screen.getAllByRole("button").find((k) => /Regn (begge|scenariet)|Prøv igen|Opretter|Bestiller|Arbejder|Kontrollerer/.test(k.textContent ?? ""))!;
 
 beforeEach(() => { nulstilParbestillinger(); nulstilKvitteringer(); });
 afterEach(() => { cleanup(); sætSkriveKilde(null); });
@@ -73,7 +73,7 @@ describe("en bestilling overlever Tilbage og Frem", () => {
         await ro();
         rerender(side(VINTER));
         expect(bestilKnap()).toBeEnabled();
-        expect(bestilKnap()).toHaveTextContent("Bekræft og kør begge");
+        expect(bestilKnap()).toHaveTextContent("Regn begge (2 kørsler)");
     });
 
     it("et delvist par fortsætter efter Tilbage og Frem: 'Prøv igen' sender samme nøgle og opretter intet på ny", async () => {
@@ -136,7 +136,7 @@ describe("en bestilling overlever Tilbage og Frem", () => {
         expect(screen.getByText(/Begge er bestilt/)).toBeInTheDocument();
         rerender(side(VINTER));
         rerender(side(SOMMER));
-        expect(bestilKnap()).toHaveTextContent("Bekræft og kør begge");
+        expect(bestilKnap()).toHaveTextContent("Regn begge (2 kørsler)");
         expect(bestilKnap()).toBeEnabled();
     });
 });

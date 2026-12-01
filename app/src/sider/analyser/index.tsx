@@ -9,7 +9,7 @@
 //   #/analyser/sammenlign/<a>/<b>       sammenligning; a = reference, b = scenarie, Δ = b − a
 //   #/analyser/sammenlign/<a>/<b>/<sektion>   samme side, rullet til en sektion (svar, forklaring, grundlag, …)
 //   #/analyser/sammenlign[/<a>]         ufuldstændig: "Adressen findes ikke" med vejen til listen
-//   #/analyser/anbefalinger             "hvad bør vi gøre?": alle par med anbefaling og historie
+//   #/analyser/anbefalinger             anbefalingerne: alle par med anbefaling og historie
 //-----------------------------------------------------------------------
 
 import { LinkKnap, UkendtAdresse } from "@/components/layout";

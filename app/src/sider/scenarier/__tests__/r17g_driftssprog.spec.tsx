@@ -47,13 +47,17 @@ describe("forslaget: Som i dag og Ændret, tid og kørsler, så knappen", () => 
         expect(som).toHaveTextContent(/Værket, som det står/);
     });
     // Del H, P3.5 (leads afgørelse H7): detaljelisten står nu EFTER knappen, så handlingen er tæt på spørgsmålet på telefon.
-    it("tid og kørsler står efter knappen (del H)", () => {
+    it("detaljerne står efter knappen (del H); tid og kørsler står i resuméet over den (runde 19)", () => {
         side(["nyt", "andeby", "tankens_vaerdi", "vinter"]);
         const dl = forslag().querySelector(".fs-dl")!;
-        expect([...dl.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(["Periode", "Tid", "Kørsler", "Balancemarked", "Varmelast", "Dine pladser i køen"]);
-        expect(dl.textContent).toMatch(/appens skøn/);                                      // forventetVarighed er appens eget skøn
-        const knap = within(forslag()).getByRole("button", { name: "Bekræft og kør begge" });
+        // Runde 19: Tid og Kørsler stod både i resuméet og her, med "(appens skøn)" to gange. Uden genbrug står de kun i resuméet.
+        expect([...dl.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(["Periode", "Balancemarked", "Varmelast", "Dine pladser i køen"]);
+        const resumé = forslag().querySelector(".fs-resume")!;
+        expect(resumé.textContent).toMatch(/2 nye kørsler · .* pr\. kørsel \(appens skøn\)/);   // forventetVarighed er appens eget skøn
+        expect((forslag().textContent!.match(/appens skøn/g) ?? []).length).toBe(1);
+        const knap = within(forslag()).getByRole("button", { name: "Regn begge (2 kørsler)" });
         expect(knap.compareDocumentPosition(dl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(resumé.compareDocumentPosition(knap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
     it("Justér og Grundlag og antagelser er foldet sammen; knappen står før dem", () => {
         side(["nyt", "andeby", "tankens_vaerdi", "vinter"]);
@@ -63,7 +67,7 @@ describe("forslaget: Som i dag og Ændret, tid og kørsler, så knappen", () => 
         expect(grundlag.open).toBe(false);
         expect(within(justér).getByRole("combobox", { name: /Periode/ })).toBeInTheDocument();
         expect(within(justér).getByRole("checkbox", { name: /Med balancering/ })).toBeInTheDocument();
-        const knap = within(forslag()).getByRole("button", { name: "Bekræft og kør begge" });
+        const knap = within(forslag()).getByRole("button", { name: "Regn begge (2 kørsler)" });
         expect(knap.compareDocumentPosition(justér) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
     it("modelrepoets forklaring og kilde og gabet som egen antagelse står under Grundlag og antagelser", () => {

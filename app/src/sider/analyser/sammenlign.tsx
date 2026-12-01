@@ -166,8 +166,8 @@ function Indhold({ a, b, byttet, grund, sektion, href }: { a: Pakke; b: Pakke; b
                     {/* Gennemgangens fund 5: kortet siger, HVAD der fastlagde rollerne — parret går forud for, hvem der bærer ændringen. */}
                     <Kort titel="Reference og scenarie" afgraensning={grund === "par" ? "rollerne følger parret, ikke rækkefølgen i valget" : "rollerne følger ændringen, ikke rækkefølgen i valget"}
                         budskab={grund === "par"
-                            ? `«${navn(b)}» er oprettet som scenarie med «${navn(a)}» som reference og vises derfor i de roller — omvendt af den rækkefølge, de blev valgt i.`
-                            : `«${navn(b)}» bærer ændringen i forhold til værket og vises derfor som scenariet; «${navn(a)}» er referencen — omvendt af den rækkefølge, de blev valgt i.`}
+                            ? `«${navn(b)}» er oprettet som scenarie med «${navn(a)}» som reference og vises derfor i de roller. Det er omvendt af den rækkefølge, de blev valgt i.`
+                            : `«${navn(b)}» har ændringen i forhold til værket og er derfor scenariet; «${navn(a)}» er referencen. Det er omvendt af den rækkefølge, de blev valgt i.`}
                         // P3-2 (tredje rettelsesrunde i runde 15): ved en ukendt dom viser siden intet ΔRef — så står formlen her heller ikke.
                         fod={`${status === "ukendt" ? "" : "Differensmetoden: ΔRef = scenarie − reference. "}${grund === "par" ? "Referencen er den, scenariet blev oprettet med under Scenarier" : "Scenariet er den kørsel, der har ændringen"}. Alle tal og tekster på siden læser de to kørsler i disse roller.`} />
                 </Gitter>

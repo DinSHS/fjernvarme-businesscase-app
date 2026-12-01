@@ -70,7 +70,7 @@ describe("mail 2: 'Scenariet fortalt' og nøgletallene læser samme kørsel i sa
     it("siden siger, hvilken kørsel der er scenariet, og at rollerne er byttet i forhold til valget", () => {
         const { container } = render(<Sammenlign a="uden" b="ref" gåTil={() => {}} />);
         expect(container.querySelector("h1, .fjv-side-titel")?.textContent ?? container.textContent).toContain("Tanken · uden tank mod Tanken · reference");
-        expect(container.textContent).toMatch(/«Tanken · uden tank» bærer ændringen i forhold til værket og vises derfor som scenariet/);
+        expect(container.textContent).toMatch(/«Tanken · uden tank» har ændringen i forhold til værket og er derfor scenariet/);
         const fortalt = tekst(container, "Scenariet fortalt");
         expect(fortalt).toMatch(/Scenarie: «Tanken · uden tank»/);
         expect(fortalt).toMatch(/Reference: «Tanken · reference»/);
@@ -83,7 +83,7 @@ describe("mail 2: 'Scenariet fortalt' og nøgletallene læser samme kørsel i sa
         const { container } = render(<Sammenlign a="ref" b="uden" gåTil={() => {}} />);
         expect(tekst(container, "Nøgletal")).toMatch(/23,5 t\.kr\. mere end referencen/);
         expect(tekst(container, "Scenariet fortalt")).toMatch(/ca\. 24\.000 kr\. dyrere/);
-        expect(container.textContent).not.toMatch(/vises derfor som scenariet/);
+        expect(container.textContent).not.toMatch(/er derfor scenariet/);
     });
 
     it("to kørsler, der begge bærer en ændring (to gaspriser): rækkefølgen er brugerens, og 'Byt' findes", () => {

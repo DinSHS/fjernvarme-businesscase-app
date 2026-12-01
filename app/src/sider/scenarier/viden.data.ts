@@ -3125,7 +3125,7 @@ export const SPOERGSMAAL_VISNING: Spoergsmaalsvisning = {
    "negativ": "Med den nye brændselspris koster driften {beløb} mindre"
   }
  },
- "advarsler_betyder": "Runde 17, del I (I2; UXNS-5): knappens advarsler i driftssprog, som de står før »Bekræft og kør«. Én gengivelse pr. advarsel i knapper.json, i samme rækkefølge. Appens egen formulering (egen antagelse); feltnavnene er appens etiketter fra felt_katalog.json. Den tekniske tekst fra knapper.json (appens egen, efter modelrepoet, med fil- og linjehenvisninger) står uændret under *Grundlag og antagelser* som \"Appens tekniske advarsler (efter modelrepoet, med kilder)\".",
+ "advarsler_betyder": "Runde 17, del I (I2; UXNS-5): knappens advarsler i driftssprog, som de står før »Regn begge«. Én gengivelse pr. advarsel i knapper.json, i samme rækkefølge. Appens egen formulering (egen antagelse); feltnavnene er appens etiketter fra felt_katalog.json. Den tekniske tekst fra knapper.json (appens egen, efter modelrepoet, med fil- og linjehenvisninger) står uændret under *Grundlag og antagelser* som \"Samme advarsler med modellens feltnavne\".",
  "advarsler": {
   "balancemarkedets_vaerdi": [
    "Perioden skal ligge efter ca. april 2025 (PICASSO). Data om ubalancer og mFRR-aktivering findes fra 4. marts 2025; en kørsel med en tidligere periode stopper.",

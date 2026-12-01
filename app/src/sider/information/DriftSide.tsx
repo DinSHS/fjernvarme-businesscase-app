@@ -96,7 +96,7 @@ export function FabricSide({ emne, emner, anker }: Props) {
                     )}
                     <Kort titel="Køen lige nu" afgraensning="én solver ad gangen"
                         budskab={q ? (q.regner === 0 && q.venter === 0 ? "Intet regner, og ingen venter." : `${flertal(q.regner, "kørsel regner", "kørsler regner")}, ${q.venter} venter i kø.`) : undefined}
-                        fod="Tallet er øjebliksbilledet, da siden blev åbnet — tryk Opdatér for at hente det igen.">
+                        fod="Tallet er øjebliksbilledet, da siden blev åbnet. Tryk Hent data igen for at se det nu.">
                         <DataTilstand h={koersler} højde={60}>
                             {() => <p className="fjv-brod">Hver bruger kan højst have 3 ventende bestillinger; en periode må højst være 366 døgn, og tidsgrænsen højst 3.600 sekunder.</p>}
                         </DataTilstand>

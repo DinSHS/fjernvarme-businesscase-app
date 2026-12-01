@@ -77,10 +77,12 @@ describe("knappens advarsler i driftssprog (I2)", () => {
         });
     }
     // Runde 17, del J, J9 (Codex 5, P3.4): teksterne i folden er appens (knapper.json), ikke citater fra modelrepoet.
-    it("foldens overskrift nævner den faktiske afsender", () => {
+    // Runde 19 (designplanen, afsnit 4): overskriften siger, hvad listen er (de samme advarsler med modellens feltnavne),
+    // og påstår stadig ikke, at teksten er citeret fra modelrepoet.
+    it("foldens overskrift påstår ikke, at teksterne er modelrepoets", () => {
         render(<Scenarier sti={["nyt", "andeby", "indtaegtsmetode", "vinter"]} gåTil={() => {}} bruger="a@example.org" />);
         const grundlag = [...document.querySelectorAll(".fs-forslag details")].find((d) => /^Grundlag og antagelser$/.test(d.querySelector("summary")?.textContent ?? ""))!;
-        expect(grundlag.textContent).toMatch(/Appens tekniske advarsler \(efter modelrepoet, med kilder\)/);
+        expect(grundlag.textContent).toMatch(/Samme advarsler med modellens feltnavne/);
         expect(grundlag.textContent).not.toMatch(/Modelrepoets advarsler \(ordret/);
     });
     it("prøven har set de spørgsmål, der stod med modelsprog før knappen", () => {

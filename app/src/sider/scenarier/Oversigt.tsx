@@ -21,7 +21,7 @@ import { findReference, køTid, oversigtsbudskab, tidspunktMs, type Reference, t
 
 /** Kolonnen Reference: én klar tekst pr. udfald (oversigt-logik.ts › Reference). */
 /** Fodteksten under oversigtens tabel (en konstant, så den kan holdes op mod dommens regel i en test). */
-export const OVERSIGT_FOD = "Reference: parrets reference (grøn), eller en anden kørsel, der kan sammenlignes direkte. Direkte sammenlignelig = samme værk, periode (time for time), opløsning, df-data, modelversion og gab — og samme varmelast og solprofil, medmindre scenariet selv har valgt en anden (differensmetoden). En kendt forskel i værksrevision bryder også; kendes revisionen ikke for begge, er det kun en note. Kendes et af de nødvendige felter ikke for begge kørsler, kan det ikke afgøres (neutralt mærke). Dommen læses af kørslernes frosne input. ΔRef = scenarie − reference i t.kr., kun for et direkte sammenligneligt par og kun for scenariets seneste kørsel; hvert par har sin egen periode.";
+export const OVERSIGT_FOD = "Reference: parrets reference (grøn), eller en anden kørsel, der kan sammenlignes direkte. Direkte sammenlignelig betyder samme værk, periode (time for time), opløsning, df-data, modelversion og gab, og samme varmelast og solprofil, medmindre scenariet selv har valgt en anden (differensmetoden). En kendt forskel i værksrevision bryder også; kendes revisionen ikke for begge, er det kun en note. Kendes et af de nødvendige felter ikke for begge kørsler, kan det ikke afgøres (neutralt mærke). Dommen læses af kørslernes frosne input. ΔRef = scenarie − reference i t.kr., kun for et direkte sammenligneligt par og kun for scenariets seneste kørsel; hvert par har sin egen periode.";
 
 export function ReferenceCelle({ r }: { r: Reference | undefined }) {
     if (!r) return <span className="fs-lille">ikke kørt endnu</span>;
@@ -111,7 +111,8 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
             <Gitter form="8-4">
                 <Kort titel="Scenarier" afgraensning="pr. værk, nyeste først"
                     budskab={rækker ? (rækker.length ? `${rækker.filter((r) => r.seneste).length} af ${rækker.length} er kørt; vælg et for at redigere, køre og sammenligne.` : "Stil et spørgsmål for at få et reference/scenarie-par.") : undefined}
-                    fod={OVERSIGT_FOD}>
+                    // Uden scenarier er der ingen kolonne Reference at forklare (runde 19, designplanen afsnit 4).
+                    fod={rækker?.length ? OVERSIGT_FOD : undefined}>
                     <DataTilstand h={samlet} højde={260}>
                         {(r) => (<div ref={liste}>
                             {/* De første VIS_TRIN scenarier (break-ui: 164 scenarier gav 47.684 px på telefon, hvor hver række er et kort). */}
@@ -137,7 +138,9 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                     budskab={koersler.data ? (aktive.length === 0 ? "Ingen kørsler regner eller venter." : `${regner.length} regner nu, ${venter.length} venter; du har ${egne.length} i gang.`) : undefined}
                     fod={`Grænser: højst ${GRAENSER.ventendePrBruger} ventende kørsler pr. bruger · én kørsel ad gangen · periode ≤ ${GRAENSER.maksPeriodeDoegn} døgn · tidsgrænse ≤ ${GRAENSER.maksTidsgraenseS.toLocaleString("da-DK")} s. Status opdateres hvert 20. sekund, mens noget er i gang.`}>
                     <DataTilstand h={koersler}>
-                        {() => (
+                        {/* En tom kø har intet at liste (runde 19, designplanen punkt 18): budskabet "Ingen kørsler regner eller
+                            venter." siger det allerede, og tre tomme afsnit gentog det. */}
+                        {() => (aktive.length === 0 ? null : (
                             <div className="fs-blok">
                                 <span className="fs-overskrift">Regner nu</span>
                                 {regner.length === 0 ? <p className="fs-lille">Intet.</p> : regner.map((k) => (
@@ -167,7 +170,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                     {egneVenter >= GRAENSER.ventendePrBruger - 1 && " Et nyt par fylder to pladser — vent, til en af dine er startet."}
                                 </p>
                             </div>
-                        )}
+                        ))}
                     </DataTilstand>
                 </Kort>
             </Gitter>

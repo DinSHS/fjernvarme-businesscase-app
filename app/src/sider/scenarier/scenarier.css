@@ -19,6 +19,9 @@
 [data-omraade="scenarier"] select.fjv-felt { padding-right: 4px; } /* afgrænset: al CSS er én fil (fv-web 2026-10-19) */
 
 .fs-raekke { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+/* Resuméet over bestillingsknappen og "Skift periode" (runde 19): knappen står ved siden af teksten og ombrydes under den
+   ved 320 px. Ikke .fs-raekke, som testene læser som knaprækken. */
+.fs-resume { display: flex; gap: 4px 8px; flex-wrap: wrap; align-items: center; }
 /* Etiketten er klikmålet (mindst 24 px; del E, B4). */
 .fs-afkryds { display: inline-flex; gap: 6px; align-items: center; min-height: 24px; font-size: var(--t-brod); color: var(--dash-ink); cursor: pointer; }
 

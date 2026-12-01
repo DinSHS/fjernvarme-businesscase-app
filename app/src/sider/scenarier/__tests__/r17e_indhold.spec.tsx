@@ -34,7 +34,7 @@ const SOMMER = ["nyt", "andeby", "tankens_vaerdi", "sommer"], VINTER = ["nyt", "
 const STANDARD = ["nyt", "andeby", "tankens_vaerdi"];
 const side = (sti: string[], bruger = "a@example.org") => <Scenarier sti={sti} gåTil={() => {}} bruger={bruger} />;
 const ro = async () => { for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); }); };
-const bestilKnap = () => screen.getAllByRole("button").find((k) => /Bekræft og kør|Prøv igen|Opretter|Bestiller|Arbejder|Kontrollerer/.test(k.textContent ?? ""))!;
+const bestilKnap = () => screen.getAllByRole("button").find((k) => /Regn (begge|scenariet)|Prøv igen|Opretter|Bestiller|Arbejder|Kontrollerer/.test(k.textContent ?? ""))!;
 /** Første bestilling holdes undervejs, til `slip()` kaldes. */
 function holdtLager() {
     let slip!: () => void;

@@ -49,7 +49,7 @@ function Raekke({ c, denne }: { c: Kandidat; denne: string }) {
         <li>
             {c.faerdig
                 // Kandidaten står først i linket. Rollerne afgør sammenligningssiden: scenariet er den kørsel, der bærer ændringen (runde 15, mail 2).
-                ? <a className="fjv-a-kand-rk" href={rutehref("analyser", "sammenlign", c.k.id, denne)} title="Sammenlign — scenariet er den kørsel, der bærer ændringen i forhold til værket">{indhold}</a>
+                ? <a className="fjv-a-kand-rk" href={rutehref("analyser", "sammenlign", c.k.id, denne)} title="Sammenlign. Scenariet er den kørsel, der har en ændring i forhold til værket.">{indhold}</a>
                 : <div className="fjv-a-kand-rk" data-deaktiveret="true">{indhold}</div>}
         </li>
     );
@@ -71,7 +71,7 @@ export default function Kandidatliste({ pakke, alle }: { pakke: Pakke; alle: Hen
                         budskab={budskab}
                         fod={<>Direkte sammenlignelig = samme værk og værksrevision, periode, opløsning, data, modelversion og ønsket gab (differensmetoden). Den naturlige
                             reference er scenariets egen reference, ellers værket som det er med samme balancering. På sammenligningssiden er
-                            scenariet den kørsel, der bærer ændringen i forhold til værket; bærer begge (eller ingen) en ændring, bliver den valgte
+                            scenariet den kørsel, der har en ændring i forhold til værket; har begge eller ingen en ændring, bliver den valgte
                             kørsel referencen, og "Byt reference og scenarie" findes dér.</>}>
                         {anbefalet.length > 0
                             ? <ul className="fjv-a-kand">{anbefalet.map((c) => <Raekke key={c.k.id} c={c} denne={pakke.k.id} />)}</ul>

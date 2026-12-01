@@ -1,11 +1,11 @@
 //-----------------------------------------------------------------------
-// App-skal — Fjernvarme Businesscase. En SKINNE med arbejdsgangen (værk → scenarie → analyse), opslagene, "Opdatér"
+// App-skal — Fjernvarme Businesscase. En SKINNE med arbejdsgangen (værk → scenarie → analyse), opslagene, "Hent data igen"
 // og tema; en KONTEKSTLINJE, der siger, hvor man er; og indholdet: det valgte område (src/sider/<område>/).
 // Skinnen er en fast venstre spalte fra 1180 px og folder til en top derunder (runde 17, del C, trin 5; ejerens valg
 // af opbygning). Før var det fem ligestillede faner i en topbjælke med Dokumentation først.
 //
 // Ved åbning kaldes Function `afstem` én gang (KONTRAKT §6): døde jobs bliver
-// til `fejl`, og en kø uden arbejder får startet en. "Opdatér" gør det samme
+// til `fejl`, og en kø uden arbejder får startet en. "Hent data igen" gør det samme
 // og genindlæser alle synlige data. Der er ingen baggrundstimer her.
 //-----------------------------------------------------------------------
 
@@ -18,6 +18,7 @@ import { afstem } from "@/lib/data/skriv";
 import { UDGAVETEKSTER, genindlaesApp } from "@/backend/auth";
 import { erIndlaesningsfejl, markérForældet, useForældet } from "@/lib/genindlaes";
 import { opdaterAlt } from "@/lib/data/opdatering";
+import { kvitter } from "@/lib/kvittering";
 import { useSidekontekst } from "@/lib/sidekontekst";
 import { fokusTabt } from "@/lib/fokus";
 import { OMRAADER, STANDARD_OMRAADE } from "@/sider/omraader";
@@ -123,12 +124,15 @@ function App() {
         </li>
     );
 
-    const kørAfstem = useCallback(async () => {
+    /** Sand, når afstemningen lykkedes; en fejl bliver i den faste linje under skinnen (kvitteringer er kun til succes). */
+    const kørAfstem = useCallback(async (): Promise<boolean> => {
         try {
             await afstem();
             setAfstemFejl(undefined);
+            return true;
         } catch (e) {
             setAfstemFejl(e instanceof Error ? e.message : String(e));
+            return false;
         }
     }, []);
 
@@ -138,11 +142,14 @@ function App() {
         void kørAfstem();
     }, [kørAfstem]);
 
+    // Runde 19 (designplanen 3.5.5): knappen hed "Opdatér", som kunne læses som en opdatering af appen. Den henter data
+    // igen og kvitterer, når afstemningen lykkedes.
     const opdater = async () => {
         setOpdaterer(true);
-        await kørAfstem();
+        const ok = await kørAfstem();
         opdaterAlt();
         setOpdaterer(false);
+        if (ok) kvitter({ titel: "Kørsler afstemt", tekst: "Data hentes igen." });
     };
 
     return (
@@ -166,7 +173,7 @@ function App() {
                 <div className="fjv-skinne-fod">
                     <Knap variant="sekundaer" onClick={opdater} disabled={opdaterer}
                         title={UDGAVETEKSTER.opdaterTitel}>
-                        {opdaterer ? "Opdaterer…" : "Opdatér"}
+                        {opdaterer ? "Henter…" : "Hent data igen"}
                     </Knap>
                     <TemaVaelger />
                 </div>
