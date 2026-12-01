@@ -1,0 +1,58 @@
+// Runde 20, tekst 3.3.1: ingen tankestreg i titlen på Side og Kort. Titel og afgrænsning er linje 1 og 3 i
+// trelinjetitlen, og et indskud med "—" læser som skabelontekst ("Anbefalinger — hvad bør vi gøre?").
+// Testen læser TSX-kilderne som syntakstræ og ser kun på tekst, der står i selve attributten. Tekst, der kommer fra en
+// variabel, fx modelspejlets genererede strenge i lib/modelspejl.data.ts, er derfor undtaget af sig selv.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+
+const SRC = resolve(__dirname, "../..");
+function filer(mappe: string): string[] {
+    return readdirSync(mappe).flatMap((n) => {
+        const sti = join(mappe, n);
+        return statSync(sti).isDirectory() ? filer(sti) : /\.tsx$/.test(n) && !/\.spec\./.test(n) ? [sti] : [];
+    });
+}
+
+/** Al bogstavelig tekst i et attributudtryk: strenge, skabelonstykker og JSX-tekst. */
+function tekster(n: ts.Node): string[] {
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return [n.text];
+    if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) return [n.text];
+    if (ts.isJsxText(n)) return [n.text];
+    const ud: string[] = [];
+    n.forEachChild((b) => { ud.push(...tekster(b)); });
+    return ud;
+}
+
+function fund(): string[] {
+    const ud: string[] = [];
+    for (const sti of filer(SRC)) {
+        const kilde = ts.createSourceFile(sti, readFileSync(sti, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+        const gå = (n: ts.Node) => {
+            if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && /^(Side|Kort)$/.test(n.tagName.getText(kilde))) {
+                for (const a of n.attributes.properties) {
+                    if (!ts.isJsxAttribute(a) || !a.initializer || !/^(titel|afgraensning)$/.test(a.name.getText(kilde))) continue;
+                    if (tekster(a.initializer).some((t) => t.includes("—"))) {
+                        const linje = kilde.getLineAndCharacterOfPosition(a.getStart(kilde)).line + 1;
+                        ud.push(`${relative(SRC, sti).replace(/\\/g, "/")}:${linje} ${a.getText(kilde)}`);
+                    }
+                }
+            }
+            n.forEachChild(gå);
+        };
+        gå(kilde);
+    }
+    return ud;
+}
+
+describe("titler uden tankestreg", () => {
+    it("ingen Side eller Kort har '—' i titel eller afgrænsning", () => {
+        expect(fund()).toEqual([]);
+    });
+
+    it("testen fanger et indskud, også i en skabelonstreng", () => {
+        const kilde = ts.createSourceFile("x.tsx", "const x = <Kort titel={`Anbefalinger — ${n}`} />;", ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+        expect(tekster(kilde).some((t) => t.includes("—"))).toBe(true);
+    });
+});

@@ -46,7 +46,7 @@ describe("eksportfanen", () => {
         const knap = await screen.findByRole("button", { name: "Hent andeby_rev1.xlsx" }, { timeout: 15_000 });
         expect(createObjectURL).not.toHaveBeenCalled();
         // Runde 14: kortet siger, at de tre faner er appens egne, hvad der er med i dem, og hvad der stadig ikke er.
-        expect(screen.getByText(/1 felt er ikke med i arket — se listen, før du henter arket/)).toBeTruthy();
+        expect(screen.getByText(/1 felt er ikke med i arket\. Se listen, før du henter arket/)).toBeTruthy();
         expect(screen.getByText(/appens egne \(egen antagelse\)/)).toBeTruthy();
         expect(screen.getByText(/modelrepoets script læser dem ikke/)).toBeTruthy();
         for (const fane of ["Start og drift", "Balancemarked", "Øvrige felter"]) {

@@ -6,7 +6,7 @@
 
 import { Fragment, type ReactNode } from "react";
 import { erUdelt } from "@/lib/format";
-import { ANKER_PREFIX, inlineTekst, type Blok, type Inline, type Justering } from "./parse";
+import { ANKER_PREFIX, inlineTekst, type Blok, type Inline, type Justering, type Kilde } from "./parse";
 import "./markdown.css";
 
 export interface LinkSvar { href: string; ekstern: boolean }
@@ -87,4 +87,28 @@ function Blokke({ b, link, tæt }: { b: readonly Blok[]; link: LinkOmskriver; t�
 
 export function MarkdownBlokke({ blokke, link }: { blokke: readonly Blok[]; link: LinkOmskriver }) {
     return <div className="fjv-md fjv-brod"><Blokke b={blokke} link={link} /></div>;
+}
+
+/**
+ * Kortets fodlinje med tekstens kildehenvisninger: "Kilder: README 10-11, 157-169; rapport v4 §1." Et dokument linkes
+ * kun, hvor appen har en intern side til det (README, KOERSEL …); stier i modellens kode og rapporten er ren tekst.
+ */
+export function Kildelinje({ kilder, link }: { kilder: readonly Kilde[]; link: LinkOmskriver }) {
+    if (kilder.length === 0) return null;
+    return (
+        <span className="fjv-md-kilder">
+            {kilder.length === 1 ? "Kilde: " : "Kilder: "}
+            {kilder.map((k, i) => {
+                const l = k.sti?.endsWith(".md") ? link(k.sti) : undefined;
+                const navn = l && !l.ekstern ? <a className="fjv-lnk" href={l.href}>{k.navn}</a> : k.navn;
+                return (
+                    <Fragment key={i}>
+                        {i > 0 && "; "}
+                        {navn}{k.linjer.length > 0 && ` ${k.linjer.join(", ")}`}
+                    </Fragment>
+                );
+            })}
+            .
+        </span>
+    );
 }

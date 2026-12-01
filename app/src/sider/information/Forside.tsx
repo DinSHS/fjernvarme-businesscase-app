@@ -8,9 +8,9 @@ import type { Hentet } from "@/lib/data/hooks";
 import { rutehref } from "@/lib/rute";
 import { useMarkdown } from "../dokumentation/hjaelp";
 import { LinkKnap } from "../dokumentation/komponenter";
-import { Inl, MarkdownBlokke } from "../dokumentation/markdown/Markdown";
+import { Inl, Kildelinje, MarkdownBlokke } from "../dokumentation/markdown/Markdown";
 import { linkOmskriver } from "../dokumentation/markdown/links";
-import { udenTitel, type Blok } from "../dokumentation/markdown/parse";
+import { udenKilder, udenTitel, type Blok } from "../dokumentation/markdown/parse";
 import { begraensninger } from "./begraensninger";
 import { emneHref, gruppeInddelt, type Emne } from "./emner";
 import { flertal } from "./tal";
@@ -36,6 +36,7 @@ export function Forside({ emner }: { emner: readonly Emne[] }) {
     const link = useMemo(() => linkOmskriver({ rute: "information", mappe: "" }), []);
 
     const liste = begr.data ? begraensninger(begr.data.blokke) : [];
+    const forsideDelt = useMemo(() => (forside.data ? udenKilder(udenTitel(forside.data.blokke)) : undefined), [forside.data]);
 
     const budskab = "Modellen finder den billigste drift time for time i en valgt periode. Her står metoden, begreberne og de tal, modellen er prøvet mod.";
 
@@ -51,9 +52,9 @@ export function Forside({ emner }: { emner: readonly Emne[] }) {
             <Gitter form="8-4">
                 <Kort titel="Hvad modellen gør"
                     budskab={forsideBudskab(forside.data?.blokke)}
-                    fod="Skrevet til appen af fagsiden; kilderne står i teksten.">
+                    fod={<>Skrevet til appen af fagsiden.{forsideDelt && <Kildelinje kilder={forsideDelt.kilder} link={link} />}</>}>
                     <DataTilstand h={forside as Hentet<{ blokke: Blok[] }>} højde={260}>
-                        {(d) => <MarkdownBlokke blokke={udenTitel(d.blokke)} link={link} />}
+                        {(d) => <MarkdownBlokke blokke={forsideDelt?.blokke ?? udenTitel(d.blokke)} link={link} />}
                     </DataTilstand>
                 </Kort>
                 <Kort titel="Hvad den ikke kan" afgraensning={`de ${FREMVIST} første af ${liste.length || "…"}`}

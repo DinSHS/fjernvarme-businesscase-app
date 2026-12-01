@@ -56,7 +56,7 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
             )}
             <Gitter>
                 <Kort titel="Reference/scenarie-par" afgraensning="nyeste sammenlignelige kørsel pr. scenarie, sorteret efter kategori og værdi"
-                    budskab={rækker?.[0] ? `Øverst: "${rækker[0].p.scen.navn}" — ${rækker[0].v.maerke.toLowerCase()}.` : undefined}
+                    budskab={rækker?.[0] ? `Øverst står "${rækker[0].p.scen.navn}" (${rækker[0].v.maerke.toLowerCase()}).` : undefined}
                     fod={<>Et par er to direkte sammenlignelige kørsler (differensmetoden), hvor scenariet bærer præcis én knaps ændring ift. referencen.
                         Kategorierne og forbeholdene følger appens anbefalingsregler. Følsomheder og metodevalg får mærket
                         "Følsomhed": de beskriver noget, værket ikke selv vælger.</>}>

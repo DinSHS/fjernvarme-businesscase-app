@@ -25,7 +25,7 @@ export default function NytVaerk(props: OmraadeProps) {
     const s = NYT_VAERK_SKABELON;
     if (!s) {
         return (
-            <Side omraade="Konfiguration" titel="Nyt værk" budskab="Guiden venter på skabelonen for et minimalt værk — indtil da kan et nyt værk oprettes som kopi.">
+            <Side omraade="Konfiguration" titel="Nyt værk" budskab="Guiden venter på skabelonen for et minimalt værk. Indtil da kan et nyt værk oprettes som kopi.">
                 <Kort titel="Nyt værk fra bunden" afgraensning="ikke klar endnu"
                     budskab="Skabelonen (viden/nyt_vaerk_skabelon.json) er ikke lagt ind i appen endnu."
                     fod="Når skabelonen findes, bygges guiden af den: navn og kode, klima, varmebehov, enheder, lager, priser og tarif.">

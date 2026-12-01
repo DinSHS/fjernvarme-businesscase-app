@@ -185,7 +185,7 @@ function Objektiv({ d }: { d: Pakke }) {
     const ok = (d.k.solve_status ?? "").toLowerCase() === "optimal";
     return (
         <Kort titel="Driftsomkostning" afgraensning="objektiv, hele perioden, t.kr."
-            budskab={g.kr === null ? "Usikkerheden kendes ikke — brug tallet varsomt i differenser." : `Tallet er ${gabTekst(g)} — ${loesningTekst(d.k.solve_status)}.`}
+            budskab={g.kr === null ? "Usikkerheden kendes ikke. Brug tallet varsomt i differenser." : `Tallet er ${gabTekst(g)}; ${loesningTekst(d.k.solve_status)}.`}
             fod={NOEGLETAL_TEKST.objektiv_dkk?.forklaring}>
             <div className="fjv-a-helt">{tkr(obj)}<small>t.kr.</small></div>
             <div className="fjv-a-raekke"><Maerke tone={ok ? "ok" : "advarsel"}>{ok ? "Optimal" : d.k.solve_status ?? "ukendt status"}</Maerke></div>
@@ -250,7 +250,7 @@ export function VarmeOgMiljoe({ d }: { d: Pakke }) {
     const co2 = co2Opgoerelse(d.input ?? [], s);
     return (
         <Kort titel="Varme og miljø" afgraensning="hele perioden"
-            budskab={s.nettab_pct != null ? `Nettabet er ${pctVaerdi(s.nettab_pct)} af varmebehovet.` : s.varmebehov_mwh != null ? `Varmebehovet er ${energi(s.varmebehov_mwh)} (målt last — nettab indgår i målingen).` : undefined}
+            budskab={s.nettab_pct != null ? `Nettabet er ${pctVaerdi(s.nettab_pct)} af varmebehovet.` : s.varmebehov_mwh != null ? `Varmebehovet er ${energi(s.varmebehov_mwh)}. Lasten er målt, så nettabet indgår i målingen.` : undefined}
             fod={<>{NOEGLETAL_TEKST.samlet_produktion_mwh?.forklaring}{!co2.opgjort && <> CO₂-udledning: {co2.grund} Modellens tal {co2.status === "ukendt" ? "er" : "for de øvrige enheder er"} {ellers(s.co2_ton, (v) => `${tal(v)} t`)}. At appen ikke viser det som udledningen, er appens egen antagelse.</>}</>}>
             <Fakta par={[
                 ["Varmebehov", ellers(s.varmebehov_mwh, en)],
@@ -345,7 +345,7 @@ function Balancering({ d }: { d: Pakke }) {
     const sp = spor(d.input);
     if (!b) {
         return (
-            <Kort titel="Balancemarked" afgraensning="aFRR og mFRR" budskab="Kørt uden balancemarked — ingen balancetal.">
+            <Kort titel="Balancemarked" afgraensning="aFRR og mFRR" budskab="Kørt uden balancemarked, så der er ingen balancetal.">
                 <p className="fjv-brod">Balancemarkedets værdi findes som differensen i driftsomkostning mellem denne kørsel og en kørsel med
                     balancemarked for samme værk og periode. Vælg dem begge i listen og tryk Sammenlign.</p>
             </Kort>

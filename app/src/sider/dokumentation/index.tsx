@@ -19,9 +19,9 @@ import { DOKUMENTER, GRUPPER, dokument, erLaesbar, type Dok } from "./dokumenter
 import { KILDELINJE, MODELREPO, githubUrl } from "./kilde";
 import { delAnker, useAktivtAfsnit, useMarkdown, useRulTilAnker } from "./hjaelp";
 import { Indholdsliste, LinkKnap } from "./komponenter";
-import { MarkdownBlokke } from "./markdown/Markdown";
+import { Kildelinje, MarkdownBlokke, type LinkOmskriver } from "./markdown/Markdown";
 import { kontekstFor, linkOmskriver } from "./markdown/links";
-import { laesetid, overskrifter, type Blok } from "./markdown/parse";
+import { laesetid, overskrifter, udenKilder, type Blok, type Kilde } from "./markdown/parse";
 import { OmOgKredit } from "./OmOgKredit";
 import "./dokumentation.css";
 
@@ -70,7 +70,7 @@ function Indeks() {
     const licens = dokument("licens")!;
     return (
         <Side omraade="Dokumentation" titel="Vejledninger og dokumentation"
-            budskab={`${DOKUMENTER.length} dokumenter i ${grupper.length} grupper: ${laes} kan læses her i appen, resten åbnes på GitHub — alle ved modelversion ${MODELREPO.kort}.`}>
+            budskab={`${DOKUMENTER.length} dokumenter i ${grupper.length} grupper: ${laes} kan læses her i appen, resten åbnes på GitHub. Alle hører til modelversion ${MODELREPO.kort}.`}>
             <Gitter form="4-4-4">
                 <GruppeKort gruppe="Kom i gang" />
                 <GruppeKort gruppe="Appen" />
@@ -99,7 +99,7 @@ function Indeks() {
 
 //-- læsevisning ----------------------------------------------------------
 
-function kildeFod(d: Dok) {
+function kildeFod(d: Dok, kilder: readonly Kilde[], link: LinkOmskriver) {
     if (d.kilde === "modelrepo") {
         return (
             <>
@@ -108,14 +108,17 @@ function kildeFod(d: Dok) {
             </>
         );
     }
-    if (d.kilde === "viden") return <>Skrevet til appen af fagsiden; kilderne står i teksten.{d.note && <> {d.note}</>}</>;
-    return <>Skrevet til appen; kilderne står i teksten.</>;
+    const linje = <Kildelinje kilder={kilder} link={link} />;
+    if (d.kilde === "viden") return <>Skrevet til appen af fagsiden.{d.note && <> {d.note}</>}{linje}</>;
+    return <>Skrevet til appen.{linje}</>;
 }
 
 function Laesevisning({ dok, anker }: { dok: Dok; anker: string | undefined }) {
     const md = useMarkdown(dok.fil);
     const link = useMemo(() => linkOmskriver(kontekstFor(dok)), [dok]);
     useRulTilAnker(anker, dok.id, md.data !== undefined);
+    // Runde 20 (tekst 3.3.2): appens egne tekster får "(Kilde: …)" samlet i foden; modelrepoets dokumenter vises uændret.
+    const delt = useMemo(() => (md.data && dok.kilde !== "modelrepo" ? udenKilder(md.data.blokke) : undefined), [md.data, dok.kilde]);
 
     const alle = md.data ? overskrifter(md.data.blokke) : [];
     const toc = alle.filter((o) => o.niveau >= 2 && o.niveau <= 3);
@@ -132,12 +135,12 @@ function Laesevisning({ dok, anker }: { dok: Dok; anker: string | undefined }) {
         </>
     );
     const tekst = (
-        <Kort titel={dok.titel} afgraensning={dok.gruppe} budskab={budskab} fod={kildeFod(dok)}>
+        <Kort titel={dok.titel} afgraensning={dok.gruppe} budskab={budskab} fod={kildeFod(dok, delt?.kilder ?? [], link)}>
             {dok.rettelse && (
                 <p className="fjv-dok-rettelse" role="note"><strong>Rettelse i forhold til kilden:</strong> {dok.rettelse}</p>
             )}
             <DataTilstand h={md as Hentet<{ blokke: Blok[] }>} højde={320}>
-                {(d) => <MarkdownBlokke blokke={d.blokke} link={link} />}
+                {(d) => <MarkdownBlokke blokke={delt?.blokke ?? d.blokke} link={link} />}
             </DataTilstand>
         </Kort>
     );
@@ -175,7 +178,7 @@ function Eksternt({ dok }: { dok: Dok }) {
             handlinger={<LinkKnap href={rutehref("dokumentation")}>← Alle dokumenter</LinkKnap>}>
             <Gitter form="12">
                 <Kort titel={dok.titel} afgraensning={dok.gruppe}
-                    budskab={pdf ? "Filen bundtes ikke i appen — den åbnes på GitHub ved modelversionen." : "Regnearket hentes direkte fra GitHub ved modelversionen."}
+                    budskab={pdf ? "Filen bundtes ikke i appen. Den åbnes på GitHub ved modelversionen." : "Regnearket hentes direkte fra GitHub ved modelversionen."}
                     fod={<>{KILDELINJE}{dok.note && <> · {dok.note}</>}</>}>
                     <div className="fjv-brod">
                         <p>{dok.beskrivelse}</p>

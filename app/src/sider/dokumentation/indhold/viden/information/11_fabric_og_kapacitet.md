@@ -15,5 +15,5 @@ i god tid før. Har de, der driver installationen, oplyst en udløbsdag, står d
 (Kilde: KONTRAKT §2)
 
 **Hvorfor status ikke opdateres hele tiden:** appens database koster kapacitet, så længe den er
-vågen. Appen spørger derfor kun efter status hvert 20. sekund, mens I selv har en kørsel i gang
+vågen. Appen spørger derfor kun efter status hvert 20. sekund, mens du selv har en kørsel i gang
 og fanen er synlig. (Kilde: KONTRAKT §6)

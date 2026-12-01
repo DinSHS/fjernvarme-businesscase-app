@@ -454,6 +454,111 @@ export function udenTitel(blokke: readonly Blok[]): Blok[] {
     return blokke[0]?.t === "overskrift" && blokke[0].niveau === 1 ? blokke.slice(1) : [...blokke];
 }
 
+//-- kildehenvisninger -----------------------------------------------------
+
+/** Én kilde i kortets fod: en fil med linjer ("README" 10-11, 157-169) eller en henvisning som tekst ("rapport v4 §1"). */
+export interface Kilde {
+    navn: string;
+    /** Repo-stien, når henvisningen er en fil. Visningen linker kun, hvor der findes en intern side. */
+    sti?: string;
+    linjer: string[];
+}
+
+const KILDE_START = /\(Kilder?:\s*/g;
+const KILDE_FIL = /^(?:[^:/]+:\s+)?([\w./-]+\.(?:md|py|yaml|yml|json))(?::(\d+(?:-\d+)?))?$/;
+
+/** Slutparentesen til "(Kilde:" ved position `fra`, med indlejrede parenteser talt med. */
+function kildeSlut(s: string, fra: number): number {
+    let dybde = 0;
+    for (let i = fra; i < s.length; i++) {
+        if (s[i] === "(") dybde++;
+        else if (s[i] === ")" && --dybde === 0) return i;
+    }
+    return -1;
+}
+
+/** Deler henvisningen ved ";" uden for parenteser: "rapport v4 §1; README.md:10-11". */
+function kildeDele(s: string): string[] {
+    const ud: string[] = [];
+    let dybde = 0, start = 0;
+    for (let i = 0; i < s.length; i++) {
+        if (s[i] === "(") dybde++;
+        else if (s[i] === ")") dybde--;
+        else if (s[i] === ";" && dybde === 0) { ud.push(s.slice(start, i)); start = i + 1; }
+    }
+    ud.push(s.slice(start));
+    return ud.map((d) => d.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+
+function tilfoejKilde(kilder: Kilde[], del: string) {
+    const m = KILDE_FIL.exec(del);
+    if (!m) {
+        if (!kilder.some((k) => k.sti === undefined && k.navn === del)) kilder.push({ navn: del, linjer: [] });
+        return;
+    }
+    const sti = m[1];
+    const navn = sti.endsWith(".md") ? sti.split("/").pop()!.replace(/\.md$/, "") : sti;
+    let k = kilder.find((x) => x.sti === sti);
+    if (!k) { k = { navn, sti, linjer: [] }; kilder.push(k); }
+    if (m[2] && !k.linjer.includes(m[2])) {
+        k.linjer.push(m[2]);
+        k.linjer.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+    }
+}
+
+/** Fjerner "(Kilde: …)" fra en inline-række og lægger henvisningerne i `kilder`. Kun hele henvisninger i én tekstbid. */
+function udenKilderInline(b: readonly Inline[], kilder: Kilde[]): Inline[] {
+    const ud: Inline[] = [];
+    for (const n of b) {
+        if (n.t === "fed" || n.t === "kursiv" || n.t === "streg" || n.t === "link") { ud.push({ ...n, b: udenKilderInline(n.b, kilder) }); continue; }
+        if (n.t !== "tekst") { ud.push(n); continue; }
+        let v = "", i = 0;
+        KILDE_START.lastIndex = 0;
+        let m: RegExpExecArray | null;
+        while ((m = KILDE_START.exec(n.v))) {
+            const slut = kildeSlut(n.v, m.index);
+            if (slut < 0) break;
+            v += n.v.slice(i, m.index).replace(/[ \t\n]+$/, "");
+            for (const d of kildeDele(n.v.slice(m.index + m[0].length, slut))) tilfoejKilde(kilder, d);
+            i = slut + 1;
+            KILDE_START.lastIndex = i;
+        }
+        v += n.v.slice(i);
+        if (v !== "") ud.push({ t: "tekst", v });
+    }
+    // Står henvisningen først eller sidst i afsnittet, må der ikke blive et mellemrum eller linjeskift tilbage.
+    const først = ud[0], sidst = ud[ud.length - 1];
+    if (først?.t === "tekst") først.v = først.v.replace(/^\s+/, "");
+    if (sidst?.t === "tekst") sidst.v = sidst.v.replace(/\s+$/, "");
+    return ud.filter((x) => !(x.t === "tekst" && x.v === ""));
+}
+
+function udenKilderBlokke(blokke: readonly Blok[], kilder: Kilde[]): Blok[] {
+    const ud: Blok[] = [];
+    for (const b of blokke) {
+        if (b.t === "afsnit") {
+            const ny = udenKilderInline(b.b, kilder);
+            if (ny.length) ud.push({ t: "afsnit", b: ny });
+        } else if (b.t === "liste") {
+            ud.push({ ...b, punkter: b.punkter.map((p) => udenKilderBlokke(p, kilder)) });
+        } else if (b.t === "citat") {
+            ud.push({ ...b, b: udenKilderBlokke(b.b, kilder) });
+        } else if (b.t === "tabel") {
+            ud.push({ ...b, raekker: b.raekker.map((r) => r.map((c) => udenKilderInline(c, kilder))) });
+        } else ud.push(b);
+    }
+    return ud;
+}
+
+/**
+ * Teksten uden "(Kilde: …)"-henvisninger og henvisningerne samlet pr. fil, i den rækkefølge de først står. Kilderne i
+ * markdown-filerne rettes ikke (specs låser dem); det er visningen, der flytter dem ud af brødteksten og ned i foden.
+ */
+export function udenKilder(blokke: readonly Blok[]): { blokke: Blok[]; kilder: Kilde[] } {
+    const kilder: Kilde[] = [];
+    return { blokke: udenKilderBlokke(blokke, kilder), kilder };
+}
+
 const FORKORTELSER = new Set(["mio", "mia", "kr", "ca", "fx", "bl", "dvs", "osv", "pr", "evt", "nr", "jf", "inkl", "ekskl", "max", "min", "dkk"]);
 
 /**

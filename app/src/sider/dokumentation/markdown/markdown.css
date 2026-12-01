@@ -37,3 +37,5 @@
 .fjv-md-tabel td { min-width: 6ch; }
 /* Første kolonne er rækkens navn: den må ombrydes ved mellemrum, men ikke klemmes til ét ord pr. linje. */
 .fjv-md-tabel td:first-child { min-width: 14ch; }
+/* Kildehenvisningerne samlet i kortets fod (runde 20, tekst 3.3.2): egen linje under fodens sætning. */
+.fjv-md-kilder { display: block; margin-top: 4px; overflow-wrap: anywhere; }

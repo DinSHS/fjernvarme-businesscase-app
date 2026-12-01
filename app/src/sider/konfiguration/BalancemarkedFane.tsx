@@ -15,6 +15,8 @@ import { anvend } from "./redigering";
 import { nyeFejl, type RedigeringsTilstand } from "./useRedigering";
 import { validerVaerk } from "./validering";
 import { redigerbarTekst, visFelt } from "./vis";
+import { Kildelinje } from "../dokumentation/markdown/Markdown";
+import { linkOmskriver } from "../dokumentation/markdown/links";
 import {
     BALANCE_IKKE_TILBUDT, balanceEnheder, fjernBalancemarked, forvalgteEnheder, harBalancemarked, planlægBalancemarked,
     udgangspunkter, type Blokfelt, type UdgangspunktId,
@@ -22,6 +24,8 @@ import {
 import type { ScenarieRef } from "./Enheder";
 
 const DOK = rutehref("dokumentation", "budstrategi");
+/** Runde 20 (tekst 3.3.2): kildehenvisningen står som dæmpet slutlinje i foden. */
+const KILDELINK = linkOmskriver({ rute: "konfiguration", mappe: "" });
 
 /** Kortet øverst på fanen Balancering: tilføj, når værket ingen blok har; ellers fjern. */
 export function BalancemarkedKort({ kode, rt, gåTil }: { kode: string; rt: RedigeringsTilstand; gåTil: (s: string) => void }) {
@@ -36,7 +40,7 @@ export function BalancemarkedKort({ kode, rt, gåTil }: { kode: string; rt: Redi
     }
     return (
         <Kort titel="Balancemarked" afgraensning="ingen balancing-blok"
-            budskab="Værket har ingen balancing-blok, så scenarier kan ikke regne med balancemarkedet. Et værk fra modelrepoets egen skabelon får ingen — scriptet skriver den ikke."
+            budskab="Værket har ingen balancing-blok, så scenarier kan ikke regne med balancemarkedet. Et værk fra modelrepoets egen skabelon får ingen, fordi scriptet ikke skriver den."
             handling={<Knap disabled={rt.red.aktiv} title={rt.red.aktiv ? "Gem eller fortryd rettelserne først." : undefined}
                 onClick={() => gåTil(`konfiguration/${kode}/balancering/tilfoej`)}>Tilføj balancemarked…</Knap>}
             fod={<>Her bygges blokken af modelrepoets egne blokke (Andebys eller <a href={DOK}>BUDSTRATEGI.md</a> § 5) med værkets egne enhedsnavne. Den anden vej: udfyld fanen Balancemarked i værkets eksporterede værksark, og upload det.</>} />
@@ -93,8 +97,11 @@ export function TilfoejBalancemarked({ kode, rt, gåTil }: { kode: string; rt: R
         <>
             <Gitter form="8-4">
                 <Kort titel="Tilføj balancemarked" afgraensning="trin 1 af 2 · værkets valg"
-                    budskab={`Blokken bygges af ${udgangspunkt === "andeby" ? "Andebys blok" : "BUDSTRATEGI.md's fælles del og en budprofil"}; I tager stilling til enhederne og deres lofter. Om der regnes med balancemarked, vælger du bagefter på scenariet.`}
-                    fod={<>Kilde: {valgt.kilde}. BUDSTRATEGI.md:{BUDSTRATEGI.navne_linje}: enhedsnavnene skal være værkets egne. Tallene i kilden er eksempler og skal erstattes med værkets egne (BUDSTRATEGI.md:{BUDSTRATEGI.kvalificering_linje}).</>}>
+                    budskab={`Blokken bygges af ${udgangspunkt === "andeby" ? "Andebys blok" : "BUDSTRATEGI.md's fælles del og en budprofil"}; du tager stilling til enhederne og deres lofter. Om der regnes med balancemarked, vælger du bagefter på scenariet.`}
+                    fod={<>Enhedsnavnene skal være værkets egne. Tallene i kilden er eksempler og skal erstattes med værkets egne.<Kildelinje link={KILDELINK} kilder={[
+                        { navn: valgt.kilde, linjer: [] },
+                        { navn: "BUDSTRATEGI", sti: "doc/BUDSTRATEGI.md", linjer: [BUDSTRATEGI.kvalificering_linje, BUDSTRATEGI.navne_linje].sort((a, b) => a - b).map(String) },
+                    ]} /></>}>
                     <div className="kf-formular">
                         <label>Udgangspunkt
                             <select className="fjv-felt" value={udgangspunkt} onChange={(e) => skift(e.target.value as UdgangspunktId)}>
