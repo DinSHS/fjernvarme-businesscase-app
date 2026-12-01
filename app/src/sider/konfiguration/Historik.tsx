@@ -41,7 +41,7 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
                     handling={<label className="kf-kontakt"><input type="checkbox" checked={visImport} onChange={(e) => setVisImport(e.target.checked)} />Vis importen</label>}
                     fod="Revision 1 er importen af kildefilen (ét 'opret' pr. blad). Hver gem giver én ny revision.">
                     <div className="kf-formular">
-                        <label>Filtrér på sti eller enhed <small>fx units.halmkedel eller prices</small>
+                        <label>Filtrér på sti eller enhed <small className="kf-hjaelp">fx units.halmkedel eller prices</small>
                             <input className="fjv-felt" value={filter} onChange={(e) => setFilter(e.target.value)} />
                         </label>
                     </div>

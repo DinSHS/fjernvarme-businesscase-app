@@ -117,8 +117,10 @@
 /* ---- formular ---- */
 .kf-formular { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 900px) { .kf-formular[data-spalter="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.kf-formular label { display: flex; flex-direction: column; gap: 3px; font-size: var(--t-brod); color: var(--dash-ink); font-weight: 600; }
-.kf-formular label small { font-weight: 400; color: var(--dash-ink-3); font-size: var(--t-fodnote); }
+/* Etiket og hjælpetekst har skriften fra layout.css (.fjv-etiket, .fjv-hjaelpetekst). Enheden står ved etiketten; et
+   eksempel (.kf-hjaelp) står under feltet. */
+.kf-formular label { display: flex; flex-direction: column; gap: 4px; }
+.kf-formular label .kf-hjaelp { order: 1; }
 .kf-handlinger { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .kf-svar { font-size: var(--t-brod); white-space: pre-wrap; }
 .kf-svar[data-tone="ok"] { color: var(--dash-pos); }
@@ -131,7 +133,7 @@
 
 /* ---- lister (redigering) ---- */
 .kf-liste-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
-.kf-liste-gitter label { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-fodnote); color: var(--dash-ink-3); }
+.kf-liste-gitter label { display: flex; flex-direction: column; gap: 2px; } /* skriften er feltetikettens (layout.css) */
 
 /* ---- tarifskema ---- */
 .kf-uge { display: grid; grid-template-columns: 120px repeat(24, minmax(0, 1fr)); gap: 1px; font-size: var(--t-fodnote); }
@@ -201,7 +203,7 @@
 .kf-signatur i[data-type="model"] { border-top: 2px dashed var(--dash-ink-3); }
 .kf-signatur i[data-type="baand"] { height: 10px; border: 0; background: color-mix(in srgb, var(--dash-series) 28%, transparent); }
 .kf-zoom { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-.kf-slip { border: 2px dashed var(--dash-hairline); border-radius: var(--r-felt); padding: 18px; text-align: center; color: var(--dash-ink-2);
+.kf-slip { border: 2px dashed var(--dash-hairline); border-radius: var(--r-felt); padding: 16px; text-align: center; color: var(--dash-ink-2);
   font-size: var(--t-brod); display: flex; flex-direction: column; gap: 8px; align-items: center; }
 .kf-slip[data-over="true"] { border-color: var(--fjv-valgt-markoer); background: var(--color-accent); }
 .kf-tabelramme { overflow-x: auto; max-width: 100%; }

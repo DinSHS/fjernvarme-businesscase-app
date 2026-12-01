@@ -19,26 +19,20 @@ export function AuthGate({ children }: AuthGateProps) {
 
     if (isLoading) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-background">
-                <div className="text-sm text-muted-foreground">
-                    {UDGAVETEKSTER.forbinder}
-                </div>
+            <div className="fjv-rod" role="status">
+                <p className="fjv-tilstand">{UDGAVETEKSTER.forbinder}</p>
             </div>
         );
     }
 
     if (!isAuthenticated) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-background p-4">
-                <div className="w-full max-w-md text-center">
-                    <h2 className="mb-2 text-lg font-semibold text-foreground">
-                        {UDGAVETEKSTER.ikkeLoggetIndTitel}
-                    </h2>
-                    <p className="mb-4 text-sm text-muted-foreground">
-                        {UDGAVETEKSTER.ikkeLoggetIndTekst}
-                    </p>
+            <main className="fjv-rod">
+                <div>
+                    <h1 className="fjv-side-titel">{UDGAVETEKSTER.ikkeLoggetIndTitel}</h1>
+                    <p className="fjv-side-budskab">{UDGAVETEKSTER.ikkeLoggetIndTekst}</p>
                 </div>
-            </div>
+            </main>
         );
     };
     

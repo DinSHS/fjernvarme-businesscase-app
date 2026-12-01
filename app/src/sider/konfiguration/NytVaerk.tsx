@@ -154,10 +154,10 @@ function TrinNavn({ u, opdater }: { u: Udkast; opdater: Opdater }) {
     const [rørt, setRørt] = useState(false);
     return (
         <div className="kf-formular" data-spalter="2">
-            <label>Navn <small>fx Fjernvarme Vesterby</small>
+            <label>Navn <small className="kf-hjaelp">fx Fjernvarme Vesterby</small>
                 <input className="fjv-felt" value={u.navn} onChange={(e) => { const n = e.target.value; opdater((x) => ({ ...x, navn: n, kode: rørt ? x.kode : foreslåKode(n) })); }} />
             </label>
-            <label>Kode <small>værkets faste nøgle</small>
+            <label>Kode <small className="kf-hjaelp">værkets faste nøgle</small>
                 <input className="fjv-felt fjv-mono" value={u.kode} onChange={(e) => { setRørt(true); const k = e.target.value.trim(); opdater((x) => ({ ...x, kode: k })); }} />
             </label>
         </div>

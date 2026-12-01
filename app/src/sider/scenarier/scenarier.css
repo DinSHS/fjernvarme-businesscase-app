@@ -12,8 +12,7 @@
   .fs-felt > :not(span) { grid-column: 2; }
   .fs-felt > .fjv-felt { max-width: 26rem; }
 }
-.fs-felt > span { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 650; color: var(--dash-ink-2); }
-.fs-felt > small { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3); }
+/* Etiketten (span) og hjælpen (small) har feltetikettens og hjælpetekstens skrift fra layout.css. */
 .fs-felt-bred { grid-column: 1 / -1; }
 [data-omraade="scenarier"] textarea.fjv-felt { resize: vertical; min-height: 56px; font-family: inherit; }
 [data-omraade="scenarier"] select.fjv-felt { padding-right: 4px; } /* afgrænset: al CSS er én fil (fv-web 2026-10-19) */
@@ -129,7 +128,7 @@
 .fs-dl dt { color: var(--dash-ink-2); }
 .fs-dl dd { margin: 0; color: var(--dash-ink); min-width: 0; overflow-wrap: anywhere; }
 
-.fs-overskrift { font-size: var(--t-tabelhoved); font-weight: 650; color: var(--dash-ink-3); }
+/* .fs-overskrift er et gruppenavn; skriften står i layout.css (.fjv-gruppenavn). */
 .fs-tekst { font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); white-space: pre-line; }
 .fs-lille { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3); }
 /* Ændret (runde 17, S2 og E4): tekstfarven med vægt og en lille firkant foran — ikke linkfarven. Før stod "tank_lav",

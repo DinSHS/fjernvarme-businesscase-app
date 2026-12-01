@@ -67,6 +67,7 @@
   /* Formen er temaets (app/TEMAER.md, `form`): et tema kan sætte disse. Standarderne er udseendet før runde 17. */
   --r-segment: var(--r-felt); /* segmentets radius; 999px = pilleform */
   --r-maerke: 999px;          /* mærkers radius */
+  --r-maerke-bryd: min(var(--r-maerke), 10px); /* et mærke over flere linjer: pilleform bliver til afrundede hjørner */
 
   --overgang: 120ms ease-out;  /* kun på svar på brugerens handling (hover, tryk) */
 }
@@ -101,7 +102,7 @@
 .fjv-appnavn { font-family: var(--font-heading); font-size: var(--t-kort-titel); line-height: 18px; font-weight: 700; color: var(--dash-ink); white-space: nowrap; letter-spacing: -0.005em; }
 .fjv-appnavn small { display: block; font-family: var(--font-base); font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 400; color: var(--dash-ink-2); letter-spacing: 0; }
 .fjv-skinne nav { min-width: 0; }
-.fjv-skinne-gruppe { display: none; font-size: var(--t-mærke); line-height: 16px; font-weight: 600; color: var(--dash-ink-3); padding: 0 10px 4px; }
+.fjv-skinne-gruppe { display: none; padding: 0 10px 4px; } /* skriften er gruppenavnets (Formularfelter nedenfor) */
 .fjv-skinne-trin, .fjv-skinne-opslag { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .fjv-skinne nav a { display: flex; align-items: center; gap: 8px; min-height: var(--l-kontrol-h); padding: 0 10px; border-radius: var(--r-felt); font-size: var(--t-brod); line-height: 18px; font-weight: 600;
   color: var(--dash-ink-2); text-decoration: none; white-space: nowrap; transition: background-color var(--overgang), color var(--overgang); }
@@ -241,7 +242,7 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
 /* Tekst, der ikke må deles over to linjer: datoer, perioder, tal med enhed. Talceller (.fjv-h) er det altid. */
 .fjv-fast { white-space: nowrap; }
 .fjv-tal { font-family: var(--font-numeric); font-variant-numeric: tabular-nums lining-nums; }
-.fjv-mono { font-family: var(--font-monospace); font-size: 12px; }
+.fjv-mono { font-family: var(--font-monospace); font-size: var(--t-fodnote); }
 
 /* ---------------- Links: ÉN stil ---------------- */
 /* Linkfarve + understregning betyder "kan trykkes på" — og kun det (runde 17, trin 2; fund 5). Før fandtes fem udtryk:
@@ -323,7 +324,7 @@ a.fjv-lnk, .fjv-nabo a { min-height: 24px; min-width: 24px; align-content: cente
 /* Tonede baggrunde er AFLEDTE tokens (tema-kerne.ts, afledte()) — samme hex som kontrastscriptet måler (K6 F10). */
 /* Et mærke, der bærer en sætning (scenarielistens dom om referencen), må fylde flere linjer: prikken bliver ved første
    linje, og en pilleform bliver til afrundede hjørner (del E, B1). */
-.fjv-maerke[data-bryd="true"] { white-space: normal; align-items: flex-start; padding: 2px 8px; border-radius: min(var(--r-maerke), 10px); text-align: left; }
+.fjv-maerke[data-bryd="true"] { white-space: normal; align-items: flex-start; padding: 2px 8px; border-radius: var(--r-maerke-bryd); text-align: left; }
 .fjv-maerke[data-bryd="true"][data-tone]:not([data-tone="neutral"])::before { margin-top: 5px; }
 .fjv-maerke[data-tone="ok"] { color: var(--dash-pos); background: var(--fjv-maerke-ok-bg); }
 .fjv-maerke[data-tone="advarsel"] { color: var(--dash-amber); background: var(--fjv-maerke-advarsel-bg); }
@@ -407,6 +408,16 @@ textarea.fjv-felt { min-height: 64px; line-height: var(--t-brod-lh); }
 .fjv-felt:disabled { opacity: 1; color: var(--dash-ink-3); cursor: not-allowed; background: var(--dash-elevated); }
 .fjv-felt[aria-invalid="true"] { border-color: var(--dash-neg); box-shadow: 0 0 0 1px var(--dash-neg); }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
+/* Feltetiket og hjælpetekst (runde 20): før havde etiketterne tre stile (13 px ink 600 i Konfiguration, 12 px ink-2 650
+   i Scenarier, 12 px ink-2 400 i Analysers filtre). Nu én. Sidernes egne etiketter står her, så rollen kun har ét sted.
+   Etiketten omslutter feltet, og .fjv-felt arver skriften (font: inherit); derfor står værdien i brødtekstens vægt. */
+.fjv-etiket, .fs-felt > span, .fjv-a-filtre label:not(.fjv-a-kl-afkryds),
+.kf-formular label:not(.kf-kontakt, .kf-slip), .kf-liste-gitter label { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 600; color: var(--dash-ink-2); }
+.fjv-hjaelpetekst, .fs-felt > small, .kf-formular label small { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 400; color: var(--dash-ink-3); }
+:is(.fjv-etiket, .fjv-a-filtre label, .kf-formular label, .kf-liste-gitter label) .fjv-felt { font-weight: 400; }
+/* Gruppenavn: navnet over en gruppe af rækker, links eller valg. Panel-titler, øjenbryn og "Mest brugt" har egne roller. */
+.fjv-gruppenavn, .fjv-skinne-gruppe, .fjv-tema-panel legend, .fjv-tema-legende, .fs-overskrift, .fjv-liste-navn {
+  font-size: var(--t-mærke); line-height: 16px; font-weight: 600; color: var(--dash-ink-3); }
 
 /* ---------------- Tilstande: indlæsning, tom, fejl ---------------- */
 .fjv-tilstand { font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); padding: 8px 0; }
@@ -418,13 +429,20 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
   font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); background: var(--dash-elevated); }
 .fjv-tom svg { flex: none; color: var(--dash-ink-3); }
 /* Fejl: tonet flade + ikon + forklaring + handling. */
-.fjv-fejl { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-felt);
+.fjv-fejl { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: var(--r-felt);
   border: 1px solid var(--fjv-fejl-kant); background: var(--fjv-fejl-bg);
   font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); }
 .fjv-fejl > svg { flex: none; margin-top: 2px; color: var(--dash-neg); }
 .fjv-fejl-tekst { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .fjv-fejl-tekst strong { display: block; font-weight: 600; color: var(--dash-neg); }
 .fjv-fejl .fjv-knap { flex: none; }
+/* Fejl- og loginskærm (runde 20): de ligger uden for skallen, så blokken centrerer sig selv og holder sig til ca. 480 px.
+   Fejlmeddelelsen står synligt i mono, så den kan læses op for support; en lang meddelelse ruller i sin egen boks. */
+.fjv-rod { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
+.fjv-rod > * { width: 100%; max-width: 480px; }
+.fjv-rod .fjv-fejl { flex-wrap: wrap; }
+.fjv-rod .fjv-fejl-tekst h1 { margin: 0; font-size: inherit; line-height: inherit; font-weight: 600; color: var(--dash-neg); }
+.fjv-rod pre.fjv-mono { margin: 4px 0 0; max-height: 8rem; overflow: auto; white-space: pre-wrap; color: var(--dash-ink-2); }
 .fjv-skelet { border-radius: var(--r-felt); background: linear-gradient(90deg, var(--dash-elevated) 0%, var(--color-hover) 50%, var(--dash-elevated) 100%) 0 0 / 200% 100%;
   animation: fjv-glid 1.6s ease-in-out infinite; }
 @keyframes fjv-glid { from { background-position: 100% 0; } to { background-position: -100% 0; } }
@@ -438,7 +456,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
   background: var(--color-popover); color: var(--dash-ink); border: 1px solid var(--dash-hairline); border-radius: var(--r-kort);
   box-shadow: var(--fjv-skygge-flydende); }
 .fjv-tema-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.fjv-tema-panel legend, .fjv-tema-legende { font-size: var(--t-mærke); line-height: 16px; font-weight: 600; color: var(--dash-ink-2); margin-bottom: 6px; padding: 0; }
+.fjv-tema-panel legend, .fjv-tema-legende { margin-bottom: 6px; padding: 0; } /* skriften er gruppenavnets */
 .fjv-tema-gruppe { display: flex; flex-direction: column; gap: 2px; }
 .fjv-tema-valg { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-felt); cursor: pointer; }
 @media (hover: hover) { .fjv-tema-valg:hover { background: var(--color-hover); } }
@@ -467,7 +485,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
 /* ⓘ med popover (components/layout/Hjaelp.tsx, base-ui). Klikmålet er 24 × 24 px (WCAG 2.5.8); tegnet er en ring på 16 px.
    Negativ lodret margen, så en linje med et ⓘ ikke bliver højere end en linje uden. */
 .fjv-hjaelp { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; margin: -4px 0; padding: 0; border: 0; border-radius: 999px;
-  background: none; color: var(--dash-ink-3); font: 600 12px/1 var(--font-numeric); cursor: pointer; vertical-align: middle; }
+  background: none; color: var(--dash-ink-3); font: 600 var(--t-mærke)/1 var(--font-numeric); cursor: pointer; vertical-align: middle; }
 .fjv-hjaelp > span { display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid currentColor; border-radius: 999px; }
 .fjv-hjaelp[aria-expanded="true"] { color: var(--dash-series); }
 @media (hover: hover) { .fjv-hjaelp:hover { color: var(--dash-series); } }
