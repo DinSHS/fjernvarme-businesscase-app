@@ -23,7 +23,7 @@ describe("feltetiket og hjælpetekst", () => {
     it("har ét sted for etikettens skrift, også for sidernes etiketter", () => {
         const etiket = krop(layout, ".fjv-etiket,");
         expect(etiket).toMatch(/font-size:\s*var\(--t-fodnote\)/);
-        expect(etiket).toMatch(/font-weight:\s*600/);
+        expect(etiket).toMatch(/font-weight:\s*var\(--v-etiket\)/);
         expect(etiket).toMatch(/color:\s*var\(--dash-ink-2\)/);
         for (const v of [".fs-felt > span", ".fjv-a-filtre label", ".kf-formular label", ".kf-liste-gitter label"]) {
             expect(layout, v).toContain(v);
@@ -34,8 +34,8 @@ describe("feltetiket og hjælpetekst", () => {
     });
 
     it("lader feltets værdi stå i brødtekstens vægt, selv om etiketten omslutter feltet", () => {
-        const m = layout.match(/:is\(([^)]*)\)\s*\.fjv-felt\s*\{\s*font-weight:\s*400;\s*\}/);
-        expect(m, ":is(...) .fjv-felt { font-weight: 400; }").not.toBeNull();
+        const m = layout.match(/:is\(([^)]*)\)\s*\.fjv-felt\s*\{\s*font-weight:\s*var\(--v-brod\);\s*\}/);
+        expect(m, ":is(...) .fjv-felt { font-weight: var(--v-brod); }").not.toBeNull();
         const liste = m![1].split(",").map((v) => v.trim());
         for (const v of [".fjv-etiket", ".kf-formular label", ".fjv-a-filtre label", ".kf-liste-gitter label"]) expect(liste, v).toContain(v);
     });
@@ -51,7 +51,7 @@ describe("gruppenavn", () => {
     it("har én stil for skinnens, temapanelets, scenariernes og indholdslistens gruppenavne", () => {
         const k = krop(layout, ".fjv-gruppenavn,");
         expect(k).toMatch(/font-size:\s*var\(--t-mærke\)/);
-        expect(k).toMatch(/font-weight:\s*600/);
+        expect(k).toMatch(/font-weight:\s*var\(--v-etiket\)/);
         expect(k).toMatch(/color:\s*var\(--dash-ink-3\)/);
         for (const v of [".fjv-skinne-gruppe", ".fjv-tema-legende", ".fs-overskrift", ".fjv-liste-navn"]) {
             expect(layout, v).toMatch(new RegExp(`\\.fjv-gruppenavn,[^{]*${v.replace(".", "\\.")}`));

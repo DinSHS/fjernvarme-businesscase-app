@@ -492,12 +492,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
    i Scenarier, 12 px ink-2 400 i Analysers filtre). Nu én. Sidernes egne etiketter står her, så rollen kun har ét sted.
    Etiketten omslutter feltet, og .fjv-felt arver skriften (font: inherit); derfor står værdien i brødtekstens vægt. */
 .fjv-etiket, .fs-felt > span, .fjv-a-filtre label:not(.fjv-a-kl-afkryds),
-.kf-formular label:not(.kf-kontakt, .kf-slip), .kf-liste-gitter label { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 600; color: var(--dash-ink-2); }
-.fjv-hjaelpetekst, .fs-felt > small, .kf-formular label small { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 400; color: var(--dash-ink-3); }
-:is(.fjv-etiket, .fjv-a-filtre label, .kf-formular label, .kf-liste-gitter label) .fjv-felt { font-weight: 400; }
+.kf-formular label:not(.kf-kontakt, .kf-slip), .kf-liste-gitter label { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: var(--v-etiket); color: var(--dash-ink-2); }
+.fjv-hjaelpetekst, .fs-felt > small, .kf-formular label small { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: var(--v-brod); color: var(--dash-ink-3); }
+:is(.fjv-etiket, .fjv-a-filtre label, .kf-formular label, .kf-liste-gitter label) .fjv-felt { font-weight: var(--v-brod); }
 /* Gruppenavn: navnet over en gruppe af rækker, links eller valg. Panel-titler, øjenbryn og "Mest brugt" har egne roller. */
 .fjv-gruppenavn, .fjv-skinne-gruppe, .fjv-tema-panel legend, .fjv-tema-legende, .fs-overskrift, .fjv-liste-navn {
-  font-size: var(--t-mærke); line-height: 16px; font-weight: 600; color: var(--dash-ink-3); }
+  font-size: var(--t-mærke); line-height: 16px; font-weight: var(--v-etiket); color: var(--dash-ink-3); }
 
 /* ---------------- Tilstande: indlæsning, tom, fejl ---------------- */
 .fjv-tilstand { font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); padding: 8px 0; }
