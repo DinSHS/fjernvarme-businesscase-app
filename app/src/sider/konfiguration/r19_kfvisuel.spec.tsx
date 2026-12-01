@@ -1,0 +1,136 @@
+// Runde 19, hurtige gevinster på Konfiguration (designplanen, afsnit 2 punkt 1-3, 7, 9, 11 og 12; afsnit 4).
+//
+//   [BEKRÆFT]    stod som mærke i hver række (24 ens mærker under hinanden). Er en hel gruppe markeret, står mærket nu
+//                én gang i gruppens række som "(3 af 3 [BEKRÆFT])"; rækkerne beholder ordet som dæmpet tekst.
+//   Priser       stod to gange (tabel til venstre, feltkort til højre). Nu kun feltkortet, med tabellens budskab og fod.
+//   El           tarifprofilens tidsintervaller stod åbne under ugeskemaet med de samme værdier; nu i en lukket fold.
+//   Mærker       kun til status: Til/Fra, "beregnet" og "andeby · revision 1" er tekst.
+//   Fanetal      "Enheder 132" talte felter under en side om 8 enheder; fanerne bærer ikke tal.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MODELSPEJL } from "@/lib/modelspejl.data";
+import type { Parameterændring } from "@/lib/data/skriv";
+import { Enheder } from "./Enheder";
+import { ElTarif, Lagre, Priser } from "./Afsnit";
+import { FeltListe } from "./FeltListe";
+import { grupper, type Blad, type VistBlad } from "./gruppering";
+import type { RedigeringsTilstand } from "./useRedigering";
+import { validerVaerk } from "./validering";
+
+afterEach(cleanup);
+vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+
+const andeby = new Map(Object.entries(MODELSPEJL.cases.andeby.blade).map(([s, [v]]) => [s, v]));
+const blade: Blad[] = [...andeby].map(([sti, vaerdi_json]) => ({ sti, vaerdi_json, sektion: sti.split(".")[0] }));
+const g = grupper(blade);
+const RED = (aktiv: boolean) => ({ aktiv, udkast: new Map(), sæt: () => {} });
+function rt(aktiv = false) {
+    const send = vi.fn<(æ: readonly Parameterændring[]) => Promise<boolean>>(async () => true);
+    return { nu: andeby, grundFund: validerVaerk(andeby), fund: [], red: RED(aktiv), sender: false, svar: undefined, send, inputFejl: [], blokerende: [], ændringer: [], fortryd: () => {} } as unknown as RedigeringsTilstand;
+}
+const css = readFileSync(resolve(__dirname, "konfiguration.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const regel = (vaelger: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].trim() === vaelger).map((m) => m[2]).join(" ");
+
+describe("[BEKRÆFT] samlet pr. gruppe", () => {
+    const vp = g.efterId("enheder").objekter.find((o) => o.navn === "vp_luft_vand")!;
+    const [a, b, c] = vp.blade.slice(0, 3);
+    const med = (x: VistBlad, bekraeft: boolean): VistBlad => ({ ...x, bekraeft });
+    it("hel gruppe: tallet står én gang i gruppens række, og rækkerne har ordet uden mærke", () => {
+        render(<FeltListe blade={[med(a, true), med(b, true)]} visAlle red={RED(false)} gruppe={() => "Enheden"} />);
+        const gruppe = document.querySelector("tr.kf-gruppe")!;
+        expect(gruppe.textContent).toBe("Enheden (2 af 2 [BEKRÆFT])");
+        expect(document.querySelectorAll("tbody .fjv-maerke")).toHaveLength(0);
+        expect(document.querySelectorAll("tbody .kf-bekraeft")).toHaveLength(2);
+    });
+    it("blandet gruppe: mærket står i de markerede rækker, og gruppens række har intet tal", () => {
+        render(<FeltListe blade={[med(a, true), med(b, false), med(c, true)]} visAlle red={RED(false)} gruppe={() => "Enheden"} />);
+        expect(document.querySelector("tr.kf-gruppe")!.textContent).toBe("Enheden");
+        expect([...document.querySelectorAll("tbody .fjv-maerke")].map((m) => m.textContent)).toEqual(["[BEKRÆFT]", "[BEKRÆFT]"]);
+        expect(document.querySelector("tbody .kf-bekraeft")).toBeNull();
+    });
+    it("to grupper tælles hver for sig (fortløbende)", () => {
+        render(<FeltListe blade={[med(a, true), med(b, true), med(c, false)]} visAlle red={RED(false)} gruppe={(x) => (x.sti === c.sti ? "B" : "A")} />);
+        expect([...document.querySelectorAll("tr.kf-gruppe")].map((r) => r.textContent)).toEqual(["A (2 af 2 [BEKRÆFT])", "B"]);
+    });
+    it("skjulEnkeltGrupper skjuler kun overskriften over en gruppe med ét felt", () => {
+        render(<FeltListe blade={[a, b, c]} visAlle red={RED(false)} gruppe={(x) => (x.sti === c.sti ? "B" : "A")} skjulEnkeltGrupper />);
+        expect([...document.querySelectorAll("tr.kf-gruppe")].map((r) => r.textContent)).toEqual(["A"]);
+    });
+});
+
+describe("Priser står én gang", () => {
+    it("kun feltkortet, med prisbudskabet og foden om moms og 'unit'", () => {
+        const { container } = render(<Priser g={g} rt={rt()} visAlle={false} />);
+        expect(container.querySelectorAll(".fjv-kort")).toHaveLength(1);
+        expect(container.textContent).toMatch(/Priserne er ekskl\. moms\. Brændselspriser er pr\. MWh brændsel; 'unit' er dokumentation/);
+    });
+});
+
+describe("El: tidsintervallerne i en lukket fold", () => {
+    it("lukket ved læsning, med antal i titlen; åben ved Redigér", () => {
+        render(<ElTarif g={g} rt={rt()} visAlle={false} />);
+        const fold = document.querySelector("details.kf-feltfold") as HTMLDetailsElement;
+        expect(fold.open).toBe(false);
+        const titel = fold.querySelector("summary")!.textContent!;
+        expect(titel).toMatch(/^Tidsintervaller \(\d+(, heraf \d+ til bekræftelse)?\)\. Samme værdier som gitteret ovenfor\.$/);
+        const n = Number(/\((\d+)/.exec(titel)![1]);
+        expect(fold.querySelectorAll("tr[data-sti]")).toHaveLength(n);
+        expect([...fold.querySelectorAll("tr[data-sti]")].every((r) => /\.seasons\.[^.]+\.(weekday|weekend)\./.test(r.getAttribute("data-sti")!))).toBe(true);
+        cleanup();
+        render(<ElTarif g={g} rt={rt(true)} visAlle={false} />);
+        expect((document.querySelector("details.kf-feltfold") as HTMLDetailsElement).open).toBe(true);
+    });
+});
+
+describe("mærker kun til status", () => {
+    it("Til/Fra i enheds- og lagertabellen er tekst, og enhedens underblokke har danske navne", () => {
+        render(<Enheder g={g} rt={rt()} visAlle={false} kode="andeby" valgt="vp_luft_vand" blade={blade} scenarieAendringer={[]} scenarier={[]} gåTil={() => {}} />);
+        const tabel = document.querySelector(".kf-spalte:first-child table")!;
+        expect(tabel.querySelectorAll(".fjv-maerke")).toHaveLength(0);
+        expect(tabel.querySelectorAll(".kf-til, .kf-fra").length).toBeGreaterThan(0);
+        const navne = [...document.querySelectorAll(".kf-inspektoer tr.kf-gruppe")].map((r) => r.textContent);
+        expect(navne.join(" ")).toMatch(/Ydelseskurve \(COP\)/);
+        expect(navne).not.toContain("cop_curve");
+        cleanup();
+        render(<Lagre g={g} rt={rt()} visAlle={false} />);
+        const lagre = within(screen.getAllByRole("table")[0]);
+        expect(lagre.queryAllByText("Til").every((x) => !x.classList.contains("fjv-maerke"))).toBe(true);
+    });
+    it("værkets hoved: kode og revision som note, ingen fanetal, og knappen hedder 'Åbn værksark'", () => {
+        const kilde = readFileSync(resolve(__dirname, "VaerkSide.tsx"), "utf8");
+        expect(kilde).toMatch(/<span className="kf-note">\{vaerk\.kode\} · revision \{vaerk\.revision\}<\/span>/);
+        expect(kilde).not.toMatch(/kf-antal/);
+        expect(kilde).toMatch(/>Åbn værksark<\/a>/);
+        expect(kilde).not.toMatch(/Eksportér værksark \(\.xlsx\)/);
+    });
+});
+
+describe("feltlistens hierarki og ⓘ", () => {
+    it("navnet står i normal vægt i feltlisten, værdien i 600, og gruppen i ink med luft over", () => {
+        expect(regel(".kf-felter .kf-feltnavn")).toMatch(/font-weight:\s*400/);
+        expect(regel(".kf-felter .kf-vaerdi")).toMatch(/font-weight:\s*600/);
+        expect(regel(".kf-gruppe td")).toMatch(/color:\s*var\(--dash-ink\);/);
+        expect(regel(".kf-gruppe td")).toMatch(/padding-top:\s*18px/);
+    });
+    it("ⓘ er dæmpet med ringen, ikke opacity, og står fuldt frem ved fokus, åbent fold, hover og touch", () => {
+        expect(regel(".kf-mere-knap > span")).toMatch(/border-color:\s*transparent/);
+        expect(css).toMatch(/\.kf-felter tr:focus-within \.kf-mere-knap > span, \.kf-mere-knap\[aria-expanded="true"\] > span \{ border-color: currentColor; \}/);
+        expect(css).toMatch(/@media \(hover: hover\) \{ \.kf-felter tr:hover \.kf-mere-knap > span \{ border-color: currentColor; \} \}/);
+        expect(css).toMatch(/@media \(pointer: coarse\) \{ \.kf-mere-knap > span \{ border-color: currentColor; \} \}/);
+        expect(css).not.toMatch(/\.kf-mere-knap[^{]*\{[^}]*opacity/);
+    });
+});
+
+describe("faste decimaler pr. talkolonne", () => {
+    it("Var. D&V med to decimaler og COP-tabellens varme og el med tre", () => {
+        render(<Enheder g={g} rt={rt()} visAlle={false} kode="andeby" valgt="vp_luft_vand" blade={blade} scenarieAendringer={[]} scenarier={[]} gåTil={() => {}} />);
+        const celler = [...document.querySelectorAll(".kf-spalte:first-child tbody tr")].map((r) => r.querySelectorAll("td")[6].textContent);
+        expect(celler.every((c) => c === "–" || /^\d+(\.\d{3})*,\d{2}$/.test(c!))).toBe(true);
+        const cop = [...document.querySelectorAll(".kf-inspektoer table")].at(-1)!;
+        const varme = [...cop.querySelectorAll("tbody tr")].map((r) => r.querySelectorAll("td")[1].textContent);
+        expect(varme.length).toBeGreaterThan(0);
+        expect(varme.every((c) => /^\d+,\d{3}$/.test(c!))).toBe(true);
+    });
+});

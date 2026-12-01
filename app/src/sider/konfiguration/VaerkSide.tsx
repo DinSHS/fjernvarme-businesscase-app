@@ -61,9 +61,11 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
         const a = afsnitFor(sti.split(".")[0]);
         kladderPrAfsnit.set(a, (kladderPrAfsnit.get(a) ?? 0) + 1);
     }
-    const faner = [
-        ...AFSNIT.filter((a) => a.id !== "oevrige" || g.oevrige > 0).map((a) => ({ id: a.id as string, navn: a.navn, antal: g.efterId(a.id).antal })),
-        ...EKSTRA.map((e) => ({ ...e, antal: undefined as number | undefined })),
+    // Fanerne bærer ikke tal (runde 19): "Enheder 132" talte felter under en side om 8 enheder. Feltantallet står i
+    // feltkortets afgrænsning; kladdeprikken " •" bliver.
+    const faner: readonly { id: string; navn: string }[] = [
+        ...AFSNIT.filter((a) => a.id !== "oevrige" || g.oevrige > 0).map((a) => ({ id: a.id as string, navn: a.navn })),
+        ...EKSTRA,
     ];
     const grundFejl = rt.grundFund.filter((f) => f.alvor === "fejl");
     const grundAdv = rt.grundFund.filter((f) => f.alvor === "advarsel");
@@ -77,15 +79,15 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
                 {vaerk && <a className="fjv-knap" href={nytScenarieHref(vaerk.kode)}>Stil et spørgsmål</a>}
                 <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration")}>Alle værker</a>
                 {vaerk && <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}
-                    aria-current={aktiv === "eksport" ? "page" : undefined}>Eksportér værksark (.xlsx)</a>}
+                    aria-current={aktiv === "eksport" ? "page" : undefined}>Åbn værksark</a>}
                 <label className="kf-kontakt"><input type="checkbox" checked={visAlle} onChange={(e) => setVisAlle(e.target.checked)} />Vis alle felter</label>
-                {vaerk && <Maerke>{vaerk.kode} · revision {vaerk.revision}</Maerke>}
+                {vaerk && <span className="kf-note">{vaerk.kode} · revision {vaerk.revision}</span>}
                 {rt.red.aktiv && <Maerke tone="advarsel">Redigerer — {rt.ændringer.length} {rt.ændringer.length === 1 ? "ændring" : "ændringer"} i udkastet</Maerke>}
             </>}>
             <nav className="kf-faner" aria-label="Værkets afsnit">
                 {faner.map((f) => (
                     <a key={f.id} href={rutehref("konfiguration", kode, f.id)} aria-current={aktiv === f.id || (aktiv === "ny-enhed" && f.id === "enheder") ? "page" : undefined}>
-                        {f.navn}{f.antal !== undefined && <span className="kf-antal">{f.antal}</span>}{kladderPrAfsnit.get(f.id) ? " •" : ""}
+                        {f.navn}{kladderPrAfsnit.get(f.id) ? " •" : ""}
                     </a>
                 ))}
             </nav>
