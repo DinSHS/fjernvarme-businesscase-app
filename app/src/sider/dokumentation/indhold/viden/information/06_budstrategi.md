@@ -1,6 +1,6 @@
-# Budstrategi — det vigtigste valg bag et balancetal
+# Budstrategi
 
-På samme værk, samme år og samme data kan modellen give alt fra få millioner til mere end hele
+Budstrategien er det vigtigste valg bag et balancetal. På samme værk, samme år og samme data kan modellen give alt fra få millioner til mere end hele
 værkets varmeomkostning. Forskellen ligger ikke i markedet, men i tre antagelser:
 (Kilde: doc/BUDSTRATEGI.md:9-19)
 

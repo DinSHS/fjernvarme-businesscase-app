@@ -62,7 +62,7 @@ export function OmOgKredit() {
             budskab={`Appen er en brugerflade til den åbne driftsmodel fjernvarme-businesscase — modellen, metoden, valideringen og referencetallene er forfatterens. Pinnet ved model ${MODELREPO.kort} og data ${DATAREPO.kort}.`}
             handlinger={<LinkKnap href={rutehref("dokumentation")}>← Alle dokumenter</LinkKnap>}>
             <Gitter form="8-4">
-                <Kort titel="Hvad appen er — og ikke er" afgraensning="en brugerflade til modellen"
+                <Kort titel="Hvad appen er, og hvad den ikke er" afgraensning="en brugerflade til modellen"
                     budskab="Brugerfladen er appens; modellen, dataene og metoden er andres, og de krediteres her."
                     fod="Dokumenterne under Dokumentation og teksterne under Information er skrevet til appen med afsæt i modellens README, dokumentation og rapport v4, og de henviser til dem; hvor modellens egne dokumenter vises, står kilde og licens under dem.">
                     <div className="fjv-md fjv-brod">
@@ -93,7 +93,7 @@ export function OmOgKredit() {
                 </Kort>
             </Gitter>
             <Gitter form="6-6">
-                <Kort titel="Kredit — modellen" afgraensning={MODELREPO.navn}
+                <Kort titel="Kredit for modellen" afgraensning={MODELREPO.navn}
                     budskab="Modellen er udviklet sammen med Billund Varme og Dansk Fjernvarme og frigivet under MIT."
                     fod={<>Citat fra modelrepoets README ved commit {MODELREPO.kort}. <a className="fjv-lnk" href={githubUrl("README.md")} target="_blank" rel="noopener noreferrer">Åbn README</a> · <a className="fjv-lnk" href={githubUrl("doc/rapport_billund_v4.pdf")} target="_blank" rel="noopener noreferrer">Rapport v4 (PDF)</a></>}>
                     <Md kilde={modelIndledning} />
@@ -103,7 +103,7 @@ export function OmOgKredit() {
                         <p>Metoden, antagelserne, valideringen mod Billunds afregning og referencetallene (Spor A, Spor B, Andeby) stammer fra modellen og rapport v4. Appen viser dem og regner med modellen; den har ikke fundet på dem.</p>
                     </div>
                 </Kort>
-                <Kort titel="Kredit — data" afgraensning={DATAREPO.navn}
+                <Kort titel="Kredit for data" afgraensning={DATAREPO.navn}
                     budskab="Markeds- og vejrdata kommer fra datarepoet df-data — og dets oprindelige kilder er Energinet og DMI."
                     fod={<>Citat fra df-datas README og LICENSE ved commit {DATAREPO.kort}. <a className="fjv-lnk" href={DATAREPO.url} target="_blank" rel="noopener noreferrer">Åbn df-data</a></>}>
                     <Md kilde={dataIndledning} />
@@ -114,12 +114,12 @@ export function OmOgKredit() {
                 </Kort>
             </Gitter>
             <Gitter form="6-6">
-                <Kort titel="Licenstekst — modellen" afgraensning="MIT"
+                <Kort titel="Licenstekst for modellen" afgraensning="MIT"
                     budskab="Licensteksten følger med alle dokumenter, der er hentet fra modelrepoet, uændret."
                     fod="Samme tekst som Dokumentation → Licens (MIT).">
                     <Licenstekst titel="Vis hele licensteksten" tekst={modelLicens} />
                 </Kort>
-                <Kort titel="Licenstekst — df-data" afgraensning="MIT + note om CC BY 4.0"
+                <Kort titel="Licenstekst for df-data" afgraensning="MIT + note om CC BY 4.0"
                     budskab="df-data redistribuerer Energinets og DMI's offentlige data uændret på samme vilkår."
                     fod="Gengivet ordret fra datarepoets LICENSE.">
                     <Licenstekst titel="Vis hele licensteksten" tekst={dataLicens} />

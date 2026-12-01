@@ -229,6 +229,8 @@ export interface Afledte {
     fejl_bg: string; fejl_kant: string; knap_hover: string; knap_aktiv: string;
     /** Det valgte segments ring (runde 17, review). */
     segment_ring: string;
+    /** Markøren ved en valgt række eller et valgt punkt (runde 19). */
+    valgt_markoer: string;
 }
 
 /**
@@ -241,6 +243,19 @@ function segmentRing(v: ModusTokens): string {
     for (let andel = 1; andel > 0; andel -= 0.05) {
         const c = bland(v.streg_felt, v.tekst, andel);
         if (kontrast(c, v.flade) >= GRAFIK && kontrast(c, v.flade_haevet) >= GRAFIK) return c;
+    }
+    return v.tekst;
+}
+
+/**
+ * Markøren (stregen ved en valgt tabelrække). Den står på den valgte flade og ved
+ * siden af kortets flade og skal ses mod begge (WCAG 1.4.11: ≥ 3:1). Primærfarven alene stod på 2,2–2,6:1 mod den valgte
+ * flade i mørk modus (målt i runde 19), så den blandes mod tekstfarven i skridt på 5 %, til den rækker.
+ */
+function valgtMarkoer(v: ModusTokens): string {
+    for (let andel = 1; andel > 0; andel -= 0.05) {
+        const c = bland(v.primaer, v.tekst, andel);
+        if (kontrast(c, v.flade_valgt) >= GRAFIK && kontrast(c, v.flade) >= GRAFIK) return c;
     }
     return v.tekst;
 }
@@ -258,13 +273,14 @@ export function afledte(v: ModusTokens): Afledte {
         knap_hover: bland(v.primaer, vaek, ANDEL.knap_hover),
         knap_aktiv: bland(v.primaer, vaek, ANDEL.knap_aktiv),
         segment_ring: segmentRing(v),
+        valgt_markoer: valgtMarkoer(v),
     };
 }
 
 const AFLEDTE_VARIABLER: Record<keyof Afledte, string> = {
     maerke_ok_bg: "--fjv-maerke-ok-bg", maerke_advarsel_bg: "--fjv-maerke-advarsel-bg", maerke_fejl_bg: "--fjv-maerke-fejl-bg",
     fejl_bg: "--fjv-fejl-bg", fejl_kant: "--fjv-fejl-kant", knap_hover: "--fjv-knap-hover", knap_aktiv: "--fjv-knap-aktiv",
-    segment_ring: "--fjv-segment-ring",
+    segment_ring: "--fjv-segment-ring", valgt_markoer: "--fjv-valgt-markoer",
 };
 
 // ---------------------------------------------------------------------------
@@ -328,6 +344,9 @@ export function cssErklaeringer(t: Tema, m: Modus): string[] {
     }
     ud.push(`--fjv-signatur: ${signaturGradient(v.signatur)}`);
     ud.push(`--fjv-skygge-kort: ${v.skygge_kort}`);
+    // Svævende flader (popover, temapanel): én skygge pr. modus, så layout.css ikke blander farver selv. I mørk modus bærer
+    // fladens kant afgrænsningen, og skyggen er kun dybde.
+    ud.push(`--fjv-skygge-flydende: ${SKYGGE_FLYDENDE[m]}`);
     // Kortets kant er AFLEDT af skyggen (runde 17): et hævet kort har ingen kant, et fladt kort har stregen. Ellers
     // fik et tema med skygge to afgrænsninger, og et tema uden ville flyde ud i baggrunden.
     ud.push(`--fjv-kort-kant: ${v.skygge_kort === "none" ? v.streg : "transparent"}`);
@@ -340,6 +359,12 @@ export function cssErklaeringer(t: Tema, m: Modus): string[] {
     if (t.form?.radius_maerke !== undefined) ud.push(`--r-maerke: ${t.form.radius_maerke}px`);
     return ud;
 }
+
+/** Skyggen under svævende flader (runde 19). Den er én fast værdi pr. modus og kan ikke sættes i temaets JSON. */
+export const SKYGGE_FLYDENDE: Record<Modus, string> = {
+    lys: "0 12px 32px -12px rgb(16 24 40 / .28), 0 2px 6px -2px rgb(16 24 40 / .14)",
+    moerk: "0 16px 40px -12px rgb(0 0 0 / .7)",
+};
 
 export function css(t: Tema, m: Modus, selektor = ":root"): string {
     return `${selektor} {\n  ${cssErklaeringer(t, m).join(";\n  ")};\n}`;
@@ -395,8 +420,9 @@ export const KONTRASTKRAV: readonly (readonly [Farve | `serie.${number}` | `dive
 /**
  * De SAMMENSATTE par, skærmen viser (F10): tekst på en afledt flade, eller tekst med opacity.
  * [forgrund, baggrund, minimum, hvad] — begge som funktioner af modusens tokens og afledte farver.
- * Undtaget (WCAG 1.4.3 "incidental"): deaktiverede kontroller (opacity 0,45–0,75 på :disabled og
- * analysernes data-deaktiveret="true").
+ * Deaktiverede knapper og felter står i tekst_3 på den hævede flade uden opacity (runde 19), et par KONTRASTKRAV
+ * allerede måler. Undtaget (WCAG 1.4.3 "incidental") er kun de kontroller, der endnu dæmpes med opacity: guidens
+ * trinknap (:disabled) og analysernes data-deaktiveret="true".
  */
 type Vaelg = (v: ModusTokens, a: Afledte) => string;
 export const KOMPOSITKRAV: readonly (readonly [string, Vaelg, string, Vaelg, number, string])[] = [
@@ -410,6 +436,9 @@ export const KOMPOSITKRAV: readonly (readonly [string, Vaelg, string, Vaelg, num
     // Runde 17, review: det valgte segments tilstand. Før var den en hvid flade mod banen (1,13:1) med en svag skygge.
     ["segment_ring", (_, a) => a.segment_ring, "flade", (v) => v.flade, GRAFIK, "det valgte segments ring mod det valgte (WCAG 1.4.11)"],
     ["segment_ring", (_, a) => a.segment_ring, "flade_haevet", (v) => v.flade_haevet, GRAFIK, "det valgte segments ring mod banen (WCAG 1.4.11)"],
+    // Runde 19: markøren ved det valgte. Primærfarven stod på 2,2–2,6:1 mod den valgte flade i mørk modus.
+    ["valgt_markoer", (_, a) => a.valgt_markoer, "flade_valgt", (v) => v.flade_valgt, GRAFIK, "markøren ved det valgte mod den valgte flade (WCAG 1.4.11)"],
+    ["valgt_markoer", (_, a) => a.valgt_markoer, "flade", (v) => v.flade, GRAFIK, "markøren ved det valgte mod kortets flade (WCAG 1.4.11)"],
 ];
 // Opacity på indhold er forbudt i stedet for målt (tema.spec.ts, "dæmper ikke indhold med opacity"): den laver par,
 // intet token beskriver. Analysernes røgtest-kort brugte opacity 0,8 (tekst_3 3,6:1) og er nu stiplet i stedet.

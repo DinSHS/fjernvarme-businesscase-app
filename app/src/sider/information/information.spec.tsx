@@ -25,8 +25,6 @@ import Information from "./index";
 
 // Antallet læses af selve teksten (fv-ekspert udbygger den), ikke skrives ind her.
 const begraensningerRå = Object.values(import.meta.glob("../dokumentation/indhold/viden/begraensninger.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>)[0];
-const emnerRå = Object.values(import.meta.glob("../dokumentation/indhold/viden/emner.json", { query: "?raw", import: "default", eager: true }) as Record<string, string>)[0];
-const antalEmner = (JSON.parse(emnerRå) as { emner: unknown[] }).emner.length; // Opslag (ordliste, begrænsninger) tælles ikke med
 const antalBegraensninger = (begraensningerRå.match(/^\| \*\*/gm) ?? []).length;
 
 const vis = (sti: string[]) => render(<Information sti={sti} gåTil={() => {}} bruger="a@b.dk" />);
@@ -58,9 +56,9 @@ describe("Information", () => {
         vis([]);
         expect(await screen.findByRole("heading", { name: /^Hvad modellen gør/ })).toBeInTheDocument();
         expect(await screen.findByText(/4 trin fra værk til sammenligning · 3 regler for tallene/)).toBeInTheDocument();
-        expect(await screen.findByText(new RegExp(`${antalEmner} emner, 43 fagord og 5 referencetal`))).toBeInTheDocument();
+        expect(screen.getByText("Modellen finder den billigste drift time for time i en valgt periode. Her står metoden, begreberne og de tal, modellen er prøvet mod.")).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Solvergab" })).toHaveAttribute("href", "#/information/solvergab");
-        expect(screen.getByText(new RegExp(`de 4 vigtigste af ${antalBegraensninger}`))).toBeInTheDocument();
+        expect(screen.getByText(new RegExp(`de 4 første af ${antalBegraensninger}`))).toBeInTheDocument();
     });
 
     it("et emne: sidens budskab er tekstens første sætning, og forrige/næste findes", async () => {

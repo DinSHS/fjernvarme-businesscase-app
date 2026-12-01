@@ -52,15 +52,15 @@ Appen tjekker serien, så snart den er uploadet, og igen når du bestiller en k�
 modellen ville stoppe eller regne noget, der med sikkerhed er forkert — så afvises serien. **Advarsler** betyder,
 at data kan være rigtige, men er usædvanlige; serien kan bruges, men se efter.
 
-| Eksempel | Hvad det er |
-|---|---|
-| Samme time står to gange | fejl — vi vælger ikke selv, hvilken værdi der gælder |
-| Negative værdier | fejl |
-| Største værdi over 5.000 MW | fejl — står tallene i kW? |
-| Huller i serien | advarsel — og fejl ved bestilling, hvis over 5 % af kørslens timer mangler |
-| 24 timer i træk med 0 eller med præcis samme tal | advarsel — udfald eller en måler, der står stille |
-| En time over værkets samlede kapacitet | advarsel — og fejl ved bestilling, for timen kan ikke løses |
-| Solvarme om natten, eller middagstoppen en time forskudt | advarsel — tjek tidszonen og timens start/slut |
+| Eksempel | Niveau | Hvorfor |
+|---|---|---|
+| Samme time står to gange | fejl | Appen vælger ikke, hvilken værdi der gælder. |
+| Negative værdier | fejl | |
+| Største værdi over 5.000 MW | fejl | Tjek, om tallene står i kW. |
+| Huller i serien | advarsel; fejl ved bestilling | Det bliver en fejl, hvis over 5 % af kørslens timer mangler. |
+| 24 timer i træk med 0 eller med præcis samme tal | advarsel | Udfald eller en måler, der står stille. |
+| En time over værkets samlede kapacitet | advarsel; fejl ved bestilling | Timen kan ikke løses. |
+| Solvarme om natten, eller middagstoppen en time forskudt | advarsel | Tjek tidszonen og timens start og slut. |
 
 Grænserne er målt på repoets egne data: Billunds målte varmelast har højst 3 ens timer i træk og ingen time over
 to gange niveauet omkring den. (Kilde: viden/data_krav.json; src/data_loader.py:940-968)

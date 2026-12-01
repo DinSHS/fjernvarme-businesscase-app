@@ -1,9 +1,9 @@
 # Fjernvarme Businesscase
 
-**Hvad er en tank, en varmepumpe eller en prækvalifikation værd for jeres værk?** Appen regner
-svaret med den åbne driftsmodel, som Dansk Fjernvarme og Billund Varme har udviklet: en
-optimering af hele driften time for time over en periode, typisk et år, mod spotprisen og — hvis
-I vil — balancemarkederne aFRR og mFRR. (Kilde: README.md:1-11)
+Hvad er en tank, en varmepumpe eller en prækvalifikation værd for jeres værk? Appen bruger den
+åbne driftsmodel fra Dansk Fjernvarme og Billund Varme. Den optimerer hele driften time for time
+over en periode, typisk et år, mod spotprisen og eventuelt balancemarkederne aFRR og mFRR.
+(Kilde: README.md:1-11)
 
 ## Sådan virker det
 
@@ -13,7 +13,7 @@ I vil — balancemarkederne aFRR og mFRR. (Kilde: README.md:1-11)
    balancemarkedet til.
 3. **Bestil en kørsel.** Modellen regner i Fabric, ikke i browseren. Et kort vindue tager
    sekunder til et minut; et helt år fra minutter til en time. (Kilde: README.md:157-160)
-4. **Sammenlign to kørsler.** Differensen er svaret — ikke det enkelte tal.
+4. **Sammenlign to kørsler.** Svaret er forskellen mellem dem.
 
 ## Tre regler for tallene
 
@@ -23,6 +23,3 @@ I vil — balancemarkederne aFRR og mFRR. (Kilde: README.md:1-11)
 - **Spor A er en øvre grænse**, ikke en prognose.
 
 (Kilde: README.md:157-169)
-
-Et modeltal gælder for en periode, under nogle antagelser, med en metode. Skifter en af de tre,
-skifter tallet. (Kilde: README.md:168-169)
