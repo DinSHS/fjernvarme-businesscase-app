@@ -74,10 +74,22 @@ describe("F10: de faktiske farvepar", () => {
         expect(css(basis, "lys")).toContain(`--fjv-maerke-ok-bg: ${a.maerke_ok_bg}`);
         expect(css(basis, "lys")).toContain(`--fjv-knap-hover: ${a.knap_hover}`);
     });
-    it("blander ikke farver bag tekst i layout.css (kun i skygger) — afledte farver kommer fra temaet", () => {
+    it("blander ikke farver i layout.css — afledte farver og skygger kommer fra temaet", () => {
+        // Runde 19: skyggerne under popover og temapanel var den sidste undtagelse; nu er de tokenet --fjv-skygge-flydende.
         const l = readFileSync(resolve(__dirname, "layout.css"), "utf8").split(/\r?\n/);
-        const blandet = l.map((x, i) => [i + 1, x] as const).filter(([, x]) => x.includes("color-mix(") && !/^\s*box-shadow:|^\s*.*\{\s*box-shadow:/.test(x));
+        const blandet = l.map((x, i) => [i + 1, x] as const).filter(([, x]) => x.includes("color-mix("));
         expect(blandet.map(([n, x]) => `${n}: ${x.trim()}`)).toEqual([]);
+    });
+    it("skriver den svævende skygge og markøren ved det valgte som tokens i begge modi", () => {
+        expect(css(basis, "lys")).toContain("--fjv-skygge-flydende: 0 12px 32px -12px rgb(16 24 40 / .28)");
+        expect(css(basis, "moerk")).toContain("--fjv-skygge-flydende: 0 16px 40px -12px rgb(0 0 0 / .7)");
+        for (const [, t] of temaer) for (const m of ["lys", "moerk"] as const) {
+            const v = t[m], mk = afledte(v).valgt_markoer;
+            expect(css(t, m)).toContain(`--fjv-valgt-markoer: ${mk}`);
+            // Primærfarven alene stod på 2,2–2,6:1 mod den valgte flade i mørk modus (målt i runde 19).
+            expect(kontrast(mk, v.flade_valgt), `${t.id} ${m} mod flade_valgt`).toBeGreaterThanOrEqual(3);
+            expect(kontrast(mk, v.flade), `${t.id} ${m} mod flade`).toBeGreaterThanOrEqual(3);
+        }
     });
     it("måler farveblind-afstand mellem ALLE seriepar, ikke kun naboer", () => {
         const s = [...basis.lys.serie];

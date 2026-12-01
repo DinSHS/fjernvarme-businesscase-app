@@ -11,7 +11,7 @@ ikke er ændret, behøver ikke være rigtige for at differensen er brugbar — k
 balancering til eller fra, og solvergab. Kun knappen må være forskellig.
 (Kilde: doc/KOERSEL.md:11-15)
 
-**Én knap ad gangen.** Ændrer I flere ting på én gang, er differensen den samlede effekt, og
+**Én knap ad gangen.** Ændrer du flere ting på én gang, er differensen den samlede effekt, og
 bidragene kan ikke skilles ad. (Kilde: doc/KOERSEL.md:43-44)
 
 **Differens i omkostning, ikke indtægt.** Balanceindtægten er større end balancemarkedets værdi:

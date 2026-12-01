@@ -34,7 +34,7 @@ Elafgiften lægges til elprisen for alle el-forbrugende enheder (`electricity_ta
 tarifprofilen (`elafgift_net`), er det kun som dokumentation, og de to tal skal være ens — ellers
 afvises værket. (Kilde: src/tariff.py:165-184)
 
-## To ting at vide
+## Faste satser og sparet tarif
 
 - Satserne er **faste i hele perioden**. Et vindue over to afgiftsår regnes med ét års satser.
   (Kilde: cases/andeby.yaml:75-80)

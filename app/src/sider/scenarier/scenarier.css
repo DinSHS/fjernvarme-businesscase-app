@@ -38,7 +38,7 @@
 .fs-spm-radio { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 12px; align-items: start; width: 100%; min-width: 0;
   padding: 10px 12px; text-align: left; font: inherit; color: var(--dash-ink); cursor: pointer;
   border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); }
-.fs-spm-radio:hover { background: var(--color-hover); }
+@media (hover: hover) { .fs-spm-radio:hover { background: var(--color-hover); } }
 .fs-spm-radio:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 .fs-spm-radio strong { font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; }
 .fs-spm-forkl { grid-column: 2; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
@@ -51,7 +51,7 @@
   border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); }
 .fs-spm-fold::before { content: "›"; display: inline-block; width: 12px; color: var(--dash-ink-2); transition: transform 0.15s; }
 .fs-spm-fold[aria-expanded="true"]::before { transform: rotate(90deg); }
-.fs-spm-fold:hover { background: var(--color-hover); }
+@media (hover: hover) { .fs-spm-fold:hover { background: var(--color-hover); } }
 /* Folden med det valgte spørgsmål kan ikke lukkes (del H, P3.4): grunden står i knappen, med lille skrift. */
 .fs-spm-fold[aria-disabled="true"] { cursor: default; }
 .fs-spm-laast { margin-left: auto; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 400; color: var(--dash-ink-2); text-align: right; }

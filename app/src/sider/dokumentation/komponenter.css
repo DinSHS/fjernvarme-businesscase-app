@@ -5,7 +5,7 @@
 .fjv-liste ul { list-style: none; padding: 0; }
 .fjv-liste li + li { margin-top: 2px; }
 .fjv-liste a { display: block; padding: 3px 8px; border-radius: var(--r-felt); color: var(--dash-ink-2); text-decoration: none; overflow-wrap: anywhere; }
-.fjv-liste a:hover { color: var(--dash-ink); background: var(--dash-elevated); }
+@media (hover: hover) { .fjv-liste a:hover { color: var(--dash-ink); background: var(--dash-elevated); } }
 /* Det aktive punkt (runde 17, I13): en flade med en streg i venstre side, som en valgt tabelrække — ikke primærknappens
    udfyldte farve. Stregen står i tekstfarven (primærfarven mod den valgte flade er kun 2,2:1 i mørk modus, målt). */
 .fjv-liste a[aria-current="page"], .fjv-liste a[aria-current="location"] { color: var(--dash-ink); background: var(--color-accent); box-shadow: inset 3px 0 0 var(--dash-ink); }

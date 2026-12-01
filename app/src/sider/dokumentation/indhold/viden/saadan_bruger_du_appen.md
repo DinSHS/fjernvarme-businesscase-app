@@ -1,8 +1,7 @@
 # Sådan bruger du appen
 
-Appen har tre trin i arbejdsgangen — **Konfiguration**, **Scenarier** og **Analyser** — og to opslag:
-**Information** og **Dokumentation**. Den typiske vej er: find et værk i Konfiguration → stil et spørgsmål
-under Scenarier → læs svaret under Analyser.
+Arbejdet går i tre trin: find et værk under **Konfiguration**, stil et spørgsmål under **Scenarier**, og
+læs svaret under **Analyser**. **Information** og **Dokumentation** er opslag.
 
 ## 1. Konfiguration — værkerne
 
@@ -158,10 +157,10 @@ uden farve og uden "billigere" eller "dyrere"; kendes et af felterne ikke for be
 der "kan ikke afgøres". Rollerne er parrets: er scenariet oprettet med den anden kørsels scenarie
 som reference, er det referencen. Ellers er scenariet den kørsel, der alene bærer ændringen i
 forhold til værket — uanset hvilken rækkefølge de blev valgt i. Peger ingen af delene en af dem
-ud, gælder den rækkefølge, I valgte, og siden har knappen *Byt reference og scenarie*.
+ud, gælder den rækkefølge, du valgte, og siden har knappen *Byt reference og scenarie*.
 (Kilde: KONTRAKT §6b)
 
-Tjek altid, om resultatet giver mening: kører enhederne i den rækkefølge, I kender? Er tanken tom
+Tjek altid, om resultatet giver mening: kører enhederne i den rækkefølge, du kender fra driften? Er tanken tom
 eller fuld hele tiden? "Det kan ikke passe" er det rigtige svar at give — find så ud af, om det
 skyldes data, en antagelse eller modellen. (Kilde: doc/EGET_VAERK.md:120-123)
 
