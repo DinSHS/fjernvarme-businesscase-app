@@ -29,7 +29,7 @@ export function forladerVaerk(kode: string, fra: Rute, til: Rute): boolean {
 }
 
 export function forladSpoergsmaal(antal: number, navn: string): string {
-    return `Du har ${antal} ugemte ${antal === 1 ? "ændring" : "ændringer"} i ${navn}. Forlad siden og kassér ${antal === 1 ? "den" : "dem"}?`;
+    return `Du har ${antal} ${antal === 1 ? "ugemt ændring" : "ugemte ændringer"} i ${navn}. Forlad siden og kassér ${antal === 1 ? "den" : "dem"}?`;
 }
 
 export function useRedigering(vaerk: { id: string; revision: number; kode?: string; navn?: string } | undefined,blade: readonly Blad[] | undefined, bruger: string | undefined) {

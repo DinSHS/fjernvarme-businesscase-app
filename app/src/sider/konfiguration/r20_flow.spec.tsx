@@ -15,7 +15,7 @@ import { forladerVaerk, forladSpoergsmaal, useRedigering } from "./useRedigering
 import { importKvittering } from "./tidsserie-budskaber";
 import type { VaerksarkimportRække } from "./tidsserie-kilde";
 
-const m = vi.hoisted(() => ({ importer: [] as unknown[], genindlæs: vi.fn(), kvitter: vi.fn(), opdaterAlt: vi.fn() }));
+const m = vi.hoisted(() => ({ importer: [] as unknown[] | undefined, genindlæs: vi.fn(), kvitter: vi.fn(), opdaterAlt: vi.fn() }));
 vi.mock("./tidsserie-kilde", async (original) => ({
     ...(await original<typeof import("./tidsserie-kilde")>()),
     useVaerksarkimporter: () => ({ data: m.importer, fejl: undefined, indlæser: false, genindlæs: m.genindlæs }),
@@ -60,7 +60,7 @@ describe("3.5.1: vagt mod at forlade værket med et udkast", () => {
         expect(forladerVaerk("andeby", r("konfiguration/andeby/lagre"), r("konfiguration"))).toBe(true);
         expect(forladerVaerk("andeby", r("konfiguration/andeby"), r("konfiguration/andeby/eksport"))).toBe(false);
         expect(forladerVaerk("andeby", r("scenarier"), r("analyser"))).toBe(false);
-        expect(forladSpoergsmaal(1, "Andeby")).toBe("Du har 1 ugemte ændring i Andeby. Forlad siden og kassér den?");
+        expect(forladSpoergsmaal(1, "Andeby")).toBe("Du har 1 ugemt ændring i Andeby. Forlad siden og kassér den?");
         expect(forladSpoergsmaal(3, "Andeby")).toBe("Du har 3 ugemte ændringer i Andeby. Forlad siden og kassér dem?");
     });
 
@@ -82,7 +82,7 @@ describe("3.5.1: vagt mod at forlade værket med et udkast", () => {
         expect(confirm).not.toHaveBeenCalled();
         expect(screen.getByTestId("rute")).toHaveTextContent("konfiguration/andeby/lagre");
         await gå("#/scenarier");
-        expect(confirm).toHaveBeenCalledWith("Du har 1 ugemte ændring i Andeby. Forlad siden og kassér den?");
+        expect(confirm).toHaveBeenCalledWith("Du har 1 ugemt ændring i Andeby. Forlad siden og kassér den?");
         expect(window.location.hash).toBe("#/konfiguration/andeby/lagre");
         expect(screen.getByTestId("rute")).toHaveTextContent("konfiguration/andeby/lagre");
     });
@@ -140,6 +140,22 @@ describe("3.5.3: importen følges uden manuel opdatering", () => {
         expect(m.genindlæs).toHaveBeenCalledTimes(1);
     });
 
+    it("et fejlet opslag midt i importen stopper ikke opfølgningen", async () => {
+        m.importer = [imp("koerer")];
+        const { rerender } = render(<VaerksarkKort vaerker={VAERKER} bruger="a@example.org" />);
+        await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+        expect(m.genindlæs).toHaveBeenCalledTimes(1);
+        m.importer = undefined;                                                    // useHent ved en fejl: ingen data
+        rerender(<VaerksarkKort vaerker={VAERKER} bruger="a@example.org" />);
+        expect(screen.getByRole("button", { name: "Opdatér status" })).toBeInTheDocument();
+        await act(async () => { await vi.advanceTimersByTimeAsync(20_000); });
+        expect(m.genindlæs).toHaveBeenCalledTimes(2);
+        m.importer = [imp("faerdig", "Revision 3 af 'andeby' er gemt")];
+        rerender(<VaerksarkKort vaerker={VAERKER} bruger="a@example.org" />);
+        expect(m.kvitter).toHaveBeenCalledTimes(1);
+        expect(m.kvitter.mock.calls[0][0]).toMatchObject({ tekst: "Andeby har fået revision 3." });
+    });
+
     it("en import, der allerede var færdig ved første visning, kvitteres ikke", () => {
         m.importer = [imp("faerdig", "Revision 3 af 'andeby' er gemt")];
         render(<VaerksarkKort vaerker={VAERKER} bruger="a@example.org" />);
@@ -173,11 +189,30 @@ describe("3.5.2: Upload rettet ark lander på filvalget", () => {
         render(<VaerksarkKort vaerker={VAERKER} bruger="a@example.org" />);
         expect(document.activeElement).not.toBe(screen.getByLabelText("Vælg værksark"));
         cleanup();
-        oenskUploadFokus();
+        oenskUploadFokus("#/konfiguration");
         render(<VaerksarkKort vaerker={VAERKER} bruger="a@example.org" />);
         expect(document.activeElement).toBe(screen.getByLabelText("Vælg værksark"));
         cleanup();
         render(<VaerksarkKort vaerker={VAERKER} bruger="a@example.org" />);
         expect(document.activeElement).not.toBe(screen.getByLabelText("Vælg værksark"));
+    });
+
+    it("et nej i vagten dropper ønsket; næste besøg på Værker får ikke fokus på filvalget", async () => {
+        await gå("#/konfiguration/andeby");
+        let t = 0;
+        vi.spyOn(performance, "now").mockImplementation(() => (t += 1000));
+        vi.spyOn(window, "confirm").mockReturnValue(false);
+        render(<Proeve />);
+        act(() => { screen.getByRole("button", { name: "Ret" }).click(); });
+        oenskUploadFokus("#/konfiguration");                                     // klikket på Upload rettet ark
+        await gå("#/konfiguration");
+        expect(window.location.hash).toBe("#/konfiguration/andeby");               // vagten sagde nej
+        cleanup();
+        vi.restoreAllMocks();
+        await gå("#/konfiguration");                                              // senere, ad en anden vej
+        Element.prototype.scrollIntoView = vi.fn();
+        render(<VaerksarkKort vaerker={VAERKER} bruger="a@example.org" />);
+        expect(document.activeElement).not.toBe(screen.getByLabelText("Vælg værksark"));
+        await gå("#/");
     });
 });

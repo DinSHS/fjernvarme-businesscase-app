@@ -81,6 +81,9 @@ function påHashskift(e: HashChangeEvent) {
         if (s && !bekræft(s)) {
             // Adressen sættes tilbage uden en ny hashchange, så siden (og udkastet) bliver. replaceState frem for
             // history.back(): kom skiftet fra browserens Tilbage, ville back() gå et skridt for langt, måske ud af appen.
+            // Prisen: ved et afvist linkklik står værket to gange i historikken. Ved et afvist Tilbage overskrives den
+            // post, man gik tilbage til (fx Værker), med værkets adresse; næste Tilbage springer den over. Udkastet er
+            // reddet, og det er det, vagten skal sikre.
             history.replaceState(history.state, "", gammel);
             return;
         }

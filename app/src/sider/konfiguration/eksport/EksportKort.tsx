@@ -30,7 +30,7 @@ async function lavEksport(v: Vaerkhoved): Promise<Eksport> {
 
 /** Et almindeligt klik beder Værker om at sætte fokus på upload-kortet; ny fane eller ny side (ctrl, midterknap) gør ikke. */
 function tilUpload(ev: MouseEvent<HTMLAnchorElement>) {
-    if (ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) oenskUploadFokus();
+    if (ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) oenskUploadFokus(rutehref("konfiguration"));
 }
 
 export function EksportKort({ vaerk }: { vaerk: Vaerkhoved }) {

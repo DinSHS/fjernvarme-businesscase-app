@@ -74,11 +74,15 @@ const erIgang = (s: string) => s === "koe" || s === "koerer";
  * linket til det står i listen, og der kvitteres med vejen til værkets revisionslog. En fejl kvitteres ikke; den står
  * i budskabet og i loggen.
  */
-function useImportOpfoelgning(importer: { data?: readonly VaerksarkimportRække[]; genindlæs: () => void }, vaerker: readonly Vaerkrad[]) {
+function useImportOpfoelgning(importer: { data?: readonly VaerksarkimportRække[]; genindlæs: () => void }, vaerker: readonly Vaerkrad[]): boolean {
     const synlig = useFaneSynlig();
     const sidst = useRef<number | null>(null);
-    // Samme fire som kortets liste og knappen Opdatér status.
-    const iGang = (importer.data ?? []).slice(0, 4).some((i) => erIgang(i.status));
+    // Samme fire som kortets liste og knappen Opdatér status. Et fejlet opslag giver ingen data (useHent); så gælder
+    // det sidste gode svar, ellers stoppede et kort netværksudfald opfølgningen for resten af importen.
+    const nu = importer.data?.slice(0, 4).some((i) => erIgang(i.status));
+    const [sidstIGang, setSidstIGang] = useState(false);
+    if (nu !== undefined && nu !== sidstIGang) setSidstIGang(nu);
+    const iGang = nu ?? sidstIGang;
     const { genindlæs } = importer;
     useEffect(() => {
         if (!synlig || !iGang) return;
@@ -120,11 +124,12 @@ function useImportOpfoelgning(importer: { data?: readonly VaerksarkimportRække[
             kvitter({ titel: k.titel, tekst: k.tekst, handling: k.vej && { navn: k.vej.navn, klik: () => { window.location.hash = k.vej!.href; } } });
         }
     }, [importer.data, vaerker]);
+    return iGang;
 }
 
 export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[]; bruger: string | undefined }) {
     const importer = useVaerksarkimporter();
-    useImportOpfoelgning(importer, vaerker);
+    const iGang = useImportOpfoelgning(importer, vaerker);
     const filvalg = useRef<HTMLInputElement>(null);
     useEffect(() => {
         if (!tagUploadFokus()) return;
@@ -273,7 +278,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
                             {sender ? "Sender…" : revision ? `Gem som revision ${revision.vaerk.revision + 1} af ${revision.vaerk.navn}` : "Upload og importér"}
                         </Knap>
                     )}
-                    {aktive > 0 && <Knap variant="sekundaer" onClick={importer.genindlæs}>Opdatér status</Knap>}
+                    {(aktive > 0 || (!importer.data && iGang)) && <Knap variant="sekundaer" onClick={importer.genindlæs}>Opdatér status</Knap>}
                     <TomSkabelonKnap />
                     {!bruger && <span className="kf-kilde">Kræver en indlogget bruger.</span>}
                 </div>

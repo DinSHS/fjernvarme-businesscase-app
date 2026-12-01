@@ -4,12 +4,13 @@
 /* ---- faner (værkets afsnit) ----
    De 12 faner skal kunne stå på én linje ved 1440 px MED skinnen (indholdet er da 1184 px). Målt i runde 17, del C: med
    2 px mellemrum og 10 px luft fyldte de 1196 px, og sidste fane (Kildefil) var afskåret uden tegn på rul. Uden
-   mellemrum og med 8 px luft fylder de 1126 px. `layout.mjs` R6 holder øje med det. */
+   mellemrum og med 8 px luft fylder de 1126 px. `layout.mjs` R6 holder øje med det. Runde 20: med den 13. fane (Værksark)
+   knækkede linjen ved 1280 px, så Værksark stod alene på anden række; den manglede ca. 56 px. 5 px luft sparer 78 px. */
 .kf-faner { display: flex; overflow-x: auto; border-bottom: 1px solid var(--dash-hairline); }
 /* Fra 900 px ombrydes fanerne til to linjer i stedet for at rulle (del D, leads afgørelse 7): mellem 1180 og 1381 px
    skjulte linjen de sidste faner uden tegn på rul (ved 1280 px manglede 102 px). Kun på telefon ruller den. */
 @media (min-width: 900px) { .kf-faner { flex-wrap: wrap; overflow-x: visible; } }
-.kf-faner a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 8px; white-space: nowrap;
+.kf-faner a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 5px; white-space: nowrap;
   text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 @media (hover: hover) { .kf-faner a:hover { color: var(--dash-ink); } }
 .kf-faner a[aria-current="page"] { color: var(--dash-ink); border-bottom-color: var(--dash-navy); }
