@@ -93,7 +93,8 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
      */
     const ingen = alle?.length === 0;
     // Kun skjulte røgtests og intet filter: "passer til filtrene" ville være forkert, når intet filter er sat.
-    const budskab = !alle ? undefined : ingen ? "Der er ingen kørsler endnu. Bestil en under Scenarier."
+    // Runde 20: budskabet står fra første billede, så sidehovedet ikke vokser, når kørslerne kommer (CLS 0,10 før).
+    const budskab = !alle ? (h.fejl ? "Kørslerne kunne ikke hentes." : "Henter kørslerne …") : ingen ? "Der er ingen kørsler endnu. Bestil en under Scenarier."
         : filtreret.length === 0 ? (erFiltreret ? "Ingen kørsler passer til filtrene." : `Ingen kørsler at vise: ${flertal(roegtests, "røgtest", "røgtests")} er skjult.`)
             : `${flertal(filtreret.length, "kørsel", "kørsler")}${erFiltreret ? " passer til filtrene" : ""}: ${flertal(tæl("scenarie"), "scenarie", "scenarier")} med en reference, ${flertal(tæl("reference"), "reference", "referencer")}, ${flertal(tæl("gentagelse"), "gentagelse", "gentagelser")} og ${flertal(tæl("enkelt"), "enkeltkørsel", "enkeltkørsler")}${!visRoegtest && roegtests ? ` — ${flertal(roegtests, "røgtest", "røgtests")} er skjult` : ""}.`;
     const sortNavn = aktiv ? KOLONNER.find((k) => k.id === aktiv.kolonne)?.navn.toLowerCase() : null;
@@ -104,7 +105,7 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     const sortValg = KOLONNER.filter((k) => flere || !k.flere || (kronologisk && k.id === "modtaget"));
 
     return (
-        <Side omraade="Analyser" titel="Kørsler" budskab={budskab}
+        <Side omraade="Analyser" titel="Kørsler" budskab={<span className="fjv-budskab-plads">{budskab}</span>}
             handlinger={ingen ? <LinkKnap href={rutehref("scenarier", "nyt")} variant="primaer">Stil et spørgsmål</LinkKnap> : <>
                 <Knap onClick={() => gåTil("analyser/anbefalinger")} title="Alle reference/scenarie-par med anbefaling og historie">Anbefalinger</Knap>
                 <Knap variant="sekundaer" disabled={!par || ikkeFærdig} onClick={() => par && gåTil(`analyser/sammenlign/${par[0]}/${par[1]}`)}

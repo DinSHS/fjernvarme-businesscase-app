@@ -72,14 +72,18 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
 
     return (
         <Side omraade="Konfiguration" titel={vaerk?.navn ?? kode}
-            budskab={parametre.data ? vaerkBudskab(g, enheder, lagre) : undefined}
+            budskab={<span className="fjv-budskab-plads">{parametre.data ? vaerkBudskab(g, enheder, lagre)
+                : (vaerker.fejl ?? parametre.fejl) ? "Værket kunne ikke hentes."
+                : vaerker.data && !vaerk ? undefined : "Henter værket …"}</span>}
             handlinger={<>
                 {/* Fra værket til et spørgsmål (runde 17, del G, trin 8; fund 10): vejledningen siger "find et værk → stil et
                     spørgsmål", men siden havde ingen vej dertil. */}
-                {vaerk && <a className="fjv-knap" href={nytScenarieHref(vaerk.kode)}>Stil et spørgsmål</a>}
+                {/* Runde 20 (CLS): linkene bygges af adressens kode, så de står fra første billede. Før kom de med værket og
+                    skubbede fanerne ned på telefon. Findes værket ikke, viser siden "Værket findes ikke" i stedet. */}
+                <a className="fjv-knap" href={nytScenarieHref(kode)}>Stil et spørgsmål</a>
                 <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration")}>Alle værker</a>
-                {vaerk && <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}
-                    aria-current={aktiv === "eksport" ? "page" : undefined}>Åbn værksark</a>}
+                <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}
+                    aria-current={aktiv === "eksport" ? "page" : undefined}>Åbn værksark</a>
                 <label className="kf-kontakt"><input type="checkbox" checked={visAlle} onChange={(e) => setVisAlle(e.target.checked)} />Vis alle felter</label>
                 {vaerk && <span className="kf-note">{vaerk.kode} · revision {vaerk.revision}</span>}
                 {rt.red.aktiv && <Maerke tone="advarsel">Redigerer — {rt.ændringer.length} {rt.ændringer.length === 1 ? "ændring" : "ændringer"} i udkastet</Maerke>}

@@ -69,6 +69,9 @@
   --r-maerke: 999px;          /* mærkers radius */
 
   --overgang: 120ms ease-out;  /* kun på svar på brugerens handling (hover, tryk) */
+  /* Runde 20: appens ene kurve for bevægelse (Emil Kowalski): stærk ease-out, så noget, der kommer frem, står der med det
+     samme og falder til ro. Ind 150-200 ms, ud ca. 100 ms; aldrig ease-in. Kun bag prefers-reduced-motion: no-preference. */
+  --kurve-ud: cubic-bezier(.23, 1, .32, 1);
 }
 /* Touch: kontrollerne er 40 px høje (knapper, felter, ikonknapper læser alle --l-kontrol-h). En mus beholder 32 px. */
 @media (pointer: coarse) { :root { --l-kontrol-h: 40px; } }
@@ -106,6 +109,8 @@
 .fjv-skinne nav a { display: flex; align-items: center; gap: 8px; min-height: var(--l-kontrol-h); padding: 0 10px; border-radius: var(--r-felt); font-size: var(--t-brod); line-height: 18px; font-weight: 600;
   color: var(--dash-ink-2); text-decoration: none; white-space: nowrap; transition: background-color var(--overgang), color var(--overgang); }
 @media (hover: hover) { .fjv-skinne nav a:hover { color: var(--dash-ink); background: var(--color-hover); } }
+/* Tryk (runde 20): fladen kvitterer også på touch, hvor der ikke er hover. Ingen skalering: punktet er et link i en liste. */
+.fjv-skinne nav a:active:not([aria-current="page"]) { background: var(--color-hover); }
 /* Det aktive punkt er en FLADE — ikke primærknappens udfyldte farve (I13: "her er du" og "tryk her" så ens ud). Teksten er
    tekstfarven på den valgte flade (målt ≥ 10:1 i alle temaer); trinnummeret er udfyldt i primærfarven. */
 .fjv-skinne nav a[aria-current="page"] { color: var(--dash-ink); background: var(--color-accent); }
@@ -179,6 +184,15 @@
 .fjv-side-omraade { font-size: var(--t-mærke); line-height: 16px; font-weight: 600; color: var(--dash-ink-2); }
 .fjv-side-titel { font-family: var(--font-heading); font-size: var(--t-sidetitel); line-height: var(--t-sidetitel-lh); font-weight: 650; letter-spacing: -0.012em; color: var(--dash-ink); text-wrap: balance; }
 .fjv-side-budskab { font-size: var(--t-budskab); line-height: var(--t-budskab-lh); color: var(--dash-ink); max-width: var(--l-tekst-maks); margin-top: 4px; text-wrap: pretty; }
+/* Plads til budskabet fra første billede (runde 20, CLS): siden skriver "Henter …", og hovedet vokser ikke, når budskabet
+   regnet af data kommer. To linjer (tre under 640 px, målt ved 390 px på Værker og værket). `data-plads="smal"` er et
+   budskab på én linje, som kun bryder under 640 px. */
+.fjv-budskab-plads { display: block; min-height: calc(2 * var(--t-budskab-lh)); }
+.fjv-budskab-plads[data-plads="smal"] { min-height: 0; }
+@media (max-width: 640px) {
+  .fjv-budskab-plads { min-height: calc(3 * var(--t-budskab-lh)); }
+  .fjv-budskab-plads[data-plads="smal"] { min-height: calc(2 * var(--t-budskab-lh)); }
+}
 /* IBCS-titelblok (UN 2.2): tre beskrivende linjer under budskabet; målet i fed. Én linje med " | " på smalle skærme. */
 .fjv-titelblok { display: flex; flex-direction: column; margin-top: 8px; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); color: var(--dash-ink-2); }
 .fjv-titelblok strong { color: var(--dash-ink); font-weight: 650; }
@@ -367,8 +381,10 @@ a.fjv-lnk, .fjv-nabo a { min-height: 24px; min-width: 24px; align-content: cente
 /* Ikonknap (topbjælken): samme højde som knapperne, ikon + kort etiket. */
 .fjv-ikonknap { display: inline-flex; align-items: center; gap: 6px; height: var(--l-kontrol-h); padding: 0 10px; border-radius: var(--r-felt);
   border: 1px solid var(--fjv-streg-felt); background: var(--color-card); color: var(--dash-ink); font: inherit; font-size: var(--t-brod); font-weight: 600; cursor: pointer;
-  transition: background-color var(--overgang); }
+  transition: background-color var(--overgang), color var(--overgang), transform 160ms var(--kurve-ud); }
 @media (hover: hover) { .fjv-ikonknap:hover { background: var(--color-hover); } }
+/* Tryk (runde 20): samme lille indtryk som .fjv-knap. */
+@media (prefers-reduced-motion: no-preference) { .fjv-ikonknap:active { transform: scale(0.97); } }
 .fjv-ikonknap[aria-expanded="true"] { background: var(--color-accent); }
 .fjv-ikonknap svg { color: var(--dash-ink-2); }
 
@@ -384,6 +400,8 @@ a.fjv-lnk, .fjv-nabo a { min-height: 24px; min-width: 24px; align-content: cente
   border-radius: max(0px, calc(var(--r-segment) - 2px)); background: transparent; font: inherit; font-size: var(--t-fodnote); font-weight: 600; white-space: nowrap; color: var(--dash-ink-2); cursor: pointer;
   transition: background-color var(--overgang), color var(--overgang); }
 @media (hover: hover) { .fjv-segment button:hover { color: var(--dash-ink); } }
+/* Tryk (runde 20): en flade, ikke en skalering. Knapperne er kun 26 px høje og står tæt. */
+.fjv-segment button:active:not([aria-pressed="true"]) { background: var(--color-hover); }
 /* Det valgte: kortets flade med en RING — altid; temaets skygge er et tillæg. Ringen er tilstanden: --fjv-segment-ring er
    feltkanten, mørknet netop så den står ≥ 3:1 mod både fladen og banen (tema-kerne.ts › segmentRing, målt af
    scripts/kontrast.ts). Før erstattede skyggen ringen: i Arbejdsbord lys var det valgte en hvid flade mod banen (1,13:1)
@@ -426,9 +444,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
 .fjv-fejl-tekst strong { display: block; font-weight: 600; color: var(--dash-neg); }
 .fjv-fejl .fjv-knap { flex: none; }
 .fjv-skelet { border-radius: var(--r-felt); background: linear-gradient(90deg, var(--dash-elevated) 0%, var(--color-hover) 50%, var(--dash-elevated) 100%) 0 0 / 200% 100%;
-  animation: fjv-glid 1.6s ease-in-out infinite; }
+  animation: fjv-frem 150ms var(--kurve-ud) 150ms both, fjv-glid 1.4s linear 300ms infinite; }
+/* Skelettet blinker ikke (runde 20): det er usynligt de første 150 ms, så svar, der kommer hurtigt, går direkte fra intet
+   til indhold. Før stod det fra første billede og forsvandt et øjeblik efter. Ved reduceret bevægelse: samme pause, ingen glid. */
+@keyframes fjv-frem { from { opacity: 0; } }
 @keyframes fjv-glid { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-@media (prefers-reduced-motion: reduce) { .fjv-skelet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fjv-skelet { animation: fjv-frem 1ms linear 150ms both; } }
+/* Skelet som tabelrækker (DataTilstand `raekker`): så mange rækker på 37 px, som tabellen ventes at få. Hver række er 36 px
+   plus 1 px mellemrum; den sidste får sin ene px som padding, så fire rækker er 148 px som tabellen. */
+.fjv-skelet-raekker { display: flex; flex-direction: column; gap: 1px; padding-bottom: 1px; }
+.fjv-skelet-raekker > .fjv-skelet { height: 36px; }
 
 /* ---------------- Temavælger ---------------- */
 .fjv-tema { position: relative; }
@@ -437,6 +462,12 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
   max-height: min(70vh, 620px); overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px;
   background: var(--color-popover); color: var(--dash-ink); border: 1px solid var(--dash-hairline); border-radius: var(--r-kort);
   box-shadow: var(--fjv-skygge-flydende); }
+/* Panelet vokser frem fra knappen (runde 20), som popoveren. Kun ind: panelet afmonteres, når det lukker, og fokuslogikken
+   i TemaPanel.tsx flytter fokus i samme øjeblik. */
+@media (prefers-reduced-motion: no-preference) {
+  .fjv-tema-panel { transform-origin: var(--transform-origin); transition: opacity 150ms var(--kurve-ud), transform 150ms var(--kurve-ud); }
+  @starting-style { .fjv-tema-panel { opacity: 0; transform: scale(.96); } }
+}
 .fjv-tema-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .fjv-tema-panel legend, .fjv-tema-legende { font-size: var(--t-mærke); line-height: 16px; font-weight: 600; color: var(--dash-ink-2); margin-bottom: 6px; padding: 0; }
 .fjv-tema-gruppe { display: flex; flex-direction: column; gap: 2px; }
@@ -480,11 +511,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
    100 ms ud, samme kurve begge veje. Før sprang den frem. Ved reduceret bevægelse står den bare der. */
 .fjv-popover { transform-origin: var(--transform-origin); }
 @media (prefers-reduced-motion: no-preference) {
-  .fjv-popover { transition: opacity 150ms cubic-bezier(.23, 1, .32, 1), transform 150ms cubic-bezier(.23, 1, .32, 1); }
+  .fjv-popover { transition: opacity 150ms var(--kurve-ud), transform 150ms var(--kurve-ud); }
   .fjv-popover:is([data-starting-style], [data-ending-style]) { opacity: 0; transform: scale(.96); }
   .fjv-popover[data-ending-style] { transition-duration: 100ms; }
 }
 .fjv-popover:focus { outline: none; }
+/* Foldens pil (runde 20): lucide ChevronRight med klassen fjv-chevron, drejet 90° når folden er åben. Én tegning for
+   <details>-folder og knapper med aria-expanded. */
+.fjv-chevron { flex: none; color: var(--dash-ink-2); }
+:is([open] > summary, [aria-expanded="true"]) > .fjv-chevron { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) { .fjv-chevron { transition: transform 200ms var(--kurve-ud); } }
 .fjv-popover a { color: var(--dash-series); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 @media (hover: hover) { .fjv-popover a:hover { text-decoration-thickness: 2px; } }
 .fjv-popover p + p { margin-top: 6px; }

@@ -27,13 +27,14 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
         }));
     }, [h.data]);
     const tæl = (k: string) => (rækker ?? []).filter((x) => x.v.kategori === k).length;
-    const budskab = !rækker ? undefined : rækker.length === 0
+    // Runde 20: budskabet står fra første billede, så sidehovedet ikke vokser, når parrene kommer (CLS 0,06 før).
+    const budskab = !rækker ? (h.fejl ? "Parrene kunne ikke hentes." : "Henter parrene …") : rækker.length === 0
         ? "Der er endnu ingen sammenlignelige reference/scenarie-par. Bestil et under Scenarier."
         : `${rækker.length} par: ${[["anbefalet", "anbefalet"], ["undersoeg_naermere", "bør undersøges nærmere"], ["fraraades", "frarådes"], ["foelsomhed", "følsomheder"], ["kan_ikke_afgoeres", "kan ikke afgøres"]]
             .filter(([k]) => tæl(k)).map(([k, t]) => `${tæl(k)} ${t === "følsomheder" && tæl(k) === 1 ? "følsomhed" : t}`).join(", ")}.`;
     const alt = (rækker ?? []).map((x) => `${x.v.maerke}: ${x.p.scen.navn}\n${x.h}`).join("\n\n");
     return (
-        <Side omraade="Analyser" titel="Anbefalinger" budskab={budskab}
+        <Side omraade="Analyser" titel="Anbefalinger" budskab={<span className="fjv-budskab-plads" data-plads="smal">{budskab}</span>}
             handlinger={<>
                 <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
                 {rækker && rækker.length > 0 && <KopierKnap tekst={alt} etiket="Kopiér alle som tekst" />}

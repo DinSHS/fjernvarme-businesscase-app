@@ -105,8 +105,32 @@ export function aktivModus(): Modus { return valg.modus === "system" ? (systemMo
 const lyttere = new Set<() => void>();
 let version = 0;
 
+/**
+ * Runde 20: skiftet sker uden overgange. Før fadede kun det, der har en overgang (knapper, felter, skinnens punkter), mod
+ * det nye tema på 120 ms, mens resten af siden skiftede med det samme: en halv fade. En midlertidig regel slår alle
+ * overgange fra, temaet sættes, layoutet tvinges, og reglen fjernes i næste billede. Ikke en View Transition: det ville være
+ * en ny animation af hele siden (designplanen, afviste fund).
+ */
+function udenOvergange(skift: () => void): void {
+    let spaerring = document.getElementById("fjv-tema-skift");
+    if (!spaerring) {
+        spaerring = document.createElement("style");
+        spaerring.id = "fjv-tema-skift";
+        spaerring.textContent = "*,*::before,*::after{transition:none!important}";
+        document.head.appendChild(spaerring);
+    }
+    skift();
+    void document.documentElement.offsetHeight; // de nye farver beregnes, mens overgangene er slået fra
+    const s = spaerring;
+    requestAnimationFrame(() => s.remove());
+}
+
 function anvend(): void {
     if (typeof document === "undefined") return;
+    udenOvergange(saetTema);
+}
+
+function saetTema(): void {
     const t = aktivtTema(), m = aktivModus();
     const html = document.documentElement;
     html.dataset.tema = t.id;

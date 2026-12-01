@@ -31,13 +31,28 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
     const seneste = useMemo(() => senesteKoersel(koersler.data ?? []), [koersler.data]);
 
     const liste = vaerker.data ?? [];
+    // Kortene Kopiér og Upload bliver stående, når de først er vist. "Vis arkiverede" og "Prøv igen" henter listen under en
+    // ny nøgle, og data er da undefined et øjeblik; før afmonteredes kortene, og indtastet navn, kode og valgt fil gik tabt.
+    // Mens den nye liste hentes, får kortene den senest kendte, så forslag og kodekollision ikke blinker.
+    const [sidsteListe, setSidsteListe] = useState(vaerker.data);
+    if (vaerker.data && vaerker.data !== sidsteListe) setSidsteListe(vaerker.data);
+    const [kortVist, setKortVist] = useState(false);
+    if (!kortVist && (vaerker.data !== undefined || vaerker.fejl)) setKortVist(true);
+    const kortListe = vaerker.data ?? sidsteListe ?? [];
+    const henter = vaerker.data === undefined && !vaerker.fejl;
     const fraRepo = liste.filter((v) => v.kilde === "repo").length;
     const sidst = [...liste].sort((a, b) => +new Date(b.aendret) - +new Date(a.aendret))[0];
-    const budskab = vaerker.data
-        ? liste.length === 0
-            ? "Der er ingen værker endnu — de importeres af notebooken fjv_importer_vaerker."
-            : `${liste.length} ${liste.length === 1 ? "værk" : "værker"}: ${fraRepo} importeret fra modelrepoet, ${liste.length - fraRepo} oprettet i appen. Senest ændret: ${sidst.navn} (${tidspunkt(sidst.aendret)}).`
-        : undefined;
+    // Runde 20 (CLS 0,13 ved første besøg): budskabet står fra første billede med plads til to linjer, så sidehovedet ikke
+    // vokser, når værkerne kommer. Det bryder ved 1440 px.
+    const budskab = (
+        <span className="fjv-budskab-plads">
+            {vaerker.data
+                ? liste.length === 0
+                    ? "Der er ingen værker endnu — de importeres af notebooken fjv_importer_vaerker."
+                    : `${liste.length} ${liste.length === 1 ? "værk" : "værker"}: ${fraRepo} importeret fra modelrepoet, ${liste.length - fraRepo} oprettet i appen. Senest ændret: ${sidst.navn} (${tidspunkt(sidst.aendret)}).`
+                : henter ? "Henter værkerne …" : "Værkerne kunne ikke hentes."}
+        </span>
+    );
 
     return (
         <Side omraade="Konfiguration" titel="Værker" budskab={budskab}
@@ -49,10 +64,10 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
             </>}>
             <Gitter>
                 <Kort titel="Værker" afgraensning={medArkiverede ? "inkl. arkiverede" : "aktive"}
-                    budskab={vaerker.data && objekter.data ? budskabForTabel(liste.map((v) => tal.get(v.id))) : undefined}
+                    budskab={vaerker.data && objekter.data ? budskabForTabel(liste.map((v) => tal.get(v.id))) : henter || (vaerker.data && !objekter.fejl) ? "Henter …" : undefined}
                     handling={<label className="kf-kontakt"><input type="checkbox" checked={medArkiverede} onChange={(e) => setMedArkiverede(e.target.checked)} />Vis arkiverede</label>}
                     fod="Klik på et værk for at se og redigere det. Enheder = slået til / i alt.">
-                    <DataTilstand h={vaerker}>
+                    <DataTilstand h={vaerker} raekker={4}>
                         {(rækker) => (
                             <Tabel stablet rækker={rækker} nøgle={(v) => v.kode} onVælg={(v) => gåTil(`konfiguration/${v.kode}`)}
                                 tom="Ingen værker endnu — de importeres af notebooken fjv_importer_vaerker."
@@ -75,10 +90,14 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                     </DataTilstand>
                 </Kort>
             </Gitter>
-            <Gitter form="6-6" hoejde="egen">
-                <KopierKort vaerker={liste} bruger={bruger} gåTil={gåTil} />
-                <VaerksarkKort vaerker={liste} bruger={bruger} />
-            </Gitter>
+            {/* Runde 20 (CLS): de to veje til et nyt værk kommer, når listen er hentet. De bruger den (Kopiér fra, kodekollision),
+                og stod de fra start, gled de ned, når tabellen voksede ud over sit skelet. */}
+            {kortVist && (
+                <Gitter form="6-6" hoejde="egen">
+                    <KopierKort vaerker={kortListe} bruger={bruger} gåTil={gåTil} />
+                    <VaerksarkKort vaerker={kortListe} bruger={bruger} />
+                </Gitter>
+            )}
         </Side>
     );
 }

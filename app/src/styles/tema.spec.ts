@@ -201,6 +201,25 @@ describe("valget i browseren", () => {
         expect(document.documentElement.dataset.modus).toBe("moerk");
         expect(document.documentElement.dataset.tema).toBe(m.standardTema().id);
     });
+    // Runde 20: før fadede kun de elementer, der har en overgang (knapper, felter, skinnen), til det nye tema, mens resten
+    // skiftede med det samme. Overgangene slås fra i skiftet og slås til igen i næste billede, også ved første indlæsning.
+    it("skifter temaet uden overgange og fjerner spærringen i næste billede", async () => {
+        const billeder: FrameRequestCallback[] = [];
+        const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((f) => { billeder.push(f); return billeder.length; });
+        const spaerring = () => document.getElementById("fjv-tema-skift");
+        const m = await import("./tema");
+        expect(spaerring()?.textContent).toMatch(/transition:\s*none\s*!important/);
+        billeder.splice(0).forEach((f) => f(0));
+        expect(spaerring()).toBeNull();
+        m.vaelgModus("moerk");
+        expect(spaerring()).not.toBeNull();
+        expect(document.querySelectorAll("#fjv-tema-skift")).toHaveLength(1);
+        m.vaelgTema("papir");
+        expect(document.querySelectorAll("#fjv-tema-skift")).toHaveLength(1);
+        billeder.splice(0).forEach((f) => f(0));
+        expect(spaerring()).toBeNull();
+        raf.mockRestore();
+    });
     it("virker, når lageret er blokeret", async () => {
         const laes = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("SecurityError"); });
         const skriv = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("SecurityError"); });
