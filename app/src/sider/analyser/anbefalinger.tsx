@@ -28,7 +28,7 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
     }, [h.data]);
     const tæl = (k: string) => (rækker ?? []).filter((x) => x.v.kategori === k).length;
     // Runde 20: budskabet står fra første billede, så sidehovedet ikke vokser, når parrene kommer (CLS 0,06 før).
-    const budskab = !rækker ? "Henter parrene …" : rækker.length === 0
+    const budskab = !rækker ? (h.fejl ? "Parrene kunne ikke hentes." : "Henter parrene …") : rækker.length === 0
         ? "Der er endnu ingen sammenlignelige reference/scenarie-par. Bestil et under Scenarier."
         : `${rækker.length} par: ${[["anbefalet", "anbefalet"], ["undersoeg_naermere", "bør undersøges nærmere"], ["fraraades", "frarådes"], ["foelsomhed", "følsomheder"], ["kan_ikke_afgoeres", "kan ikke afgøres"]]
             .filter(([k]) => tæl(k)).map(([k, t]) => `${tæl(k)} ${t === "følsomheder" && tæl(k) === 1 ? "følsomhed" : t}`).join(", ")}.`;

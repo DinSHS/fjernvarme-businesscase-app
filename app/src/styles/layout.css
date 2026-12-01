@@ -450,8 +450,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
 @keyframes fjv-frem { from { opacity: 0; } }
 @keyframes fjv-glid { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .fjv-skelet { animation: fjv-frem 1ms linear 150ms both; } }
-/* Skelet som tabelrækker (DataTilstand `raekker`): så mange rækker på 37 px, som tabellen ventes at få. */
-.fjv-skelet-raekker { display: flex; flex-direction: column; gap: 1px; }
+/* Skelet som tabelrækker (DataTilstand `raekker`): så mange rækker på 37 px, som tabellen ventes at få. Hver række er 36 px
+   plus 1 px mellemrum; den sidste får sin ene px som padding, så fire rækker er 148 px som tabellen. */
+.fjv-skelet-raekker { display: flex; flex-direction: column; gap: 1px; padding-bottom: 1px; }
 .fjv-skelet-raekker > .fjv-skelet { height: 36px; }
 
 /* ---------------- Temavælger ---------------- */

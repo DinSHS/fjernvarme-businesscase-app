@@ -335,7 +335,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const budskab = ingenVaerker ? "Der er ingen værker endnu, så der er intet at stille et spørgsmål til."
         : ukendtKode ? `Der er intet værk med koden "${ukendtKode}". Vælg et værk.`
         // Runde 20 (CLS): budskabet står, mens værkerne hentes, så listen ikke glider ned, når de kommer.
-        : !vaerker.data ? "Henter værkerne …"
+        : !vaerker.data ? (vaerker.fejl ? "Værkerne kunne ikke hentes." : "Henter værkerne …")
         : !vaerk ? undefined
         // Driftens sprog (del G, trin 6; fund 5): før "reference og scenarie regnes med samme periode og gab, så kun knappen er
         // forskellig" — knap er appens interne ord for spørgsmålet.
@@ -365,7 +365,11 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         const d = justér.current;
         if (!d) return;
         d.open = true;
-        d.querySelector<HTMLElement>("#fs-periode-valg")?.focus();
+        const felt = d.querySelector<HTMLElement>("#fs-periode-valg");
+        felt?.focus();
+        // Kan feltet ikke tage fokus i samme øjeblik, som folden åbner (en browser, der endnu ikke har låst indholdet op),
+        // prøves igen i næste billede, så fokus ikke bliver på knappen.
+        if (felt && document.activeElement !== felt) requestAnimationFrame(() => felt.focus());
     };
     // Knappens advarsler i driftssprog (del I, I2): appens gengivelse, én pr. advarsel i knapper.json (byg_viden.py tjekker).
     const advarslerDrift = (knap && SPOERGSMAAL_VISNING.advarsler[knap.id]) ?? [];

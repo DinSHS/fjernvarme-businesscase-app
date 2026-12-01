@@ -72,7 +72,9 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
 
     return (
         <Side omraade="Konfiguration" titel={vaerk?.navn ?? kode}
-            budskab={<span className="fjv-budskab-plads">{parametre.data ? vaerkBudskab(g, enheder, lagre) : "Henter værket …"}</span>}
+            budskab={<span className="fjv-budskab-plads">{parametre.data ? vaerkBudskab(g, enheder, lagre)
+                : (vaerker.fejl ?? parametre.fejl) ? "Værket kunne ikke hentes."
+                : vaerker.data && !vaerk ? undefined : "Henter værket …"}</span>}
             handlinger={<>
                 {/* Fra værket til et spørgsmål (runde 17, del G, trin 8; fund 10): vejledningen siger "find et værk → stil et
                     spørgsmål", men siden havde ingen vej dertil. */}

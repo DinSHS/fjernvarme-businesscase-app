@@ -55,7 +55,7 @@ export function Forside({ emner }: { emner?: readonly Emne[] }) {
             )}>
             <Gitter form="8-4">
                 <Kort titel="Hvad modellen gør"
-                    budskab={forside.data ? forsideBudskab(forside.data.blokke) : "Henter …"}
+                    budskab={forside.data ? forsideBudskab(forside.data.blokke) : forside.fejl ? undefined : "Henter …"}
                     fod="Skrevet til appen af fagsiden; kilderne står i teksten.">
                     <DataTilstand h={forside as Hentet<{ blokke: Blok[] }>} højde={260}>
                         {(d) => <MarkdownBlokke blokke={udenTitel(d.blokke)} link={link} />}

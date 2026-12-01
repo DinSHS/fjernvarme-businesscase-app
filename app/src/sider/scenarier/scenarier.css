@@ -104,14 +104,17 @@
 .fs-fold { border-top: 1px solid var(--dash-hairline); padding-top: 8px; }
 .fs-fold > summary { display: flex; align-items: center; gap: 8px; list-style: none; min-height: 24px; cursor: pointer; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); }
 .fs-fold > summary::-webkit-details-marker { display: none; }
-/* Pilen er .fjv-chevron (layout.css). Indholdet glider op og ned (runde 20): 200 ms ind, 100 ms ud. */
+/* Pilen er .fjv-chevron (layout.css). Indholdet glider op og ned (runde 20): 200 ms ind, 100 ms ud. Kun lukningen
+   venter med content-visibility (allow-discrete); ved åbning er indholdet synligt med det samme, så "Skift periode" kan
+   flytte fokus til periodefeltet i samme øjeblik. */
 @media (prefers-reduced-motion: no-preference) {
   .fs-fold { interpolate-size: allow-keywords; }
   .fs-fold::details-content { height: 0; overflow: clip; transition: height 100ms var(--kurve-ud), content-visibility 100ms allow-discrete; }
-  .fs-fold[open]::details-content { height: auto; transition-duration: 200ms; }
+  .fs-fold[open]::details-content { height: auto; transition: height 200ms var(--kurve-ud); }
 }
 .fs-fold > summary:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
-.fs-fold[open] > summary { margin-bottom: 8px; }
+/* Afstanden under overskriften ligger i det, der glider, så folden ikke rykker 8 px i ét hug. */
+.fs-fold > summary + * { padding-top: 8px; }
 .fs-forslag p.fs-lille, .fs-forslag p.fs-tekst { margin: 0; }
 /* Under 1100 px står forslaget under spørgsmålet; kanten binder det til valget (skitse B). */
 @media (max-width: 1099px) {
