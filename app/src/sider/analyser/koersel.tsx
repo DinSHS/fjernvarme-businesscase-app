@@ -409,8 +409,8 @@ function FrosnetInput({ d }: { d: Pakke }) {
                 { navn: "Sti", vis: (x) => <span className="fjv-a-tag">{x.sti}</span> },
                 { navn: "Kilde", vis: (x) => (x.kilde === "aendring" ? "scenariets knap" : "kørselsindstilling") },
             ]} />
-            <details>
-                <summary className="fjv-a-svag" style={{ cursor: "pointer" }}>Hele det effektive input ({tal(d.input.length)} rækker)</summary>
+            <details className="fjv-fold" data-vaegt="let">
+                <summary>Hele det effektive input ({tal(d.input.length)} rækker)</summary>
                 <Tabel rækker={[...d.input].sort((a, b) => a.sti.localeCompare(b.sti))} nøgle={(x) => `${x.kilde}|${x.sti}`} kolonner={[
                     { navn: "Sti", vis: (x) => <span className="fjv-a-tag">{x.sti}</span> },
                     { navn: "Værdi", vis: (x) => <span className="fjv-a-tag fjv-a-tag-bryd">{x.vaerdi_json.length > 90 ? `${x.vaerdi_json.slice(0, 87)}…` : x.vaerdi_json}</span> },

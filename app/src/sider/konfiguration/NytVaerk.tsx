@@ -83,7 +83,7 @@ function Guide({ gåTil, bruger, s }: OmraadeProps & { s: NytVaerkSkabelon }) {
                                 <li key={t.id} aria-current={t.id === trin ? "step" : undefined}>
                                     <button type="button" className="kf-trinknap" disabled={j > i && TRIN.slice(0, j).some((x) => x.id !== "gennemse" && tjekTrin(x.id, u, s, ctx).length > 0)}
                                         onClick={() => setTrin(t.id)}>
-                                        <span className="kf-trinnr" data-ok={ok ? "true" : undefined}>{j + 1}</span>{t.navn}
+                                        <span className="fjv-nr" data-tilstand={ok ? "klaret" : undefined}>{j + 1}</span>{t.navn}
                                     </button>
                                 </li>
                             );

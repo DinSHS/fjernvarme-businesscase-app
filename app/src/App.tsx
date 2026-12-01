@@ -46,7 +46,7 @@ function Indlaesningsfejl({ besked }: { besked: string }) {
             <h2 className="fjv-kort-titel">Appen skal genindlæses</h2>
             <p className="fjv-kort-budskab">{GENINDLAES_TEKST}</p>
             <div><button type="button" className="fjv-knap" onClick={genindlaesApp}>Genindlæs appen</button></div>
-            <details><summary>Teknisk</summary><pre className="fjv-tilstand" data-tone="fejl">{besked}</pre></details>
+            <details className="fjv-fold" data-vaegt="let"><summary>Teknisk</summary><pre className="fjv-tilstand" data-tone="fejl">{besked}</pre></details>
         </article>
     );
 }
@@ -171,7 +171,7 @@ function App() {
                     <ul className="fjv-skinne-opslag">{OPSLAG.map((o) => punkt(o))}</ul>
                 </nav>
                 <div className="fjv-skinne-fod">
-                    <Knap variant="sekundaer" onClick={opdater} disabled={opdaterer}
+                    <Knap variant="stille" onClick={opdater} disabled={opdaterer}
                         title={UDGAVETEKSTER.opdaterTitel}>
                         {opdaterer ? "Henter…" : "Hent data igen"}
                     </Knap>

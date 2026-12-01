@@ -19,7 +19,7 @@ import { AendringerSidenKoersel, Kildefil, Revisionslog } from "./Historik";
 import { NyEnhed } from "./NyEnhed";
 import { KomIGang } from "./KomIGang";
 import { TidsserieFane } from "./Tidsserier";
-import { ModelrepoKort } from "./Modelrepo";
+import { ModelrepoAfvigelser, ModelrepoLinje } from "./Modelrepo";
 import { VaerdikildeKontekst, vaerdikilde } from "./modelrepo-logik";
 import { rodKode } from "../scenarier/hjaelp";
 import { nytScenarieHref } from "../scenarier/nyt-rute";
@@ -67,6 +67,10 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
         ...AFSNIT.filter((a) => a.id !== "oevrige" || g.oevrige > 0).map((a) => ({ id: a.id as string, navn: a.navn })),
         ...EKSTRA,
     ];
+    // Hvor værkets tal kommer fra: en metalinje under budskabet (runde 20). Den handler om værket som helhed og står på alle
+    // fanerne; stod den kun på nogle, rykkede fanerækken op og ned ved hvert skift. Kun tabellen over afvigelserne følger fanen.
+    const visAfvigelser = ["enheder", "meta", "kilde"].includes(aktiv);
+    const modelBlade = parametre.data ? new Map(parametre.data.map((b) => [b.sti, b.vaerdi_json])) : undefined;
     const grundFejl = rt.grundFund.filter((f) => f.alvor === "fejl");
     const grundAdv = rt.grundFund.filter((f) => f.alvor === "advarsel");
 
@@ -75,6 +79,7 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
             budskab={<span className="fjv-budskab-plads">{parametre.data ? vaerkBudskab(g, enheder, lagre)
                 : (vaerker.fejl ?? parametre.fejl) ? "Værket kunne ikke hentes."
                 : vaerker.data && !vaerk ? undefined : "Henter værket …"}</span>}
+            meta={vaerk && parametre.data ? <ModelrepoLinje vaerk={vaerk} rod={rodKode(vaerk, vaerker.data)} blade={modelBlade} /> : undefined}
             handlinger={<>
                 {/* Fra værket til et spørgsmål (runde 17, del G, trin 8; fund 10): vejledningen siger "find et værk → stil et
                     spørgsmål", men siden havde ingen vej dertil. */}
@@ -95,9 +100,8 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
                     </a>
                 ))}
             </nav>
-            {vaerk && parametre.data && ["enheder", "meta", "kilde"].includes(aktiv) && (
-                <ModelrepoKort vaerk={vaerk} rod={rodKode(vaerk, vaerker.data)}
-                    blade={new Map(parametre.data.map((b) => [b.sti, b.vaerdi_json]))} />
+            {vaerk && parametre.data && visAfvigelser && (
+                <ModelrepoAfvigelser vaerk={vaerk} rod={rodKode(vaerk, vaerker.data)} blade={modelBlade} />
             )}
             {rt.grundFund.length > 0 && !["log", "aendringer", "kilde", "tidsserier"].includes(aktiv) && (
                 <Gitter>

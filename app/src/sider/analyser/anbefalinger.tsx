@@ -5,7 +5,7 @@
 //-----------------------------------------------------------------------
 
 import { useMemo } from "react";
-import { DataTilstand, Gitter, Knap, Kort, Maerke, Side } from "@/components/layout";
+import { DataTilstand, Gitter, Knap, Kort, LinkKnap, Maerke, Side } from "@/components/layout";
 import { rutehref } from "@/lib/rute";
 import type { OmraadeProps } from "../typer";
 import { findPar, historie, krRund, sorterAnbefalinger, vurder } from "./anbefaling";
@@ -37,6 +37,7 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
         <Side omraade="Analyser" titel="Anbefalinger" budskab={<span className="fjv-budskab-plads" data-plads="smal">{budskab}</span>}
             handlinger={<>
                 <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
+                {rækker?.length === 0 && <LinkKnap href={rutehref("scenarier")}>Til Scenarier</LinkKnap>}
                 {rækker && rækker.length > 0 && <KopierKnap tekst={alt} etiket="Kopiér alle som tekst" />}
             </>}>
             {rækker && rækker.some((x) => x.v.delta !== null) && (
@@ -55,7 +56,9 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
                     </Kort>
                 </Gitter>
             )}
-            <Gitter>
+            {/* Ingen par (runde 20): sidens budskab siger det, og "Til Scenarier" står ved "Alle kørsler". Et tomt kort med
+                fodnote om par, der ikke findes, gentog det bare. */}
+            {rækker?.length !== 0 && <Gitter>
                 <Kort titel="Reference/scenarie-par" afgraensning="nyeste sammenlignelige kørsel pr. scenarie, sorteret efter kategori og værdi"
                     budskab={rækker?.[0] ? `Øverst: "${rækker[0].p.scen.navn}" — ${rækker[0].v.maerke.toLowerCase()}.` : undefined}
                     fod={<>Et par er to direkte sammenlignelige kørsler (differensmetoden), hvor scenariet bærer præcis én knaps ændring ift. referencen.
@@ -86,7 +89,7 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
                         )}
                     </DataTilstand>
                 </Kort>
-            </Gitter>
+            </Gitter>}
         </Side>
     );
 }

@@ -35,7 +35,7 @@ export function Indholdsliste({ grupper, etiket, aktueltAfsnit }: {
     );
     if (bred) return <div className="fjv-liste-fast">{liste}</div>;
     return (
-        <details className="fjv-liste-fold">
+        <details className="fjv-fold">
             <summary>{etiket} ({antal})</summary>
             {liste}
         </details>

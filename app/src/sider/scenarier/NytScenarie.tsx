@@ -8,7 +8,6 @@
 //-----------------------------------------------------------------------
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
 import { DataTilstand, Gitter, Kort, Knap, LinkKnap, Maerke, Side, Tabel, Tom } from "@/components/layout";
 import { useKoersler, useKoerselInput, useKoerselStatusAf, useMotor, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { læsÉn } from "@/lib/data/laes";
@@ -502,8 +501,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </div>
                 )}
                 {/* Åben fra start, når perioden er egen eller linkets periode ikke kunne læses: så står fejlen ved feltet. */}
-                <details className="fs-fold" ref={justér} open={periode.type === "egen" || !!rutePeriode.ugyldig}>
-                    <summary><ChevronRight size={14} strokeWidth={2} className="fjv-chevron" aria-hidden="true" />Justér periode, balancemarked og varmelast</summary>
+                <details className="fs-fold fjv-fold" data-glid ref={justér} open={periode.type === "egen" || !!rutePeriode.ugyldig}>
+                    <summary>Justér periode, balancemarked og varmelast</summary>
                     <p className="fs-lille">Standard: {knapStyrerVarmelast(knap) || !aktivSerie(serier) ? koerselskilde(rod) : "værkets aktive tidsserie."}</p>
                     <div className="fs-felter">
                         <Felt etiket="Periode" hjælp={periode.type === "vindue" ? FASTE_VINDUER[periode.i].note : periode.type === "vaerk" ? "Værkets egen time-blok." : "Datoerne er inklusive."}>
@@ -540,8 +539,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         )}
                     </div>
                 </details>
-                <details className="fs-fold">
-                    <summary><ChevronRight size={14} strokeWidth={2} className="fjv-chevron" aria-hidden="true" />Grundlag og antagelser</summary>
+                <details className="fs-fold fjv-fold" data-glid>
+                    <summary>Grundlag og antagelser</summary>
                     <div className="fs-blok">
                         <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>
                         {knap.advarsler?.length ? (

@@ -32,40 +32,48 @@
 .fs-fund li[data-niveau="fejl"]::before { background: var(--dash-neg); }
 .fs-fund li[data-niveau="advarsel"]::before { background: var(--dash-amber); }
 
-/* Spørgsmålene som radiogruppe (del G, trin 4): Mest brugt åbent, øvrige grupper som folder, forklaringen som tekst. */
-.fs-spm { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.fs-spm-gruppe { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* Spørgsmålene som radiogruppe (del G, trin 4): Mest brugt åbent, øvrige grupper som folder, forklaringen som tekst.
+   Runde 20: en liste med en hårstreg mellem rækkerne, ikke en stak af kasser. Højden, fladen under musen og stregen i
+   venstre side på den valgte række bliver. */
+.fs-spm { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.fs-spm-gruppe { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .fs-spm-gruppe + .fs-spm-gruppe { margin-top: 4px; }
-.fs-spm-navn { margin: 0; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink-2); }
-.fs-spm-punkt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fs-spm-navn { margin: 0; padding-bottom: 4px; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink-2); }
+.fs-spm-punkt { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .fs-spm-radio { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 12px; align-items: start; width: 100%; min-width: 0;
   padding: 10px 12px; text-align: left; font: inherit; color: var(--dash-ink); cursor: pointer;
-  border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); }
+  border: 0; border-bottom: 1px solid var(--dash-grid); border-radius: 0; background: transparent; }
 @media (hover: hover) { .fs-spm-radio:hover { background: var(--color-hover); } }
 /* Tryk (runde 20): et lille indtryk; rækken er bred, så .99 er nok. */
 @media (prefers-reduced-motion: no-preference) {
   .fs-spm-radio { transition: transform 160ms var(--kurve-ud); }
   .fs-spm-radio:active { transform: scale(0.99); }
 }
-.fs-spm-radio:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
+.fs-spm-radio:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: -2px; }
 .fs-spm-radio strong { font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; }
 .fs-spm-forkl { grid-column: 2; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
 /* Det valgte bæres af formen (fyldt cirkel, kant og streg i venstre side), ikke kun af farven. */
 .fs-spm-rund { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--fjv-streg-felt); box-sizing: border-box; }
-.fs-spm-radio[aria-checked="true"] { border-color: var(--fjv-valgt-markoer); background: var(--color-accent); box-shadow: inset 3px 0 0 var(--fjv-valgt-markoer); }
+.fs-spm-radio[aria-checked="true"] { background: var(--color-accent); box-shadow: inset 3px 0 0 var(--fjv-valgt-markoer); }
 .fs-spm-radio[aria-checked="true"] .fs-spm-rund { border: 5px solid var(--fjv-valgt-markoer); }
 .fs-spm-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 8px 12px; text-align: left;
   font: inherit; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); cursor: pointer;
-  border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card);
+  border: 0; border-bottom: 1px solid var(--dash-grid); border-radius: 0; background: transparent;
   transition: background-color var(--overgang), color var(--overgang), transform 160ms var(--kurve-ud); }
-/* Pilen er .fjv-chevron (layout.css). Indholdet animeres ikke: det er betinget og display: contents i gitteret. */
-@media (prefers-reduced-motion: no-preference) { .fs-spm-fold:active:not([aria-disabled="true"]) { transform: scale(0.97); } }
+/* Pilen er samme "›" som .fjv-fold (layout.css) og drejer på samme kurve. Indholdet animeres ikke: det er betinget og
+   display: contents i gitteret. */
+.fs-spm-fold::before { content: "›"; display: inline-block; flex: none; width: 12px; color: var(--dash-ink-2); }
+.fs-spm-fold[aria-expanded="true"]::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .fs-spm-fold::before { transition: transform 200ms var(--kurve-ud); }
+  .fs-spm-fold:active:not([aria-disabled="true"]) { transform: scale(0.97); }
+}
 @media (hover: hover) { .fs-spm-fold:hover { background: var(--color-hover); } }
 /* Folden med det valgte spørgsmål kan ikke lukkes (del H, P3.4): grunden står i knappen, med lille skrift. */
 .fs-spm-fold[aria-disabled="true"] { cursor: default; }
 .fs-spm-laast { margin-left: auto; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 400; color: var(--dash-ink-2); text-align: right; }
-.fs-spm-fold:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
-.fs-spm-indhold { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fs-spm-fold:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: -2px; }
+.fs-spm-indhold { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .fs-spm-ikke { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 4px 12px 4px 30px; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
 .fs-spm-ikke strong { color: var(--dash-ink); font-weight: 650; }
 /* Værket som sidens kontekst (del G, trin 3): én linje med etiket og navn — eller et select, når der er flere værker. */
@@ -85,10 +93,11 @@
 @keyframes fs-ind { from { opacity: 0; } }
 .fs-forslag h2:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 /* Forslaget i driftens sprog (del G, trin 6): Som i dag og Ændret side om side, når der er plads; to folder nederst. */
-.fs-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 8px; }
-.fs-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 12px; border: 1px solid var(--dash-hairline); border-radius: var(--r-felt);
+/* Runde 20: Som i dag og Ændret er hver sin blok uden kasse. Etiketterne skelner dem, og 24 px mellem spalterne holder de
+   to tekster fra hinanden, så de ikke læses som én sætning på tværs (før gav kassernes padding afstanden). */
+.fs-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 12px 24px; }
+.fs-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0; border: 0; background: transparent;
   font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); overflow-wrap: break-word; }
-.fs-side[data-side="aendret"] { border-color: var(--fjv-valgt-markoer); background: var(--color-accent); }
 .fs-side-navn { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 650; color: var(--dash-ink-2); }
 .fs-side-navn small { font-weight: 400; font-size: inherit; }
 /* Regnet før (trin 7): modellens differens for et færdigt par med samme frosne input. */
@@ -101,20 +110,9 @@
 .fs-vaerd-at-vide .fs-overskrift { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); }
 .fs-vaerd-at-vide .fs-fund { gap: 2px; }
 .fs-vaerd-at-vide .fs-fund li { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); }
+/* Folden er layoutets .fjv-fold (runde 20); her står kun skillelinjen over den. */
 .fs-fold { border-top: 1px solid var(--dash-hairline); padding-top: 8px; }
-.fs-fold > summary { display: flex; align-items: center; gap: 8px; list-style: none; min-height: 24px; cursor: pointer; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); }
-.fs-fold > summary::-webkit-details-marker { display: none; }
-/* Pilen er .fjv-chevron (layout.css). Indholdet glider op og ned (runde 20): 200 ms ind, 100 ms ud. Kun lukningen
-   venter med content-visibility (allow-discrete); ved åbning er indholdet synligt med det samme, så "Skift periode" kan
-   flytte fokus til periodefeltet i samme øjeblik. */
-@media (prefers-reduced-motion: no-preference) {
-  .fs-fold { interpolate-size: allow-keywords; }
-  .fs-fold::details-content { height: 0; overflow: clip; transition: height 100ms var(--kurve-ud), content-visibility 100ms allow-discrete; }
-  .fs-fold[open]::details-content { height: auto; transition: height 200ms var(--kurve-ud); }
-}
-.fs-fold > summary:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
-/* Afstanden under overskriften ligger i det, der glider, så folden ikke rykker 8 px i ét hug. */
-.fs-fold > summary + * { padding-top: 8px; }
+/* Højdeovergangen er .fjv-fold[data-glid] (layout.css). */
 .fs-forslag p.fs-lille, .fs-forslag p.fs-tekst { margin: 0; }
 /* Under 1100 px står forslaget under spørgsmålet; kanten binder det til valget (skitse B). */
 @media (max-width: 1099px) {
@@ -125,7 +123,7 @@
    sættes i Spoergsmaalsliste.tsx) med contain: size: uden den ville et forslag, der er højere end listen, strække
    spørgsmålenes rækker — og et valg ville flytte dem (R8). Er forslaget højere, giver listens min-height plads til det. */
 @media (min-width: 1100px) {
-  .fs-spm { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 24px; row-gap: 6px; align-content: start; min-height: var(--fs-forslag-h, 0px); }
+  .fs-spm { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 24px; row-gap: 0; align-content: start; min-height: var(--fs-forslag-h, 0px); }
   .fs-spm-gruppe, .fs-spm-punkt, .fs-spm-indhold { display: contents; }
   .fs-spm-navn, .fs-spm-radio, .fs-spm-fold, .fs-spm-ikke { grid-column: 1; }
   .fs-spm-fold { margin-top: 4px; }

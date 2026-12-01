@@ -105,7 +105,6 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
 .fjv-a-kand-meta { font-size: var(--t-tabel); line-height: var(--t-tabel-lh); color: var(--dash-ink); overflow-wrap: anywhere; }
 .fjv-a-kand-tal { flex: 0 1 260px; text-align: right; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
 @media (max-width: 899px) { .fjv-a-kand-tal { text-align: left; flex-basis: 100%; } }
-.fjv-analyse details > summary { font-size: var(--t-brod); padding: 6px 0; }
 
 /* Knapper i kortenes hoved (Kopiér) brydes ikke over flere linjer. */
 .fjv-analyse .fjv-knap { white-space: nowrap; }
@@ -178,17 +177,13 @@ a.fjv-a-kl-titel:focus-visible { outline: 2px solid var(--dash-series); outline-
   .fjv-a-kl-kortliste { display: flex; }
 }
 
-/* "Sådan er en analyse sammensat": syv trin i én række (to rækker på mellembredde, én kolonne på mobil). */
-.fjv-a-trin { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; counter-reset: trin; }
-@media (max-width: 1199px) { .fjv-a-trin { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 699px) { .fjv-a-trin { grid-template-columns: minmax(0, 1fr); } }
-.fjv-a-trin-rk { position: relative; border: 1px solid var(--dash-grid); border-radius: var(--r-felt); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.fjv-a-trin-hoved { display: flex; align-items: center; gap: 6px; font-weight: 650; font-size: var(--t-brod); }
-.fjv-a-trin-nr { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; flex: none;
-  background: var(--dash-navy); color: var(--color-primary-foreground); font-size: var(--t-fodnote); font-weight: 650; }
-.fjv-a-trin-titel { color: var(--dash-ink); }
-.fjv-a-trin-tekst { margin: 0; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
-.fjv-a-trin-eks { margin: auto 0 0; padding-top: 6px; border-top: 1px dashed var(--dash-grid); font-size: var(--t-tabel); line-height: var(--t-tabel-lh); color: var(--dash-ink); overflow-wrap: anywhere; }
+/* "Sådan er en analyse sammensat" (runde 20): en vandret proceslinje, der ombrydes på smal skærm. Pilen er pynt for øjet
+   (tom alternativtekst); listen bærer rækkefølgen. Før syv ens kasser med tekst og eksempel. Nummeret er layoutets .fjv-nr. */
+.fjv-a-proces { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; font-size: var(--t-brod); line-height: var(--t-brod-lh); }
+.fjv-a-proces > li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.fjv-a-proces > li + li::before { content: "→"; content: "→" / ""; margin: 0 4px 0 2px; color: var(--dash-ink-3); }
+.fjv-a-proces-titel { font-weight: 650; color: var(--dash-ink); }
+.fjv-a-proces-eks { margin: 0; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); color: var(--dash-ink); overflow-wrap: anywhere; max-width: var(--l-tekst-maks); }
 .fjv-a-kl-kort .fjv-a-kl-spm { font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
 .fjv-a-kl-kort .fjv-a-kl-delta { display: inline; }
 .fjv-a-kl-kort .fjv-a-kl-delta > span + span::before { content: " "; }

@@ -36,8 +36,12 @@ describe("fritstående links og knapper er mindst 24 px", () => {
         expect(regel(analyser, ".fjv-a-kl-sort")).toMatch(MINDST);
     });
     it("foldene »Tilføj et felt« og »Ikke med i arket«", () => {
-        expect(regel(konfiguration, ".kf-tilfoej > summary")).toMatch(/min-height:\s*28px/);
-        expect(regel(konfiguration, ".kf-ikke-med details > summary")).toMatch(/min-height:\s*28px/);
+        // Runde 20: alle folder er layoutets .fjv-fold; klikmålet står ét sted og gælder dem alle.
+        expect(regel(layout, ".fjv-fold > summary")).toMatch(/min-height:\s*28px/);
+        const tilfoej = readFileSync(resolve(__dirname, "../sider/konfiguration/TilfoejFelt.tsx"), "utf8");
+        expect(tilfoej).toMatch(/<details className="kf-tilfoej fjv-fold"/);
+        const eksport = readFileSync(resolve(__dirname, "../sider/konfiguration/eksport/EksportKort.tsx"), "utf8");
+        expect(eksport).toMatch(/<details key=\{g\} className="fjv-fold"/);
     });
 });
 

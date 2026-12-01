@@ -48,7 +48,7 @@ function Feltkort({ a, rt, visAlle, budskab, gruppe, valg, fod, skjulEnkeltGrupp
             handling={<RedigerKnapper rt={rt} />} fod={fod ? <>{fod} <RedigerSvar rt={rt} /></> : <RedigerSvar rt={rt} />}>
             {liste(udenFor)}
             {fold && iFold.length > 0 && (
-                <details className="kf-feltfold" key={foldAaben ? "aaben" : "lukket"} open={foldAaben}>
+                <details className="kf-feltfold fjv-fold" data-vaegt="let" key={foldAaben ? "aaben" : "lukket"} open={foldAaben}>
                     <summary>{fold.titel(iFold.length, iFold.filter((b) => b.bekraeft).length)}</summary>
                     {liste(iFold)}
                 </details>

@@ -283,14 +283,14 @@ function Analyse({ a, kode }: { a: Uploadanalyse; kode?: { egen?: string; optage
                 Arket hører til <strong>{a.vaerk.navn}</strong> (kode {a.vaerk.kode}), revision {a.vaerk.revision}. Disse ændringer gemmes som revision {a.vaerk.revision + 1} af netop dette værk — felter, arket ikke bærer, røres ikke. Er det ikke meningen, så vælg "Opret som nyt værk i stedet":
             </p>
             {gemmes.length > 0 && (
-                <table aria-label="Ændringer i arket">
+                <div className="fjv-tabelrul"><table className="fjv-tabel" data-layout="tabel" aria-label="Ændringer i arket">
                     <thead><tr><th>Hvor</th><th>Felt</th><th>Før</th><th>Nu</th></tr></thead>
                     <tbody>
                         {gemmes.map((x) => (
                             <tr key={`${x.hvor}|${x.felt}`}><td>{x.hvor}</td><td>{x.felt}</td><td data-tal="true">{x.før}</td><td data-tal="true"><ins>{x.nu}</ins></td></tr>
                         ))}
                     </tbody>
-                </table>
+                </table></div>
             )}
             {f.serier.map((s) => (
                 <p key={s.rolle} className="kf-kilde">
@@ -305,14 +305,14 @@ function Analyse({ a, kode }: { a: Uploadanalyse; kode?: { egen?: string; optage
 /** Ændringer i arket, som genuploaden ikke gemmer (K11 F5) — med grunden. */
 function IkkeGemt({ felter }: { felter: readonly Ændring[] }) {
     return (
-        <table aria-label="Ændringer, der ikke gemmes">
+        <div className="fjv-tabelrul"><table className="fjv-tabel" data-layout="tabel" aria-label="Ændringer, der ikke gemmes">
             <thead><tr><th>Hvor</th><th>Felt</th><th>I arket</th><th>Gemmes ikke, fordi</th></tr></thead>
             <tbody>
                 {felter.map((x) => (
                     <tr key={`${x.hvor}|${x.felt}`}><td>{x.hvor}</td><td>{x.felt}</td><td data-tal="true">{x.før} → {x.nu}</td><td>{x.gemmesIkke}</td></tr>
                 ))}
             </tbody>
-        </table>
+        </table></div>
     );
 }
 
@@ -327,7 +327,7 @@ function ImportLinje({ i, vaerker }: { i: VaerksarkimportRække; vaerker: readon
             <span>
                 {i.filnavn} · {tidspunkt(i.uploadet)}
                 {v && <> · <a href={rutehref("konfiguration", v.kode)}>{v.navn}</a>{i.tidsserie_id && <> · <a href={rutehref("konfiguration", v.kode, "tidsserier", i.tidsserie_id)}>tidsserien</a></>}</>}
-                {i.log && <details><summary>Log</summary><pre className="kf-pre">{i.log}</pre></details>}
+                {i.log && <details className="fjv-fold" data-vaegt="let"><summary>Log</summary><pre className="kf-pre">{i.log}</pre></details>}
             </span>
         </li>
     );
