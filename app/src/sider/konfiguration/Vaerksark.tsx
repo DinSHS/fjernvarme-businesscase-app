@@ -30,13 +30,17 @@
 // tilbyder den tomme skabelon med appens faner.
 //-----------------------------------------------------------------------
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DataTilstand, Knap, Kort, Maerke } from "@/components/layout";
 import { tidspunkt } from "@/lib/format";
 import { opdaterAlt } from "@/lib/data/opdatering";
+import { useFaneSynlig } from "@/lib/data/hooks";
+import { POLL_MS } from "@/lib/data/koersel-status";
+import { kvitter } from "@/lib/kvittering";
 import { rutehref } from "@/lib/rute";
 import { uploadVaerksark, useVaerksarkimporter, type VaerksarkimportRække } from "./tidsserie-kilde";
-import { vaerksarkBudskab } from "./tidsserie-budskaber";
+import { importKvittering, vaerksarkBudskab } from "./tidsserie-budskaber";
+import { tagUploadFokus } from "./uploadFokus";
 import { IMPORT_STATUS, tilBase64, vaerksarkFejl } from "./tidsserie-logik";
 import { dk, dkFri } from "./vis";
 import type { Uploadanalyse } from "./eksport/analyse";
@@ -61,8 +65,75 @@ async function analyser(bytes: Uint8Array, vaerker: readonly Vaerkrad[]): Promis
     return analyserUpload(bytes, vaerker);
 }
 
+const erIgang = (s: string) => s === "koe" || s === "koerer";
+
+/**
+ * Runde 20 (designplanen 3.5.3): importen kører et par minutter i Fabric, og kortet stod på "Importerer", til man selv
+ * trykkede Opdatér status. Listen hentes nu igen, mens en import er i gang: højst hvert 20. sekund (POLL_MS) og kun
+ * mens fanen er synlig, som kørslernes status. Når en import går fra i gang til færdig, hentes alt igen, så værket og
+ * linket til det står i listen, og der kvitteres med vejen til værkets revisionslog. En fejl kvitteres ikke; den står
+ * i budskabet og i loggen.
+ */
+function useImportOpfoelgning(importer: { data?: readonly VaerksarkimportRække[]; genindlæs: () => void }, vaerker: readonly Vaerkrad[]) {
+    const synlig = useFaneSynlig();
+    const sidst = useRef<number | null>(null);
+    // Samme fire som kortets liste og knappen Opdatér status.
+    const iGang = (importer.data ?? []).slice(0, 4).some((i) => erIgang(i.status));
+    const { genindlæs } = importer;
+    useEffect(() => {
+        if (!synlig || !iGang) return;
+        const hent = () => {
+            if (document.visibilityState !== "visible") return;
+            sidst.current = Date.now();
+            genindlæs();
+        };
+        // Listen er netop læst første gang; bliver fanen synlig igen efter mere end POLL_MS, spørges der med det samme.
+        if (sidst.current === null) sidst.current = Date.now();
+        else if (Date.now() - sidst.current >= POLL_MS) hent();
+        const tik = window.setInterval(hent, POLL_MS);
+        return () => window.clearInterval(tik);
+    }, [synlig, iGang, genindlæs]);
+
+    // Status pr. import ved sidste svar. Kvitteres gør en import, der var i gang ved sidste svar, eller som er kommet til
+    // siden (lokalt kan en import nå at blive færdig før første opslag). Det, der var færdigt ved første visning, kvitteres ikke.
+    const forrige = useRef<Map<string, string> | null>(null);
+    const venter = useRef(new Set<string>());
+    useEffect(() => {
+        if (!importer.data) return;
+        const før = forrige.current;
+        forrige.current = new Map(importer.data.map((i) => [i.id, i.status]));
+        if (!før) return;
+        let nyFærdig = false;
+        for (const i of importer.data) {
+            const s = før.get(i.id);
+            if ((s === undefined || erIgang(s)) && i.status === "faerdig") { venter.current.add(i.id); nyFærdig = true; }
+        }
+        if (nyFærdig) opdaterAlt();
+    }, [importer.data]);
+    // Et nyt værk står først i værkslisten, når den er hentet igen; kvitteringen venter på det.
+    useEffect(() => {
+        for (const id of [...venter.current]) {
+            const i = importer.data?.find((x) => x.id === id);
+            const k = i && importKvittering(i, vaerker);
+            if (!k) continue;
+            venter.current.delete(id);
+            kvitter({ titel: k.titel, tekst: k.tekst, handling: k.vej && { navn: k.vej.navn, klik: () => { window.location.hash = k.vej!.href; } } });
+        }
+    }, [importer.data, vaerker]);
+}
+
 export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[]; bruger: string | undefined }) {
     const importer = useVaerksarkimporter();
+    useImportOpfoelgning(importer, vaerker);
+    const filvalg = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        if (!tagUploadFokus()) return;
+        const i = filvalg.current;
+        if (!i) return;
+        i.closest(".kf-slip")?.scrollIntoView({ block: "center" });
+        // focusVisible: fokusringen vises, selv om man kom hertil med musen; ellers ses det ikke, hvor man er landet.
+        i.focus({ preventScroll: true, focusVisible: true } as FocusOptions);
+    }, []);
     const [valg, setValg] = useState<Valg>();
     const næsteId = useRef(0);
     const [timeslut, setTimeslut] = useState(false);
@@ -167,7 +238,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
                 <label className="kf-slip">
                     <span>{fil ? <><strong>{fil.name}</strong> · {dkFri(fil.size / 1024, 0)} kB</> : "Udfyldt værksark (.xlsx)"}</span>
                     <span className="fjv-knap" data-variant="sekundaer">{fil ? "Vælg et andet ark" : "Vælg værksark"}</span>
-                    <input className="kf-skjult" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Vælg værksark"
+                    <input ref={filvalg} className="kf-skjult" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Vælg værksark"
                         onChange={(e) => { void vælg(e.target.files?.[0]); }} />
                 </label>
                 {filFejl && <span className="kf-felt-fejl">{filFejl}</span>}

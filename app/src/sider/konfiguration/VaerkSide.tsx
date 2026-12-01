@@ -32,6 +32,8 @@ const EKSTRA = [
     { id: "log", navn: "Revisionslog" },
     { id: "aendringer", navn: "Ændringer siden kørsel" },
     { id: "kilde", navn: "Kildefil" },
+    // Runde 20 (designplanen 3.5.2): eksporten var kun en knap i sidehovedet, så fanerne viste ikke, hvor man stod.
+    { id: "eksport", navn: "Værksark" },
 ] as const;
 
 export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; fane: string | undefined; valg: string | undefined; gåTil: (s: string) => void; bruger: string | undefined }) {
@@ -78,8 +80,8 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
                     spørgsmål", men siden havde ingen vej dertil. */}
                 {vaerk && <a className="fjv-knap" href={nytScenarieHref(vaerk.kode)}>Stil et spørgsmål</a>}
                 <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration")}>Alle værker</a>
-                {vaerk && <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}
-                    aria-current={aktiv === "eksport" ? "page" : undefined}>Åbn værksark</a>}
+                {/* Fanen Værksark bærer aria-current; to "page" på samme side ville læses som to steder. */}
+                {vaerk && <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}>Åbn værksark</a>}
                 <label className="kf-kontakt"><input type="checkbox" checked={visAlle} onChange={(e) => setVisAlle(e.target.checked)} />Vis alle felter</label>
                 {vaerk && <span className="kf-note">{vaerk.kode} · revision {vaerk.revision}</span>}
                 {rt.red.aktiv && <Maerke tone="advarsel">Redigerer — {rt.ændringer.length} {rt.ændringer.length === 1 ? "ændring" : "ændringer"} i udkastet</Maerke>}

@@ -8,6 +8,7 @@ import type { Rolle, TidsserieRække, VaerksarkimportRække } from "./tidsserie-
 import { dkDel } from "./serie";
 import { DATAKRAV } from "./datakrav.data";
 import { dk, dkFri } from "./vis";
+import { rutehref } from "@/lib/rute";
 
 export const ROLLE_NAVN: Record<Rolle, string> = { varmelast: "Varmelast", solprofil: "Solprofil" };
 export const KILDE_NAVN: Record<TidsserieRække["kilde"], string> = { csv: "CSV-upload", vaerksark: "Værksark", repo: "Modelrepo" };
@@ -178,6 +179,28 @@ export function vaerksarkBudskab(i: VaerksarkimportRække, vaerker: readonly { i
         case "koerer": return `${i.filnavn} importeres nu.`;
         default: return `${i.filnavn} venter på at blive importeret.`;
     }
+}
+
+/**
+ * Runde 20 (designplanen 3.5.3): kvitteringen, når en import, kortet har fulgt, er blevet færdig. Vejen fører til
+ * værkets revisionslog, hvor den nye revision står øverst. null, så længe værket ikke står i værkslisten endnu (et nyt
+ * værk kommer først med, når listen er hentet igen).
+ */
+export function importKvittering(i: VaerksarkimportRække, vaerker: readonly { id: string; kode: string; navn: string; revision: number }[]):
+    { titel: string; tekst: string; vej?: { navn: string; href: string } } | null {
+    if (i.status !== "faerdig") return null;
+    if (!i.vaerk_id) return { titel: "Importen er færdig", tekst: i.filnavn };
+    const v = vaerker.find((x) => x.id === i.vaerk_id);
+    if (!v) return null;
+    const log = i.log ?? "";
+    if (UAENDRET.test(log)) return { titel: "Importen er færdig", tekst: `${v.navn} er uændret.`, vej: { navn: `Åbn ${v.navn}`, href: rutehref("konfiguration", v.kode) } };
+    const rev = NY_REVISION.exec(log);
+    const n = rev ? Number(rev[1]) : v.revision;
+    return {
+        titel: "Importen er færdig",
+        tekst: rev ? `${v.navn} har fået revision ${n}.` : `${v.navn} er oprettet${i.tidsserie_id ? " med en tidsserie" : ""}.`,
+        vej: { navn: `Åbn ${v.navn}, revision ${n}`, href: rutehref("konfiguration", v.kode, "log") },
+    };
 }
 
 /**

@@ -217,6 +217,8 @@
 .kf-hash { font-family: var(--font-monospace); font-size: var(--t-fodnote); word-break: break-all; color: var(--dash-ink-2); }
 .kf-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .kf-slip { position: relative; cursor: pointer; }
+/* Runde 20: filvalget er skjult, så rammen viser fokus (også når "Upload rettet ark" har ført hertil). */
+.kf-slip:has(input:focus-visible) { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 .kf-noegletal strong { overflow-wrap: anywhere; }
 .kf-formular label.kf-kontakt { flex-direction: row; font-weight: 400; }
 
