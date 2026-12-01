@@ -108,12 +108,17 @@
 .kf-foldrad td { padding: 10px 10px 2px; border-top: 1px solid var(--dash-hairline); border-bottom: 0; }
 .kf-foldknap { display: flex; align-items: center; gap: 8px; width: 100%; contain: inline-size; min-height: 28px; padding: 2px 0; border: 0; background: none;
   font: inherit; font-size: var(--t-brod); color: var(--dash-ink-2); text-align: left; cursor: pointer; }
-.kf-foldknap::before { content: "\203A"; flex: none; }
+.kf-foldknap::before { content: "\203A"; flex: none; display: inline-block; width: 12px; text-align: center; color: var(--dash-ink-2);
+  /* Appens foldemarkør (som .fs-fold): "›" i ink-2 med fast bredde, så den ikke hopper, når den drejer. */ }
 .kf-foldknap[aria-expanded="true"]::before { transform: rotate(90deg); }
 @media (prefers-reduced-motion: no-preference) { .kf-foldknap::before { transition: transform 200ms var(--kurve-ud, cubic-bezier(.23, 1, .32, 1)); } }
 @media (hover: hover) { .kf-foldknap:hover { color: var(--dash-ink); } }
 .kf-foldraekker .kf-gruppetekst { display: block; contain: inline-size; }
-@media (max-width: 639px) { .kf-felter tr.kf-foldrad { display: block; } }
+/* Telefon: rækken er en blok, og cellen skal også være det. Som tabelcelle i en blokrække krymper den til indholdet, og
+   contain gør indholdets bredde 0, så knap og overskrift stod med ét bogstav pr. linje (målt ved 390 px, runde 20). */
+@media (max-width: 639px) {
+  .kf-felter tr.kf-foldrad, .kf-felter tr.kf-foldrad > td, .kf-felter .kf-foldraekker tr.kf-gruppe > td { display: block; }
+}
 .kf-vaerdi { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kf-vaerdi[data-lang="true"] { white-space: normal; word-break: break-word; font-family: var(--font-monospace); font-size: var(--t-fodnote); }
 .kf-aendret { background: var(--color-accent); }

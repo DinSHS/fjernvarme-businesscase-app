@@ -66,6 +66,10 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                         {k ? <>kørsel {tidspunkt(k.bestilt)} <StatusMaerke status={k.status} /></> : "ingen kørsel"}
                                     </>;
                                 }}
+                                // Genvejen til eksporten står også på telefon (afsnit 5 beholder den). Kilden (Modelrepo/Appen) står
+                                // kun i tabellen fra 640 px; den skiller ikke værkerne ad i en hurtig liste.
+                                linjeTillaeg={(v) => <a className="fjv-lnk" href={rutehref("konfiguration", v.kode, "eksport")}
+                                    aria-label={`Til eksport af værksarket for ${v.navn}`}>Til eksport</a>}
                                 kolonner={[
                                     // E7 (break-ui): en kode på 60 tegn og et navn på 200 gjorde tabellen bredere end kortet, så "Eksportér" var skåret af.
                                     // Runde 20: kode og navn i én celle; navnet står kun, når det siger mere end koden ("Andeby" ved "andeby").

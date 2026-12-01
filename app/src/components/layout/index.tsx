@@ -111,11 +111,6 @@ export interface Kolonne<T> {
     farve?: (r: T) => Farvning;
 }
 
-/**
- * `stablet` (runde 17, trin 6): under 640 px bliver hver række til et lille kort med kolonnens navn foran hver værdi —
- * til tabeller, hvor dommen står i en af de sidste kolonner og før blev skåret af på telefon uden tegn på rul ("Ens?",
- * ΔRef, Status). Rollerne sættes da udtrykkeligt: `display: block` på tabellens dele fjerner dem ellers i nogle browsere.
- */
 /** Er viewporten en telefon (under 640 px, tabellernes brudpunkt)? Kun når `aktiv`; uden matchMedia (jsdom) nej. */
 function useTelefon(aktiv: boolean): boolean {
     const mq = aktiv && typeof window !== "undefined" && typeof window.matchMedia === "function" ? "(max-width: 639px)" : null;
@@ -132,12 +127,18 @@ function useTelefon(aktiv: boolean): boolean {
 }
 
 /**
+ * `stablet` (runde 17, trin 6): under 640 px bliver hver række til et lille kort med kolonnens navn foran hver værdi —
+ * til tabeller, hvor dommen står i en af de sidste kolonner og før blev skåret af på telefon uden tegn på rul ("Ens?",
+ * ΔRef, Status). Rollerne sættes da udtrykkeligt: `display: block` på tabellens dele fjerner dem ellers i nogle browsere.
+ *
  * `linje` (runde 20): under 640 px står hver række som én linje i en liste i stedet for tabellen, til lister, hvor en
- * række kan siges i én sætning (værkerne). En valgbar linje er en knap.
+ * række kan siges i én sætning (værkerne). En valgbar linje er en knap. `linjeTillaeg` står ved siden af knappen og ikke
+ * i den (et link i en knap er ugyldigt): værkslistens genvej "Til eksport" forsvandt ellers på telefon.
  */
-export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ingen rækker.", stablet, linje }: {
+export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ingen rækker.", stablet, linje, linjeTillaeg }: {
     rækker: readonly T[]; kolonner: readonly Kolonne<T>[]; nøgle: (r: T) => string;
     valgt?: string; onVælg?: (r: T) => void; tom?: string; stablet?: boolean; linje?: (r: T) => ReactNode;
+    linjeTillaeg?: (r: T) => ReactNode;
 }) {
     const telefon = useTelefon(linje !== undefined);
     if (rækker.length === 0) return <Tom>{tom}</Tom>;
@@ -147,10 +148,11 @@ export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ing
                 {rækker.map((r) => {
                     const n = nøgle(r);
                     return (
-                        <li key={n} data-noegle={n}>
+                        <li key={n} data-noegle={n} data-tillaeg={linjeTillaeg ? "true" : undefined}>
                             {onVælg
                                 ? <button type="button" className="fjv-linje" aria-current={valgt === n ? "true" : undefined} onClick={() => onVælg(r)}>{linje(r)}</button>
                                 : <div className="fjv-linje">{linje(r)}</div>}
+                            {linjeTillaeg && <span className="fjv-linje-tillaeg">{linjeTillaeg(r)}</span>}
                         </li>
                     );
                 })}

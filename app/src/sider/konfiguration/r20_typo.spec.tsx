@@ -145,7 +145,11 @@ describe("El-fanen: intervallerne i samme tabel", () => {
         const kf = læs("sider/konfiguration/konfiguration.css");
         expect(regel(kf, ".kf-foldknap")).toMatch(/contain:\s*inline-size/);
         expect(regel(kf, ".kf-foldraekker .kf-gruppetekst")).toMatch(/contain:\s*inline-size/);
-        expect(kf).toMatch(/@media \(max-width: 639px\) \{ \.kf-felter tr\.kf-foldrad \{ display: block; \} \}/);
+        // Telefon: også cellerne er blokke. En tabelcelle i en blokrække krymper til indholdet, og med contain blev knappen
+        // og foldens overskrift 0 px brede (ét bogstav pr. linje ved 390 px).
+        expect(kf).toMatch(/@media \(max-width: 639px\) \{\s*\.kf-felter tr\.kf-foldrad, \.kf-felter tr\.kf-foldrad > td, \.kf-felter \.kf-foldraekker tr\.kf-gruppe > td \{ display: block; \}\s*\}/);
+        // Pilen er appens foldemarkør "›" med fast bredde, som .fs-fold.
+        expect(regel(kf, ".kf-foldknap::before")).toMatch(/content: "\\203A".*width: 12px/);
         // Pilens drejning ligger bag reduceret bevægelse.
         expect(kf).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{ \.kf-foldknap::before \{ transition: transform 200ms/);
     });
@@ -188,6 +192,15 @@ describe("Tabel linje: én linje pr. række på telefon", () => {
         const css = regel(layout, ".fjv-linje");
         expect(css).toMatch(/overflow-wrap:\s*anywhere/);
         expect(css).toMatch(/min-height:\s*var\(--l-kontrol-h\)/);
+    });
+    it("tillægget (værkernes 'Til eksport') står ved siden af knappen, ikke i den", () => {
+        medBredde(true);
+        render(<Tabel rækker={rækker} nøgle={(r) => r.k} onVælg={() => {}} kolonner={[{ navn: "Kode", vis: (r) => r.k }]}
+            linje={(r) => <>linje {r.k}</>} linjeTillaeg={(r) => <a href={`#/${r.k}`}>Til eksport</a>} />);
+        const links = screen.getAllByRole("link", { name: "Til eksport" });
+        expect(links).toHaveLength(2);
+        expect(links[0].closest("button")).toBeNull();
+        expect(links[0].closest("li")!.querySelector("button.fjv-linje")!.textContent).toBe("linje andeby");
     });
 });
 

@@ -333,6 +333,10 @@ button.fjv-linje { cursor: pointer; transition: background-color var(--overgang)
 @media (hover: hover) { button.fjv-linje:hover { background: var(--color-hover); } }
 .fjv-linje[aria-current="true"] { background: var(--color-accent); box-shadow: inset 3px 0 0 var(--fjv-valgt-markoer); }
 .fjv-linje strong { font-weight: var(--v-etiket); }
+/* Tillægget (fx værkslistens "Til eksport") står til højre for linjens knap, ikke i den. */
+.fjv-linjeliste > li[data-tillaeg="true"] { display: flex; align-items: center; gap: 8px; }
+.fjv-linjeliste > li[data-tillaeg="true"] > .fjv-linje { flex: 1 1 auto; min-width: 0; }
+.fjv-linje-tillaeg { flex: none; padding-right: 6px; font-size: var(--t-fodnote); }
 
 /* ---------------- Mærker ---------------- */
 /* Tone bæres af BÅDE en form (prik) og teksten — aldrig af farven alene. */
