@@ -1,6 +1,6 @@
 //-----------------------------------------------------------------------
-// #/konfiguration — alle værker, og de tre veje til et nyt værk: guiden
-// "Nyt værk fra bunden", "Kopiér værk" og "Upload værksark" (KONTRAKT §6d).
+// #/konfiguration — alle værker, og de tre veje til et nyt værk: knappen
+// "Start guiden" i sidehovedet, kortene "Kopiér værk" og "Upload værksark" (KONTRAKT §6d).
 //-----------------------------------------------------------------------
 
 import { useId, useMemo, useState } from "react";
@@ -45,7 +45,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                 {/* Runde 19: guiden havde to indgange (sidehovedet og et kort med én sætning og 400 px tom flade).
                     Kortets fakta står nu som hjælpelinje ved den eneste knap. */}
                 <a className="fjv-knap" href={rutehref("konfiguration", "nyt")} aria-describedby={hjaelpId}>Start guiden</a>
-                <span id={hjaelpId} className="kf-kilde">{guideHjaelp()}</span>
+                <span id={hjaelpId} className="kf-kilde kf-guidehjaelp">{guideHjaelp()}</span>
             </>}>
             <Gitter>
                 <Kort titel="Værker" afgraensning={medArkiverede ? "inkl. arkiverede" : "aktive"}
@@ -125,7 +125,7 @@ function KopierKort({ vaerker, bruger, gåTil }: { vaerker: { id: string; kode: 
     return (
         <Kort titel="Kopiér værk" afgraensning="nyt værk"
             budskab={fra ? `Et nyt værk oprettes som kopi af ${fra.navn} (revision ${fra.revision}) og starter på revision 1.` : "Der er intet værk at kopiere."}
-            fod={<>Kopien får kilde 'Appen' og har ingen kildefil i modelrepoet; dens scenarier og kørsler starter forfra. Har du intet værk at kopiere fra: <a href={rutehref("konfiguration", "nyt")}>Nyt værk fra bunden</a>.</>}>
+            fod={<>Kopien får kilde 'Appen' og har ingen kildefil i modelrepoet; dens scenarier og kørsler starter forfra. Har du intet værk at kopiere fra, så <a className="fjv-lnk" href={rutehref("konfiguration", "nyt")}>start guiden</a>.</>}>
             <div className="kf-formular">
                 <label>Kopiér fra
                     <select className="fjv-felt" value={fra?.id ?? ""} onChange={(e) => setFraId(e.target.value)}>

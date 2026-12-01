@@ -17,7 +17,8 @@ import { useFokusVedSkift } from "@/lib/fokus";
 
 vi.setConfig({ testTimeout: 20_000 });
 const afstemMock = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/data/skriv", async (original) => ({ ...(await original<typeof import("@/lib/data/skriv")>()), afstem: afstemMock }));
+const gemMock = vi.hoisted(() => vi.fn(async () => ({ ok: true, status: "udfoert", svar: "1 ændring er udført.", revision: 2 })));
+vi.mock("@/lib/data/skriv", async (original) => ({ ...(await original<typeof import("@/lib/data/skriv")>()), afstem: afstemMock, gemVaerksaendringer: gemMock }));
 vi.mock("@/lib/data/opdatering", () => ({ opdaterAlt: vi.fn() }));
 vi.mock("@/sider/omraader", () => {
     const stub = (id: string, navn: string, titel: string) => ({
@@ -75,6 +76,21 @@ describe("Redigér / Kassér i Konfiguration", () => {
         act(() => { fireEvent.click(kassér); });
         act(() => { fireEvent.click(screen.getByRole("button", { name: "Kassér 1 ændring?" })); });
         expect(fokus()).toBe(screen.getByRole("button", { name: "Redigér" }));
+    });
+
+    it("Kassér uden fokus (Safari), så Gem: næste redigering starter med Kassér, og spørgsmålet annonceres", async () => {
+        render(<MedUdkast />);
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "Redigér" })); });
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "ret" })); });
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "Kassér" })); });
+        expect(screen.getByRole("status")).toHaveTextContent("Tryk igen for at kassere 1 ændring. Escape fortryder.");
+        await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Gem 1 ændring" })); });
+        expect(gemMock).toHaveBeenCalledTimes(1);
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "Redigér" })); });
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "ret" })); });
+        const kassér = screen.getByRole("button", { name: "Kassér" });
+        expect(kassér).toHaveAttribute("data-variant", "sekundaer");
+        expect(screen.getByRole("status")).toHaveTextContent(/^$/);
     });
 
     it("beforeunload-vagten står kun, mens udkastet har ændringer", () => {
