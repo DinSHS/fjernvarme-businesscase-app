@@ -248,8 +248,8 @@ function segmentRing(v: ModusTokens): string {
 }
 
 /**
- * Markøren (stregen ved en valgt tabelrække). Den står på den valgte flade og ved
- * siden af kortets flade og skal ses mod begge (WCAG 1.4.11: ≥ 3:1). Primærfarven alene stod på 2,2–2,6:1 mod den valgte
+ * Markøren ved det valgte (en valgt tabelrække, et valgt spørgsmål, den ændrede side og slippet). Den står på
+ * den valgte flade og ved siden af kortets flade og skal ses mod begge (WCAG 1.4.11: ≥ 3:1). Primærfarven alene stod på 2,2–2,6:1 mod den valgte
  * flade i mørk modus (målt i runde 19), så den blandes mod tekstfarven i skridt på 5 %, til den rækker.
  */
 function valgtMarkoer(v: ModusTokens): string {
@@ -347,6 +347,8 @@ export function cssErklaeringer(t: Tema, m: Modus): string[] {
     // Svævende flader (popover, temapanel): én skygge pr. modus, så layout.css ikke blander farver selv. I mørk modus bærer
     // fladens kant afgrænsningen, og skyggen er kun dybde.
     ud.push(`--fjv-skygge-flydende: ${SKYGGE_FLYDENDE[m]}`);
+    // Små tips over graferne (.fjv-a-tip) får kun skyggens lille lag; i mørk modus bærer kanten dem alene.
+    ud.push(`--fjv-skygge-tip: ${SKYGGE_TIP[m]}`);
     // Kortets kant er AFLEDT af skyggen (runde 17): et hævet kort har ingen kant, et fladt kort har stregen. Ellers
     // fik et tema med skygge to afgrænsninger, og et tema uden ville flyde ud i baggrunden.
     ud.push(`--fjv-kort-kant: ${v.skygge_kort === "none" ? v.streg : "transparent"}`);
@@ -364,6 +366,11 @@ export function cssErklaeringer(t: Tema, m: Modus): string[] {
 export const SKYGGE_FLYDENDE: Record<Modus, string> = {
     lys: "0 12px 32px -12px rgb(16 24 40 / .28), 0 2px 6px -2px rgb(16 24 40 / .14)",
     moerk: "0 16px 40px -12px rgb(0 0 0 / .7)",
+};
+/** Det lille lag af den svævende skygge, til små tips. Fast pr. modus som SKYGGE_FLYDENDE. */
+export const SKYGGE_TIP: Record<Modus, string> = {
+    lys: "0 2px 6px -2px rgb(16 24 40 / .14)",
+    moerk: "none",
 };
 
 export function css(t: Tema, m: Modus, selektor = ":root"): string {
@@ -421,8 +428,8 @@ export const KONTRASTKRAV: readonly (readonly [Farve | `serie.${number}` | `dive
  * De SAMMENSATTE par, skærmen viser (F10): tekst på en afledt flade, eller tekst med opacity.
  * [forgrund, baggrund, minimum, hvad] — begge som funktioner af modusens tokens og afledte farver.
  * Deaktiverede knapper og felter står i tekst_3 på den hævede flade uden opacity (runde 19), et par KONTRASTKRAV
- * allerede måler. Undtaget (WCAG 1.4.3 "incidental") er kun de kontroller, der endnu dæmpes med opacity: guidens
- * trinknap (:disabled) og analysernes data-deaktiveret="true".
+ * allerede måler. Det gælder også guidens trinknap. Undtaget (WCAG 1.4.3 "incidental") er kun de kontroller, der endnu
+ * dæmpes med opacity: analysernes data-deaktiveret="true".
  */
 type Vaelg = (v: ModusTokens, a: Afledte) => string;
 export const KOMPOSITKRAV: readonly (readonly [string, Vaelg, string, Vaelg, number, string])[] = [

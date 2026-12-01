@@ -30,7 +30,8 @@
 /* Tooltip: popover-flade, tekst i tekst-tokens (aldrig seriefarven). */
 .fjv-a-tip { position: absolute; z-index: 5; pointer-events: none; min-width: 160px; max-width: 280px;
   background: var(--color-popover); color: var(--color-popover-foreground); border: 1px solid var(--dash-hairline);
-  border-radius: var(--r-felt); padding: 6px 8px; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
+  border-radius: var(--r-felt); padding: 6px 8px; font-size: var(--t-tabel); line-height: var(--t-tabel-lh);
+  box-shadow: var(--fjv-skygge-tip); }
 .fjv-a-tip-titel { font-weight: 650; margin-bottom: 2px; }
 .fjv-a-tip-rk { display: flex; align-items: baseline; gap: 6px; }
 .fjv-a-tip-rk > :nth-child(2) { flex: 1; color: var(--dash-ink-2); }

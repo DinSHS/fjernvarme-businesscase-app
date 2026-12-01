@@ -83,6 +83,9 @@ describe("F10: de faktiske farvepar", () => {
     it("skriver den svævende skygge og markøren ved det valgte som tokens i begge modi", () => {
         expect(css(basis, "lys")).toContain("--fjv-skygge-flydende: 0 12px 32px -12px rgb(16 24 40 / .28)");
         expect(css(basis, "moerk")).toContain("--fjv-skygge-flydende: 0 16px 40px -12px rgb(0 0 0 / .7)");
+        // Tippet over graferne får kun det lille lag; i mørk modus bærer kanten det alene.
+        expect(css(basis, "lys")).toContain("--fjv-skygge-tip: 0 2px 6px -2px rgb(16 24 40 / .14)");
+        expect(css(basis, "moerk")).toContain("--fjv-skygge-tip: none");
         for (const [, t] of temaer) for (const m of ["lys", "moerk"] as const) {
             const v = t[m], mk = afledte(v).valgt_markoer;
             expect(css(t, m)).toContain(`--fjv-valgt-markoer: ${mk}`);

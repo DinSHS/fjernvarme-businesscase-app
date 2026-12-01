@@ -79,6 +79,7 @@
   --fjv-signatur: linear-gradient(90deg, #1d4f7c 0.0% 66.7%, #5b8fc4 66.7% 83.3%, #a9c6e4 83.3% 100.0%);
   --fjv-skygge-kort: none;
   --fjv-skygge-flydende: 0 12px 32px -12px rgb(16 24 40 / .28), 0 2px 6px -2px rgb(16 24 40 / .14);
+  --fjv-skygge-tip: 0 2px 6px -2px rgb(16 24 40 / .14);
   --fjv-kort-kant: #dde3ea;
 
   --radius-none: 0;

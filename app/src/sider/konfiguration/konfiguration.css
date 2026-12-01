@@ -180,10 +180,10 @@
 .kf-trinknap { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font-size: var(--t-brod); color: var(--dash-ink-2);
   background: none; border: 0; border-radius: var(--r-felt); padding: 6px 8px; cursor: pointer; }
 @media (hover: hover) { .kf-trinknap:hover:not(:disabled) { background: var(--dash-elevated); color: var(--dash-ink); } }
-.kf-trinknap:disabled { opacity: 0.45; cursor: not-allowed; }
+.kf-trinknap:disabled { opacity: 1; color: var(--dash-ink-3); cursor: not-allowed; }
 .kf-trin li[aria-current="step"] .kf-trinknap { color: var(--dash-ink); font-weight: 650; background: var(--color-accent); }
 .kf-trinnr { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px;
-  font-size: var(--t-mærke); font-weight: 650; border: 1px solid var(--dash-hairline); color: var(--dash-ink-2); flex: none; }
+  font-size: var(--t-mærke); font-weight: 650; border: 1px solid var(--fjv-streg-felt); color: var(--dash-ink-2); flex: none; }
 .kf-trinnr[data-ok="true"] { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
 .kf-gruppefelt { border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .kf-gruppefelt legend { font-size: var(--t-kort-titel); font-weight: 650; color: var(--dash-ink); padding: 0 4px; }
@@ -203,7 +203,7 @@
 .kf-zoom { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .kf-slip { border: 2px dashed var(--dash-hairline); border-radius: var(--r-felt); padding: 18px; text-align: center; color: var(--dash-ink-2);
   font-size: var(--t-brod); display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.kf-slip[data-over="true"] { border-color: var(--dash-navy); background: var(--color-accent); }
+.kf-slip[data-over="true"] { border-color: var(--fjv-valgt-markoer); background: var(--color-accent); }
 .kf-tabelramme { overflow-x: auto; max-width: 100%; }
 .kf-tabelramme table { border-collapse: collapse; font-size: var(--t-fodnote); font-family: var(--font-monospace); }
 .kf-tabelramme th, .kf-tabelramme td { padding: 3px 8px; border-bottom: 1px solid var(--dash-hairline); text-align: left; white-space: nowrap; }
