@@ -32,7 +32,8 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
         ? revs.length <= 1
             ? `Ingen ændringer siden importen (revision ${vaerk.revision}).`
             : `${revs.length - 1} ${revs.length === 2 ? "ændring" : "ændringer"} siden importen; senest revision ${seneste.revision} af ${seneste.af} ${tidspunkt(seneste.tid)} (${seneste.antal} ${seneste.antal === 1 ? "felt" : "felter"}).`
-        : undefined;
+        // Budskabets linje står fra første billede (efterprøvningen af runde 20: de tre kort rykkede 19 px hver).
+        : log.fejl ? undefined : "Henter …";
 
     return (
         <>
@@ -45,7 +46,9 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
                             <input className="fjv-felt" value={filter} onChange={(e) => setFilter(e.target.value)} />
                         </label>
                     </div>
-                    <DataTilstand h={log} raekker={6}>
+                    {/* Tre rækker (efterprøvningen af runde 20): et importeret værk har ingen ændringer, og seks rækker trak
+                        kortene under 186 px op, da den tomme liste kom (CLS 0,06 ved 1280 px). */}
+                    <DataTilstand h={log} raekker={3}>
                         {() => (
                             <Tabel rækker={rækker.slice(0, 500)} nøgle={(r) => r.id}
                                 tom={filter ? "Ingen ændringer matcher filteret." : visImport ? "Loggen er tom." : "Ingen ændringer siden importen."}
@@ -63,7 +66,7 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
                 </Kort>
             </Gitter>
             <Gitter form="6-6">
-                <Kort titel="Revisioner" afgraensning="pr. gem" budskab={log.data ? `${revs.length} ${revs.length === 1 ? "revision" : "revisioner"}; værket er på revision ${vaerk.revision}.` : undefined}
+                <Kort titel="Revisioner" afgraensning="pr. gem" budskab={log.data ? `${revs.length} ${revs.length === 1 ? "revision" : "revisioner"}; værket er på revision ${vaerk.revision}.` : log.fejl ? undefined : "Henter …"}
                     fod="En revision er én anmodning udført i én transaktion.">
                     <DataTilstand h={log} raekker={4}>
                         {() => (
@@ -79,7 +82,7 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
                     </DataTilstand>
                 </Kort>
                 <Kort titel="Anmodninger" afgraensning="status og svar"
-                    budskab={anmodninger.data ? (anmodninger.data.length ? `${anmodninger.data.filter((a) => a.status === "afvist").length} af ${anmodninger.data.length} anmodninger er afvist.` : "Ingen anmodninger endnu. Importen gik uden om dem.") : undefined}
+                    budskab={anmodninger.data ? (anmodninger.data.length ? `${anmodninger.data.filter((a) => a.status === "afvist").length} af ${anmodninger.data.length} anmodninger er afvist.` : "Ingen anmodninger endnu. Importen gik uden om dem.") : anmodninger.fejl ? undefined : "Henter …"}
                     fod="Svaret er udfoerAendring's egen tekst, ordret.">
                     <DataTilstand h={anmodninger}>
                         {(rk) => (
@@ -117,7 +120,7 @@ export function AendringerSidenKoersel({ vaerk, blade, koerselId, gåTil }: { va
     return (
         <>
             <Gitter form="4-8">
-                <Kort titel="Kørsler" afgraensning="af dette værk" budskab={koersler.data ? (koersler.data.length ? `${koersler.data.length} ${koersler.data.length === 1 ? "kørsel" : "kørsler"}; vælg én at sammenligne med.` : "Værket er ikke kørt endnu.") : undefined}
+                <Kort titel="Kørsler" afgraensning="af dette værk" budskab={koersler.data ? (koersler.data.length ? `${koersler.data.length} ${koersler.data.length === 1 ? "kørsel" : "kørsler"}; vælg én at sammenligne med.` : "Værket er ikke kørt endnu.") : koersler.fejl ? undefined : "Henter …"}
                     fod="Sammenligningen bruger kørslens frosne input (KoerselInput, kilde = værk).">
                     <DataTilstand h={koersler} raekker={4}>
                         {(rk) => (

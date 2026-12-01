@@ -38,6 +38,9 @@ const læsFlere = () => { try { return window.localStorage.getItem(FLERE_NØGLE)
 const gemFlere = (v: boolean) => { try { window.localStorage.setItem(FLERE_NØGLE, v ? "1" : "0"); } catch { /* huskes bare ikke */ } };
 
 const KRONOLOGISK: Sortering = { kolonne: "modtaget", retning: -1 };
+// Kortets budskab: de samme sætninger under hentningen (uden antal) og bagefter, så kortet har sin højde fra første billede.
+const KRONOLOGISK_BUDSKAB = "Sortér efter spørgsmål for at samle reference, scenarier og gentagelser; klik på en række for at åbne kørslen.";
+const GRUPPERET_BUDSKAB = ' med reference og scenarier; sortér med en overskrift eller "Sortér efter", og klik på en række for at åbne kørslen.';
 
 export default function Liste({ gåTil, kronologisk = false, sortering = null }: Pick<OmraadeProps, "gåTil"> & { kronologisk?: boolean; sortering?: Sortering | null }) {
     const [filtre, setFiltre] = useState<Filtre>({ vaerkId: "", oprindelse: "", markeder: "", status: "" });
@@ -122,9 +125,12 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                 <Kort titel="Alle kørsler" afgraensning={afgraensning}
                     // Uden viste kørsler siger sidens budskab og tomteksten det; kortet gentager det ikke ("0 grupper …").
                     budskab={ingen ? undefined : par ? (ikkeFærdig ? "Begge valgte kørsler skal være færdige, før de kan sammenlignes." : "To kørsler valgt. Scenariet er den, der har en ændring i forhold til værket; har begge eller ingen en ændring, er den først modtagne referencen.")
+                        // Under hentningen står teksten uden antal, så kortets indhold ikke rykker to-tre linjer, når
+                        // kørslerne kommer (efterprøvningen af runde 20: CLS 0,29 ved 1280 px).
+                        : !alle ? (h.fejl ? undefined : kronologisk ? KRONOLOGISK_BUDSKAB : `Grupper${GRUPPERET_BUDSKAB}`)
                         : filtreret.length === 0 ? undefined
-                        : kronologisk ? "Sortér efter spørgsmål for at samle reference, scenarier og gentagelser; klik på en række for at åbne kørslen."
-                            : `${familier} ${familier === 1 ? "gruppe" : "grupper"} med reference og scenarier; sortér med en overskrift eller "Sortér efter", og klik på en række for at åbne kørslen.`}
+                        : kronologisk ? KRONOLOGISK_BUDSKAB
+                            : `${familier} ${familier === 1 ? "gruppe" : "grupper"}${GRUPPERET_BUDSKAB}`}
                     fod={ingen ? undefined : <>Δ er scenariet minus parrets reference. Parrene er de samme som under Anbefalinger: to direkte sammenlignelige kørsler, der kun
                         adskiller sig ved én knap. En gentagelse er en kørsel af samme scenarie i samme periode (samme værk, værksrevision, navn og periode). ⓘ ved en overskrift forklarer kolonnen
                         og linker til ordlisten. Status opdateres automatisk hvert 20. sekund, så længe en kørsel er i gang og fanen er synlig.</>}>
@@ -138,7 +144,7 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                                 { v: "kronologisk", navn: "Kronologisk", title: "Alle kørsler i én liste: sorteringen følger med" },
                             ]} />
                         <label>Værk
-                            <select className="fjv-felt" value={filtre.vaerkId} onChange={(e) => sætFilter({ vaerkId: e.target.value })}>
+                            <select className="fjv-felt fjv-a-filter-vaerk" value={filtre.vaerkId} onChange={(e) => sætFilter({ vaerkId: e.target.value })}>
                                 <option value="">Alle værker</option>
                                 {[...new Map(synlige.map((r) => [r.k.vaerk_id, r.side.vaerkNavn])).entries()].sort((a, b) => a[1].localeCompare(b[1], "da"))
                                     .map(([id, navn]) => <option key={id} value={id}>{navn}</option>)}

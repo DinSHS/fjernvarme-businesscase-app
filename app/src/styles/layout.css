@@ -150,6 +150,10 @@
 .fjv-app .fjv-side-omraade { display: none; }
 
 /* Indholdet fylder resten af højden, så sidefoden står nederst i vinduet, også på en kort side (I26). */
+/* Mens noget i indholdet hentes (et skelet), er sidefoden ikke med: den stod nederst i vinduet og blev skubbet ud, når
+   indholdet kom (målt i efterprøvningen af runde 20: 0,06 ved 1280 px og 0,11-0,13 ved 390 px på hver side med data).
+   display, ikke visibility: en skjult boks, der flytter sig i samme billede, som den bliver synlig, tæller som et hop. */
+.fjv-indhold:has(.fjv-skelet) + .fjv-sidefod { display: none; }
 .fjv-indhold { scroll-margin-top: var(--l-top-h); flex: 1 0 auto; width: 100%; max-width: var(--l-side-max); margin: 0 auto; padding: 24px var(--l-side-pad) 48px; display: flex; flex-direction: column; gap: var(--l-gap); }
 .fjv-indhold > * { min-width: 0; }
 /* Ukendt adresse: områderne som en liste af veje videre. */
@@ -213,11 +217,17 @@
 @media (max-width: 640px) {
   .fjv-budskab-plads { min-height: calc(3 * var(--t-budskab-lh)); }
   .fjv-budskab-plads[data-plads="smal"] { min-height: calc(2 * var(--t-budskab-lh)); }
-  .fjv-budskab-plads[data-plads="tre"] { min-height: calc(4 * var(--t-budskab-lh)); }
+  /* Fem linjer (efterprøvningen af runde 20): scenariets budskab med differensen fylder fem ved 390 px, og fire gav et hop
+     på 24 px (CLS 0,13), da de frosne input kom. */
+  .fjv-budskab-plads[data-plads="tre"] { min-height: calc(5 * var(--t-budskab-lh)); }
   /* Mens siden venter på sin titel (data-venter), holder titlen to linjer: den rigtige titel bryder ofte her. */
   .fjv-side-hoved:has(.fjv-budskab-plads[data-venter]) .fjv-side-titel { min-height: calc(2 * var(--t-sidetitel-lh)); }
 }
 /* IBCS-titelblok (UN 2.2): tre beskrivende linjer under budskabet; målet i fed. Én linje med " | " på smalle skærme. */
+/* Kortets budskab, når det først kendes med data og bryder over to linjer under 640 px (efterprøvningen af runde 20:
+   Værker og Referencetal rykkede kortets indhold 19 px, CLS 0,05 og 0,24 ved 390 px). Én linje fra 640 px. */
+.fjv-kortbudskab-plads { display: block; }
+@media (max-width: 640px) { .fjv-kortbudskab-plads { min-height: calc(2 * var(--t-kort-budskab-lh)); } }
 .fjv-titelblok { display: flex; flex-direction: column; margin-top: 8px; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); color: var(--dash-ink-2); }
 .fjv-titelblok strong { color: var(--dash-ink); font-weight: 650; }
 /* Tom titelblok, mens data hentes (Side titelblok="plads"): tre linjer, også under 640 px, hvor linjen bryder til tre. */

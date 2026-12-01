@@ -21,7 +21,8 @@ export function EmneTekstKort({ emne, emner, tekst, fod }: { emne: Emne; emner: 
     const delt = useMemo(() => (tekst.hentet.data ? udenKilder(udenTitel(tekst.hentet.data.blokke)) : undefined), [tekst.hentet.data]);
     return (
         <Kort titel={emne.gruppe} afgraensning={`emne ${i + 1} af ${emner.length}`}
-            budskab={tekst.hentet.data ? tekstBudskab(tekst.hentet.data) : undefined}
+            // Efterprøvningen af runde 20 (CLS 0,06-0,26): budskabets linje står fra første billede, så teksten ikke rykker 21 px.
+            budskab={tekst.hentet.data ? tekstBudskab(tekst.hentet.data) : tekst.hentet.fejl ? undefined : "Henter teksten …"}
             fod={(
                 <>
                     {fod ?? "Skrevet til appen af fagsiden."}

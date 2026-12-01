@@ -37,7 +37,11 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
     const [sidsteListe, setSidsteListe] = useState(vaerker.data);
     if (vaerker.data && vaerker.data !== sidsteListe) setSidsteListe(vaerker.data);
     const [kortVist, setKortVist] = useState(false);
-    if (!kortVist && (vaerker.data !== undefined || vaerker.fejl)) setKortVist(true);
+    // Listen vises først, når enhedstal og seneste kørsel også er hentet (efterprøvningen af runde 20): før kom rækkerne
+    // uden dem, og på telefon voksede hver linje fra to til tre linjer, da tallene kom (CLS 0,04-0,05 ved 390 px).
+    // Kortene under venter på det samme, så listen ikke skubber dem ned.
+    const klar = !!vaerker.fejl || (!!(objekter.data || objekter.fejl) && !!(koersler.data || koersler.fejl));
+    if (!kortVist && klar && (vaerker.data !== undefined || vaerker.fejl)) setKortVist(true);
     const kortListe = vaerker.data ?? sidsteListe ?? [];
     const henter = vaerker.data === undefined && !vaerker.fejl;
     const fraRepo = liste.filter((v) => v.kilde === "repo").length;
@@ -64,10 +68,11 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
             </>}>
             <Gitter>
                 <Kort titel="Værker" afgraensning={medArkiverede ? "inkl. arkiverede" : "aktive"}
-                    budskab={vaerker.data && objekter.data ? budskabForTabel(liste.map((v) => tal.get(v.id))) : henter || (vaerker.data && !objekter.fejl) ? "Henter …" : undefined}
+                    budskab={vaerker.data && objekter.data ? <span className="fjv-kortbudskab-plads">{budskabForTabel(liste.map((v) => tal.get(v.id)))}</span>
+                        : henter || (vaerker.data && !objekter.fejl) ? <span className="fjv-kortbudskab-plads">Henter …</span> : undefined}
                     handling={<label className="kf-kontakt"><input type="checkbox" checked={medArkiverede} onChange={(e) => setMedArkiverede(e.target.checked)} />Vis arkiverede</label>}
                     fod="Klik på et værk for at se og redigere det. Enheder = slået til / i alt.">
-                    <DataTilstand h={vaerker} raekker={4}>
+                    <DataTilstand h={klar ? vaerker : { ...vaerker, data: undefined }} raekker={4}>
                         {(rækker) => (
                             <Tabel rækker={rækker} nøgle={(v) => v.kode} onVælg={(v) => gåTil(`konfiguration/${v.kode}`)}
                                 tom="Ingen værker endnu. De importeres af notebooken fjv_importer_vaerker."

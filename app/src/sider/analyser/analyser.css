@@ -76,6 +76,9 @@
 .fjv-a-filtre label { display: flex; flex-direction: column; gap: 2px; min-width: 0; } /* skriften er feltetikettens (layout.css) */
 /* E9 (break-ui): et værksnavn på 200 tegn gjorde værkfilteret ca. 1.200 px bredt — bredden fulgte den længste valgmulighed. */
 .fjv-a-filtre select { min-width: 140px; max-width: min(28ch, 100%); }
+/* Værk har sin fulde bredde fra første billede: feltet voksede med værkernes navne, når kørslerne kom, og skubbede de
+   følgende filtre ned på næste linje (efterprøvningen af runde 20: CLS 0,06 ved 1280 px). */
+.fjv-a-filtre select.fjv-a-filter-vaerk { width: 28ch; }
 .fjv-a-vaelg { width: 16px; height: 16px; accent-color: var(--dash-navy); cursor: pointer; }
 /* Feltet står i en etiket på 24 × 24 px: det er klikmålet (del E, B4; feltet selv er 16 px). */
 .fjv-a-vaelg-maal { display: inline-grid; place-items: center; min-width: 24px; min-height: 24px; margin: -4px; cursor: pointer; }
@@ -114,6 +117,12 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
 /* ⓘ står på linje med kolonnenavnet (slutgennemgangen): med wrap faldt de 11 ikoner ned på egne linjer ved 1280 px. */
 .fjv-a-kl-th { display: inline-flex; flex-wrap: nowrap; align-items: flex-start; gap: 4px; }
 .fjv-a-kl th.fjv-h .fjv-a-kl-th { justify-content: flex-end; }
+/* Efterprøvningen af runde 20: med nowrap alene var listen 1.110 px i en ramme på 990 px ved 1280 px (1.186/1.076 ved 1366
+   og 1.242/1.150 ved 1440), så Anbefaling og Status lå uden for rammen: et brud på B2 nedenfor. I en ramme under 1.200 px
+   må ⓘ derfor gå på næste linje, som før runde 20; i en bredere ramme står det på linje med navnet. Knappens klikmål er
+   stadig 24 px, men den fylder 16 px i bredden (cirklens), så færre ikoner falder ned. */
+.fjv-a-kl-th .fjv-hjaelp { margin-inline: -4px; }
+@container (max-width: 1199px) { .fjv-a-kl-th { flex-wrap: wrap; } }
 /* min-height: all: unset gav knapperne tekstens højde, 16 px (del E, B4: klikmål på mindst 24 px). */
 .fjv-a-kl-sort { all: unset; cursor: pointer; text-transform: inherit; letter-spacing: inherit; font: inherit; color: inherit; min-height: 24px; align-content: end; }
 @media (hover: hover) { .fjv-a-kl-sort:hover { color: var(--dash-ink); } }

@@ -119,7 +119,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                 Grænserne står så i Scenarier-kortets fod. */}
             <Gitter form={visKoe ? "8-4" : "12"}>
                 <Kort titel="Scenarier" afgraensning="pr. værk, nyeste først"
-                    budskab={rækker ? (rækker.length ? `${rækker.filter((r) => r.seneste).length} af ${rækker.length} er kørt; vælg et for at redigere, køre og sammenligne.` : "Stil et spørgsmål for at få et reference/scenarie-par.") : samlet.fejl ? undefined : "Henter …"}
+                    budskab={rækker ? (rækker.length ? `${rækker.filter((r) => r.seneste).length} af ${rækker.length} er kørt; vælg et for at redigere, køre og sammenligne.` : "Stil et spørgsmål for at få et reference/scenarie-par.") : samlet.fejl ? undefined : "Henter scenarierne; vælg et for at redigere, køre og sammenligne."}
                     // Uden scenarier er der ingen kolonne Reference at forklare (runde 19, designplanen afsnit 4).
                     fod={rækker?.length || !visKoe ? <>{rækker?.length ? OVERSIGT_FOD : null}{rækker?.length && !visKoe ? " " : null}{!visKoe && GRAENSE_TEKST}</> : undefined}>
                     {/* På telefon er listen linjer på ca. 50 px: skelettet er højere der (scenarier.css), så Kø-kortet ikke ryger ud. */}

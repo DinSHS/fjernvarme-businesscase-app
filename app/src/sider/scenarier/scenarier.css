@@ -162,3 +162,7 @@
 @media (max-width: 640px) { .fs-scenarieliste > .fjv-skelet { min-height: 360px; } }
 /* Referencens navn i scenarielisten er almindelig tekst (slutgennemgangen); kun afvigelserne har et mærke. */
 .fs-refnavn { overflow-wrap: anywhere; }
+/* Historiens skelet (efterprøvningen af runde 20) står på budskabets plads og har den færdige histories højde: budskabet,
+   mærket med linket og det, foden vokser (målt: 148 px ved 1280 px; ved 390 px bryder teksten over ca. 12 linjer, 334 px). */
+.fs-historie-skelet { display: block; height: 148px; }
+@media (max-width: 640px) { .fs-historie-skelet { height: 334px; } }

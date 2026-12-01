@@ -36,7 +36,7 @@ import { modReference, sammenlignHref } from "./koersel-logik";
 import { TidsgraenseMaerke } from "../analyser/dele";
 import { importTekst, useArkivimporter } from "@/lib/arkiv/markering";
 import {
-    bestillingsaftryk, datoTilFelt, effektivTidsgraense, erTil, feltfejl, feltTilDato, forventetVarighed, objekter, parretsReference, tjekPeriode, tjekÆndringer, visBeskrivelse,
+    bestillingsaftryk, datoTilFelt, effektivTidsgraense, erTil, feltfejl, feltTilDato, forventetVarighed, objekter, parretsReference, referenceId, demoReferenceNavn, tjekPeriode, tjekÆndringer, visBeskrivelse,
     type Blade, type Fund, type Scenariefelter, type Ændring,
 } from "./logik";
 import { ANBEFALET_GAB, FASTE_VINDUER } from "./viden.data";
@@ -294,7 +294,8 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
             </>}>
             <Gitter>
                 <ScenarieHistorie s={s} ændringer={æSvar.ændringer.filter((x) => x.type !== "set" || x.vaerdi_json)} felter={fSvar.felter}
-                    blade={blade} vaerkNavn={vaerk.navn} bekraeft={bekraeft} seneste={seneste} reference={reference} refId={refId} serier={serier} frosset={frosset} />
+                    blade={blade} vaerkNavn={vaerk.navn} bekraeft={bekraeft} seneste={seneste} reference={reference} refId={refId} serier={serier} frosset={frosset}
+                    koerslerHentet={!(referenceId(s) || demoReferenceNavn(s.navn)) || (koersler.data !== undefined || !!koersler.fejl) && (!refId || refKoersler.data !== undefined || !!refKoersler.fejl) && (vaerketsScenarier.data !== undefined || !!vaerketsScenarier.fejl)} />
             </Gitter>
             <Gitter form="8-4">
                 <Kort titel="Indstillinger" afgraensning={`${vaerk.navn} · revision ${vaerk.revision}`}
@@ -360,7 +361,10 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                         : varighed ? `Forventet ${forventetTekst(varighed)} regnetid ved ${gemtPeriode.doegn ? Math.round(gemtPeriode.doegn) : "?"} døgn.` : undefined}
                     fod={`Tidsgrænse ${tal(tidsgrænse)} s. Status opdateres hvert 20. sekund, mens kørslen er i gang og fanen er synlig.`}>
                     <KoerKnap s={s} bruger={bruger} aftryk={aftryk} somFrosset={somFrosset} spærret={ændret ? "Gem først." : blokeret ? "Ret fejlene først." : s.arkiveret ? "Scenariet er arkiveret." : undefined} />
-                    <DataTilstand h={koersler}>
+                    {/* Efterprøvningen af runde 20: skelettet står, til dommen om referencen også er hentet, i den færdige kørsels
+                        højde. Før voksede blokken 120 > 268 > 369 px og skubbede Reference-blokken ned to gange. Kan de frosne input
+                        ikke hentes, vises kørslen uden dommen, som før. */}
+                    <DataTilstand h={frossetHentet || koersler.fejl || senesteInput.fejl || referenceInput.fejl ? koersler : { ...koersler, data: undefined }} højde={368}>
                         {() => (seneste
                             ? <KoerselDetaljer k={seneste} varighed={varighed} reference={frossetHentet ? reference : undefined} frosset={frosset} tidsgraense_s={tidsgrænse}
                                 rådkontekst={{ medBalancering: s.med_balancering, start: gemtPeriode.start, slut: gemtPeriode.slut, dmi: læsTekst(blade.get("data.dmi_area")) }} />

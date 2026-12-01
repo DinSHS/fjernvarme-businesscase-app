@@ -28,7 +28,9 @@ export function DatadaekningSide({ emne, emner, anker }: Props) {
         ? v.length === 0
             ? "Ingen kørsel har endnu gemt, hvilken version af data den brugte."
             : `${flertal(v.reduce((n, x) => n + x.antal, 0), "kørsel", "kørsler")} er regnet på ${flertal(v.length, "version", "versioner")} af koden og data; den seneste bruger df-data ${kortSha(seneste?.data)}.`
-        : tekst.budskab;
+        // Mens kørslerne hentes, står pladsen tom: emnets første sætning fylder en linje mere og gav et hop frem og tilbage
+        // (målt i efterprøvningen af runde 20: 0,45 ved 1280 px og 0,61 ved 390 px med 250 ms forsinkelse).
+        : koersler.fejl ? tekst.budskab : undefined;
 
     return (
         <EmneRamme emne={emne} emner={emner} budskab={budskab}>
@@ -36,7 +38,7 @@ export function DatadaekningSide({ emne, emner, anker }: Props) {
             <Gitter form="6-6" hoejde="egen">
                 <EmneTekstKort emne={emne} emner={emner} tekst={tekst} />
                 <Kort titel="Versioner i kørslerne" afgraensning="kode og data"
-                    budskab={v ? (v.length > 1 ? `Kørslerne er ikke regnet på samme version. Sammenlign kun kørsler med ens versioner.` : "Alle kørsler bruger samme version af kode og data.") : undefined}
+                    budskab={v ? (v.length > 1 ? `Kørslerne er ikke regnet på samme version. Sammenlign kun kørsler med ens versioner.` : "Alle kørsler bruger samme version af kode og data.") : koersler.fejl ? undefined : "Henter kørslerne …"}
                     fod={<>df-data opdateres hver mandag; notebooken bruger en bestemt version, som skiftes bevidst. Hver kørsel gemmer de fulde versionsnumre. Kilder: <a className="fjv-lnk" href={DATAREPO_URL} target="_blank" rel="noopener noreferrer">df-data</a> · <a className="fjv-lnk" href={MODELREPO.url} target="_blank" rel="noopener noreferrer">modelrepoet</a>.</>}>
                     <DataTilstand h={koersler} højde={160}>
                         {() => v && v.length > 0 ? (
@@ -95,7 +97,7 @@ export function FabricSide({ emne, emner, anker }: Props) {
                         </Kort>
                     )}
                     <Kort titel="Køen lige nu" afgraensning="én solver ad gangen"
-                        budskab={q ? (q.regner === 0 && q.venter === 0 ? "Intet regner, og ingen venter." : `${flertal(q.regner, "kørsel regner", "kørsler regner")}, ${q.venter} venter i kø.`) : undefined}
+                        budskab={q ? (q.regner === 0 && q.venter === 0 ? "Intet regner, og ingen venter." : `${flertal(q.regner, "kørsel regner", "kørsler regner")}, ${q.venter} venter i kø.`) : koersler.fejl ? undefined : "Henter køen …"}
                         fod="Tallet er øjebliksbilledet, da siden blev åbnet. Tryk Hent data igen for at se det nu.">
                         <DataTilstand h={koersler} højde={60}>
                             {() => <p className="fjv-brod">Hver bruger kan højst have 3 ventende bestillinger; en periode må højst være 366 døgn, og tidsgrænsen højst 3.600 sekunder.</p>}

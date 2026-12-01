@@ -105,13 +105,13 @@ export function ReferencetalSide({ emne, emner, anker }: { emne: Emne; emner: re
     const sporB = useSporB();
     // Hvert tal har sin version: fra modelrepoets 939228a er Spor A-ankeret regnet efter spotrettelsen, de øvrige før.
     const version = ref.data ? versionsTekst(ref.data.raekker.map((r) => r.ref)) : undefined;
-    const budskab = ref.data ? `${sammenfatning(ref.data.raekker)} ${eksempel(ref.data.raekker) ?? ""}`.trim() : tekst.budskab;
+    const budskab = ref.data ? `${sammenfatning(ref.data.raekker)} ${eksempel(ref.data.raekker) ?? ""}`.trim() : ref.fejl ? tekst.budskab : undefined;
 
     return (
         <EmneRamme emne={emne} emner={emner} budskab={budskab}>
             <Gitter form="12">
                 <Kort titel="README mod Fabric" afgraensning="objektiv, kr."
-                    budskab={ref.data ? sammenfatning(ref.data.raekker) : undefined}
+                    budskab={ref.fejl ? undefined : <span className="fjv-kortbudskab-plads">{ref.data ? sammenfatning(ref.data.raekker) : "Henter referencetallene …"}</span>}
                     fod={`Afvigelse = Fabric − README. Tolerance = casens eget solvergab, max(absolut gab, relativt gab × objektiv): README angiver ingen tolerance selv; for Andeby med balancering er det README's opnåede gab, 0,12 %. En kørsel tæller, hvis den blev bestilt med samme periode, balancering, varmelast og metode som referencen og uden ændringer i scenariet (læst af kørslens frosne input, ikke af scenariet, som det ser ud nu), værket er modelrepoets case uændret, kørslens df-data er en version, der er målt til at opfylde README's datakrav, og gabet er det samme eller strammere; den nyeste sådan kørsel vises. Er værket eller df-data ikke bekræftet, står kørslen som «kørt på et andet grundlag» uden afvigelse. Kørslen skal også være regnet ved den modelversion, README-tallene er regnet ved${version ? ` (${version})` : ""}; en kørsel ved en anden version står som «kørt ved en anden modelversion» uden afvigelse, fordi tallene ikke kan sammenlignes. Solveren minimerer, så et objektiv kan være for højt, men ikke under det sande optimum: en strammere kørsel ligger derfor typisk under README-tallet, ikke over.`}>
                     <DataTilstand h={ref} højde={220}>
                         {(d) => (

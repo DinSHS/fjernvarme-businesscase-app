@@ -59,7 +59,8 @@ export default function Kandidatliste({ pakke, alle }: { pakke: Pakke; alle: Hen
     const denne: KoerselInfo = { k: pakke.k, scenarie: pakke.scenarie, vaerkNavn: pakke.vaerkNavn, input: egneRaekker(pakke.input) };
     const periode = periodeTekst(pakke.profil.periode_start, pakke.profil.periode_slut);
     return (
-        <DataTilstand h={alle} højde={180}>
+        // 340 px er kortet med én kandidat (efterprøvningen af runde 20: 180 px gav et hop på 409 px ved fire kandidater).
+        <DataTilstand h={alle} højde={340}>
             {(liste) => {
                 const { anbefalet, andre } = kandidater(denne, liste);
                 const top = anbefalet[0];

@@ -63,6 +63,11 @@ describe("kørselslisten: tekstkolonnerne ombrydes, og deres mindstebredde følg
         expect(ws(c.querySelector(".fjv-maerke"))).toBe("normal");
         // Runde 20 (slutgennemgangen): ⓘ bliver på linje med navnet (nowrap); navnet ombrydes inde i sorteringsknappen.
         expect(getComputedStyle(c.querySelector(".fjv-a-kl-th")!).flexWrap).toBe("nowrap");
+        // Efterprøvningen af runde 20: i en ramme under 1.200 px må ⓘ gå på næste linje. Med nowrap alene var listen 1.110 px
+        // i en ramme på 990 px ved 1280 px, og Anbefaling og Status lå uden for rammen (B2). Container-reglen er tekst
+        // her; at listen ikke ruller, måles af layout.mjs R7 mod den kørende app.
+        expect(analyser).toMatch(/@container \(max-width: 1199px\)\s*\{\s*\.fjv-a-kl-th\s*\{\s*flex-wrap:\s*wrap;?\s*\}\s*\}/);
+        expect(regel(analyser, ".fjv-a-kl-th .fjv-hjaelp")).toMatch(/margin-inline:\s*-4px/);
         expect(ws(c.querySelector(".fjv-a-kl-sort"))).not.toBe("nowrap");
         // Tallene selv står stadig på én linje.
         expect(ws(c.querySelector('td[data-kolonne="objektiv"]'))).toBe("nowrap");
