@@ -122,6 +122,13 @@ describe("F10: de faktiske farvepar", () => {
         }
         expect(brud).toEqual([]);
     });
+    it("giver det deaktiverede felt opacity 1 og målte tokens (WebKits egen 0,4 må ikke slå igennem)", () => {
+        const layout = readFileSync(resolve(__dirname, "layout.css"), "utf8");
+        const regel = /\.fjv-felt:disabled\s*\{([^}]*)\}/.exec(layout)?.[1] ?? "";
+        expect(regel).toMatch(/opacity:\s*1\s*;/);
+        expect(regel).toContain("color: var(--dash-ink-3)");
+        expect(regel).toContain("background: var(--dash-elevated)");
+    });
 });
 
 describe("de bundtede temaer", () => {

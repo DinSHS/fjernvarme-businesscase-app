@@ -248,7 +248,7 @@ function segmentRing(v: ModusTokens): string {
 }
 
 /**
- * Markøren (stregen ved en valgt tabelrække, et valgt spørgsmål eller et valgt trin). Den står på den valgte flade og ved
+ * Markøren (stregen ved en valgt tabelrække). Den står på den valgte flade og ved
  * siden af kortets flade og skal ses mod begge (WCAG 1.4.11: ≥ 3:1). Primærfarven alene stod på 2,2–2,6:1 mod den valgte
  * flade i mørk modus (målt i runde 19), så den blandes mod tekstfarven i skridt på 5 %, til den rækker.
  */
@@ -360,7 +360,7 @@ export function cssErklaeringer(t: Tema, m: Modus): string[] {
     return ud;
 }
 
-/** Skyggen under svævende flader (runde 19). Den lille del alene bruges af små tips (`.fjv-a-tip`). */
+/** Skyggen under svævende flader (runde 19). Den er én fast værdi pr. modus og kan ikke sættes i temaets JSON. */
 export const SKYGGE_FLYDENDE: Record<Modus, string> = {
     lys: "0 12px 32px -12px rgb(16 24 40 / .28), 0 2px 6px -2px rgb(16 24 40 / .14)",
     moerk: "0 16px 40px -12px rgb(0 0 0 / .7)",

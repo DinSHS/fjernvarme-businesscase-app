@@ -57,7 +57,7 @@ at data kan være rigtige, men er usædvanlige; serien kan bruges, men se efter.
 | Samme time står to gange | fejl | Appen vælger ikke, hvilken værdi der gælder. |
 | Negative værdier | fejl | |
 | Største værdi over 5.000 MW | fejl | Tjek, om tallene står i kW. |
-| Huller i serien | advarsel; fejl ved bestilling over 5 % | Grænsen er 5 % af kørslens timer. |
+| Huller i serien | advarsel; fejl ved bestilling | Det bliver en fejl, hvis over 5 % af kørslens timer mangler. |
 | 24 timer i træk med 0 eller med præcis samme tal | advarsel | Udfald eller en måler, der står stille. |
 | En time over værkets samlede kapacitet | advarsel; fejl ved bestilling | Timen kan ikke løses. |
 | Solvarme om natten, eller middagstoppen en time forskudt | advarsel | Tjek tidszonen og timens start og slut. |

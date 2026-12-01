@@ -402,8 +402,9 @@ textarea.fjv-felt { min-height: 64px; line-height: var(--t-brod-lh); }
 .fjv-felt::placeholder { color: var(--dash-ink-3); opacity: 1; }
 @media (hover: hover) { .fjv-felt:hover:not(:disabled):not(:focus) { border-color: var(--dash-ink-3); } }
 .fjv-felt:focus, .fjv-felt:focus-visible { outline: none; border-color: var(--fjv-fokus); box-shadow: 0 0 0 1px var(--fjv-fokus); }
-/* Slået fra uden opacity (runde 19): fodnotens farve på den hævede flade, som kontrastscriptet måler, ligesom knapperne. */
-.fjv-felt:disabled { color: var(--dash-ink-3); cursor: not-allowed; background: var(--dash-elevated); }
+/* Slået fra uden dæmpning (runde 19): fodnotens farve på den hævede flade, som kontrastscriptet måler, ligesom knapperne.
+   opacity: 1 skal stå, ellers slår WebKits egen opacity på 0,4 for deaktiverede felter igennem på iPhone og iPad. */
+.fjv-felt:disabled { opacity: 1; color: var(--dash-ink-3); cursor: not-allowed; background: var(--dash-elevated); }
 .fjv-felt[aria-invalid="true"] { border-color: var(--dash-neg); box-shadow: 0 0 0 1px var(--dash-neg); }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
 
