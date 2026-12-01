@@ -73,7 +73,7 @@
 
 /* Filtre og valg — én række over indholdet. */
 .fjv-a-filtre { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
-.fjv-a-filtre label { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-fodnote); color: var(--dash-ink-2); min-width: 0; }
+.fjv-a-filtre label { display: flex; flex-direction: column; gap: 2px; min-width: 0; } /* skriften er feltetikettens (layout.css) */
 /* E9 (break-ui): et værksnavn på 200 tegn gjorde værkfilteret ca. 1.200 px bredt — bredden fulgte den længste valgmulighed. */
 .fjv-a-filtre select { min-width: 140px; max-width: min(28ch, 100%); }
 .fjv-a-vaelg { width: 16px; height: 16px; accent-color: var(--dash-navy); cursor: pointer; }
@@ -132,7 +132,7 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
    data ruller listen stadig (1.150/1.464 ved 1440), og siden er 9.477 px (før 9.432). */
 .fjv-a-kl-tabelrul { container-type: inline-size; }
 .fjv-a-kl th, .fjv-a-kl td { padding-left: 4px; padding-right: 4px; }
-.fjv-a-kl td .fjv-maerke { white-space: normal; align-items: flex-start; padding: 2px 8px; border-radius: min(var(--r-maerke), 10px); text-align: left; }
+.fjv-a-kl td .fjv-maerke { white-space: normal; align-items: flex-start; padding: 2px 8px; border-radius: var(--r-maerke-bryd); text-align: left; }
 .fjv-a-kl td .fjv-maerke[data-tone]:not([data-tone="neutral"])::before { margin-top: 5px; }
 .fjv-a-kl td[data-kolonne="spoergsmaal"] { min-width: clamp(160px, 17cqw, 200px); }
 .fjv-a-kl td[data-kolonne="aendringer"] { min-width: clamp(80px, 8cqw, 120px); overflow-wrap: anywhere; }
