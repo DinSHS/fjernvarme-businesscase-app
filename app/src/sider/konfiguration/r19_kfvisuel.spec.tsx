@@ -8,17 +8,30 @@
 //   Fanetal      "Enheder 132" talte felter under en side om 8 enheder; fanerne bærer ikke tal.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MODELSPEJL } from "@/lib/modelspejl.data";
 import type { Parameterændring } from "@/lib/data/skriv";
 import { Enheder } from "./Enheder";
+import { VaerkSide } from "./VaerkSide";
 import { ElTarif, Lagre, Priser } from "./Afsnit";
 import { FeltListe } from "./FeltListe";
 import { grupper, type Blad, type VistBlad } from "./gruppering";
 import type { RedigeringsTilstand } from "./useRedigering";
 import { validerVaerk } from "./validering";
 
+const hentet = <T,>(data: T) => ({ data, fejl: undefined, indlæser: false, genindlæs: () => {} });
+vi.mock("@/lib/data/hooks", async (original) => ({
+    ...(await original<typeof import("@/lib/data/hooks")>()),
+    useVaerker: () => hentet([{ id: "v1", kode: "andeby", navn: "Andeby", revision: 3, kopieret_fra_id: null, arkiveret: false }]),
+    useVaerkParametre: (id: string | undefined) => hentet(id ? Object.entries(MODELSPEJL.cases.andeby.blade).map(([sti, [v]]) => ({ sti, vaerdi_json: v, sektion: sti.split(".")[0] })) : undefined),
+    useScenarieAendringerForVaerk: () => hentet([]),
+    useAendringslog: () => hentet([]),
+    useAendringsanmodninger: () => hentet([]),
+    useTidsserier: () => hentet([]),
+    useKoersler: () => hentet([]),
+    useKildeYaml: () => hentet(null),
+}));
 afterEach(cleanup);
 vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
 
@@ -54,9 +67,12 @@ describe("[BEKRÆFT] samlet pr. gruppe", () => {
         render(<FeltListe blade={[med(a, true), med(b, true), med(c, false)]} visAlle red={RED(false)} gruppe={(x) => (x.sti === c.sti ? "B" : "A")} />);
         expect([...document.querySelectorAll("tr.kf-gruppe")].map((r) => r.textContent)).toEqual(["A (2 af 2 [BEKRÆFT])", "B"]);
     });
-    it("skjulEnkeltGrupper skjuler kun overskriften over en gruppe med ét felt", () => {
-        render(<FeltListe blade={[a, b, c]} visAlle red={RED(false)} gruppe={(x) => (x.sti === c.sti ? "B" : "A")} skjulEnkeltGrupper />);
+    it("skjulEnkeltGrupper skjuler kun overskriften over en gruppe med ét felt, og kun når feltet selv bærer navnet", () => {
+        render(<FeltListe blade={[a, b, c]} visAlle red={RED(false)} gruppe={(x) => (x.sti === c.sti ? "B" : "A")} skjulEnkeltGrupper={() => true} />);
         expect([...document.querySelectorAll("tr.kf-gruppe")].map((r) => r.textContent)).toEqual(["A"]);
+        cleanup();
+        render(<FeltListe blade={[a, b, c]} visAlle red={RED(false)} gruppe={(x) => (x.sti === c.sti ? "B" : "A")} skjulEnkeltGrupper={() => false} />);
+        expect([...document.querySelectorAll("tr.kf-gruppe")].map((r) => r.textContent)).toEqual(["A", "B"]);
     });
 });
 
@@ -65,6 +81,21 @@ describe("Priser står én gang", () => {
         const { container } = render(<Priser g={g} rt={rt()} visAlle={false} />);
         expect(container.querySelectorAll(".fjv-kort")).toHaveLength(1);
         expect(container.textContent).toMatch(/Priserne er ekskl\. moms\. Brændselspriser er pr\. MWh brændsel; 'unit' er dokumentation/);
+    });
+    it("et brændsel uden for kataloget beholder sin overskrift, også når kun 'value' er synlig", () => {
+        const medBiogas = grupper([...blade, { sti: "prices.biogas.value", vaerdi_json: "410.0", sektion: "prices" }, { sti: "prices.biogas.unit", vaerdi_json: '"DKK/MWh"', sektion: "prices" }]);
+        for (const visAlle of [false, true]) {
+            render(<Priser g={medBiogas} rt={rt()} visAlle={visAlle} />);
+            const rk = [...document.querySelectorAll("tbody tr")];
+            const value = rk.findIndex((r) => r.getAttribute("data-sti") === "prices.biogas.value");
+            expect(value).toBeGreaterThan(0);
+            const over = rk.slice(0, value).reverse().find((r) => r.classList.contains("kf-gruppe"));
+            expect(over?.textContent).toBe("biogas");
+            cleanup();
+        }
+        // Katalogets kendte brændsler bærer navnet i feltet ("Halmpris"), så overskriften over ét felt er stadig væk.
+        render(<Priser g={g} rt={rt()} visAlle={false} />);
+        expect(document.querySelectorAll("tr.kf-gruppe")).toHaveLength(0);
     });
 });
 
@@ -78,6 +109,11 @@ describe("El: tidsintervallerne i en lukket fold", () => {
         const n = Number(/\((\d+)/.exec(titel)![1]);
         expect(fold.querySelectorAll("tr[data-sti]")).toHaveLength(n);
         expect([...fold.querySelectorAll("tr[data-sti]")].every((r) => /\.seasons\.[^.]+\.(weekday|weekend)\./.test(r.getAttribute("data-sti")!))).toBe(true);
+        // Overskrifterne i folden siger dagtypen, så samme sæson ikke står to gange uden forskel.
+        const fold_grupper = [...fold.querySelectorAll("tr.kf-gruppe")].map((r) => r.textContent!.replace(/ \(.*$/, ""));
+        expect(fold_grupper.length).toBeGreaterThan(0);
+        expect(fold_grupper.every((t) => / · (hverdag|weekend og helligdag)$/.test(t))).toBe(true);
+        expect(new Set(fold_grupper).size).toBe(fold_grupper.length);
         cleanup();
         render(<ElTarif g={g} rt={rt(true)} visAlle={false} />);
         expect((document.querySelector("details.kf-feltfold") as HTMLDetailsElement).open).toBe(true);
@@ -95,15 +131,20 @@ describe("mærker kun til status", () => {
         expect(navne).not.toContain("cop_curve");
         cleanup();
         render(<Lagre g={g} rt={rt()} visAlle={false} />);
-        const lagre = within(screen.getAllByRole("table")[0]);
-        expect(lagre.queryAllByText("Til").every((x) => !x.classList.contains("fjv-maerke"))).toBe(true);
+        const lagre = screen.getAllByRole("table")[0];
+        const tilFra = [...lagre.querySelectorAll("tbody tr")].map((r) => r.querySelectorAll("td")[1]);
+        expect(tilFra.length).toBeGreaterThan(0);
+        expect(tilFra.every((c) => c.querySelector(".kf-til, .kf-fra") !== null)).toBe(true);
+        expect(tilFra.some((c) => c.querySelector(".fjv-maerke") !== null)).toBe(false);
     });
     it("værkets hoved: kode og revision som note, ingen fanetal, og knappen hedder 'Åbn værksark'", () => {
-        const kilde = readFileSync(resolve(__dirname, "VaerkSide.tsx"), "utf8");
-        expect(kilde).toMatch(/<span className="kf-note">\{vaerk\.kode\} · revision \{vaerk\.revision\}<\/span>/);
-        expect(kilde).not.toMatch(/kf-antal/);
-        expect(kilde).toMatch(/>Åbn værksark<\/a>/);
-        expect(kilde).not.toMatch(/Eksportér værksark \(\.xlsx\)/);
+        render(<VaerkSide kode="andeby" fane={undefined} valg={undefined} gåTil={() => {}} bruger="a@example.org" />);
+        expect(screen.getByRole("link", { name: "Åbn værksark" })).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: /Eksportér værksark/ })).toBeNull();
+        const note = screen.getByText("andeby · revision 3");
+        expect(note.classList.contains("kf-note")).toBe(true);
+        expect(note.closest(".fjv-maerke")).toBeNull();
+        expect(document.querySelector(".kf-antal")).toBeNull();
     });
 });
 

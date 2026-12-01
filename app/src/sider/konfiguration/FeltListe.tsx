@@ -52,7 +52,7 @@ function visFeltDansk(b: VistBlad): string {
 /** Antal felter i en fortløbende gruppe, og hvor mange af dem der er markeret [BEKRÆFT]. */
 interface GruppeTal { i_alt: number; bekraeft: number }
 
-export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, skjulEnkeltGrupper = false, tom = "Ingen felter i dette afsnit." }: {
+export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, skjulEnkeltGrupper, tom = "Ingen felter i dette afsnit." }: {
     blade: readonly VistBlad[];
     visAlle: boolean;
     red: Redigering;
@@ -61,8 +61,9 @@ export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, skjulE
     valg?: (b: VistBlad) => readonly string[] | undefined;
     /** Overskrift som bladene grupperes under (fortløbende), fx "aFRR" eller enhedens navn. */
     gruppe?: (b: VistBlad) => string;
-    /** Skjul gruppeoverskriften over en gruppe med ét felt (Priser: "Halm" over én række gentog blot feltnavnet). */
-    skjulEnkeltGrupper?: boolean;
+    /** Skjul gruppeoverskriften over en gruppe med ét felt, når feltets eget navn bærer gruppens navn (Priser: "Halm" over
+     *  "Halmpris" gentog blot feltnavnet). Et brændsel uden for kataloget står kun som "value" og beholder overskriften. */
+    skjulEnkeltGrupper?: (b: VistBlad) => boolean;
     tom?: string;
 }) {
     const værdikilde = useContext(VaerdikildeKontekst);
@@ -94,7 +95,7 @@ export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, skjulE
                 <tbody role="rowgroup">
                     {synlige.map((b, i) => {
                         const g = grupper[i], gt = tilGruppe[i];
-                        const vis = g !== undefined && (i === 0 || g !== grupper[i - 1]) && !(skjulEnkeltGrupper && gt.i_alt === 1);
+                        const vis = g !== undefined && (i === 0 || g !== grupper[i - 1]) && !(gt.i_alt === 1 && skjulEnkeltGrupper?.(b));
                         const fælles = g !== undefined && samlet(gt);
                         const overskrift: ReactNode = vis
                             ? <tr className="kf-gruppe" role="row"><td role="cell" colSpan={3}>{g}{fælles && <span className="kf-bekraeft-gruppe"> ({gt.bekraeft} af {gt.i_alt} [BEKRÆFT])</span>}</td></tr>

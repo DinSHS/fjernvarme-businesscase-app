@@ -29,7 +29,7 @@ interface Fold { med: (b: VistBlad) => boolean; titel: (antal: number, bekraeft:
 /** Feltkortet alle faner deler: titel, budskab, Redigér/Gem, felterne. */
 function Feltkort({ a, rt, visAlle, budskab, gruppe, valg, fod, skjulEnkeltGrupper, fold }: Fælles & {
     a: Afsnit; budskab: string; gruppe?: (b: VistBlad) => string; valg?: (b: VistBlad) => readonly string[] | undefined;
-    fod?: ReactNode; skjulEnkeltGrupper?: boolean; fold?: Fold;
+    fod?: ReactNode; skjulEnkeltGrupper?: (b: VistBlad) => boolean; fold?: Fold;
 }) {
     const blade = afsnitsBlade(a);
     const skjulte = blade.filter((b) => b.skjult).length;
@@ -96,16 +96,20 @@ export function Lagre({ g, rt, visAlle }: Fælles) {
 
 // ------------------------------------------------------------------ Priser
 
+/** Feltet har en post for netop dette brændsel (prices.straw.value: "Halmpris"), så navnet bærer brændslet. */
+const egenPrispost = (b: VistBlad) => !b.ukendt && !!b.post && !b.post.sti.includes("*");
+
 export function Priser({ g, rt, visAlle }: Fælles) {
     const a = g.efterId("priser");
     const v = rt.nu;
     // Runde 19: priserne stod to gange, i en tabel til venstre og i feltkortet ved siden af. Nu står de kun i
-    // feltkortet, som har tabellens budskab og fodnote; en gruppeoverskrift over et enkelt felt skjules her.
+    // feltkortet, som har tabellens budskab og fodnote. En gruppeoverskrift over et enkelt felt skjules, når feltet har sin
+    // egen post i kataloget ("Halmpris"); et brændsel uden for kataloget hedder kun "value" og beholder overskriften.
     return (
         <Gitter>
             <Feltkort a={a} g={g} rt={rt} visAlle={visAlle} budskab={priserBudskab(v)}
                 fod="Priserne er ekskl. moms. Brændselspriser er pr. MWh brændsel; 'unit' er dokumentation og læses ikke af modellen."
-                gruppe={(b) => BRAENDSEL[b.sti.split(".")[1]] ?? b.sti.split(".")[1]} skjulEnkeltGrupper />
+                gruppe={(b) => BRAENDSEL[b.sti.split(".")[1]] ?? b.sti.split(".")[1]} skjulEnkeltGrupper={egenPrispost} />
         </Gitter>
     );
 }
@@ -146,7 +150,12 @@ function elGruppe(b: VistBlad): string {
     if (d[1] !== "tariff_consumption") return "Spotområde, flade satser og elafgift";
     if (d[2] === "fixed_components") return "Tarifprofil · faste tillæg";
     if (d[2] === "net_tariff" && d[3] === "bands") return "Tarifprofil · bånd";
-    if (d[2] === "net_tariff" && d[3] === "seasons") return `Tarifprofil · sæson ${d[4]}`;
+    // Sæsonens måneder og dens to dagtyper er hver sin gruppe; dagtypen står i overskriften, så folden ikke viser
+    // "Tarifprofil · sæson vinter" to gange uden at sige, om det er hverdag eller weekend.
+    if (d[2] === "net_tariff" && d[3] === "seasons") {
+        const dag = d[5] === "weekday" ? " · hverdag" : d[5] === "weekend" ? " · weekend og helligdag" : "";
+        return `Tarifprofil · sæson ${d[4]}${dag}`;
+    }
     return "Tarifprofil";
 }
 
