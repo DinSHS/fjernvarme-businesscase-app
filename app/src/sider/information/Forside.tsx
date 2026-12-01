@@ -30,7 +30,12 @@ function forsideBudskab(blokke: readonly Blok[] | undefined): string | undefined
 /** Hvor mange begrænsninger forsiden nævner; resten står under "Kendte begrænsninger". */
 const FREMVIST = 4;
 
-export function Forside({ emner }: { emner: readonly Emne[] }) {
+/**
+ * `emner` mangler, mens emnelisten hentes (runde 20, CLS 0,11 før): sidehovedet og de to øverste kort står da allerede med
+ * deres skeletter, og vejene til emnerne kommer under dem, når både emnerne og de to tekster er hentet. Så skubber de
+ * voksende kort ikke en række, der allerede står.
+ */
+export function Forside({ emner }: { emner?: readonly Emne[] }) {
     const forside = useMarkdown("viden/forside.md");
     const begr = useMarkdown("viden/begraensninger.md");
     const link = useMemo(() => linkOmskriver({ rute: "information", mappe: "" }), []);
@@ -50,7 +55,7 @@ export function Forside({ emner }: { emner: readonly Emne[] }) {
             )}>
             <Gitter form="8-4">
                 <Kort titel="Hvad modellen gør"
-                    budskab={forsideBudskab(forside.data?.blokke)}
+                    budskab={forside.data ? forsideBudskab(forside.data.blokke) : "Henter …"}
                     fod="Skrevet til appen af fagsiden; kilderne står i teksten.">
                     <DataTilstand h={forside as Hentet<{ blokke: Blok[] }>} højde={260}>
                         {(d) => <MarkdownBlokke blokke={udenTitel(d.blokke)} link={link} />}
@@ -72,7 +77,7 @@ export function Forside({ emner }: { emner: readonly Emne[] }) {
                     </DataTilstand>
                 </Kort>
             </Gitter>
-            <Gitter form="4-4-4">
+            {emner && !forside.indlæser && !begr.indlæser && <Gitter form="4-4-4">
                 {gruppeInddelt(emner).filter((g) => VEJE.includes(g.gruppe)).map((g) => (
                     <Kort key={g.gruppe} titel={g.gruppe} budskab={`${flertal(g.emner.length, "emne", "emner")}`}>
                         <ul className="fjv-veje">
@@ -80,7 +85,7 @@ export function Forside({ emner }: { emner: readonly Emne[] }) {
                         </ul>
                     </Kort>
                 ))}
-            </Gitter>
+            </Gitter>}
         </Side>
     );
 }

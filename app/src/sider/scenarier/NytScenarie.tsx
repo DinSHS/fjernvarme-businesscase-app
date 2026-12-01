@@ -8,6 +8,7 @@
 //-----------------------------------------------------------------------
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { DataTilstand, Gitter, Kort, Knap, LinkKnap, Maerke, Side, Tabel, Tom } from "@/components/layout";
 import { useKoersler, useKoerselInput, useKoerselStatusAf, useMotor, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { læsÉn } from "@/lib/data/laes";
@@ -210,6 +211,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     // Et klik på et spørgsmål flytter fokus til forslagets overskrift (del G, trin 5); piletasterne lader det blive i listen.
     // Overskriften rulles kun frem, hvis den ikke ses: ellers ville et valg flytte spørgsmålet (R8 i layout.mjs).
     const [fokus, setFokus] = useState(0);
+    // Hvordan spørgsmålet sidst blev valgt (runde 20): kun et tryk toner forslaget ind; piletasterne skifter det stille.
+    const [valgtVed, setValgtVed] = useState<"pil" | "tryk" | undefined>();
     useEffect(() => {
         if (!fokus) return;
         const h = document.getElementById("fs-forslag-titel");
@@ -331,6 +334,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const ukendtKode = vaerker.data && !vaerk && vaerkKode ? vaerkKode : undefined;
     const budskab = ingenVaerker ? "Der er ingen værker endnu, så der er intet at stille et spørgsmål til."
         : ukendtKode ? `Der er intet værk med koden "${ukendtKode}". Vælg et værk.`
+        // Runde 20 (CLS): budskabet står, mens værkerne hentes, så listen ikke glider ned, når de kommer.
+        : !vaerker.data ? "Henter værkerne …"
         : !vaerk ? undefined
         // Driftens sprog (del G, trin 6; fund 5): før "reference og scenarie regnes med samme periode og gab, så kun knappen er
         // forskellig" — knap er appens interne ord for spørgsmålet.
@@ -365,7 +370,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     // Knappens advarsler i driftssprog (del I, I2): appens gengivelse, én pr. advarsel i knapper.json (byg_viden.py tjekker).
     const advarslerDrift = (knap && SPOERGSMAAL_VISNING.advarsler[knap.id]) ?? [];
     const forslagNode = knap && blade && vaerk ? (
-        <section className="fs-forslag fjv-kort" data-layout="kort" aria-labelledby="fs-forslag-titel">
+        <section className="fs-forslag fjv-kort" data-layout="kort" data-ind={valgtVed === "tryk" ? "tryk" : undefined} aria-labelledby="fs-forslag-titel">
             <div className="fjv-kort-hoved">
                 <div className="fjv-kort-titelblok">
                     <h2 className="fjv-kort-titel" data-layout="kort-titel" id="fs-forslag-titel" tabIndex={-1}>{knap.spoergsmaal}</h2>
@@ -494,7 +499,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 )}
                 {/* Åben fra start, når perioden er egen eller linkets periode ikke kunne læses: så står fejlen ved feltet. */}
                 <details className="fs-fold" ref={justér} open={periode.type === "egen" || !!rutePeriode.ugyldig}>
-                    <summary>Justér periode, balancemarked og varmelast</summary>
+                    <summary><ChevronRight size={14} strokeWidth={2} className="fjv-chevron" aria-hidden="true" />Justér periode, balancemarked og varmelast</summary>
                     <p className="fs-lille">Standard: {knapStyrerVarmelast(knap) || !aktivSerie(serier) ? koerselskilde(rod) : "værkets aktive tidsserie."}</p>
                     <div className="fs-felter">
                         <Felt etiket="Periode" hjælp={periode.type === "vindue" ? FASTE_VINDUER[periode.i].note : periode.type === "vaerk" ? "Værkets egen time-blok." : "Datoerne er inklusive."}>
@@ -532,7 +537,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </div>
                 </details>
                 <details className="fs-fold">
-                    <summary>Grundlag og antagelser</summary>
+                    <summary><ChevronRight size={14} strokeWidth={2} className="fjv-chevron" aria-hidden="true" />Grundlag og antagelser</summary>
                     <div className="fs-blok">
                         <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>
                         {knap.advarsler?.length ? (
@@ -553,7 +558,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const skiftVaerk = (kode: string) => { setVaerkKode(kode); setKnapId(undefined); setMedBal(undefined); setVarmelast(""); nyt(); };
 
     return (
-        <Side omraade="Scenarier" titel={vaerk ? `Hvad vil du vide om ${kortNavn(vaerk.navn)}?` : "Nyt scenarie fra et spørgsmål"} budskab={budskab}
+        <Side omraade="Scenarier" titel={vaerk ? `Hvad vil du vide om ${kortNavn(vaerk.navn)}?` : "Nyt scenarie fra et spørgsmål"} budskab={budskab && <span className="fjv-budskab-plads" data-plads="smal">{budskab}</span>}
             handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
             {ingenVaerker ? (
                 // Én tom-tilstand med en vej videre i stedet for et skelet, der aldrig forsvinder, og en tom liste at vælge i.
@@ -586,7 +591,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         {/* Med piletasterne bliver fokus i listen; forslaget skifter stille — det siges her. */}
                         <p className="fs-skjult" aria-live="polite">{knap ? `Valgt: ${knap.spoergsmaal} Forslaget står ved spørgsmålet.` : ""}</p>
                         <Spoergsmaalsliste statusser={s} vaerk={vaerk} valgtId={knap?.id} forslag={forslagNode}
-                            onVælg={(id, hvordan) => { if (hvordan === "tryk") setFokus((n) => n + 1); setKnapId(id); setValgt({}); setVærdier({}); nyt(); }} />
+                            onVælg={(id, hvordan) => { if (hvordan === "tryk") setFokus((n) => n + 1); setValgtVed(hvordan); setKnapId(id); setValgt({}); setVærdier({}); nyt(); }} />
                     </>)}
                 </DataTilstand>
             )}

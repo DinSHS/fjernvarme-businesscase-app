@@ -23,6 +23,7 @@
 //-----------------------------------------------------------------------
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
 import { rutehref } from "@/lib/rute";
 import type { Knap } from "./viden";
 import { SPOERGSMAAL_VISNING as V } from "./viden.data";
@@ -128,6 +129,7 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
                         const første = e.currentTarget.parentElement?.querySelector<HTMLElement>('[role="radio"]');
                         if (e.key === "ArrowDown" && første) { e.preventDefault(); første.focus(); }
                     }}>
+                    <ChevronRight size={14} strokeWidth={2} className="fjv-chevron" aria-hidden="true" />
                     {overskrift}
                     {låst && <span className="fs-spm-laast" id={`fs-spm-${id}-laast`} aria-hidden="true">åben: det valgte spørgsmål står her</span>}
                 </button>

@@ -103,14 +103,14 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
 
     return (
         <Side omraade="Scenarier" titel="Scenarier og kørsler"
-            budskab={rækker ? oversigtsbudskab(rækker, aktive) : undefined}
+            budskab={<span className="fjv-budskab-plads" data-plads="smal">{rækker ? oversigtsbudskab(rækker, aktive) : "Henter scenarierne …"}</span>}
             handlinger={<>
                 <Knap onClick={() => gåTil("scenarier/nyt")}>Nyt scenarie fra et spørgsmål</Knap>
                 <Knap variant="sekundaer" onClick={() => gåTil("scenarier/arkiv")} title="Eksportér scenarier og kørsler til Excel, og importér dem igen">Backup og flytning</Knap>
             </>}>
             <Gitter form="8-4">
                 <Kort titel="Scenarier" afgraensning="pr. værk, nyeste først"
-                    budskab={rækker ? (rækker.length ? `${rækker.filter((r) => r.seneste).length} af ${rækker.length} er kørt; vælg et for at redigere, køre og sammenligne.` : "Stil et spørgsmål for at få et reference/scenarie-par.") : undefined}
+                    budskab={rækker ? (rækker.length ? `${rækker.filter((r) => r.seneste).length} af ${rækker.length} er kørt; vælg et for at redigere, køre og sammenligne.` : "Stil et spørgsmål for at få et reference/scenarie-par.") : "Henter …"}
                     // Uden scenarier er der ingen kolonne Reference at forklare (runde 19, designplanen afsnit 4).
                     fod={rækker?.length ? OVERSIGT_FOD : undefined}>
                     <DataTilstand h={samlet} højde={260}>
@@ -135,9 +135,10 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                     </DataTilstand>
                 </Kort>
                 <Kort titel="Kø" afgraensning="én kørsel ad gangen, først modtaget først"
-                    budskab={koersler.data ? (aktive.length === 0 ? "Ingen kørsler regner eller venter." : `${regner.length} regner nu, ${venter.length} venter; du har ${egne.length} i gang.`) : undefined}
+                    budskab={koersler.data ? (aktive.length === 0 ? "Ingen kørsler regner eller venter." : `${regner.length} regner nu, ${venter.length} venter; du har ${egne.length} i gang.`) : "Henter …"}
                     fod={`Grænser: højst ${GRAENSER.ventendePrBruger} ventende kørsler pr. bruger · én kørsel ad gangen · periode ≤ ${GRAENSER.maksPeriodeDoegn} døgn · tidsgrænse ≤ ${GRAENSER.maksTidsgraenseS.toLocaleString("da-DK")} s. Status opdateres hvert 20. sekund, mens noget er i gang.`}>
-                    <DataTilstand h={koersler}>
+                    {/* Runde 20 (CLS): et lavt skelet. Køen er som regel tom, og et skelet på 120 px trak foden 120 px op. */}
+                    <DataTilstand h={koersler} højde={40}>
                         {/* En tom kø har intet at liste (runde 19, designplanen punkt 18): budskabet "Ingen kørsler regner eller
                             venter." siger det allerede, og tre tomme afsnit gentog det. */}
                         {() => (aktive.length === 0 ? null : (

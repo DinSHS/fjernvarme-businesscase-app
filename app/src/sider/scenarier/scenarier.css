@@ -42,6 +42,11 @@
   padding: 10px 12px; text-align: left; font: inherit; color: var(--dash-ink); cursor: pointer;
   border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); }
 @media (hover: hover) { .fs-spm-radio:hover { background: var(--color-hover); } }
+/* Tryk (runde 20): et lille indtryk; rækken er bred, så .99 er nok. */
+@media (prefers-reduced-motion: no-preference) {
+  .fs-spm-radio { transition: transform 160ms var(--kurve-ud); }
+  .fs-spm-radio:active { transform: scale(0.99); }
+}
 .fs-spm-radio:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 .fs-spm-radio strong { font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; }
 .fs-spm-forkl { grid-column: 2; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
@@ -51,9 +56,10 @@
 .fs-spm-radio[aria-checked="true"] .fs-spm-rund { border: 5px solid var(--fjv-valgt-markoer); }
 .fs-spm-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 8px 12px; text-align: left;
   font: inherit; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); cursor: pointer;
-  border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); }
-.fs-spm-fold::before { content: "›"; display: inline-block; width: 12px; color: var(--dash-ink-2); transition: transform 0.15s; }
-.fs-spm-fold[aria-expanded="true"]::before { transform: rotate(90deg); }
+  border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card);
+  transition: background-color var(--overgang), color var(--overgang), transform 160ms var(--kurve-ud); }
+/* Pilen er .fjv-chevron (layout.css). Indholdet animeres ikke: det er betinget og display: contents i gitteret. */
+@media (prefers-reduced-motion: no-preference) { .fs-spm-fold:active:not([aria-disabled="true"]) { transform: scale(0.97); } }
 @media (hover: hover) { .fs-spm-fold:hover { background: var(--color-hover); } }
 /* Folden med det valgte spørgsmål kan ikke lukkes (del H, P3.4): grunden står i knappen, med lille skrift. */
 .fs-spm-fold[aria-disabled="true"] { cursor: default; }
@@ -71,7 +77,12 @@
 .fs-nyt { display: flex; flex-direction: column; gap: 12px; max-width: 75rem; min-width: 0; }
 .fs-skjult { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .fs-forslag-plads, .fs-forslag { min-width: 0; }
+.fs-forslag h2 { scroll-margin-top: var(--l-rulmargen); }
 .fs-forslag h2:focus { outline: none; }
+/* Et klik på et spørgsmål toner forslaget ind (runde 20). Kun opacity: kortet er genmonteret og klæber. Piletasterne
+   skifter det stille (data-ind sættes kun ved tryk). */
+@media (prefers-reduced-motion: no-preference) { .fs-forslag[data-ind="tryk"] { animation: fs-ind 160ms var(--kurve-ud); } }
+@keyframes fs-ind { from { opacity: 0; } }
 .fs-forslag h2:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 /* Forslaget i driftens sprog (del G, trin 6): Som i dag og Ændret side om side, når der er plads; to folder nederst. */
 .fs-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 8px; }
@@ -93,8 +104,12 @@
 .fs-fold { border-top: 1px solid var(--dash-hairline); padding-top: 8px; }
 .fs-fold > summary { display: flex; align-items: center; gap: 8px; list-style: none; min-height: 24px; cursor: pointer; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); }
 .fs-fold > summary::-webkit-details-marker { display: none; }
-.fs-fold > summary::before { content: "›"; display: inline-block; width: 12px; color: var(--dash-ink-2); transition: transform 0.15s; }
-.fs-fold[open] > summary::before { transform: rotate(90deg); }
+/* Pilen er .fjv-chevron (layout.css). Indholdet glider op og ned (runde 20): 200 ms ind, 100 ms ud. */
+@media (prefers-reduced-motion: no-preference) {
+  .fs-fold { interpolate-size: allow-keywords; }
+  .fs-fold::details-content { height: 0; overflow: clip; transition: height 100ms var(--kurve-ud), content-visibility 100ms allow-discrete; }
+  .fs-fold[open]::details-content { height: auto; transition-duration: 200ms; }
+}
 .fs-fold > summary:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 .fs-fold[open] > summary { margin-bottom: 8px; }
 .fs-forslag p.fs-lille, .fs-forslag p.fs-tekst { margin: 0; }

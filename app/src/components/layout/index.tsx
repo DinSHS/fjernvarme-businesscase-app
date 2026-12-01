@@ -242,9 +242,20 @@ export function Fejl({ titel = "Kunne ikke hente data", children, igen }: { tite
     );
 }
 
-/** Viser indlæsning/fejl for en hook; børnene får data når det er der. */
-export function DataTilstand<T>({ h, children, højde = 120 }: { h: Hentet<T>; children: (data: T) => ReactNode; højde?: number }) {
+/**
+ * Viser indlæsning/fejl for en hook; børnene får data når det er der.
+ * `raekker` (runde 20): skelettet tegnes som så mange tabelrækker på 37 px, hovedet medregnet, i stedet for en fast højde,
+ * så siden ikke hopper, når tabellen kommer (CLS 0,13 på Værker før).
+ */
+export function DataTilstand<T>({ h, children, højde = 120, raekker }: { h: Hentet<T>; children: (data: T) => ReactNode; højde?: number; raekker?: number }) {
     if (h.fejl) return <Fejl igen={h.genindlæs}>{h.fejl.message}</Fejl>;
+    if (h.data === undefined && raekker) {
+        return (
+            <div className="fjv-skelet-raekker" role="status" aria-busy="true" aria-label="Henter data">
+                {Array.from({ length: raekker }, (_, i) => <div key={i} className="fjv-skelet" />)}
+            </div>
+        );
+    }
     if (h.data === undefined) return <div className="fjv-skelet" style={{ height: højde }} role="status" aria-busy="true" aria-label="Henter data" />;
     return <>{children(h.data)}</>;
 }

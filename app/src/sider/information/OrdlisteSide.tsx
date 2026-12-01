@@ -43,10 +43,11 @@ export function OrdlisteSide({ emne, emner, anker }: { emne: Emne; emner: readon
         : "Fagord forklaret på dansk, med kilde.";
 
     return (
-        <EmneRamme emne={emne} emner={emner} budskab={budskab}>
+        <EmneRamme emne={emne} emner={emner} budskab={<span className="fjv-budskab-plads" data-plads="smal">{budskab}</span>}>
             <Gitter form="12">
-                <Kort titel="Fagord" afgraensning="A–Å" budskab={poster.data ? `${poster.data.length} ord · ${synlige.length} vises` : undefined}
-                    fod="Kilderne står i forklaringerne. Et fagord andre steder i appen kan linke hertil med #/information/ordliste#<ord> (små bogstaver, mellemrum som bindestreg).">
+                {/* Runde 20 (CLS): budskabet står fra første billede, og foden kommer med listen. Før gled foden 300 px ned. */}
+                <Kort titel="Fagord" afgraensning="A–Å" budskab={poster.data ? `${poster.data.length} ord · ${synlige.length} vises` : "Henter …"}
+                    fod={poster.data && "Kilderne står i forklaringerne. Et fagord andre steder i appen kan linke hertil med #/information/ordliste#<ord> (små bogstaver, mellemrum som bindestreg)."}>
                     <div className="fjv-soeg">
                         <label className="fjv-tilstand" htmlFor="ordliste-soeg">Søg</label>
                         <input id="ordliste-soeg" className="fjv-felt" type="search" value={soeg} placeholder="fx gab, tank, aFRR …"
