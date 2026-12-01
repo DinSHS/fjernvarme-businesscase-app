@@ -16,5 +16,5 @@ export function begraensningerBudskab(blokke: readonly Blok[]): string | undefin
     const l = begraensninger(blokke);
     if (l.length === 0) return undefined;
     const første = inlineTekst(l[0].betyder).trim();
-    return `${l.length} begrænsninger, hver med sin betydning for tallene — først: ${første}`;
+    return `${l.length} begrænsninger, hver med sin betydning for tallene. Først: ${første}`;
 }

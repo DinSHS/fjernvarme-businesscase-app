@@ -8,10 +8,10 @@ import { useMemo, type ReactNode } from "react";
 import { Gitter, Kort, Maerke, Tabel } from "@/components/layout";
 import { tidspunkt } from "@/lib/format";
 import { BRAENDSEL, findFelt, type AfsnitId } from "./katalog";
-import { LAGER_KAPACITET_FOD, lager, tal, type Afsnit, type Gruppering, type VistBlad } from "./gruppering";
+import { LAGER_KAPACITET_FOD, feltnavn, lager, tal, type Afsnit, type Gruppering, type VistBlad } from "./gruppering";
 import { balanceringBudskab, elBudskab, lagreBudskab, priserBudskab, tidBudskab, varmelastBudskab } from "./budskaber";
-import { DAGTYPE_NAVN, ELAFGIFT_NET, laesTarif, type Tarif } from "./tarif";
-import { FeltListe } from "./FeltListe";
+import { DAGTYPE_NAVN, ELAFGIFT_NET, baandNavn, laesTarif, type Tarif } from "./tarif";
+import { FeltListe, type FeltFold } from "./FeltListe";
 import { ProfilGraf } from "./Grafer";
 import type { RedigeringsTilstand } from "./useRedigering";
 import { RedigerKnapper, RedigerSvar } from "./RedigerKnapper";
@@ -23,36 +23,22 @@ interface Fælles { g: Gruppering; rt: RedigeringsTilstand; visAlle: boolean }
 /** Afsnittets blade inkl. objekternes, i visningsrækkefølge. */
 const afsnitsBlade = (a: Afsnit): VistBlad[] => [...a.blade, ...a.objekter.flatMap((o) => o.blade)];
 
-/** En del af felterne, der står i en lukket fold under de øvrige (El: tarifprofilens tidsintervaller). */
-interface Fold { med: (b: VistBlad) => boolean; titel: (antal: number, bekraeft: number) => string }
-
 /** Feltkortet alle faner deler: titel, budskab, Redigér/Gem, felterne. */
-function Feltkort({ a, rt, visAlle, budskab, gruppe, valg, fod, skjulEnkeltGrupper, fold }: Fælles & {
+function Feltkort({ a, rt, visAlle, budskab, gruppe, valg, fod, skjulEnkeltGrupper, navn, fold }: Fælles & {
     a: Afsnit; budskab: string; gruppe?: (b: VistBlad) => string; valg?: (b: VistBlad) => readonly string[] | undefined;
-    fod?: ReactNode; skjulEnkeltGrupper?: (b: VistBlad) => boolean; fold?: Fold;
+    fod?: ReactNode; skjulEnkeltGrupper?: (b: VistBlad) => boolean; navn?: (b: VistBlad) => string; fold?: FeltFold;
 }) {
     const blade = afsnitsBlade(a);
     const skjulte = blade.filter((b) => b.skjult).length;
     const markeret = blade.filter((b) => b.bekraeft).length;
     // Er alle felter markeret, siger budskabet det én gang; mærket står så pr. gruppe i listen (FeltListe).
     const fuldtBudskab = blade.length > 1 && markeret === blade.length ? `${budskab} ${markeret} af ${blade.length} felter er markeret [BEKRÆFT].` : budskab;
-    const iFold = fold ? blade.filter(fold.med) : [];
-    const udenFor = fold ? blade.filter((b) => !fold.med(b)) : blade;
-    // Folden åbner ved Redigér (forklaringen er det, man skriver efter), og fejl og advarsler foldes aldrig væk.
-    const foldAaben = rt.red.aktiv || iFold.some((b) => rt.fund.some((f) => f.sti === b.sti));
-    const liste = (bl: readonly VistBlad[]) => (
-        <FeltListe blade={bl} visAlle={visAlle} red={rt.red} fund={rt.fund} gruppe={gruppe} valg={valg} skjulEnkeltGrupper={skjulEnkeltGrupper} />
-    );
     return (
         <Kort titel={a.def.navn} afgraensning={`${blade.length} felter${!visAlle && skjulte ? `, ${skjulte} skjult` : ""}`} budskab={fuldtBudskab}
             handling={<RedigerKnapper rt={rt} />} fod={fod ? <>{fod} <RedigerSvar rt={rt} /></> : <RedigerSvar rt={rt} />}>
-            {liste(udenFor)}
-            {fold && iFold.length > 0 && (
-                <details className="kf-feltfold" key={foldAaben ? "aaben" : "lukket"} open={foldAaben}>
-                    <summary>{fold.titel(iFold.length, iFold.filter((b) => b.bekraeft).length)}</summary>
-                    {liste(iFold)}
-                </details>
-            )}
+            {/* En fold (El: tidsintervallerne) står i samme tabel som de øvrige felter; se FeltListe. */}
+            <FeltListe blade={blade} visAlle={visAlle} red={rt.red} fund={rt.fund} gruppe={gruppe} valg={valg} skjulEnkeltGrupper={skjulEnkeltGrupper}
+                navn={navn} fold={fold} />
             <TilfoejFelt rt={rt} sektioner={a.def.sektioner} />
         </Kort>
     );
@@ -127,13 +113,13 @@ function Ugeskema({ t }: { t: Tarif }) {
                     <div key={`${s.navn}${dag}`} className="kf-uge-etiket" title={`${s.navn}, måneder ${s.maaneder.join(", ")}`}>{s.navn} · {DAGTYPE_NAVN[dag].toLowerCase()}</div>,
                     ...s.timer[dag].map((b, i) => (
                         <div key={`${s.navn}${dag}${i}`} className="kf-uge-celle" data-trin={b ? trin.get(b) ?? "x" : "x"}
-                            title={`${s.navn}, ${DAGTYPE_NAVN[dag].toLowerCase()} kl. ${String(i).padStart(2, "0")}: ${b ?? "ikke dækket"}`} />
+                            title={`${s.navn}, ${DAGTYPE_NAVN[dag].toLowerCase()} kl. ${String(i).padStart(2, "0")}: ${b ? baandNavn(b) : "ikke dækket"}`} />
                     )),
                 ]))}
             </div>
             <div className="kf-forklaring-raekke">
                 {t.baand.map((b) => (
-                    <span key={b.navn}><i className="kf-uge-celle" data-trin={trin.get(b.navn)} />{b.navn}: {dkFri(b.pris, 2)} kr./MWh</span>
+                    <span key={b.navn}><i className="kf-uge-celle" data-trin={trin.get(b.navn)} />{baandNavn(b.navn)}: {dkFri(b.pris, 2)} kr./MWh</span>
                 ))}
                 {t.saesoner.map((s) => <span key={s.navn}>{s.navn}: måned {s.maaneder.join(", ")}</span>)}
             </div>
@@ -143,6 +129,16 @@ function Ugeskema({ t }: { t: Tarif }) {
 
 /** Et tidsinterval i tarifprofilens sæsoner (hverdag/weekend); de står også i ugeskemaet ovenfor. */
 const erInterval = (b: VistBlad) => /\.seasons\.[^.]+\.(weekday|weekend)\./.test(b.sti);
+
+/** Feltets navn på El-fanen. Et tidsinterval hedder kun sit interval ("kl. 06-21"): sæson og dagtype står i gruppens
+ *  overskrift, og det fulde navn ("Bånd for tidsinterval (hverdag) · vinter 06-21") gjorde første kolonne dobbelt så bred.
+ *  Et tarifbånd står med sit danske navn ("høj", ikke "hoej"). */
+function elFeltnavn(b: VistBlad): string {
+    const d = b.sti.split(".");
+    if (erInterval(b)) return `kl. ${d[d.length - 1]}`;
+    if (d[2] === "net_tariff" && d[3] === "bands" && d.length === 5 && b.post) return `${b.post.etiket} · ${baandNavn(d[4])}`;
+    return feltnavn(b);
+}
 
 function elGruppe(b: VistBlad): string {
     const d = b.sti.split(".");
@@ -166,11 +162,13 @@ export function ElTarif({ g, rt, visAlle }: Fælles) {
     const paritetOk = t.elafgiftNet === null || t.elafgift === t.elafgiftNet;
     return (
         <>
-            <Gitter form="8-4">
+            {/* Egen højde (designplanen afsnit 5, slutgennemgangen): strakt til Elafgift-kortets højde stod Nettarif med ca.
+                300 px tom flade under gitteret. */}
+            <Gitter form="8-4" hoejde="egen">
                 <Kort titel="Nettarif" afgraensning="bånd × sæson × hverdag/weekend" budskab={elBudskab(t, rt.nu)}
                     fod="Timerne er lokal tid; intervaller er halvåbne ('06-21' = time 6 til og med 20). Kilde: src/tariff.py.">
                     {!t.findes ? (
-                        <p className="fjv-tilstand">Værket har ingen tarifprofil — modellen bruger den flade forbrugstarif ({dkFri(tal(rt.nu.get("electricity.tariff_consumption_flat")))} kr./MWh) hele året.</p>
+                        <p className="fjv-tilstand">Værket har ingen tarifprofil, så modellen bruger den flade forbrugstarif ({dkFri(tal(rt.nu.get("electricity.tariff_consumption_flat")))} kr./MWh) hele året.</p>
                     ) : (
                         <>
                             {/* En ufuldstændig profil vises som det, den er — ikke som "ingen profil" (Codex K3-N7). */}
@@ -184,18 +182,18 @@ export function ElTarif({ g, rt, visAlle }: Fælles) {
                     )}
                 </Kort>
                 <Kort titel="Elafgift" afgraensning="paritetsreglen"
-                    budskab={paritetOk ? "electricity_tax og elafgift_net er ens — casen accepteres." : "electricity_tax og elafgift_net afviger — modellen afviser casen."}
+                    budskab={paritetOk ? "electricity_tax og elafgift_net er ens, så casen accepteres." : "electricity_tax og elafgift_net afviger, så modellen afviser casen."}
                     fod="src/tariff.py:165-184: elafgift_net er dokumentation og indgår ikke i tariffen; electricity_tax lægges til separat. Findes elafgift_net, skal den være lig electricity_tax, ellers afvises casen.">
                     <div className="kf-tal-raekke">
-                        <div><strong>{dkFri(t.elafgift, 2)}</strong><span>electricity_tax · kr./MWh</span></div>
-                        <div><strong>{t.elafgiftNet === null ? "–" : dkFri(t.elafgiftNet, 2)}</strong><span>elafgift_net · kr./MWh</span></div>
+                        <div><strong>{dkFri(t.elafgift, 2)}</strong><span>Elafgift (electricity_tax) · kr./MWh</span></div>
+                        <div><strong>{t.elafgiftNet === null ? "–" : dkFri(t.elafgiftNet, 2)}</strong><span>Elafgift, dokumentation (elafgift_net) · kr./MWh</span></div>
                     </div>
                     <Maerke tone={paritetOk ? "ok" : "fejl"}>{paritetOk ? "Paritet overholdt" : "Paritet brudt"}</Maerke>
                     {t.faste.length > 0 && (
                         <Tabel rækker={[...t.faste.map((f) => ({ ...f, sum: false })), { navn: "I alt i tariffen", pris: t.fastSum, sum: true }]} nøgle={(f) => f.navn}
                             kolonner={[
                                 { navn: "Fast tillæg", vis: (f) => (f.sum ? <strong>{f.navn}</strong>
-                                    : f.navn === ELAFGIFT_NET ? <>{f.navn} <Maerke>dokumentation — ikke i summen</Maerke></> : f.navn) },
+                                    : f.navn === ELAFGIFT_NET ? <>{f.navn} <span className="fjv-hjaelpetekst">dokumentation, ikke i summen</span></> : f.navn) },
                                 { navn: "kr./MWh", vis: (f) => (f.sum ? <strong>{dkFri(f.pris, 2)}</strong>
                                     : <span className={f.navn === ELAFGIFT_NET ? "kf-uden-virkning" : undefined}>{dkFri(f.pris, 2)}</span>), tal: true },
                             ]} />
@@ -207,7 +205,7 @@ export function ElTarif({ g, rt, visAlle }: Fælles) {
             </Gitter>
             <Gitter>
                 <Feltkort a={a} g={g} rt={rt} visAlle={visAlle} budskab="Spotområde, flade satser, elafgift og tarifprofilens bånd og tidsintervaller."
-                    gruppe={elGruppe}
+                    gruppe={elGruppe} navn={elFeltnavn}
                     valg={(b) => (erInterval(b) ? båndNavne : undefined)}
                     fold={{ med: erInterval, titel: (n, m) => `Tidsintervaller (${n}${m ? `, heraf ${m} til bekræftelse` : ""}). Samme værdier som gitteret ovenfor.` }} />
             </Gitter>

@@ -256,7 +256,7 @@ function loesning(k: Koersel, r: Reference): Loesning {
 export function loesningsTekst(q: Pick<Kvalifikation, "loesning">): string {
     const l = q.loesning;
     const gab = l.rel !== null ? `opnået gab ${gabProcent(l.rel)}` : l.kr !== null ? `opnået gab ${Math.round(l.kr).toLocaleString("da-DK")} kr.` : "opnået gab ikke oplyst";
-    const forStort = l.afsluttet && (l.rel !== null || l.kr !== null) && !l.indenfor ? ` — større end casens (${gabTekst(l.caseGab.rel, l.caseGab.abs)})` : "";
+    const forStort = l.afsluttet && (l.rel !== null || l.kr !== null) && !l.indenfor ? `: større end casens (${gabTekst(l.caseGab.rel, l.caseGab.abs)})` : "";
     return `${loesningTekst(l.status)}; ${gab}${forStort}`;
 }
 
@@ -294,7 +294,7 @@ function grundlagAfvigelser(r: Reference, k: Koersel, input: readonly InputRækk
         const brugt = solprofilBrugt(k);
         // Referencens EGEN solprofil (samme sha256) er grundlaget, hvad enten manifestet siger "anvendt" eller intet.
         if (brugt !== false && sol.sha256 !== egen) {
-            ud.push(`solprofilen er en af værkets tidsserier (${tidsseriekildeTekst("solprofil", sol)}), ${brugt === null ? "og kørslen siger ikke, om den blev brugt" : "som kørslen brugte"} — ikke ${egen ? "referencens egen solprofil" : "README's grundlag (casen har ingen solprofil)"}`);
+            ud.push(`solprofilen er en af værkets tidsserier (${tidsseriekildeTekst("solprofil", sol)}), ${brugt === null ? "og kørslen siger ikke, om den blev brugt" : "som kørslen brugte"}, ikke ${egen ? "referencens egen solprofil" : "README's grundlag (casen har ingen solprofil)"}`);
         }
     }
     // Ingen frossen solprofil-tidsserie: enheden læser værkets egen profilsti, og at værket er repo-casen uændret,

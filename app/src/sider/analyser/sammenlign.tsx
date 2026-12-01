@@ -80,16 +80,18 @@ export default function Sammenlign({ a, b, sektion, gåTil }: { a: string; b: st
     }, [roller]);
     return (
         <Side omraade="Analyser · Sammenligning" titel={roller ? `${roller.scen.scenarie?.navn ?? "Scenarie"} mod ${roller.ref.scenarie?.navn ?? "reference"}` : "Sammenligning"}
-            budskab={budskab ?? (h.data && !klar ? "Begge kørsler skal være færdige for at kunne sammenlignes." : undefined)}
-            titelblok={roller ? titelblok(roller.ref, roller.scen) : undefined}
+            budskab={<span className="fjv-budskab-plads">{budskab ?? (h.data && !klar ? "Begge kørsler skal være færdige for at kunne sammenlignes."
+                : h.data === undefined ? (h.fejl ? "Kørslerne kunne ikke hentes." : "Henter kørslerne …") : undefined)}</span>}
+            titelblok={roller ? titelblok(roller.ref, roller.scen) : h.data === undefined && !h.fejl ? "plads" : undefined}
             handlinger={<>
                 <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
-                {/* Følger rollerne parret eller ændringen, ville et bytte vise præcis samme side: knappen findes kun, når rækkefølgen er brugerens. */}
-                {(!roller || roller.fri) && <Knap variant="sekundaer" onClick={() => gåTil(`analyser/sammenlign/${b}/${a}`)} title="Gør scenariet til reference og omvendt">Byt reference og scenarie</Knap>}
+                {/* Følger rollerne parret eller ændringen, ville et bytte vise præcis samme side: knappen findes kun, når rækkefølgen er
+                    brugerens, og først når kørslerne er hentet, så den ikke står der under hentningen og forsvinder bagefter. */}
+                {h.data !== undefined && (!roller || roller.fri) && <Knap variant="sekundaer" onClick={() => gåTil(`analyser/sammenlign/${b}/${a}`)} title="Gør scenariet til reference og omvendt">Byt reference og scenarie</Knap>}
             </>}>
             <DataTilstand h={h} højde={300}>
                 {([da, db]) => !da || !db
-                    ? <Kort titel="Kørslen findes ikke" budskab={`${!da ? "Den første" : "Den anden"} kørsel i linket findes ikke — linket kan være forkert.`} />
+                    ? <Kort titel="Kørslen findes ikke" budskab={`${!da ? "Den første" : "Den anden"} kørsel i linket findes ikke. Linket kan være forkert.`} />
                     : da.k.status !== "faerdig" || db.k.status !== "faerdig" || !roller
                         ? <IkkeKlar a={da} b={db} />
                         : <Indhold a={roller.ref} b={roller.scen} byttet={roller.byttet} grund={roller.grund} sektion={sektion} href={(id) => rutehref("analyser", "sammenlign", a, b, id)} />}
@@ -259,12 +261,12 @@ export function Sammenlignelighed({ a, b }: { a: Pakke; b: Pakke }) {
     const budskab = status === "ja"
         ? `Direkte sammenlignelige: samme værk${revUkendt ? "" : " og værksrevision"}, periode, opløsning, data, modelversion og ønsket gab${andreNoter.length ? ` (forskelle: ${liste(andreNoter)})` : ""}.`
             + (revUkendt ? " Værkets revision kendes ikke for begge kørsler, så det er ikke bekræftet, at værket var det samme." : "")
-            + (eget.length ? ` ${navnAf(eget)} er forskellig, men valgt i scenariet — det er parrets ændring.` : "")
+            + (eget.length ? ` ${navnAf(eget)} er forskellig, men valgt i scenariet: det er parrets ændring.` : "")
             + (ubrugte.length ? ` ${navnAf(ubrugte)} er forskellig, men ingen af kørslerne bruger den (regnemotorens registrering), så den indgår ikke i dommen.` : "")
             + (sammeFil.length ? ` ${navnAf(sammeFil)} er samme fil i begge kørsler: modelrepoets egen fil og den samme fil gemt som tidsserie.` : "")
         : status === "nej"
-            ? `Ikke direkte sammenlignelige${liste(adv) ? ` — ${liste(adv)} afviger` : ""}.${grunde(adv)} Differensen blander flere effekter.`
-            : `Kan ikke afgøres${liste(ukendt) ? ` — ${liste(ukendt)} kendes ikke for begge kørsler` : ""}.${grunde(ukendt)}`;
+            ? `Ikke direkte sammenlignelige${liste(adv) ? `: ${liste(adv)} afviger` : ""}.${grunde(adv)} Differensen blander flere effekter.`
+            : `Kan ikke afgøres${liste(ukendt) ? `: ${liste(ukendt)} kendes ikke for begge kørsler` : ""}.${grunde(ukendt)}`;
     return (
         <Kort titel="Kan de to kørsler sammenlignes?" afgraensning="differensmetoden" budskab={budskab}
             handling={status === "ja" ? <Maerke tone="ok">Sammenlignelige</Maerke>
@@ -349,7 +351,7 @@ export function DeltaObjektiv({ a, b, udenTal = false }: { a: Pakke; b: Pakke; u
         // Fund E: ingen afledt Δ ved en ukendt dom (før: tallet stod der stadig, under et advarselsmærke). De to
         // driftsomkostninger står hver for sig med deres egen periode; mærket er neutralt — det er ikke en afvisning.
         return (
-            <Kort titel="Driftsomkostning" afgraensning="reference og scenarie side om side, t.kr. — ingen differens"
+            <Kort titel="Driftsomkostning" afgraensning="reference og scenarie side om side i t.kr., uden differens"
                 budskab={`${dom.tekst} Der regnes derfor ingen differens.`}
                 handling={<Maerke>Kan ikke afgøres</Maerke>}
                 fod="Differensmetoden kræver, at kun det, scenariet ændrer, er forskelligt. Så længe grundlaget ikke kendes for begge kørsler, vises de to driftsomkostninger hver for sig med deres egen periode.">
@@ -362,7 +364,7 @@ export function DeltaObjektiv({ a, b, udenTal = false }: { a: Pakke; b: Pakke; u
     }
     if (dom.status !== "ja") {
         return (
-            <Kort titel="Δ driftsomkostning" afgraensning="scenarie − reference, t.kr. — ikke en differens efter differensmetoden"
+            <Kort titel="Δ driftsomkostning" afgraensning="scenarie − reference i t.kr., ikke en differens efter differensmetoden"
                 budskab={`${dom.tekst} ${ikkeEtResultat(dom)}`}
                 handling={<Maerke tone="advarsel">Ikke sammenlignelige</Maerke>}
                 fod="Differensmetoden kræver, at kun det, scenariet ændrer, er forskelligt. Tallet er de to driftsomkostninger trukket fra hinanden og kan hverken læses som en besparelse eller en meromkostning.">
@@ -416,7 +418,7 @@ export function Noegletal({ a, b }: { a: Pakke; b: Pakke }) {
         },
         co2Opgjort
             ? { navn: "CO₂-udledning", enhed: "t", ref: sa.co2_ton, scen: sb.co2_ton, skala: heltal, polaritet: pol(-1) }
-            : { navn: "CO₂-udledning", enhed: `t — ${co2Mangel ? co2Etiket(co2Mangel) : "ikke opgjort"}`, ref: null, scen: null, skala: heltal, polaritet: 0, definition: co2Mangel?.grund ?? undefined },
+            : { navn: "CO₂-udledning", enhed: `t: ${co2Mangel ? co2Etiket(co2Mangel) : "ikke opgjort"}`, ref: null, scen: null, skala: heltal, polaritet: 0, definition: co2Mangel?.grund ?? undefined },
         {
             // Kortets tal har højst 4 heltalscifre (IBCS.md §3): GWh, når et helårs elforbrug ellers får 5 cifre.
             navn: "Elforbrug", enhed: `${el.enhed} el`, ref: sa.el_forbrug_mwh, scen: sb.el_forbrug_mwh, skala: el.skala, polaritet: 0,
@@ -477,12 +479,12 @@ export function Vandfald({ a, b }: { a: Pakke; b: Pakke }) {
         );
     }
     const budskab = !bro || !største ? "Mindst én af kørslerne mangler et objektiv."
-        : dom.status !== "ja" ? `${dom.tekst} Posterne viser, hvor de to driftsomkostninger er forskellige — ikke hvad scenariet koster eller sparer.`
+        : dom.status !== "ja" ? `${dom.tekst} Posterne viser, hvor de to driftsomkostninger er forskellige, ikke hvad scenariet koster eller sparer.`
             : `Største post: ${største.label.charAt(0).toLowerCase()}${største.label.slice(1)} ${medFortegn(største.delta / 1000, (v) => dec(v, 1))} t.kr.`;
     return (
         <Kort titel="Hvad forklarer Δ driftsomkostning" afgraensning={`${bro ? vandfaldSkala(bro).enhed : "t.kr."}, Ref → Scen`} budskab={budskab}
             // Gennemgangens fund 4: fodnoten følger dommen — "rød" kun, når trinene faktisk er farvet.
-            fod={`${dom.status === "ja" ? "Trinene er i omkostningsfortegn (op = dyrere = rød)." : "Trinene er i omkostningsfortegn (op = dyrere) og neutrale: kørslerne er ikke direkte sammenlignelige, så et trin er hverken godt eller dårligt."} Elsalg og balanceindtægt er indtægter, så mindre salg tæller som en omkostning. 'Brændsel, CO₂-kvoter, D&V, start m.m.' er resten: ΔRef minus de poster, kørslerne gemmer hver for sig — brændsel og CO₂-kvoter gemmes ikke pr. kørsel (de indgår i modellens objektiv, src/model.py:93-110). Ved balanceringsmetoden legacy er modellens brutto = netto; den sparede tarif og afgift står da i resten. Mangler en post i den ene kørsel, fordeles den ikke: den står i resten med navn og '(ukendt)'.`}>
+            fod={`${dom.status === "ja" ? "Trinene er i omkostningsfortegn (op = dyrere = rød)." : "Trinene er i omkostningsfortegn (op = dyrere) og neutrale: kørslerne er ikke direkte sammenlignelige, så et trin er hverken godt eller dårligt."} Elsalg og balanceindtægt er indtægter, så mindre salg tæller som en omkostning. 'Brændsel, CO₂-kvoter, D&V, start m.m.' er resten: ΔRef minus de poster, kørslerne gemmer hver for sig: brændsel og CO₂-kvoter gemmes ikke pr. kørsel (de indgår i modellens objektiv, src/model.py:93-110). Ved balanceringsmetoden legacy er modellens brutto = netto; den sparede tarif og afgift står da i resten. Mangler en post i den ene kørsel, fordeles den ikke: den står i resten med navn og '(ukendt)'.`}>
             {bro && <OmkostningsVandfald bro={bro} neutral={dom.status !== "ja"} />}
         </Kort>
     );
@@ -524,7 +526,7 @@ export function InputForskel({ a, b }: { a: Pakke; b: Pakke }) {
     }
     const diff = inputDiff(a.input, b.input);
     const tanke = diff.some((x) => /^storage\.[^.]+\.enabled$/.test(x.sti));
-    const budskab = diff.length === 0 ? "Det frosne input er ens — forskelle i resultatet er solverstøj eller miljø."
+    const budskab = diff.length === 0 ? "Det frosne input er ens. Forskelle i resultatet er solverstøj eller miljø."
         : `${diff.length} værdi${diff.length > 1 ? "er" : ""} afviger: ${diff.slice(0, 2).map((x) => aendringTekst(x.sti, x.a, x.b).replace(/^./, (c) => c.toLowerCase())).join("; ")}${diff.length > 2 ? " …" : ""}.`;
     return (
         <Kort titel="Hvad blev ændret" afgraensning="frosset input, reference → scenarie" budskab={budskab}
@@ -583,7 +585,7 @@ export function Produktion({ a, b }: { a: Pakke; b: Pakke }) {
     // pol (ét trin); under Ingen er de neutrale (blå) som i IBCS. Tabellens legende nævner kun trinene — farverne står én gang.
     const legende = vis === "heatmap" ? forklaring(vis, art, [["", maks, `${dec(maks, 1)} pp`]]) : "";
     const farver = dom.status !== "ja" ? NEUTRAL_NEJ : vis === "ingen"
-        ? "Afvigelserne er neutrale (blå): at en enhed producerer mere, er hverken godt eller skidt — virkningen står i Δ driftsomkostning."
+        ? "Afvigelserne er neutrale (blå): at en enhed producerer mere, er hverken godt eller skidt: virkningen står i Δ driftsomkostning."
         : `Farvevalget gælder hele kortet. ${FARVENAVNE[saet][0]}; virkningen står i Δ driftsomkostning. ${vis === "heatmap" ? "Grafen har ét trin (søjlens længde er størrelsen); tabellens celler har fem." : "Graf og tabeltal har samme farve for samme fortegn."}`;
     return (
         <Kort titel="Varmeproduktion pr. enhed" afgraensning="hele perioden · Ref og Scen, ΔRef, ΔRef%" budskab={budskab}
@@ -652,7 +654,7 @@ export function MaanedDelta({ a, b }: { a: Pakke; b: Pakke }) {
     if (dom.status === "ukendt") {
         // Hele kortet er et ΔRef pr. måned; uden det henvises til niveauet (sammensætningen i Ref og Scen) ovenfor.
         return (
-            <Kort titel="Måned for måned" afgraensning="varmeproduktion pr. enhed og måned — ingen differens"
+            <Kort titel="Måned for måned" afgraensning="varmeproduktion pr. enhed og måned, uden differens"
                 budskab={`${dom.tekst} Der regnes ingen differens pr. måned; sammensætningen pr. måned i de to kørsler står i kortet ovenfor.`} />
         );
     }
@@ -719,9 +721,9 @@ export function BalanceDelta({ a, b }: { a: Pakke; b: Pakke }) {
     // Codex K3-N3: "balancemarkedets værdi" kun når balanceringen er den eneste forskel.
     const grund = (g: string) => (g.includes(".") ? (() => { const f = feltInfo(g); return `${f.etiket.toLowerCase()}${f.objekt ? ` (${f.objekt})` : ""}`; })() : g.toLowerCase());
     const budskab = forskel?.type === "vaerdi"
-        ? `Kun ${hvem(forskel.med)} har balancemarked, og det er den eneste forskel. Balancemarkedets værdi: ${tkr(forskel.vaerdi)} t.kr. — se Δ driftsomkostning; indtægten nedenfor er ikke værdien.`
+        ? `Kun ${hvem(forskel.med)} har balancemarked, og det er den eneste forskel. Balancemarkedets værdi: ${tkr(forskel.vaerdi)} t.kr.; se Δ driftsomkostning; indtægten nedenfor er ikke værdien.`
         : forskel?.type === "blandet"
-            ? `Kun ${hvem(forskel.med)} har balancemarked, men kørslerne afviger også i ${afvigende.slice(0, 3).map(grund).join(", ")}${afvigende.length > 3 ? " med flere" : ""}. Δ driftsomkostning (${medFortegn((forskel.med === "b" ? -forskel.vaerdi : forskel.vaerdi) / 1000, (v) => dec(v, 1))} t.kr.) er en samlet omkostningsforskel med flere ændringer — ikke balancemarkedets værdi.`
+            ? `Kun ${hvem(forskel.med)} har balancemarked, men kørslerne afviger også i ${afvigende.slice(0, 3).map(grund).join(", ")}${afvigende.length > 3 ? " med flere" : ""}. Δ driftsomkostning (${medFortegn((forskel.med === "b" ? -forskel.vaerdi : forskel.vaerdi) / 1000, (v) => dec(v, 1))} t.kr.) er en samlet omkostningsforskel med flere ændringer, ikke balancemarkedets værdi.`
             : dNetto !== null ? `ΔRef balanceindtægt netto ${medFortegn(dNetto / 1000, (v) => dec(v, 1))} t.kr.` : "Balancetallene kan ikke stilles op mod hinanden.";
     // Runde 15 (mail 1): ingen godt/dårligt-farve på balancetallene, når parret ikke er direkte sammenligneligt.
     const polaritet = dom.status === "ja" ? 1 : 0;

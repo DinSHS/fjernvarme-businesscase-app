@@ -43,7 +43,7 @@ describe("»Bestil helårskørsel« åbner spørgsmålssiden med helåret (I3)",
         const forslag = document.querySelector<HTMLElement>(".fs-forslag")!;
         expect(within(forslag).getByRole("combobox", { name: /Periode/ })).toHaveDisplayValue(/^Rullende år/);
         const dl = forslag.querySelector(".fs-dl")!;
-        expect(dl.textContent).toMatch(/01-07-2025.*30-06-2026|1\. juli 2025.*30\. juni 2026/);
+        expect(dl.textContent).toMatch(/01-07-2025.*30-06-2026|1\. juli 2025.*30\. juni 2026|1\. jul\. 2025–30\. jun\. 2026/);
         expect(dl.textContent).not.toMatch(/05-01-2026|5\. jan/);
     });
     it("uden spørgsmål: siden åbner med værket og helåret, og intet spørgsmål er valgt", () => {

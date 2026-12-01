@@ -36,7 +36,7 @@ import { modReference, sammenlignHref } from "./koersel-logik";
 import { TidsgraenseMaerke } from "../analyser/dele";
 import { importTekst, useArkivimporter } from "@/lib/arkiv/markering";
 import {
-    bestillingsaftryk, datoTilFelt, effektivTidsgraense, erTil, feltfejl, feltTilDato, forventetVarighed, objekter, parretsReference, tjekPeriode, tjekÆndringer, visBeskrivelse,
+    bestillingsaftryk, datoTilFelt, effektivTidsgraense, erTil, feltfejl, feltTilDato, forventetVarighed, objekter, parretsReference, referenceId, demoReferenceNavn, tjekPeriode, tjekÆndringer, visBeskrivelse,
     type Blade, type Fund, type Scenariefelter, type Ændring,
 } from "./logik";
 import { ANBEFALET_GAB, FASTE_VINDUER } from "./viden.data";
@@ -111,7 +111,7 @@ function kladdeÆndringer(k: Kladde, blade: Blade, serier: readonly TidsserieInf
     const navne = objekter(blade).map((o) => o.navn);
     for (const [navn, type] of Object.entries(k.tilFra).sort(([a], [b]) => navne.indexOf(a) - navne.indexOf(b))) ændringer.push({ type, sti: navn });
     for (const r of k.sæt) {
-        if (!r.sti) { fund.push({ niveau: "fejl", tekst: "En ændring mangler et felt — vælg et eller fjern rækken." }); continue; }
+        if (!r.sti) { fund.push({ niveau: "fejl", tekst: "En ændring mangler et felt. Vælg et eller fjern rækken." }); continue; }
         try {
             const json = r.oprindelig && r.input === r.oprindelig.input ? r.oprindelig.json : kodVaerdi(blade.get(r.sti) ?? null, r.input);
             if (json.length > MAKS.json) throw new Error(`Værdien for ${r.sti} er for lang (højst ${MAKS.json} tegn).`);
@@ -278,7 +278,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                     : `seneste kørsel: ${STATUS_TEKST[seneste.status].toLowerCase()}.`);
 
     return (
-        <Side omraade="Scenarier" titel={s.navn} budskab={budskab}
+        <Side omraade="Scenarier" titel={s.navn} budskab={<span className="fjv-budskab-plads" data-plads="tre">{budskab}</span>}
             handlinger={<>
                 <Knap ref={gemRef} onClick={gem} disabled={!ændret || blokeret || gemmer}>{gemmer ? "Gemmer…" : ændret ? "Gem ændringer" : "Gemt"}</Knap>
                 {ændret && <Knap variant="sekundaer" onClick={() => { setK(start); setFortrudt((n) => n + 1); }}>Fortryd</Knap>}
@@ -294,11 +294,12 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
             </>}>
             <Gitter>
                 <ScenarieHistorie s={s} ændringer={æSvar.ændringer.filter((x) => x.type !== "set" || x.vaerdi_json)} felter={fSvar.felter}
-                    blade={blade} vaerkNavn={vaerk.navn} bekraeft={bekraeft} seneste={seneste} reference={reference} refId={refId} serier={serier} frosset={frosset} />
+                    blade={blade} vaerkNavn={vaerk.navn} bekraeft={bekraeft} seneste={seneste} reference={reference} refId={refId} serier={serier} frosset={frosset}
+                    koerslerHentet={!(referenceId(s) || demoReferenceNavn(s.navn)) || (koersler.data !== undefined || !!koersler.fejl) && (!refId || refKoersler.data !== undefined || !!refKoersler.fejl) && (vaerketsScenarier.data !== undefined || !!vaerketsScenarier.fejl)} />
             </Gitter>
             <Gitter form="8-4">
                 <Kort titel="Indstillinger" afgraensning={`${vaerk.navn} · revision ${vaerk.revision}`}
-                    budskab={blokeret ? `${fund.filter((f) => f.niveau === "fejl").length} ting skal rettes, før scenariet kan gemmes.` : ændret ? "Ændret — husk at gemme, før du kører." : "Scenariet er gemt og kan køres."}
+                    budskab={blokeret ? `${fund.filter((f) => f.niveau === "fejl").length} ting skal rettes, før scenariet kan gemmes.` : ændret ? "Ændret, men ikke gemt. Gem, før du kører." : "Scenariet er gemt og kan køres."}
                     fod="Tom periode = værkets egen time-blok. Tomme gab og tidsgrænse = værkets (ellers modellens 0,5 % / 5.000 kr. / 600 s).">
                     <div className="fs-felter">
                         <Felt etiket="Navn" bred>
@@ -360,7 +361,10 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                         : varighed ? `Forventet ${forventetTekst(varighed)} regnetid ved ${gemtPeriode.doegn ? Math.round(gemtPeriode.doegn) : "?"} døgn.` : undefined}
                     fod={`Tidsgrænse ${tal(tidsgrænse)} s. Status opdateres hvert 20. sekund, mens kørslen er i gang og fanen er synlig.`}>
                     <KoerKnap s={s} bruger={bruger} aftryk={aftryk} somFrosset={somFrosset} spærret={ændret ? "Gem først." : blokeret ? "Ret fejlene først." : s.arkiveret ? "Scenariet er arkiveret." : undefined} />
-                    <DataTilstand h={koersler}>
+                    {/* Efterprøvningen af runde 20: skelettet står, til dommen om referencen også er hentet, i den færdige kørsels
+                        højde. Før voksede blokken 120 > 268 > 369 px og skubbede Reference-blokken ned to gange. Kan de frosne input
+                        ikke hentes, vises kørslen uden dommen, som før. */}
+                    <DataTilstand h={frossetHentet || koersler.fejl || senesteInput.fejl || referenceInput.fejl ? koersler : { ...koersler, data: undefined }} højde={368}>
                         {() => (seneste
                             ? <KoerselDetaljer k={seneste} varighed={varighed} reference={frossetHentet ? reference : undefined} frosset={frosset} tidsgraense_s={tidsgrænse}
                                 rådkontekst={{ medBalancering: s.med_balancering, start: gemtPeriode.start, slut: gemtPeriode.slut, dmi: læsTekst(blade.get("data.dmi_area")) }} />
@@ -380,7 +384,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
             </Gitter>
             <Gitter form="6-6">
                 <Kort titel="Ændringer" afgraensning="i forhold til værket"
-                    budskab={æSvar.ændringer.length === 0 ? "Ingen ændringer — scenariet regner værket, som det står." : `${Object.keys(k.tilFra).length} til/fra og ${k.sæt.length} ${k.sæt.length === 1 ? "værdi" : "værdier"} ændret.`}
+                    budskab={æSvar.ændringer.length === 0 ? "Ingen ændringer. Scenariet regner værket, som det står." : `${Object.keys(k.tilFra).length} til/fra og ${k.sæt.length} ${k.sæt.length === 1 ? "værdi" : "værdier"} ændret.`}
                     fod="Et scenarie kan kun ændre eksisterende værdier; nye enheder og blokke er en værksændring (Konfiguration). Slå en enhed fra i stedet for at sætte kapaciteten til 0.">
                     <span className="fs-overskrift">Enheder og lagre i drift</span>
                     <div className="fs-felter">

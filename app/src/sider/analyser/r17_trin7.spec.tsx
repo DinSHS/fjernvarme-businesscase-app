@@ -43,7 +43,7 @@ function pakke(id: string, objektiv: number, egne: InputRække[] = [], gab = 0, 
 }
 const UDEN_TANK = [ind("aendring", "storage.tank.enabled", "false")];
 const maerker = (c: Element) => [...c.querySelectorAll(".fjv-maerke")].map((x) => [x.textContent, x.getAttribute("data-tone")]);
-const FRARAADES = { maerke: "Frarådes", tone: "advarsel" as const, saetning: "Tanken sparer ca. 24.000 kr. i perioden — behold den." };
+const FRARAADES = { maerke: "Frarådes", tone: "advarsel" as const, saetning: "Tanken sparer ca. 24.000 kr. i perioden. Behold den." };
 
 describe("svarkortet: Δ, tolerance og anbefaling øverst", () => {
     it("scenariet er dyrere: tallet i dårlig-farven, neutralt tolerancemærke, den relative ændring og anbefalingen", () => {
@@ -56,7 +56,7 @@ describe("svarkortet: Δ, tolerance og anbefaling øverst", () => {
         expect(kort.textContent).toContain("t.kr.");
         expect(kort.textContent).toContain("Δ driftsomkostning");
         expect(maerker(kort)).toEqual([["Større end tolerancen", "neutral"], ["+0,68 %", "neutral"], ["Frarådes", "advarsel"]]);
-        expect(kort.textContent).toContain("Tanken sparer ca. 24.000 kr. i perioden — behold den.");
+        expect(kort.textContent).toContain("Tanken sparer ca. 24.000 kr. i perioden. Behold den.");
     });
 
     it("en forskel inden for tolerancen står uden virkningsfarve og med forbeholdet", () => {

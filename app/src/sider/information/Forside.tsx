@@ -8,9 +8,9 @@ import type { Hentet } from "@/lib/data/hooks";
 import { rutehref } from "@/lib/rute";
 import { useMarkdown } from "../dokumentation/hjaelp";
 import { LinkKnap } from "../dokumentation/komponenter";
-import { Inl, MarkdownBlokke } from "../dokumentation/markdown/Markdown";
+import { Inl, Kildelinje, MarkdownBlokke } from "../dokumentation/markdown/Markdown";
 import { linkOmskriver } from "../dokumentation/markdown/links";
-import { udenTitel, type Blok } from "../dokumentation/markdown/parse";
+import { udenKilder, udenTitel, type Blok } from "../dokumentation/markdown/parse";
 import { begraensninger } from "./begraensninger";
 import { emneHref, gruppeInddelt, type Emne } from "./emner";
 import { flertal } from "./tal";
@@ -30,12 +30,18 @@ function forsideBudskab(blokke: readonly Blok[] | undefined): string | undefined
 /** Hvor mange begrænsninger forsiden nævner; resten står under "Kendte begrænsninger". */
 const FREMVIST = 4;
 
-export function Forside({ emner }: { emner: readonly Emne[] }) {
+/**
+ * `emner` mangler, mens emnelisten hentes (runde 20, CLS 0,11 før): sidehovedet og de to øverste kort står da allerede med
+ * deres skeletter, og vejene til emnerne kommer under dem, når både emnerne og de to tekster er hentet. Så skubber de
+ * voksende kort ikke en række, der allerede står.
+ */
+export function Forside({ emner }: { emner?: readonly Emne[] }) {
     const forside = useMarkdown("viden/forside.md");
     const begr = useMarkdown("viden/begraensninger.md");
     const link = useMemo(() => linkOmskriver({ rute: "information", mappe: "" }), []);
 
     const liste = begr.data ? begraensninger(begr.data.blokke) : [];
+    const forsideDelt = useMemo(() => (forside.data ? udenKilder(udenTitel(forside.data.blokke)) : undefined), [forside.data]);
 
     const budskab = "Modellen finder den billigste drift time for time i en valgt periode. Her står metoden, begreberne og de tal, modellen er prøvet mod.";
 
@@ -50,10 +56,11 @@ export function Forside({ emner }: { emner: readonly Emne[] }) {
             )}>
             <Gitter form="8-4">
                 <Kort titel="Hvad modellen gør"
-                    budskab={forsideBudskab(forside.data?.blokke)}
-                    fod="Skrevet til appen af fagsiden; kilderne står i teksten.">
+                    budskab={forside.data ? forsideBudskab(forside.data.blokke) : forside.fejl ? undefined : "Henter …"}
+                    fod={<>Skrevet til appen af fagsiden.{forsideDelt && <Kildelinje kilder={forsideDelt.kilder} link={link} />}</>}>
                     <DataTilstand h={forside as Hentet<{ blokke: Blok[] }>} højde={260}>
-                        {(d) => <MarkdownBlokke blokke={udenTitel(d.blokke)} link={link} />}
+                        {/* Forsidens H2 står i et kort og må ikke være større end kortets titel (læsevisningens 18 px). */}
+                        {(d) => <div data-md="i-kort"><MarkdownBlokke blokke={forsideDelt?.blokke ?? udenTitel(d.blokke)} link={link} /></div>}
                     </DataTilstand>
                 </Kort>
                 <Kort titel="Hvad den ikke kan" afgraensning={`de ${FREMVIST} første af ${liste.length || "…"}`}
@@ -72,15 +79,18 @@ export function Forside({ emner }: { emner: readonly Emne[] }) {
                     </DataTilstand>
                 </Kort>
             </Gitter>
-            <Gitter form="4-4-4">
+            {/* Vejene videre (runde 20): én sektion i tre spalter under en hårstreg. Før tre lige høje kort, hvor det
+                korteste stod med en tom flade under listen. Den tegnes først, når kortene over er hentet. */}
+            {emner && !forside.indlæser && !begr.indlæser && <section className="fjv-veje-blok" aria-label="Emner">
                 {gruppeInddelt(emner).filter((g) => VEJE.includes(g.gruppe)).map((g) => (
-                    <Kort key={g.gruppe} titel={g.gruppe} budskab={`${flertal(g.emner.length, "emne", "emner")}`}>
+                    <div key={g.gruppe}>
+                        <h2 className="fjv-veje-titel">{g.gruppe} <span>· {flertal(g.emner.length, "emne", "emner")}</span></h2>
                         <ul className="fjv-veje">
                             {g.emner.map((e) => <li key={e.id}><a href={emneHref(e.id)}>{e.titel}</a></li>)}
                         </ul>
-                    </Kort>
+                    </div>
                 ))}
-            </Gitter>
+            </section>}
         </Side>
     );
 }

@@ -145,7 +145,7 @@ export interface Forskel { felter: Ændring[]; serier: Serieændring[]; tom: boo
 /** Hvorfor et felt i arket ikke gemmes ved genupload — samme semantik som importen (fjv.revision.IKKE_GEMT). */
 export const GEMMES_IKKE = {
     aarsproduktion: "Årsproduktionen i Timedata!B3 bruger modelscriptet kun til at skalere den syntetiske varmelast (heat_load_params), og den gemmes ikke ved genupload. Ret værkets varmelast i appen, eller upload en målt varmelast under Tidsserier.",
-    navn: "Værkets navn ændres ikke ved genupload — omdøb værket i appen.",
+    navn: "Værkets navn ændres ikke ved genupload. Omdøb værket i appen.",
     solGwh: "Solvarmens årsproduktion i Anlaeg bruges ikke af modelscriptet, når arket Solvarme har timeværdierne. Ret timerne i arket Solvarme i stedet.",
     cop: "COP ved 0 °C bruges ikke af modelscriptet, når varmepumpen har målepunkter i arket Varmepumpe. Ret målepunkterne i stedet.",
 } as const;

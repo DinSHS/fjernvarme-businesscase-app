@@ -14,6 +14,11 @@ export const ELAFGIFT_NET = "elafgift_net";
 export type Dagtype = "weekday" | "weekend";
 export const DAGTYPE_NAVN: Record<Dagtype, string> = { weekday: "Hverdag", weekend: "Weekend" };
 
+/** Tarifbåndenes nøgler på dansk, kun i visning: casens nøgle "hoej" står som "høj". Redigering, stier og validering
+ *  bruger nøglen, og den står stadig i feltets fold (ⓘ). Et bånd uden for listen vises med sin nøgle. */
+const BAAND_NAVN: Readonly<Record<string, string>> = { hoej: "høj", lav: "lav", spids: "spids" };
+export const baandNavn = (nøgle: string): string => BAAND_NAVN[nøgle] ?? nøgle;
+
 export interface Saeson {
     navn: string;
     maaneder: number[];
@@ -106,12 +111,12 @@ export function laesTarif(værdi: ReadonlyMap<string, string>): Tarif {
     const saesoner = [...sæsonMap.values()];
     if (findes) {
         if (saesoner.length === 0) fejl.push({ sti: `${NET}.seasons`, besked: "Tarifprofilen er ufuldstændig: net_tariff.seasons mangler eller er tom (src/tariff.py:231-234)." });
-        if (baand.length === 0) fejl.push({ sti: `${NET}.bands`, besked: "Tarifprofilen er ufuldstændig: net_tariff.bands mangler — ingen tidsintervaller kan pege på et bånd." });
+        if (baand.length === 0) fejl.push({ sti: `${NET}.bands`, besked: "Tarifprofilen er ufuldstændig: net_tariff.bands mangler: ingen tidsintervaller kan pege på et bånd." });
         let alleHarMåneder = true;
         for (const s of saesoner) {
             const har = harNøgle.get(s.navn) ?? new Set();
             for (const k of ["months", "weekday", "weekend"]) {
-                if (!har.has(k)) fejl.push({ sti: `${NET}.seasons.${s.navn}.${k}`, besked: `Sæson ${s.navn}: ${k} mangler — modellen kræver months, weekday og weekend i hver sæson.` });
+                if (!har.has(k)) fejl.push({ sti: `${NET}.seasons.${s.navn}.${k}`, besked: `Sæson ${s.navn}: ${k} mangler: modellen kræver months, weekday og weekend i hver sæson.` });
             }
             if (!har.has("months")) alleHarMåneder = false;
             for (const dag of ["weekday", "weekend"] as const) {

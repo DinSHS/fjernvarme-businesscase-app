@@ -30,7 +30,7 @@ export const KREDITLINJE_TEKST = KREDITLINJE.map((d) => d.tekst).join("");
 export const BRUGERFLADE_TIL_MODELLEN =
     "Appen er en brugerflade til modellen: den lader dig se og rette et værk, bestille kørsler og læse resultaterne.";
 export const FORFATTERENS =
-    "Selve modellen — metoden, valideringen og referencetallene — er forfatterens og ligger i det åbne modelrepo.";
+    "Selve modellen, dvs. metoden, valideringen og referencetallene, er forfatterens og ligger i det åbne modelrepo.";
 export const IKKE_DISTRIBUERET =
     "Appen distribuerer ikke modellens kode: den afhænger af den på en pinnet commit og henter den, når en kørsel regnes.";
 export const INGEN_GODKENDELSE =

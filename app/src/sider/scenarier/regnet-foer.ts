@@ -95,5 +95,5 @@ export function svarTekst(d: Difference, knapId?: string | null): string {
     const kerne = d.retning === "ens" ? "Ændret koster det samme som i dag"
         : s ? (d.retning === "dyrere" ? s.positiv : s.negativ).replace("{beløb}", beløb)
             : d.retning === "dyrere" ? `Ændret koster ${beløb} mere end som i dag` : `Ændret koster ${beløb} mindre end som i dag`;
-    return d.indenForTolerance ? `${kerne} — inden for solverens tolerance, så forskellen kan ikke skelnes fra nul` : kerne;
+    return d.indenForTolerance ? `${kerne}, inden for solverens tolerance, så forskellen kan ikke skelnes fra nul` : kerne;
 }

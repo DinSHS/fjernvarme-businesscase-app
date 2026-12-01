@@ -18,7 +18,7 @@
       "sti": "METODE.md",
       "format": "md",
       "gruppe": "Kom i gang",
-      "beskrivelse": "Dansk ekspertsyntese til fagfolk: MILP'en, el og tarif, balancemarkedet, Spor A/B, differenser og solvergab, referencetal og begrænsninger — med kilder."
+      "beskrivelse": "Dansk ekspertsyntese til fagfolk: MILP'en, el og tarif, balancemarkedet, Spor A/B, differenser og solvergab, referencetal og begrænsninger, med kilder."
     },
     {
       "id": "saadan_bruger_du_appen",
@@ -31,7 +31,7 @@
     },
     {
       "id": "readme",
-      "titel": "README — overblik og referencetal",
+      "titel": "README: overblik og referencetal",
       "kilde": "modelrepo",
       "sti": "README.md",
       "format": "md",
@@ -40,7 +40,7 @@
     },
     {
       "id": "rapport_v4",
-      "titel": "Rapport v4 — metode, validering og Billund",
+      "titel": "Rapport v4: metode, validering og Billund",
       "kilde": "modelrepo",
       "sti": "doc/rapport_billund_v4.pdf",
       "format": "pdf",
@@ -55,7 +55,7 @@
       "sti": "doc/matematisk_modelbeskrivelse_v4.pdf",
       "format": "pdf",
       "gruppe": "Modellen",
-      "beskrivelse": "Bilag D til rapport v4: den fulde formelle specifikation af optimeringsproblemet — mængder, variable, alle led og bindinger, og de valg en case kan slå til og fra. Til fagfolk, der vil efterprøve modellen.",
+      "beskrivelse": "Bilag D til rapport v4: den fulde formelle specifikation af optimeringsproblemet: mængder, variable, alle led og bindinger, og de valg en case kan slå til og fra. Til fagfolk, der vil efterprøve modellen.",
       "note": "Beskriver koden ved commit 33c3832 (15. oktober 2026), altså før rettelserne 19. oktober: i den pinnede version gælder lagerbalancen også i første time, og en aktiveret MWh værdisættes uden spotprisen (src/model.py, src/activation_value.py)."
     },
     {
@@ -79,7 +79,7 @@
     },
     {
       "id": "balancemarked",
-      "titel": "Balancemarked — aFRR og mFRR",
+      "titel": "Balancemarked: aFRR og mFRR",
       "kilde": "modelrepo",
       "sti": "doc/BALANCEMARKED.md",
       "format": "md",
@@ -98,7 +98,7 @@
     },
     {
       "id": "eget_vaerk",
-      "titel": "Dit eget værk — fra regneark til model",
+      "titel": "Dit eget værk: fra regneark til model",
       "kilde": "modelrepo",
       "sti": "doc/EGET_VAERK.md",
       "format": "md",
@@ -143,7 +143,7 @@
       "sti": "CONTRIBUTING.md",
       "format": "md",
       "gruppe": "Baggrund",
-      "beskrivelse": "Sådan deles modelforbedringer med fællesskabet — uden værksdata."
+      "beskrivelse": "Sådan deles modelforbedringer med fællesskabet, uden værksdata."
     },
     {
       "id": "licens",

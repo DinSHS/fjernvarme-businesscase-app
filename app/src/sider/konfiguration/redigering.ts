@@ -48,7 +48,7 @@ export function ændringerFraUdkast(udkast: Udkast, nu: ReadonlyMap<string, stri
     for (const [sti, k] of udkast) {
         if (k.fejl || k.json === null) { fejl.push({ sti, besked: k.fejl ?? "Værdien kan ikke læses." }); continue; }
         const gammel = nu.get(sti);
-        if (gammel === undefined) { fejl.push({ sti, besked: "Feltet findes ikke længere i værket — genindlæs." }); continue; }
+        if (gammel === undefined) { fejl.push({ sti, besked: "Feltet findes ikke længere i værket. Genindlæs siden." }); continue; }
         if (k.json !== gammel) ændringer.push({ sti, handling: "ret", ny_json: k.json });
     }
     return { ændringer, fejl };
@@ -123,12 +123,12 @@ export function tjekNavn(navn: string, optaget: { units: ReadonlySet<string>; st
     if (!NAVN_MOENSTER.test(navn)) return "Navnet må kun indeholde små bogstaver, cifre og _ (fx vp_ny).";
     if (navn.length > 60) return "Navnet må højst være 60 tegn.";
     // Codex K11 F1: et nyt navn skal komme uændret gennem værksarkets modelscript (slug). Eksisterende navne røres ikke.
-    if (slug(navn) !== navn) return "Navnet må ikke starte eller slutte med _ eller have to _ i træk — værksarkets modelscript fjerner dem, og navnet ville ikke komme uændret tilbage.";
-    if (/_x[0-9a-f]{4}_/.test(navn)) return "Navnet må ikke indeholde _x efterfulgt af fire tegn og _ (fx _x0041_) — Excel læser det som et kodet tegn.";
+    if (slug(navn) !== navn) return "Navnet må ikke starte eller slutte med _ eller have to _ i træk: værksarkets modelscript fjerner dem, og navnet ville ikke komme uændret tilbage.";
+    if (/_x[0-9a-f]{4}_/.test(navn)) return "Navnet må ikke indeholde _x efterfulgt af fire tegn og _ (fx _x0041_): Excel læser det som et kodet tegn.";
     if (optaget.units.has(navn)) return `Der findes allerede en enhed ved navn ${navn}.`;
-    if (optaget.storage.has(navn)) return `Der findes et lager ved navn ${navn} — til/fra i et scenarie kan ikke skelne dem.`;
+    if (optaget.storage.has(navn)) return `Der findes et lager ved navn ${navn}: til/fra i et scenarie kan ikke skelne dem.`;
     const samme = [...optaget.units, ...optaget.storage].find((x) => slug(x) === navn);
-    if (samme) return `Navnet ${navn} er det samme som ${samme}, når værksarkets modelscript har normaliseret det — vælg et andet navn.`;
+    if (samme) return `Navnet ${navn} er det samme som ${samme}, når værksarkets modelscript har normaliseret det. Vælg et andet navn.`;
     return null;
 }
 
@@ -168,7 +168,7 @@ export function nyEnhed(type: string, navn: string, værdier: ReadonlyMap<string
     if (pris) {
         const nøgle = pris.sti.split(".")[1];
         if (!pris.tekst.trim()) {
-            fejl.push({ sti: pris.sti, besked: `Sæt en pris for ${(BRAENDSEL[nøgle] ?? nøgle).toLowerCase()} — værket har ingen, og modellen kan ikke regne enheden uden.` });
+            fejl.push({ sti: pris.sti, besked: `Sæt en pris for ${(BRAENDSEL[nøgle] ?? nøgle).toLowerCase()}: værket har ingen, og modellen kan ikke regne enheden uden.` });
         } else {
             // "0.0" som gammel værdi: prisen er et decimaltal i casen (900 -> 900.0), som de øvrige priser.
             const k = kladde(findFelt(pris.sti), "0.0", pris.tekst);

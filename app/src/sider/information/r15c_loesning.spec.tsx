@@ -81,7 +81,7 @@ describe("P2-6 · kun en afsluttet løsning inden for referencens gab er en mål
         const k = koersel(5_204_555.28, { solve_status: "optimal", opnaaet_gap: 0.009 });       // 0,9 % ≈ 46.841 kr.
         const q = kvalificer(SPOR_A, k, opsaetning(), vaerk());
         expect(q).toMatchObject({ loest: false, maaling: false });
-        expect(loesningsTekst(q)).toMatch(/opnået gab 0,9 % — større end casens/);
+        expect(loesningsTekst(q)).toMatch(/opnået gab 0,9 %: større end casens/);
     });
     it("stoppet på tidsgrænsen er ikke en afsluttet løsning — heller ikke med et lille opnået gab", () => {
         const k = koersel(5_204_555.28, { solve_status: "time_limit", opnaaet_gap: 0.0003 });

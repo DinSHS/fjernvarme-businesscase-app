@@ -38,7 +38,7 @@ function sideUdenKørsel(input: readonly InputRække[], navn: string, vaerkNavn:
 }
 
 /**
- * Sætning 1 før kørsel: "I dette scenarie slår begge tanke fra — ellers som Andeby …".
+ * Sætning 1 før kørsel: "I dette scenarie slår begge tanke fra, ellers som Andeby …".
  * `refInput` = referencens forventede input (eller værket, som det er).
  */
 export function saetningFørKørsel(refInput: readonly InputRække[], refNavn: string, scenInput: readonly InputRække[], scenNavn: string, vaerkNavn: string, serier: readonly TidsserieInfo[] = []): string {

@@ -5,7 +5,7 @@
 //-----------------------------------------------------------------------
 
 import { useMemo } from "react";
-import { DataTilstand, Gitter, Knap, Kort, Maerke, Side } from "@/components/layout";
+import { DataTilstand, Gitter, Knap, Kort, LinkKnap, Maerke, Side } from "@/components/layout";
 import { rutehref } from "@/lib/rute";
 import type { OmraadeProps } from "../typer";
 import { findPar, historie, krRund, sorterAnbefalinger, vurder } from "./anbefaling";
@@ -27,37 +27,45 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
         }));
     }, [h.data]);
     const tæl = (k: string) => (rækker ?? []).filter((x) => x.v.kategori === k).length;
-    const budskab = !rækker ? undefined : rækker.length === 0
+    // Runde 20: budskabet står fra første billede, så sidehovedet ikke vokser, når parrene kommer (CLS 0,06 før).
+    const budskab = !rækker ? (h.fejl ? "Parrene kunne ikke hentes." : "Henter parrene …") : rækker.length === 0
         ? "Der er endnu ingen sammenlignelige reference/scenarie-par. Bestil et under Scenarier."
         : `${rækker.length} par: ${[["anbefalet", "anbefalet"], ["undersoeg_naermere", "bør undersøges nærmere"], ["fraraades", "frarådes"], ["foelsomhed", "følsomheder"], ["kan_ikke_afgoeres", "kan ikke afgøres"]]
             .filter(([k]) => tæl(k)).map(([k, t]) => `${tæl(k)} ${t === "følsomheder" && tæl(k) === 1 ? "følsomhed" : t}`).join(", ")}.`;
     const alt = (rækker ?? []).map((x) => `${x.v.maerke}: ${x.p.scen.navn}\n${x.h}`).join("\n\n");
     return (
-        <Side omraade="Analyser" titel="Anbefalinger" budskab={budskab}
+        <Side omraade="Analyser" titel="Anbefalinger" budskab={<span className="fjv-budskab-plads" data-plads="smal">{budskab}</span>}
             handlinger={<>
                 <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
+                {rækker?.length === 0 && <LinkKnap href={rutehref("scenarier")}>Til Scenarier</LinkKnap>}
                 {rækker && rækker.length > 0 && <KopierKnap tekst={alt} etiket="Kopiér alle som tekst" />}
             </>}>
-            {rækker && rækker.some((x) => x.v.delta !== null) && (
+            {/* Grafkortet står også under hentningen med et skelet i grafens højde (slutgennemgangen: før kom det først med
+                rækkerne og skubbede listekortet 323 px ned). Har intet par en delta, fjernes det som før. */}
+            {((!rækker && !h.fejl) || rækker?.some((x) => x.v.delta !== null)) && (
                 <Gitter>
-                    <Kort titel="Δ driftsomkostning pr. par" afgraensning={`ΔRef = scenarie − reference, ${pengeSkala(rækker.map((x) => x.v.delta)).enhed}`}
-                        budskab={(() => {
+                    <Kort titel="Δ driftsomkostning pr. par" afgraensning={`ΔRef = scenarie − reference${rækker ? `, ${pengeSkala(rækker.map((x) => x.v.delta)).enhed}` : ""}`}
+                        budskab={rækker ? (() => {
                             const m = [...rækker].filter((x) => x.v.delta !== null).sort((x, y) => Math.abs(y.v.delta!) - Math.abs(x.v.delta!))[0];
                             return `Størst: "${m.p.scen.navn}" ${m.v.delta! < 0 ? "sparer" : "koster"} ${krRund(m.v.delta!)} ${m.v.delta! < 0 ? "" : "mere "}i perioden.`.replace("  ", " ");
-                        })()}
-                        fod="Rød = dyrere, grøn = billigere end referencen. Blå: forskellen er inden for summen af de to kørslers solvergab og kan ikke skelnes fra nul. Hvert par har sin egen periode — se rækken nedenfor.">
-                        <ParVarians par={rækker.filter((x) => x.v.delta !== null).map((x) => ({
-                            // v.delta !== null betyder, at begge objektiver kendes (anbefaling.ts › vurder).
-                            navn: x.p.scen.navn, ref: x.p.ref.k.objektiv_dkk!, scen: x.p.scen.k.objektiv_dkk!, delta: x.v.delta!,
-                            indenForTolerance: x.v.tolerance !== null && Math.abs(x.v.delta!) <= x.v.tolerance,
-                        }))} />
+                        })() : "Henter …"}
+                        fod="Rød = dyrere, grøn = billigere end referencen. Blå: forskellen er inden for summen af de to kørslers solvergab og kan ikke skelnes fra nul. Hvert par har sin egen periode; den står i rækken nedenfor.">
+                        <DataTilstand h={h} højde={260}>
+                            {() => <ParVarians par={(rækker ?? []).filter((x) => x.v.delta !== null).map((x) => ({
+                                // v.delta !== null betyder, at begge objektiver kendes (anbefaling.ts › vurder).
+                                navn: x.p.scen.navn, ref: x.p.ref.k.objektiv_dkk!, scen: x.p.scen.k.objektiv_dkk!, delta: x.v.delta!,
+                                indenForTolerance: x.v.tolerance !== null && Math.abs(x.v.delta!) <= x.v.tolerance,
+                            }))} />}
+                        </DataTilstand>
                     </Kort>
                 </Gitter>
             )}
-            <Gitter>
+            {/* Ingen par (runde 20): sidens budskab siger det, og "Til Scenarier" står ved "Alle kørsler". Et tomt kort med
+                fodnote om par, der ikke findes, gentog det bare. */}
+            {rækker?.length !== 0 && <Gitter>
                 <Kort titel="Reference/scenarie-par" afgraensning="nyeste sammenlignelige kørsel pr. scenarie, sorteret efter kategori og værdi"
-                    budskab={rækker?.[0] ? `Øverst: "${rækker[0].p.scen.navn}" — ${rækker[0].v.maerke.toLowerCase()}.` : undefined}
-                    fod={<>Et par er to direkte sammenlignelige kørsler (differensmetoden), hvor scenariet bærer præcis én knaps ændring ift. referencen.
+                    budskab={rækker?.[0] ? `Øverst står "${rækker[0].p.scen.navn}" (${rækker[0].v.maerke.toLowerCase()}).` : undefined}
+                    fod={<>Et par er to direkte sammenlignelige kørsler (differensmetoden), hvor scenariet har præcis én ændring i forhold til referencen.
                         Kategorierne og forbeholdene følger appens anbefalingsregler. Følsomheder og metodevalg får mærket
                         "Følsomhed": de beskriver noget, værket ikke selv vælger.</>}>
                     <DataTilstand h={h} højde={260}>
@@ -85,7 +93,7 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
                         )}
                     </DataTilstand>
                 </Kort>
-            </Gitter>
+            </Gitter>}
         </Side>
     );
 }

@@ -90,7 +90,7 @@ export function KomIGang({ vaerk, g, bruger, gåTil }: {
             </Kort>
             <Kort titel="Prøvekørsel" afgraensning={`2 døgn · ${kortDato(PRØVEPERIODE.start)}–${kortDato(PRØVEPERIODE.slut)}`}
                 budskab={koersler.data?.length ? `Værket er kørt ${koersler.data.length} ${koersler.data.length === 1 ? "gang" : "gange"}.` : "En kort kørsel viser, om modellen accepterer værket, før du bruger tid på et helår."}
-                fod="Prøven er uden balancemarked, med gab 0,0002 og 100 kr. Tallene er ikke et resultat — kun et bevis for, at modellen accepterer og kan regne værket.">
+                fod="Prøven er uden balancemarked, med gab 0,0002 og 100 kr. Tallene er ikke et resultat, kun et bevis for, at modellen accepterer og kan regne værket.">
                 <div className="kf-handlinger">
                     <Knap onClick={() => bestil()} disabled={sender || !bruger || !iVindue}>{sender ? "Bestiller…" : fortsætter ? "Prøv igen" : "Bestil en prøvekørsel (2 døgn)"}</Knap>
                     {svar?.åben && åbent === "aendret" && <Knap variant="sekundaer" onClick={() => bestil(true)} disabled={sender || !bruger || !iVindue}>Bestil ny kørsel</Knap>}

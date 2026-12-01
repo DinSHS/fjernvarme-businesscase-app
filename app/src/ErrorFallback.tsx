@@ -7,6 +7,7 @@
 
 import type { ReactNode } from "react";
 import { ErrorBoundary } from "react-error-boundary";
+import { CircleAlert, RefreshCw } from "lucide-react";
 import { useHash } from "@/lib/rute";
 
 export const ErrorFallback = ({ error, resetErrorBoundary }: { error: unknown; resetErrorBoundary: () => void }) => {
@@ -16,21 +17,22 @@ export const ErrorFallback = ({ error, resetErrorBoundary }: { error: unknown; r
     // environment. The styled fallback below is what users see.
     if (import.meta.env.DEV) console.error("[ErrorBoundary]", error);
 
+    // Runde 20: appens egen fejlblok (.fjv-fejl), ikke en løs Tailwind-boks. Meddelelsen står synligt i mono, så den kan
+    // læses op for support; boksen ruller ved en lang meddelelse og kan derfor nås med tastaturet.
+    // Ingen aria-label på pre: elementet har ingen rolle, der må have et navn, og role="alert" læser allerede meddelelsen op.
     return (
-        <div className="flex min-h-screen items-center justify-center bg-background p-4">
-            <div className="w-full max-w-md text-center">
-                <h2 className="mb-2 text-lg font-semibold text-foreground">Noget gik galt</h2>
-                <pre className="mb-4 max-h-32 overflow-auto rounded border border-border bg-muted p-3 text-left text-sm text-muted-foreground">
-                    {message}
-                </pre>
-                <button
-                    onClick={resetErrorBoundary}
-                    className="rounded border border-border px-4 py-2 text-sm text-foreground hover:bg-accent"
-                >
-                    Prøv igen
+        <main className="fjv-rod">
+            <div className="fjv-fejl" role="alert">
+                <CircleAlert size={16} strokeWidth={2} aria-hidden="true" />
+                <div className="fjv-fejl-tekst">
+                    <h1>Noget gik galt</h1>
+                    <pre className="fjv-mono" tabIndex={0}>{message}</pre>
+                </div>
+                <button type="button" className="fjv-knap" data-variant="sekundaer" onClick={resetErrorBoundary}>
+                    <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />Prøv igen
                 </button>
             </div>
-        </div>
+        </main>
     );
 }
 

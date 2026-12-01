@@ -14,7 +14,7 @@ describe("Dokumentation", () => {
     it("indekset viser alle grupper og en kildelinje med licensen", () => {
         vis([]);
         for (const g of ["Kom i gang", "Appen", "Modellen", "Brug", "Balancemarked", "Værket", "Baggrund"]) expect(screen.getByRole("heading", { name: g })).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "README — overblik og referencetal" })).toHaveAttribute("href", "#/dokumentation/readme");
+        expect(screen.getByRole("link", { name: "README: overblik og referencetal" })).toHaveAttribute("href", "#/dokumentation/readme");
         expect(screen.getByRole("link", { name: /Licens \(MIT\)/ })).toHaveAttribute("href", "#/dokumentation/licens");
         expect(screen.getByText(/18 dokumenter i 7 grupper/)).toBeInTheDocument();
     });

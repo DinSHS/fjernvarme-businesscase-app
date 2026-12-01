@@ -3,13 +3,23 @@
 .fjv-emne-hoved > * { min-width: 0; }
 .fjv-emne-hoved > .fjv-kort { flex: 1 1 auto; }
 
+/* Forsidens veje videre (runde 20): tre spalter under en hårstreg, ikke tre kort. */
+.fjv-veje-blok { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px var(--l-gap); padding-top: 12px; border-top: 1px solid var(--dash-hairline); }
+@media (min-width: 900px) { .fjv-veje-blok { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fjv-veje-blok > div { min-width: 0; }
+.fjv-veje-titel { margin: 0 0 6px; font-family: var(--font-heading); font-size: var(--t-kort-titel); line-height: var(--t-kort-titel-lh); font-weight: 650; color: var(--dash-ink); }
+.fjv-veje-titel span { font-family: var(--font-base); font-weight: 400; color: var(--dash-ink-2); }
 .fjv-veje { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--t-brod); line-height: var(--t-brod-lh); }
 .fjv-veje a { display: block; padding: 4px 8px; margin: 0 -8px; border-radius: var(--r-felt); }
 @media (hover: hover) { .fjv-veje a:hover { background: var(--dash-elevated); } }
 .fjv-veje small { display: block; color: var(--dash-ink-2); font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
 
+/* Markdown i et kort (forsidens "Hvad modellen gør"): H2 et trin under læsevisningens, så den ikke er større end kortets
+   titel. Kun her; læsevisningens skala (markdown.css) er den samme som før. */
+[data-md="i-kort"] .fjv-md-h[data-niveau="2"] { font-size: var(--t-underafsnit); line-height: var(--t-underafsnit-lh); }
+
 .fjv-begr { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: var(--t-brod); line-height: var(--t-brod-lh); }
-.fjv-begr strong { display: block; font-weight: 650; }
+.fjv-begr strong { display: block; font-weight: var(--v-etiket); }
 .fjv-begr span { color: var(--dash-ink-2); font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
 
 .fjv-nabo { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -24,11 +34,11 @@
 @media (min-width: 900px) { .fjv-ordliste { columns: 2; column-gap: 32px; } }
 /* Bogstavregistret: ét punkt pr. begyndelsesbogstav, til bogstavets første ord. */
 .fjv-ord-register { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.fjv-ord-register a { display: grid; place-items: center; min-width: 28px; min-height: 28px; border-radius: var(--r-felt); font-weight: 650; color: var(--dash-ink-2); text-decoration: none; }
+.fjv-ord-register a { display: grid; place-items: center; min-width: 28px; min-height: 28px; border-radius: var(--r-felt); font-weight: var(--v-etiket); color: var(--dash-ink-2); text-decoration: none; }
 @media (hover: hover) { .fjv-ord-register a:hover { color: var(--dash-ink); background: var(--color-hover); } }
 .fjv-ord { break-inside: avoid; padding: 10px 8px; border-top: 1px solid var(--dash-hairline); font-size: var(--t-brod); line-height: var(--t-brod-lh); scroll-margin-top: var(--l-rulmargen); }
 .fjv-ord[data-maal="true"] { background: var(--color-accent); border-radius: var(--r-felt); }
-.fjv-ord dt { font-weight: 650; color: var(--dash-ink); }
+.fjv-ord dt { font-weight: var(--v-etiket); color: var(--dash-ink); }
 .fjv-ord dt a { display: inline-flex; align-items: center; min-height: 24px; color: inherit; text-decoration: none; }
 @media (hover: hover) { .fjv-ord dt a:hover { text-decoration: underline; } }
 .fjv-ord dd { color: var(--dash-ink); margin: 2px 0 0; }

@@ -24,6 +24,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { rutehref } from "@/lib/rute";
+import { kortNavn } from "./logik";
 import type { Knap } from "./viden";
 import { SPOERGSMAAL_VISNING as V } from "./viden.data";
 
@@ -145,7 +146,7 @@ export function Spoergsmaalsliste({ statusser, vaerk, valgtId, onVælg, forslag 
                 </div>
             )}
             {grupper.map((g) => fold(g.gruppe, `${g.navn} (${g.xs.length})`, g.xs.map(radio)))}
-            {ikke.length > 0 && fold(IKKE, `Kan ikke stilles til ${vaerk.navn} (${ikke.length})`, (
+            {ikke.length > 0 && fold(IKKE, `Kan ikke stilles til ${kortNavn(vaerk.navn)} (${ikke.length})`, (
                 <ul className="fs-spm-ikke">
                     {ikke.map(({ k }) => {
                         const fane = V.kan_ikke_fane[k.id];

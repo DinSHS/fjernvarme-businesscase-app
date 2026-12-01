@@ -15,7 +15,8 @@ import { bestilKoersel, gemScenarieAendringer, opdaterScenarie, opretScenarie } 
 import { erAktiv } from "@/lib/data/koersel-status";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { visVaerdi } from "@/lib/data/vaerdi";
-import { modelDato, tal, tidspunkt } from "@/lib/format";
+import { tal, tidspunkt } from "@/lib/format";
+import { periodeTekst as fællesPeriode } from "../analyser/fmt";
 import { kvitter } from "@/lib/kvittering";
 import { koerselskilde, modelKoersel, type Modelkoersel } from "@/lib/modelspejl";
 import { rutehref } from "@/lib/rute";
@@ -33,6 +34,7 @@ import {
     bygPar, forventetFrosset, forventetInput, forventetVarighed, frosset, knapStatus, pinsAf, pinsPasser, knapStyrerBalancering, knapStyrerVarmelast,
     datoTilFelt, feltfejl, feltTilDato, sammeKort, STRAMT_GAB, tjekPeriode, tjekÆndringer, varighedTekst, visningsnavn, værdifelter,
     type Blade, type Forslag, type Fund, type Pins, type Scenariefelter,
+    kortNavn,
 } from "./logik";
 import { parRaekker, somIdagOgÆndret } from "./forslag-logik";
 import { saetningFørKørsel } from "./historie";
@@ -67,9 +69,13 @@ function settleRealized(f: Forslag, blade: Blade): boolean {
     return (æ?.vaerdi_json ?? blade.get("balancing.activation.settle")) === '"realized"';
 }
 
+/**
+ * Perioden i resuméet og Periode-rækken i samme form som scenarieoversigten og Kørsler ("5. jan.–16. jan. 2026 (12 døgn)").
+ * Før "05-01-2026 – 16-01-2026" midt i en dansk sætning (slutgennemgangen); felterne, der redigeres, beholder dd-mm-åååå.
+ */
 function periodeTekst(start: string | undefined, slut: string | undefined, doegn: number | undefined): string {
     if (!start || !slut) return "–";
-    return `${modelDato(start)} – ${modelDato(slut)}${doegn ? ` (${Math.round(doegn)} døgn)` : ""}`;
+    return `${fællesPeriode(start, slut)}${doegn ? ` (${Math.round(doegn)} døgn)` : ""}`;
 }
 
 /**
@@ -210,6 +216,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     // Et klik på et spørgsmål flytter fokus til forslagets overskrift (del G, trin 5); piletasterne lader det blive i listen.
     // Overskriften rulles kun frem, hvis den ikke ses: ellers ville et valg flytte spørgsmålet (R8 i layout.mjs).
     const [fokus, setFokus] = useState(0);
+    // Hvordan spørgsmålet sidst blev valgt (runde 20): kun et tryk toner forslaget ind; piletasterne skifter det stille.
+    const [valgtVed, setValgtVed] = useState<"pil" | "tryk" | undefined>();
     useEffect(() => {
         if (!fokus) return;
         const h = document.getElementById("fs-forslag-titel");
@@ -331,6 +339,8 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const ukendtKode = vaerker.data && !vaerk && vaerkKode ? vaerkKode : undefined;
     const budskab = ingenVaerker ? "Der er ingen værker endnu, så der er intet at stille et spørgsmål til."
         : ukendtKode ? `Der er intet værk med koden "${ukendtKode}". Vælg et værk.`
+        // Runde 20 (CLS): budskabet står, mens værkerne hentes, så listen ikke glider ned, når de kommer.
+        : !vaerker.data ? (vaerker.fejl ? "Værkerne kunne ikke hentes." : "Henter værkerne …")
         : !vaerk ? undefined
         // Driftens sprog (del G, trin 6; fund 5): før "reference og scenarie regnes med samme periode og gab, så kun knappen er
         // forskellig" — knap er appens interne ord for spørgsmålet.
@@ -360,12 +370,16 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         const d = justér.current;
         if (!d) return;
         d.open = true;
-        d.querySelector<HTMLElement>("#fs-periode-valg")?.focus();
+        const felt = d.querySelector<HTMLElement>("#fs-periode-valg");
+        felt?.focus();
+        // Kan feltet ikke tage fokus i samme øjeblik, som folden åbner (en browser, der endnu ikke har låst indholdet op),
+        // prøves igen i næste billede, så fokus ikke bliver på knappen.
+        if (felt && document.activeElement !== felt) requestAnimationFrame(() => felt.focus());
     };
     // Knappens advarsler i driftssprog (del I, I2): appens gengivelse, én pr. advarsel i knapper.json (byg_viden.py tjekker).
     const advarslerDrift = (knap && SPOERGSMAAL_VISNING.advarsler[knap.id]) ?? [];
     const forslagNode = knap && blade && vaerk ? (
-        <section className="fs-forslag fjv-kort" data-layout="kort" aria-labelledby="fs-forslag-titel">
+        <section className="fs-forslag fjv-kort" data-layout="kort" data-ind={valgtVed === "tryk" ? "tryk" : undefined} aria-labelledby="fs-forslag-titel">
             <div className="fjv-kort-hoved">
                 <div className="fjv-kort-titelblok">
                     <h2 className="fjv-kort-titel" data-layout="kort-titel" id="fs-forslag-titel" tabIndex={-1}>{knap.spoergsmaal}</h2>
@@ -439,7 +453,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                             sekundært. Er svaret usikkert (del H, P2.4), er Regn igen hovedknappen og sammenligningen sekundær. */}
                         {regnet?.sikker && <LinkKnap href={rutehref("analyser", "sammenlign", regnet.ref.id, regnet.scen.id)} variant="primaer">Se svaret</LinkKnap>}
                         <Knap variant={regnet?.sikker ? "sekundaer" : undefined} onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
-                            title={serierHentes ? "Henter værkets tidsserier — varmelasten afhænger af dem" : undefined}>
+                            title={serierHentes ? "Henter værkets tidsserier: varmelasten afhænger af dem" : undefined}>
                             {sender ? (skridt ?? "Arbejder…") : fejl && påbegyndt ? "Prøv igen" : regnet ? "Regn igen" : tekster.knap}
                         </Knap>
                         {regnet && !regnet.sikker && <LinkKnap href={rutehref("analyser", "sammenlign", regnet.ref.id, regnet.scen.id)} variant="sekundaer">Se sammenligningen</LinkKnap>}
@@ -493,7 +507,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </div>
                 )}
                 {/* Åben fra start, når perioden er egen eller linkets periode ikke kunne læses: så står fejlen ved feltet. */}
-                <details className="fs-fold" ref={justér} open={periode.type === "egen" || !!rutePeriode.ugyldig}>
+                <details className="fs-fold fjv-fold" data-glid ref={justér} open={periode.type === "egen" || !!rutePeriode.ugyldig}>
                     <summary>Justér periode, balancemarked og varmelast</summary>
                     <p className="fs-lille">Standard: {knapStyrerVarmelast(knap) || !aktivSerie(serier) ? koerselskilde(rod) : "værkets aktive tidsserie."}</p>
                     <div className="fs-felter">
@@ -531,19 +545,21 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         )}
                     </div>
                 </details>
-                <details className="fs-fold">
+                <details className="fs-fold fjv-fold" data-glid>
                     <summary>Grundlag og antagelser</summary>
                     <div className="fs-blok">
+                        {/* Runde 20 (tekst 3.3.7): først tabellen over reference og scenarie, så forklaringen og advarslerne, og
+                            kildelinjen sidst i dæmpet tekst. */}
+                        {par.par && <Parforskel par={par.par} blade={blade} serier={serier} mk={mk} standardVarmelast={standardVarmelast} />}
                         <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>
                         {knap.advarsler?.length ? (
                             <div className="fs-tekst"><span className="fs-overskrift">Samme advarsler med modellens feltnavne</span>
                                 <ul className="fs-lille">{knap.advarsler.map((a) => <li key={a}>{a}</li>)}</ul>
                             </div>
                         ) : null}
-                        {par.par && <Parforskel par={par.par} blade={blade} serier={serier} mk={mk} standardVarmelast={standardVarmelast} />}
-                        <p className="fs-lille">{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
                         {fund.some((f) => f.tekst.includes(UDFYLDNING)) && <p className="fs-lille">{UDFYLDNING_KILDE}</p>}
                         <p className="fs-lille">Ét spørgsmål ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md). De korte forklaringer i listen og udvælgelsen Mest brugt er appens egne (egen antagelse).</p>
+                        <p className="fs-lille">{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. Egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
                     </div>
                 </details>
             </div>
@@ -553,7 +569,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const skiftVaerk = (kode: string) => { setVaerkKode(kode); setKnapId(undefined); setMedBal(undefined); setVarmelast(""); nyt(); };
 
     return (
-        <Side omraade="Scenarier" titel={vaerk ? `Hvad vil du vide om ${kortNavn(vaerk.navn)}?` : "Nyt scenarie fra et spørgsmål"} budskab={budskab}
+        <Side omraade="Scenarier" titel={vaerk ? `Hvad vil du vide om ${kortNavn(vaerk.navn)}?` : "Nyt scenarie fra et spørgsmål"} budskab={budskab && <span className="fjv-budskab-plads" data-plads="smal">{budskab}</span>}
             handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
             {ingenVaerker ? (
                 // Én tom-tilstand med en vej videre i stedet for et skelet, der aldrig forsvinder, og en tom liste at vælge i.
@@ -586,7 +602,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         {/* Med piletasterne bliver fokus i listen; forslaget skifter stille — det siges her. */}
                         <p className="fs-skjult" aria-live="polite">{knap ? `Valgt: ${knap.spoergsmaal} Forslaget står ved spørgsmålet.` : ""}</p>
                         <Spoergsmaalsliste statusser={s} vaerk={vaerk} valgtId={knap?.id} forslag={forslagNode}
-                            onVælg={(id, hvordan) => { if (hvordan === "tryk") setFokus((n) => n + 1); setKnapId(id); setValgt({}); setVærdier({}); nyt(); }} />
+                            onVælg={(id, hvordan) => { if (hvordan === "tryk") setFokus((n) => n + 1); setValgtVed(hvordan); setKnapId(id); setValgt({}); setVærdier({}); nyt(); }} />
                     </>)}
                 </DataTilstand>
             )}
@@ -614,14 +630,6 @@ export function Parforskel({ par, blade, serier, mk, standardVarmelast }: { par:
                 { navn: "Scenarie", vis: (r) => <span className={r.scen !== r.ref ? "fs-ny" : undefined}>{r.scen}</span> },
             ]} />
     );
-}
-
-/**
- * Værkets navn uden undertitel til sidens overskrift (runde 19): "Andeby — fiktivt referenceværk" gav "Hvad vil du vide om
- * Andeby — fiktivt referenceværk?". Det fulde navn står i værkvælgeren lige under.
- */
-function kortNavn(navn: string): string {
-    return navn.split(" — ")[0];
 }
 
 function stort(s: string): string {

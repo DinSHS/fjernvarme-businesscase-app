@@ -8,18 +8,18 @@
 .fjv-md ol { list-style: decimal; }
 .fjv-md li + li { margin-top: 4px; }
 .fjv-md li > * + * { margin-top: 6px; }
-.fjv-md strong { font-weight: 650; }
-.fjv-md-h { color: var(--dash-ink); font-weight: 700; line-height: var(--t-kort-titel-lh); scroll-margin-top: var(--l-rulmargen); }
+.fjv-md strong { font-weight: var(--v-etiket); }
+.fjv-md-h { color: var(--dash-ink); font-weight: var(--v-titel); line-height: var(--t-kort-titel-lh); scroll-margin-top: var(--l-rulmargen); }
 /* Overskriftsskalaen (I5): 20 / 18 / 15 px over 14 px brød, alle i tekstfarven; 28 px luft over et afsnit, 20 px over et
    underafsnit, og skillelinjen kun ved afsnittet (H2). */
 .fjv-md > .fjv-md-h { margin-top: 20px; }
 .fjv-md > .fjv-md-h[data-niveau="2"] { margin-top: 28px; }
 .fjv-md > .fjv-md-h:first-child { margin-top: 0; }
 .fjv-md-h[data-niveau="1"] { font-size: var(--t-dokument); line-height: var(--t-dokument-lh); }
-.fjv-md-h[data-niveau="2"] { font-size: var(--t-afsnit); line-height: var(--t-afsnit-lh); font-weight: 650; padding-top: 14px; border-top: 1px solid var(--dash-hairline); }
+.fjv-md-h[data-niveau="2"] { font-size: var(--t-afsnit); line-height: var(--t-afsnit-lh); font-weight: var(--v-titel); padding-top: 14px; border-top: 1px solid var(--dash-hairline); }
 .fjv-md > .fjv-md-h[data-niveau="2"]:first-child { padding-top: 0; border-top: 0; }
-.fjv-md-h[data-niveau="3"] { font-size: var(--t-underafsnit); line-height: var(--t-underafsnit-lh); font-weight: 650; }
-.fjv-md-h[data-niveau="4"], .fjv-md-h[data-niveau="5"], .fjv-md-h[data-niveau="6"] { font-size: var(--t-laes); line-height: var(--t-laes-lh); font-weight: 650; }
+.fjv-md-h[data-niveau="3"] { font-size: var(--t-underafsnit); line-height: var(--t-underafsnit-lh); font-weight: var(--v-titel); }
+.fjv-md-h[data-niveau="4"], .fjv-md-h[data-niveau="5"], .fjv-md-h[data-niveau="6"] { font-size: var(--t-laes); line-height: var(--t-laes-lh); font-weight: var(--v-titel); }
 .fjv-md-kode { font-family: var(--font-monospace); font-size: var(--t-tabel); background: var(--dash-elevated); border: 1px solid var(--dash-hairline); border-radius: 4px; padding: 0 4px; }
 .fjv-md-pre { font-family: var(--font-monospace); font-size: var(--t-tabel); line-height: var(--t-tabel-lh); background: var(--dash-elevated); border: 1px solid var(--dash-hairline);
   border-radius: var(--r-felt); padding: 10px 12px; overflow-x: auto; white-space: pre; overflow-wrap: normal; }
@@ -37,3 +37,8 @@
 .fjv-md-tabel td { min-width: 6ch; }
 /* Første kolonne er rækkens navn: den må ombrydes ved mellemrum, men ikke klemmes til ét ord pr. linje. */
 .fjv-md-tabel td:first-child { min-width: 14ch; }
+/* Kildehenvisningerne samlet i kortets fod (runde 20, tekst 3.3.2): egen linje under fodens sætning. */
+.fjv-md-kilder { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+/* I Dokumentations lange tekster står kilderne under hvert afsnit (gennemgangen af runde 20): dæmpet, i fodnotens trin. */
+.fjv-md-afsnitkilder { color: var(--dash-ink-2); font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); }
+.fjv-md-afsnitkilder .fjv-md-kilder { margin-top: 0; }

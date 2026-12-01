@@ -48,7 +48,7 @@ describe("kørselslistens indledning", () => {
     it("én enkeltkørsel og én skjult røgtest: »1 kørsel«, »1 enkeltkørsel«, »1 røgtest er skjult«", () => {
         prøve.raekker = [raekke("e", "enkelt"), raekke("t", "enkelt", "roegtest")];
         const { container } = render(<Liste gåTil={() => {}} />);
-        expect(indledning(container)).toContain("1 kørsel: 0 scenarier med en reference, 0 referencer, 0 gentagelser og 1 enkeltkørsel — 1 røgtest er skjult.");
+        expect(indledning(container)).toContain("1 kørsel: 0 scenarier med en reference, 0 referencer, 0 gentagelser og 1 enkeltkørsel; 1 røgtest er skjult.");
     });
 });
 

@@ -23,9 +23,13 @@ export function Emneliste({ emner, aktiv }: { emner: readonly Emne[]; aktiv?: st
     );
 }
 
-export function EmneRamme({ emne, emner, budskab, children }: { emne: Emne; emner: readonly Emne[]; budskab?: ReactNode; children: ReactNode }) {
+/**
+ * Budskabet står altid i `.fjv-budskab-plads` (runde 20, CLS): hovedet har sin højde, før emnets tekst er hentet, så
+ * "← Oversigt" og gitteret ikke rykker, når budskabet kommer. `plads="smal"` til et budskab på én linje (Ordlisten).
+ */
+export function EmneRamme({ emne, emner, budskab, plads, children }: { emne: Emne; emner: readonly Emne[]; budskab?: ReactNode; plads?: "smal"; children: ReactNode }) {
     return (
-        <Side omraade="Information" titel={emne.titel} budskab={budskab}
+        <Side omraade="Information" titel={emne.titel} budskab={<span className="fjv-budskab-plads" data-plads={plads}>{budskab}</span>}
             handlinger={<LinkKnap href={rutehref("information")}>← Oversigt</LinkKnap>}>
             <Gitter form="3-9" hoejde="egen">
                 <Emneliste emner={emner} aktiv={emne.id} />

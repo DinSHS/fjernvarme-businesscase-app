@@ -174,7 +174,7 @@ export function tjekTrin(trin: TrinId, u: Udkast, s: NytVaerkSkabelon, ctx: Trin
             if (!u.kode) f.push(KODE_MANGLER);
             else if (!NAVN_MOENSTER.test(u.kode)) f.push("Koden må kun indeholde små bogstaver, cifre og _ (fx mit_vaerk).");
             else if (u.kode.length > MAKS.kode) f.push(`Koden må højst være ${MAKS.kode} tegn.`);
-            else if (RESERVEREDE_KODER.includes(u.kode)) f.push(`Koden ${u.kode} er reserveret af appen — vælg en anden.`);
+            else if (RESERVEREDE_KODER.includes(u.kode)) f.push(`Koden ${u.kode} er reserveret af appen. Vælg en anden.`);
             else if (ctx.optagneKoder.has(u.kode)) f.push(`Koden ${u.kode} er i brug af et andet værk.`);
             break;
         case "klima":
@@ -185,22 +185,22 @@ export function tjekTrin(trin: TrinId, u: Udkast, s: NytVaerkSkabelon, ctx: Trin
             const g = talAf(u.varme.gwh);
             if (g === null) f.push("Skriv det årlige varmebehov som et tal i GWh (fx 45 eller 12,5).");
             else if (g <= 0) f.push("Varmebehovet skal være større end 0 GWh.");
-            else if (g > 5000) f.push("Over 5.000 GWh om året er ikke et fjernvarmeværk — tjek enheden (GWh, ikke MWh).");
+            else if (g > 5000) f.push("Over 5.000 GWh om året er ikke et fjernvarmeværk. Tjek enheden (GWh, ikke MWh).");
             else if (!brugerDivisor(s.varmelast, g)) {
                 // K8 F2: modelrepoets særregel ved små årsbehov — vis den i stedet for at regne videre på en forkert størrelse.
                 const b = s.varmelast.betingelse ?? { op: ">", graense: 1 };
-                f.push(`Ved G ${b.op === ">" ? "≤" : "<"} ${String(b.graense).replace(".", ",")} GWh bruger modelrepoets skalering f = ${String(s.varmelast.ellers ?? 1).replace(".", ",")} — hele Andebys last (ca. 105 GWh), ikke ${String(g).replace(".", ",")} GWh (${s.varmelast.kilde ?? "scripts/vaerksark_til_yaml.py"}). Skriv et større årsbehov, eller brug timedata.`);
+                f.push(`Ved G ${b.op === ">" ? "≤" : "<"} ${String(b.graense).replace(".", ",")} GWh bruger modelrepoets skalering f = ${String(s.varmelast.ellers ?? 1).replace(".", ",")}, hele Andebys last (ca. 105 GWh), ikke ${String(g).replace(".", ",")} GWh (${s.varmelast.kilde ?? "scripts/vaerksark_til_yaml.py"}). Skriv et større årsbehov, eller brug timedata.`);
             }
             break;
         }
         case "enheder": {
-            if (u.enheder.length === 0) f.push("Tilføj mindst én enhed — modellen kan ikke køre uden.");
+            if (u.enheder.length === 0) f.push("Tilføj mindst én enhed: modellen kan ikke køre uden.");
             const k = kapacitet(u, s);
             // Gælder OGSÅ ved "jeg har timedata": værket kører på syntesen (heat_load_params), indtil et scenarie vælger en
             // fil, og guiden knytter ingen fil til værket eller til prøvekørslen (Codex K4-F2: 1 MW + timedata gav en
             // infeasible prøve). Et radiovalg er ikke dokumentation for en anden last.
             if (k.spidslast !== null && u.enheder.length && k.styrbar < k.spidslast) {
-                f.push(`Enhederne yder ${String(Math.round(k.styrbar * 10) / 10).replace(".", ",")} MW, men spidslasten er ca. ${String(Math.round(k.spidslast * 10) / 10).replace(".", ",")} MW (${String(s.spidslastVedF1).replace(".", ",")} MW × modelrepoets faktor f = ${String(k.faktor).replace(".", ",")}) — tilføj eller forstør en enhed.`);
+                f.push(`Enhederne yder ${String(Math.round(k.styrbar * 10) / 10).replace(".", ",")} MW, men spidslasten er ca. ${String(Math.round(k.spidslast * 10) / 10).replace(".", ",")} MW (${String(s.spidslastVedF1).replace(".", ",")} MW × modelrepoets faktor f = ${String(k.faktor).replace(".", ",")}). Tilføj eller forstør en enhed.`);
             }
             const set = new Set<string>();
             for (const e of u.enheder) {
@@ -234,7 +234,7 @@ export function tjekTrin(trin: TrinId, u: Udkast, s: NytVaerkSkabelon, ctx: Trin
                 const k = kladde(findFelt(sti), gammel, tekst);
                 if (k.fejl) f.push(`${findFelt(sti)?.etiket ?? sti}: ${k.fejl}`);
             }
-            for (const sti of manglendePriser(u, s)) if (!u.priser.get(sti)?.trim()) f.push(`Sæt en pris for ${sti.split(".")[1]} — en af enhederne bruger det.`);
+            for (const sti of manglendePriser(u, s)) if (!u.priser.get(sti)?.trim()) f.push(`Sæt en pris for ${sti.split(".")[1]}: en af enhederne bruger det.`);
             break;
         case "gennemse": {
             // Alle tidligere trins regler gælder stadig her: et trin kan blive ugyldigt, efter man er gået forbi det

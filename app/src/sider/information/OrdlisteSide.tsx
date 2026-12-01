@@ -38,15 +38,16 @@ export function OrdlisteSide({ emne, emner, anker }: { emne: Emne; emner: readon
 
     const budskab = poster.data
         ? soeg.trim()
-            ? `${flertal(synlige.length, "fagord", "fagord")} passer på «${soeg.trim()}» — af ${poster.data.length}.`
-            : `${flertal(poster.data.length, "fagord", "fagord")} forklaret på dansk, med kilde — søg på ord eller forklaring.`
+            ? `${flertal(synlige.length, "fagord", "fagord")} af ${poster.data.length} passer på «${soeg.trim()}».`
+            : `${flertal(poster.data.length, "fagord", "fagord")} forklaret på dansk, med kilde. Søg på ord eller forklaring.`
         : "Fagord forklaret på dansk, med kilde.";
 
     return (
-        <EmneRamme emne={emne} emner={emner} budskab={budskab}>
+        <EmneRamme emne={emne} emner={emner} budskab={budskab} plads="smal">
             <Gitter form="12">
-                <Kort titel="Fagord" afgraensning="A–Å" budskab={poster.data ? `${poster.data.length} ord · ${synlige.length} vises` : undefined}
-                    fod="Kilderne står i forklaringerne. Et fagord andre steder i appen kan linke hertil med #/information/ordliste#<ord> (små bogstaver, mellemrum som bindestreg).">
+                {/* Runde 20 (CLS): budskabet står fra første billede, og foden kommer med listen. Før gled foden 300 px ned. */}
+                <Kort titel="Fagord" afgraensning="A–Å" budskab={poster.data ? `${poster.data.length} ord · ${synlige.length} vises` : poster.fejl ? undefined : "Henter …"}
+                    fod={poster.data && "Kilderne står i forklaringerne. Et fagord andre steder i appen kan linke hertil med #/information/ordliste#<ord> (små bogstaver, mellemrum som bindestreg)."}>
                     <div className="fjv-soeg">
                         <label className="fjv-tilstand" htmlFor="ordliste-soeg">Søg</label>
                         <input id="ordliste-soeg" className="fjv-felt" type="search" value={soeg} placeholder="fx gab, tank, aFRR …"

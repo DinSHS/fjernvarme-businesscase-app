@@ -46,7 +46,7 @@ describe("eksportfanen", () => {
         const knap = await screen.findByRole("button", { name: "Hent andeby_rev1.xlsx" }, { timeout: 15_000 });
         expect(createObjectURL).not.toHaveBeenCalled();
         // Runde 14: kortet siger, at de tre faner er appens egne, hvad der er med i dem, og hvad der stadig ikke er.
-        expect(screen.getByText(/1 felt er ikke med i arket — se listen, før du henter arket/)).toBeTruthy();
+        expect(screen.getByText(/1 felt er ikke med i arket\. Se listen, før du henter arket/)).toBeTruthy();
         expect(screen.getByText(/appens egne \(egen antagelse\)/)).toBeTruthy();
         expect(screen.getByText(/modelrepoets script læser dem ikke/)).toBeTruthy();
         for (const fane of ["Start og drift", "Balancemarked", "Øvrige felter"]) {
@@ -57,6 +57,10 @@ describe("eksportfanen", () => {
         expect(screen.getByText(/Målt solvarme \(arket Solvarme\): 8\.760 timer; 6\.624 timer er ikke med/)).toBeTruthy();
         fireEvent.click(knap);
         expect(createObjectURL).toHaveBeenCalledTimes(1);
+        // Runde 20 (designplanen 3.5.2): vejen tilbage til upload står ved knappen, ikke kun i fodnoten.
+        const tilbage = screen.getByRole("link", { name: "Upload rettet ark" });
+        expect(tilbage.getAttribute("href")).toBe("#/konfiguration");
+        expect(knap.parentElement).toBe(tilbage.parentElement);
     }, 30_000);
     it("et værk, arket ikke kan bære, nægtes med grunden", async () => {
         // (Slåede-fra tanke nægtes ikke længere: fra runde 14 står de i arket med "i drift: nej".)
@@ -103,7 +107,7 @@ describe("upload-kortet genkender et eksporteret ark", () => {
         const kopi = { id: "11111111-2222-4333-8444-555555555555", kode: "andeby_fiktivt_referencevaerk", navn: "Kopi", revision: 1 };
         await vælgArk(e.bytes, [{ ...ANDEBY, revision: 2 }, kopi]);
         await screen.findByRole("alert", {}, { timeout: 15_000 });
-        const valg = screen.getByLabelText(/Opret som nyt værk i stedet — arket hører til Andeby — fiktivt referenceværk \(kode andeby\)/);
+        const valg = screen.getByLabelText(/Opret som nyt værk i stedet: arket hører til Andeby — fiktivt referenceværk \(kode andeby\)/);
         await act(async () => { fireEvent.click(valg); });
         // Værkets navn i Priser giver koden andeby_fiktivt_referencevaerk, som findes: intet kan sendes.
         expect(document.querySelector('[data-tilstand="kode_findes"]')?.textContent).toMatch(/koden andeby_fiktivt_referencevaerk findes allerede/);

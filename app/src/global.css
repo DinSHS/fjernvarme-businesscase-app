@@ -93,18 +93,6 @@
   --radius-full: 9999px;
   --radius: 6px;
 
-  --spacing-none: 0;
-  --spacing-xxs: 2px;
-  --spacing-xs: 4px;
-  --spacing-s-nudge: 6px;
-  --spacing-s: 8px;
-  --spacing-m-nudge: 10px;
-  --spacing-m: 12px;
-  --spacing-l: 16px;
-  --spacing-xl: 20px;
-  --spacing-xxl: 24px;
-  --spacing-xxxl: 32px;
-
   --text-100: 10px;
   --text-200: 12px;
   --text-300: 14px;
@@ -115,11 +103,6 @@
   --text-hero-800: 32px;
   --text-hero-900: 40px;
   --text-hero-1000: 68px;
-
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
 
   /* Systemskrifter — ingen webfont at hente (Fabric-iframen og offline community-installationer).
      Segoe UI Variable er Windows 11's optiske skrift; resten er faldbagen på andre platforme.

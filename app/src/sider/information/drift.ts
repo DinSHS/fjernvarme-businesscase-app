@@ -45,7 +45,7 @@ export function udloebsTekst(nu: Date, k: Kapacitet): string {
     if (d > 1) return `Kapaciteten udløber om ${d} dage (${dag}).`;
     if (d === 1) return `Kapaciteten udløber i morgen (${dag}).`;
     if (d === 0) return `Kapaciteten udløber i dag (${dag}).`;
-    return `Kapaciteten udløb for ${-d} ${d === -1 ? "dag" : "dage"} siden (${dag}) — nye kørsler kan ikke regnes, før workspacet er flyttet til en kapacitet, der ikke er udløbet.`;
+    return `Kapaciteten udløb for ${-d} ${d === -1 ? "dag" : "dage"} siden (${dag}): nye kørsler kan ikke regnes, før workspacet er flyttet til en kapacitet, der ikke er udløbet.`;
 }
 
 export interface Version { model: string; data: string; antal: number; seneste: Date | undefined }

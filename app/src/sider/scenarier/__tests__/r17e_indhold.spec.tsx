@@ -97,7 +97,7 @@ describe("spærringen følger bestillingens indhold, ikke adressen", () => {
         expect(l.kald()).toBe(1);
 
         rerender(side(STANDARD));                                    // en anden adresse, samme værk, spørgsmål og periode
-        expect(screen.getAllByText(/05-01-2026 – 16-01-2026/).length).toBeGreaterThan(0);
+        expect(screen.getAllByText(/5\. jan\.–16\. jan\. 2026/).length).toBeGreaterThan(0);
         expect(bestilKnap()).toBeDisabled();                         // før: klar
         fireEvent.click(bestilKnap());
         await ro();

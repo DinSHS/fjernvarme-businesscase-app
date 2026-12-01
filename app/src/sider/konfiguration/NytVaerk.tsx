@@ -25,7 +25,7 @@ export default function NytVaerk(props: OmraadeProps) {
     const s = NYT_VAERK_SKABELON;
     if (!s) {
         return (
-            <Side omraade="Konfiguration" titel="Nyt værk" budskab="Guiden venter på skabelonen for et minimalt værk — indtil da kan et nyt værk oprettes som kopi.">
+            <Side omraade="Konfiguration" titel="Nyt værk" budskab="Guiden venter på skabelonen for et minimalt værk. Indtil da kan et nyt værk oprettes som kopi.">
                 <Kort titel="Nyt værk fra bunden" afgraensning="ikke klar endnu"
                     budskab="Skabelonen (viden/nyt_vaerk_skabelon.json) er ikke lagt ind i appen endnu."
                     fod="Når skabelonen findes, bygges guiden af den: navn og kode, klima, varmebehov, enheder, lager, priser og tarif.">
@@ -83,7 +83,7 @@ function Guide({ gåTil, bruger, s }: OmraadeProps & { s: NytVaerkSkabelon }) {
                                 <li key={t.id} aria-current={t.id === trin ? "step" : undefined}>
                                     <button type="button" className="kf-trinknap" disabled={j > i && TRIN.slice(0, j).some((x) => x.id !== "gennemse" && tjekTrin(x.id, u, s, ctx).length > 0)}
                                         onClick={() => setTrin(t.id)}>
-                                        <span className="kf-trinnr" data-ok={ok ? "true" : undefined}>{j + 1}</span>{t.navn}
+                                        <span className="fjv-nr" data-tilstand={ok ? "klaret" : undefined}>{j + 1}</span>{t.navn}
                                     </button>
                                 </li>
                             );
@@ -129,11 +129,11 @@ function trinBudskab(trin: TrinId, u: Udkast, s: NytVaerkSkabelon): string {
             if (!u.enheder.length) return "Tilføj mindst én enhed.";
             const k = kapacitet(u, s);
             const sp = k.spidslast !== null ? `; spidslasten er ca. ${dkFri(k.spidslast, 1)} MW` : "";
-            return `${u.enheder.length} ${u.enheder.length === 1 ? "enhed" : "enheder"} med ${dkFri(k.styrbar, 1)} MW styrbar varme${sp}${k.spidslast !== null && k.styrbar >= k.spidslast ? " — dækket." : "."}`;
+            return `${u.enheder.length} ${u.enheder.length === 1 ? "enhed" : "enheder"} med ${dkFri(k.styrbar, 1)} MW styrbar varme${sp}${k.spidslast !== null && k.styrbar >= k.spidslast ? ": dækket." : "."}`;
         }
         case "lager": {
             const kap = u.lagre.reduce((x, l) => x + ((talAf(l.volumen) ?? 0) * KWH_PR_M3_K * (talAf(l.deltaT) ?? 0)) / 1000, 0);
-            return u.lagre.length ? `${u.lagre.length} ${u.lagre.length === 1 ? "lager" : "lagre"} på i alt ${dk(kap, 0)} MWh.` : "Intet lager — trinnet er valgfrit.";
+            return u.lagre.length ? `${u.lagre.length} ${u.lagre.length === 1 ? "lager" : "lagre"} på i alt ${dk(kap, 0)} MWh.` : "Intet lager: trinnet er valgfrit.";
         }
         case "priser": {
             const bekræft = s.blade.filter((b) => b.bekraeft && (b.sti.startsWith("prices.") || b.sti.startsWith("electricity.")) && !u.priser.get(b.sti)?.trim()).length;
@@ -154,10 +154,10 @@ function TrinNavn({ u, opdater }: { u: Udkast; opdater: Opdater }) {
     const [rørt, setRørt] = useState(false);
     return (
         <div className="kf-formular" data-spalter="2">
-            <label>Navn <small>fx Fjernvarme Vesterby</small>
+            <label>Navn <small className="kf-hjaelp">fx Fjernvarme Vesterby</small>
                 <input className="fjv-felt" value={u.navn} onChange={(e) => { const n = e.target.value; opdater((x) => ({ ...x, navn: n, kode: rørt ? x.kode : foreslåKode(n) })); }} />
             </label>
-            <label>Kode <small>værkets faste nøgle</small>
+            <label>Kode <small className="kf-hjaelp">værkets faste nøgle</small>
                 <input className="fjv-felt fjv-mono" value={u.kode} onChange={(e) => { setRørt(true); const k = e.target.value.trim(); opdater((x) => ({ ...x, kode: k })); }} />
             </label>
         </div>
@@ -196,7 +196,7 @@ function TrinVarme({ u, s, opdater }: { u: Udkast; s: NytVaerkSkabelon; opdater:
                 <label className="kf-kontakt"><input type="radio" checked={u.varme.kilde === "timedata"} onChange={() => opdater((x) => ({ ...x, varme: { ...x.varme, kilde: "timedata" } }))} />Jeg har timedata</label>
             </div>
             {u.varme.kilde === "timedata" && (
-                <p className="fjv-brod">Målte timedata kan endnu kun komme fra modelrepoets <span className="fjv-mono">data/</span>-mappe, og de vælges pr. scenarie (feltet "Målt varmelast"), ikke i værket. Værket skal alligevel have en varmelastmodel — den bruges, når et scenarie ikke angiver timedata, også i prøvekørslen efter oprettelsen. Skriv derfor værkets årlige varmebehov herunder; enhederne skal kunne dække den last, det giver.</p>
+                <p className="fjv-brod">Målte timedata kan endnu kun komme fra modelrepoets <span className="fjv-mono">data/</span>-mappe, og de vælges pr. scenarie (feltet "Målt varmelast"), ikke i værket. Værket skal alligevel have en varmelastmodel: den bruges, når et scenarie ikke angiver timedata, også i prøvekørslen efter oprettelsen. Skriv derfor værkets årlige varmebehov herunder; enhederne skal kunne dække den last, det giver.</p>
             )}
             <label>Årligt varmebehov <small>GWh pr. år</small>
                 <input className="fjv-felt kf-tal-input" inputMode="decimal" value={u.varme.gwh} onChange={(e) => { const v = e.target.value; opdater((x) => ({ ...x, varme: { ...x.varme, gwh: v } })); }} />
@@ -265,7 +265,7 @@ function TrinLager({ u, opdater }: { u: Udkast; opdater: Opdater }) {
         opdater((x) => ({ ...x, lagre: x.lagre.map((l, k) => (k === j ? { ...l, [felt]: felt === "navn" ? v.trim() : v } : l)) }));
     return (
         <div className="kf-formular">
-            {u.lagre.length === 0 && <p className="fjv-tilstand">Intet lager. Et lager kan også tilføjes senere — eller afprøves som et scenarie.</p>}
+            {u.lagre.length === 0 && <p className="fjv-tilstand">Intet lager. Et lager kan også tilføjes senere, eller afprøves som et scenarie.</p>}
             {u.lagre.map((l, j) => {
                 const kap = ((talAf(l.volumen) ?? 0) * KWH_PR_M3_K * (talAf(l.deltaT) ?? 0)) / 1000;
                 return (
@@ -274,7 +274,7 @@ function TrinLager({ u, opdater }: { u: Udkast; opdater: Opdater }) {
                         <div className="kf-formular" data-spalter="2">
                             <label>Navn<input className="fjv-felt fjv-mono" value={l.navn} onChange={(e) => sæt(j, "navn", e.target.value)} /></label>
                             <label>Volumen <small>m³</small><input className="fjv-felt kf-tal-input" inputMode="decimal" value={l.volumen} onChange={(e) => sæt(j, "volumen", e.target.value)} /></label>
-                            <label>ΔT <small>K — forskel mellem top og bund</small><input className="fjv-felt kf-tal-input" inputMode="decimal" value={l.deltaT} onChange={(e) => sæt(j, "deltaT", e.target.value)} /></label>
+                            <label>ΔT <small>K: forskel mellem top og bund</small><input className="fjv-felt kf-tal-input" inputMode="decimal" value={l.deltaT} onChange={(e) => sæt(j, "deltaT", e.target.value)} /></label>
                             <label>Maks. ladeeffekt <small>MW</small><input className="fjv-felt kf-tal-input" inputMode="decimal" value={l.pLad} onChange={(e) => sæt(j, "pLad", e.target.value)} /></label>
                             <label>Maks. afladeeffekt <small>MW</small><input className="fjv-felt kf-tal-input" inputMode="decimal" value={l.pAflad} onChange={(e) => sæt(j, "pAflad", e.target.value)} /></label>
                         </div>
@@ -305,7 +305,7 @@ function TrinPriser({ u, s, opdater }: { u: Udkast; s: NytVaerkSkabelon; opdater
                             <tr key={sti}>
                                 <td>
                                     <span className="kf-feltnavn">{p?.etiket ?? sti}{sti.startsWith("prices.") ? ` · ${BRAENDSEL[sti.split(".")[1]] ?? sti.split(".")[1]}` : /bands|fixed_components/.test(sti) ? ` · ${sti.split(".").pop()}` : ""}</span>
-                                    <span className="kf-maerker">{b?.bekraeft && !egen?.trim() && <Maerke tone="advarsel">[BEKRÆFT]</Maerke>}{!b && <Maerke tone="fejl">mangler — en enhed bruger {fri}</Maerke>}</span>
+                                    <span className="kf-maerker">{b?.bekraeft && !egen?.trim() && <Maerke tone="advarsel">[BEKRÆFT]</Maerke>}{!b && <Maerke tone="fejl">mangler: en enhed bruger {fri}</Maerke>}</span>
                                     <div className="kf-sti">{sti}{b?.kilde && !egen?.trim() ? ` · ${b.kilde}` : ""}</div>
                                 </td>
                                 <td className="fjv-h">

@@ -4,9 +4,9 @@
 // tokens (src/styles/temaer/*.json, se app/TEMAER.md).
 //-----------------------------------------------------------------------
 
-import { useEffect, useRef, type ReactNode, type Ref } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import type { Farvning } from "@/lib/tabelfarve";
-import { CircleAlert, Inbox, RefreshCw } from "lucide-react";
+import { CircleAlert, RefreshCw } from "lucide-react";
 import type { Hentet } from "@/lib/data/hooks";
 import { STATUS_TEKST, STATUS_TONE } from "@/lib/data/koersel-status";
 import type { KoerselStatus } from "../../../rayfin/data/fjv.constants";
@@ -29,9 +29,13 @@ export { Kvitteringer } from "./Kvitteringer";
  */
 export interface Titelblok { hvem: ReactNode; hvad: ReactNode; hvornaar: ReactNode }
 
-/** Sidens ramme: område-mærke, titel, budskab (én sætning), IBCS-titelblok, handlinger, indhold. */
-export function Side({ omraade, titel, budskab, titelblok, handlinger, children }: {
-    omraade: string; titel: string; budskab?: ReactNode; titelblok?: Titelblok; handlinger?: ReactNode; children: ReactNode;
+/**
+ * Sidens ramme: område-mærke, titel, budskab (én sætning), IBCS-titelblok, handlinger, indhold.
+ * `meta` (runde 20): en linje i fodnotens størrelse under budskabet om, hvor sidens tal kommer fra (fx modelrepoet). Før
+ * stod sådan en sætning i sit eget kort. `titelblok="plads"` holder titelblokkens højde tom, mens sidens data hentes.
+ */
+export function Side({ omraade, titel, budskab, meta, titelblok, handlinger, children }: {
+    omraade: string; titel: string; budskab?: ReactNode; meta?: ReactNode; titelblok?: Titelblok | "plads"; handlinger?: ReactNode; children: ReactNode;
 }) {
     // Skallens kontekstlinje viser, hvor man er (runde 17): siden melder sit område og sin titel (lib/sidekontekst.ts).
     useEffect(() => {
@@ -45,7 +49,10 @@ export function Side({ omraade, titel, budskab, titelblok, handlinger, children 
                 <span className="fjv-side-omraade">{omraade}</span>
                 <h1 className="fjv-side-titel">{titel}</h1>
                 {budskab && <p className="fjv-side-budskab">{budskab}</p>}
-                {titelblok && (
+                {meta && <p className="fjv-side-meta">{meta}</p>}
+                {/* "plads": titelblokken holdes tom, mens data hentes, så knapperne under den ikke rykker, når den kommer. */}
+                {titelblok === "plads" && <div className="fjv-titelblok" data-plads="" aria-hidden="true" />}
+                {titelblok && titelblok !== "plads" && (
                     <div className="fjv-titelblok" data-layout="titelblok">
                         <span data-linje="hvem">{titelblok.hvem}</span>
                         <span data-linje="hvad">{titelblok.hvad}</span>
@@ -111,16 +118,54 @@ export interface Kolonne<T> {
     farve?: (r: T) => Farvning;
 }
 
+/** Er viewporten en telefon (under 640 px, tabellernes brudpunkt)? Kun når `aktiv`; uden matchMedia (jsdom) nej. */
+function useTelefon(aktiv: boolean): boolean {
+    const mq = aktiv && typeof window !== "undefined" && typeof window.matchMedia === "function" ? "(max-width: 639px)" : null;
+    const [smal, setSmal] = useState(() => (mq ? window.matchMedia(mq).matches : false));
+    useEffect(() => {
+        if (!mq) return;
+        const m = window.matchMedia(mq);
+        const l = () => setSmal(m.matches);
+        m.addEventListener("change", l);
+        l();
+        return () => m.removeEventListener("change", l);
+    }, [mq]);
+    return smal;
+}
+
 /**
  * `stablet` (runde 17, trin 6): under 640 px bliver hver række til et lille kort med kolonnens navn foran hver værdi —
  * til tabeller, hvor dommen står i en af de sidste kolonner og før blev skåret af på telefon uden tegn på rul ("Ens?",
  * ΔRef, Status). Rollerne sættes da udtrykkeligt: `display: block` på tabellens dele fjerner dem ellers i nogle browsere.
+ *
+ * `linje` (runde 20): under 640 px står hver række som én linje i en liste i stedet for tabellen, til lister, hvor en
+ * række kan siges i én sætning (værkerne). En valgbar linje er en knap. `linjeTillaeg` står ved siden af knappen og ikke
+ * i den (et link i en knap er ugyldigt): værkslistens genvej "Til eksport" forsvandt ellers på telefon.
  */
-export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ingen rækker.", stablet }: {
+export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ingen rækker.", stablet, linje, linjeTillaeg }: {
     rækker: readonly T[]; kolonner: readonly Kolonne<T>[]; nøgle: (r: T) => string;
-    valgt?: string; onVælg?: (r: T) => void; tom?: string; stablet?: boolean;
+    valgt?: string; onVælg?: (r: T) => void; tom?: string; stablet?: boolean; linje?: (r: T) => ReactNode;
+    linjeTillaeg?: (r: T) => ReactNode;
 }) {
+    const telefon = useTelefon(linje !== undefined);
     if (rækker.length === 0) return <Tom>{tom}</Tom>;
+    if (linje && telefon) {
+        return (
+            <ul className="fjv-linjeliste" data-layout="tabel">
+                {rækker.map((r) => {
+                    const n = nøgle(r);
+                    return (
+                        <li key={n} data-noegle={n} data-tillaeg={linjeTillaeg ? "true" : undefined}>
+                            {onVælg
+                                ? <button type="button" className="fjv-linje" aria-current={valgt === n ? "true" : undefined} onClick={() => onVælg(r)}>{linje(r)}</button>
+                                : <div className="fjv-linje">{linje(r)}</div>}
+                            {linjeTillaeg && <span className="fjv-linje-tillaeg">{linjeTillaeg(r)}</span>}
+                        </li>
+                    );
+                })}
+            </ul>
+        );
+    }
     const rolle = <R extends string>(r: R): R | undefined => (stablet ? r : undefined);
     return (
         <div className="fjv-tabelrul">
@@ -226,9 +271,12 @@ export function VisFlere({ vist, iAlt, navn, trin, onFlere, onAlle, fokusNy }: {
     );
 }
 
-/** Tom tilstand: viser roligt, hvor indholdet kommer, i stedet for en hvid plet. */
+/**
+ * Tom liste eller tabel: én linje tekst, der siger, hvorfor der intet er. Runde 20: uden ikon og boks. Brug den altid til en
+ * tom liste eller tabel; inde i et kort med andet indhold bruges `.fjv-tilstand`.
+ */
 export function Tom({ children }: { children: ReactNode }) {
-    return <div className="fjv-tom"><Inbox size={16} strokeWidth={1.75} aria-hidden="true" /><span>{children}</span></div>;
+    return <div className="fjv-tom">{children}</div>;
 }
 
 /** Fejltilstand: hvad gik galt (systemets besked) og hvad man kan gøre. */
@@ -242,9 +290,20 @@ export function Fejl({ titel = "Kunne ikke hente data", children, igen }: { tite
     );
 }
 
-/** Viser indlæsning/fejl for en hook; børnene får data når det er der. */
-export function DataTilstand<T>({ h, children, højde = 120 }: { h: Hentet<T>; children: (data: T) => ReactNode; højde?: number }) {
+/**
+ * Viser indlæsning/fejl for en hook; børnene får data når det er der.
+ * `raekker` (runde 20): skelettet tegnes som så mange tabelrækker på 37 px, hovedet medregnet, i stedet for en fast højde,
+ * så siden ikke hopper, når tabellen kommer (CLS 0,13 på Værker før).
+ */
+export function DataTilstand<T>({ h, children, højde = 120, raekker }: { h: Hentet<T>; children: (data: T) => ReactNode; højde?: number; raekker?: number }) {
     if (h.fejl) return <Fejl igen={h.genindlæs}>{h.fejl.message}</Fejl>;
+    if (h.data === undefined && raekker) {
+        return (
+            <div className="fjv-skelet-raekker" role="status" aria-busy="true" aria-label="Henter data">
+                {Array.from({ length: raekker }, (_, i) => <div key={i} className="fjv-skelet" />)}
+            </div>
+        );
+    }
     if (h.data === undefined) return <div className="fjv-skelet" style={{ height: højde }} role="status" aria-busy="true" aria-label="Henter data" />;
     return <>{children(h.data)}</>;
 }

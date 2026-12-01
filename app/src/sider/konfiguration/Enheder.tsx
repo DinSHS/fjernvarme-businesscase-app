@@ -20,6 +20,11 @@ import type { RedigeringsTilstand } from "./useRedigering";
 import { RedigerKnapper, RedigerSvar } from "./RedigerKnapper";
 import { dk, dkFri } from "./vis";
 import { TilfoejFelt } from "./TilfoejFelt";
+import { Kildelinje } from "../dokumentation/markdown/Markdown";
+import { linkOmskriver } from "../dokumentation/markdown/links";
+
+/** Runde 20 (tekst 3.3.2): kildehenvisningen står som dæmpet slutlinje i foden, ikke midt i sætningen. */
+const KILDELINK = linkOmskriver({ rute: "konfiguration", mappe: "" });
 
 export interface ScenarieRef { id: string; navn: string }
 
@@ -47,15 +52,16 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
             <div className="kf-spalte">
                 <Kort titel="Enheder" afgraensning={`${enheder.length} i værket`} budskab={enhederBudskab(enheder)}
                     handling={<Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/ny-enhed`)}>Ny enhed</Knap>}
-                    fod="Klik på en enhed for at se og redigere alle dens felter. Virkn. = virkningsgrad η (brændsel → varme). Effekt i MW varme; solvarmens maks. er nameplate — loftet er profilen. Balance: kun aktive el-enheder byder (doc/BALANCEMARKED.md:7-8); grå flag har ingen virkning.">
-                    <Tabel rækker={enheder} nøgle={(x) => x.navn} valgt={valgtObj?.navn}
+                    fod={<>Klik på en enhed for at se og redigere alle dens felter. Virkn. = virkningsgrad η (brændsel → varme). Effekt i MW varme; solvarmens maks. er nameplate, og loftet er profilen. Balance: kun aktive el-enheder byder; grå flag har ingen virkning.<Kildelinje kilder={[{ navn: "BALANCEMARKED", sti: "doc/BALANCEMARKED.md", linjer: ["7-8"] }]} link={KILDELINK} /></>}>
+                    <Tabel stablet rækker={enheder} nøgle={(x) => x.navn} valgt={valgtObj?.navn}
                         onVælg={(x) => gåTil(`konfiguration/${kode}/enheder/${x.navn}`)}
                         tom="Værket har ingen enheder."
                         kolonner={[
                             { navn: "Enhed", vis: (x) => <span className="fjv-mono">{x.navn}</span> },
                             { navn: "Type", vis: (x) => enhedstypeNavn(x.type ?? undefined) },
                             { navn: "Til", vis: (x) => <span className={x.til ? "kf-til" : "kf-fra"}>{x.til ? "Til" : "Fra"}</span> },
-                            { navn: "Min–maks MW", vis: (x) => `${dkFri(x.pMin, 2)}–${dkFri(x.pMax, 2)}`, tal: true },
+                            // Samme decimaler som feltlisten under (slutgennemgangen: "0–4,46" over "4,462 MW varme").
+                            { navn: "Min–maks MW", vis: (x) => `${dkFri(x.pMin, 3)}–${dkFri(x.pMax, 3)}`, tal: true },
                             { navn: "Virkn. / COP", vis: (x) => (x.cop.length ? `${dk(x.cop[0].cop, 2)}–${dk(x.cop[x.cop.length - 1].cop, 2)}` : x.copFraAlpha !== null ? dk(x.copFraAlpha, 2) : x.eta !== null ? dkFri(x.eta, 3) : "–"), tal: true },
                             { navn: "Brændsel", vis: (x) => (x.fuel ? BRAENDSEL[x.fuel] ?? x.fuel : "–") },
                             { navn: "Var. D&V kr./MWh", vis: (x) => dk(x.varOm, 2), tal: true },

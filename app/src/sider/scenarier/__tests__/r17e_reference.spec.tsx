@@ -20,11 +20,19 @@ const par = (ekstra: Record<string, unknown>) => ({ art: "par", navn: "Hvad er t
 const UKENDT = ["periode", "opløsning", "datagrundlag (df-data)", "modelversion", "ønsket relativt gab", "ønsket absolut gab"];
 
 describe("mærket i kolonnen Reference må fylde flere linjer", () => {
-    it("alle tre domme om et par og »reference for N scenarier« er mærker, der ombrydes", () => {
-        for (const r of [par({ direkte: true }), par({ direkte: false, dom: "ukendt", ukendt: UKENDT }), par({ direkte: false, dom: "afviger", afviger: ["periode"] }),
-            { art: "er_reference", antal: 2 } as unknown as R]) {
+    it("dommene om en afvigelse er mærker, der ombrydes", () => {
+        for (const r of [par({ direkte: false, dom: "ukendt", ukendt: UKENDT }), par({ direkte: false, dom: "afviger", afviger: ["periode"] })]) {
             const { container } = render(<ReferenceCelle r={r} />);
             expect(container.querySelector(".fjv-maerke")?.getAttribute("data-bryd")).toBe("true");   // før: intet — én linje på 1.195 px
+            cleanup();
+        }
+    });
+
+    it("et direkte sammenligneligt par og »reference for N scenarier« er almindelig tekst, intet mærke (slutgennemgangen, runde 20)", () => {
+        for (const [r, tekst] of [[par({ direkte: true }), "Hvad er tanken værd? · reference"], [{ art: "er_reference", antal: 2 } as unknown as R, "reference for 2 scenarier"]] as const) {
+            const { container } = render(<ReferenceCelle r={r} />);
+            expect(container.querySelector(".fjv-maerke")).toBeNull();
+            expect(container.textContent).toBe(tekst);
             cleanup();
         }
     });

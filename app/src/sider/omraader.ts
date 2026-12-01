@@ -23,7 +23,7 @@ export const OMRAADER: readonly Omraade[] = [
     },
     {
         id: "konfiguration", navn: "Konfiguration",
-        beskrivelse: "Se og redigér værker — enheder, lagre, priser, tariffer, balancering, tid, data, solver",
+        beskrivelse: "Se og redigér værker: enheder, lagre, priser, tariffer, balancering, tid, data, solver",
         Komponent: lazy(() => import("./konfiguration")),
     },
     {

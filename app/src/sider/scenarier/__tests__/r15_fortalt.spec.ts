@@ -30,7 +30,7 @@ describe("mail 2: historien på scenariets side fortæller scenariet i sidens ro
     it("referencen bærer ændringen: historien fortælles fra referencen til scenariet, med nøgletallets fortegn", () => {
         // Scenariet her er værket som det er (3.441.004,22 kr.); dets reference er kørslen uden tank (3.464.520,18 kr.).
         const h = historieEfterKørsel(kørsel("Uden tank", 3_464_520.18, UDEN_TANK), kørsel("Med tank", 3_441_004.22, []), "Andeby", new Set());
-        expect(h.tekst).toMatch(/slår vi lageret tank til — ellers som Uden tank/);
+        expect(h.tekst).toMatch(/slår vi lageret tank til, ellers som Uden tank/);
         expect(h.tekst).toMatch(/ca\. 24\.000 kr\. billigere/);      // nøgletallet: dette scenarie er 23,5 t.kr. billigere end referencen
         expect(h.tekst).not.toMatch(/dyrere|slår vi tanken fra/);       // før runde 15: referencen fortalt som scenariet
     });

@@ -8,13 +8,16 @@
 
 import { Fragment, useMemo, useState } from "react";
 import { Gitter, Knap, Kort, Maerke } from "@/components/layout";
-import { BUDSTRATEGI } from "@/lib/modelspejl";
+import { BUDSTRATEGI, SPEJL_COMMIT } from "@/lib/modelspejl";
 import { rutehref } from "@/lib/rute";
 import { findFelt } from "./katalog";
 import { anvend } from "./redigering";
 import { nyeFejl, type RedigeringsTilstand } from "./useRedigering";
 import { validerVaerk } from "./validering";
 import { redigerbarTekst, visFelt } from "./vis";
+import { Kildelinje } from "../dokumentation/markdown/Markdown";
+import { linkOmskriver } from "../dokumentation/markdown/links";
+import { flettedeLinjer, type Kilde } from "../dokumentation/markdown/parse";
 import {
     BALANCE_IKKE_TILBUDT, balanceEnheder, fjernBalancemarked, forvalgteEnheder, harBalancemarked, planlægBalancemarked,
     udgangspunkter, type Blokfelt, type UdgangspunktId,
@@ -22,6 +25,22 @@ import {
 import type { ScenarieRef } from "./Enheder";
 
 const DOK = rutehref("dokumentation", "budstrategi");
+/** Runde 20 (tekst 3.3.2): kildehenvisningen står som dæmpet slutlinje i foden. */
+const KILDELINK = linkOmskriver({ rute: "konfiguration", mappe: "" });
+
+/**
+ * Foden på "Tilføj balancemarked": udgangspunktets linjer og BUDSTRATEGI.md's linjer om enhedsnavne og eksempeltal, af de
+ * rå felter. Gennemgangen af runde 20: den færdige streng "doc/BUDSTRATEGI.md:… @ 939228a" stod ved siden af
+ * "BUDSTRATEGI 218, 220", så samme dokument stod to gange i to skrivemåder. Commit'en står én gang, til sidst.
+ */
+function tilfoejKilder(u: { fil: string; linjer: readonly string[] }): Kilde[] {
+    const bud = [BUDSTRATEGI.kvalificering_linje, BUDSTRATEGI.navne_linje].map(String);
+    if (u.fil === BUDSTRATEGI.fil) return [{ navn: "BUDSTRATEGI", sti: BUDSTRATEGI.fil, linjer: flettedeLinjer([...u.linjer, ...bud]) }];
+    return [
+        { navn: u.fil, sti: u.fil, linjer: flettedeLinjer(u.linjer) },
+        { navn: "BUDSTRATEGI", sti: BUDSTRATEGI.fil, linjer: flettedeLinjer(bud) },
+    ];
+}
 
 /** Kortet øverst på fanen Balancering: tilføj, når værket ingen blok har; ellers fjern. */
 export function BalancemarkedKort({ kode, rt, gåTil }: { kode: string; rt: RedigeringsTilstand; gåTil: (s: string) => void }) {
@@ -36,7 +55,7 @@ export function BalancemarkedKort({ kode, rt, gåTil }: { kode: string; rt: Redi
     }
     return (
         <Kort titel="Balancemarked" afgraensning="ingen balancing-blok"
-            budskab="Værket har ingen balancing-blok, så scenarier kan ikke regne med balancemarkedet. Et værk fra modelrepoets egen skabelon får ingen — scriptet skriver den ikke."
+            budskab="Værket har ingen balancing-blok, så scenarier kan ikke regne med balancemarkedet. Et værk fra modelrepoets egen skabelon får ingen, fordi scriptet ikke skriver den."
             handling={<Knap disabled={rt.red.aktiv} title={rt.red.aktiv ? "Gem eller fortryd rettelserne først." : undefined}
                 onClick={() => gåTil(`konfiguration/${kode}/balancering/tilfoej`)}>Tilføj balancemarked…</Knap>}
             fod={<>Her bygges blokken af modelrepoets egne blokke (Andebys eller <a href={DOK}>BUDSTRATEGI.md</a> § 5) med værkets egne enhedsnavne. Den anden vej: udfyld fanen Balancemarked i værkets eksporterede værksark, og upload det.</>} />
@@ -93,8 +112,8 @@ export function TilfoejBalancemarked({ kode, rt, gåTil }: { kode: string; rt: R
         <>
             <Gitter form="8-4">
                 <Kort titel="Tilføj balancemarked" afgraensning="trin 1 af 2 · værkets valg"
-                    budskab={`Blokken bygges af ${udgangspunkt === "andeby" ? "Andebys blok" : "BUDSTRATEGI.md's fælles del og en budprofil"}; I tager stilling til enhederne og deres lofter. Om der regnes med balancemarked, vælger du bagefter på scenariet.`}
-                    fod={<>Kilde: {valgt.kilde}. BUDSTRATEGI.md:{BUDSTRATEGI.navne_linje}: enhedsnavnene skal være værkets egne. Tallene i kilden er eksempler og skal erstattes med værkets egne (BUDSTRATEGI.md:{BUDSTRATEGI.kvalificering_linje}).</>}>
+                    budskab={`Blokken bygges af ${udgangspunkt === "andeby" ? "Andebys blok" : "BUDSTRATEGI.md's fælles del og en budprofil"}; du tager stilling til enhederne og deres lofter. Om der regnes med balancemarked, vælger du bagefter på scenariet.`}
+                    fod={<>Enhedsnavnene skal være værkets egne. Tallene i kilden er eksempler og skal erstattes med værkets egne.<Kildelinje link={KILDELINK} kilder={tilfoejKilder(valgt)} commit={SPEJL_COMMIT.slice(0, 7)} /></>}>
                     <div className="kf-formular">
                         <label>Udgangspunkt
                             <select className="fjv-felt" value={udgangspunkt} onChange={(e) => skift(e.target.value as UdgangspunktId)}>
@@ -232,7 +251,7 @@ export function FjernBalancemarked({ kode, rt, gåTil, scenarieAendringer, scena
         <Gitter>
             <Kort titel="Fjern balancemarkedet" afgraensning={`${plan.stier.length} felter i én revision`}
                 budskab={plan.stier.length ? "Hele balancing-blokken slettes. Ændringen logges og kan ses i revisionsloggen; blokken kan lægges til igen." : "Værket har ingen balancing-blok."}
-                fod="Prækvalifikationen på enhederne (units.<enhed>.ancillary) står urørt — den er enhedernes egne felter.">
+                fod="Prækvalifikationen på enhederne (units.<enhed>.ancillary) står urørt: den er enhedernes egne felter.">
                 <ul className="kf-fund">{plan.stier.map((s) => <li key={s}><span className="kf-sti">{s}</span><span>{visFelt(rt.nu.get(s) ?? "null")}</span></li>)}</ul>
                 {refs === undefined && <p className="kf-kilde">Tjekker scenarier…</p>}
                 {navne.length > 0 && <p className="kf-svar" data-tone="fejl">Kan ikke fjernes: scenarierne {navne.join(", ")} ændrer felter i blokken. Ret eller arkivér dem først.</p>}

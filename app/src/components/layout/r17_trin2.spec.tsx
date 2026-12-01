@@ -74,7 +74,8 @@ describe("ændret er ikke et link (S2, E4)", () => {
     it("markerer en ændret værdi i tekstfarven med vægt og en form — ikke i linkfarven", () => {
         const ny = scen.filter((r) => /^\.fs-ny$/.test(r.vaelger)).map((r) => r.krop).join(" ");
         expect(ny).toMatch(/color:\s*var\(--dash-ink\)/);
-        expect(ny).toMatch(/font-weight:\s*650/);
+        // Runde 20: vægten er etikettens token (600); 650 var et fjerde trin, der runder op til 700 på statisk skrift.
+        expect(ny).toMatch(/font-weight:\s*var\(--v-etiket\)/);
         expect(ny).not.toMatch(/--dash-series/);
         // Formen bærer betydningen, så den ikke kun står i vægten: en lille firkant foran værdien.
         expect(scen.some((r) => /^\.fs-ny::before$/.test(r.vaelger) && /content:/.test(r.krop))).toBe(true);
@@ -103,6 +104,15 @@ describe("én knapfamilie", () => {
         // Uden for mediereglen må trykket ikke flytte noget.
         expect(krop(/^\.fjv-knap:active:not\(:disabled\)$/)).not.toMatch(/transform/);
         expect(layout.some((r) => /transition:\s*all\b/.test(r.krop))).toBe(false);
+    });
+
+    it("faner, trinknapper, sorteringsknapper og telefonlistens linjer svarer også på tryk, uden for hover (runde 20)", () => {
+        const alle = [...layout, ...sideCss.flatMap((f) => f.regler)];
+        const tryk = (v: RegExp) => alle.filter((r) => v.test(r.vaelger) && !/hover/.test(r.medie)).map((r) => r.krop).join(" ");
+        expect(tryk(/^\.kf-faner a:active:not\(\[aria-current="page"\]\)$/)).toMatch(/background:\s*var\(--color-hover\)/);
+        expect(tryk(/^\.kf-trinknap:active:not\(:disabled\)$/)).toMatch(/background:\s*var\(--color-hover\)/);
+        expect(tryk(/^button\.fjv-linje:active$/)).toMatch(/background:\s*var\(--color-hover\)/);
+        expect(tryk(/^\.fjv-a-kl-sort:active$/)).toMatch(/color:\s*var\(--dash-ink\)/);
     });
 
     it("bruger faresignalets målte flader (ingen ny farve uden om temaet)", () => {

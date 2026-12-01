@@ -175,7 +175,7 @@
         "kraever_helaar": true,
         "forventet_fortegn": "≥ 0 (tanken kan stå urørt hele perioden, så uden den er der kun færre muligheder)",
         "fortegn_betingelse": "Kun når hver tank, parret slår til eller fra, kan stå urørt hele perioden i modellen: self_discharge_per_hour = 0, e_initial_mwh = 0, eller cycle_binding = false med et tab mellem 0 og 1, læst af kørslens frosne input (anbefalingsregler.json → fortegn.tank_kan_staa_uroert). Ellers intet fortegnskrav.",
-        "hvis_dyrere": "Tanken sparer {abs} i perioden{skaleret} — behold den.",
+        "hvis_dyrere": "Tanken sparer {abs} i perioden{skaleret}. Behold den.",
         "hvis_billigere": "Driften er {abs} billigere uden tanken. Det kan ikke passe ud over solverens tolerance; tjek starttilstand og gab.",
         "hvis_billigere_uden_fortegnskrav": "Driften er {abs} billigere uden tanken i perioden{skaleret}: tankens varmetab og kravet om samme indhold ved slut som ved start koster her mere, end tanken tjener.",
         "naeste_skridt": [
@@ -302,7 +302,7 @@
         "type": "beslutning",
         "kraever_helaar": true,
         "forventet_fortegn": "≥ 0 (uden enheden er der færre muligheder)",
-        "hvis_dyrere": "{enhed} sparer {abs} i driften i perioden{skaleret} — behold den.",
+        "hvis_dyrere": "{enhed} sparer {abs} i driften i perioden{skaleret}. Behold den.",
         "hvis_billigere": "Driften er {abs} billigere uden {enhed}. Det kan ikke passe ud over solverens tolerance; tjek starttilstand (initial_status) og gab.",
         "naeste_skridt": [
           "Kør helåret (1. juli 2025 – 30. juni 2026) med samme gab",

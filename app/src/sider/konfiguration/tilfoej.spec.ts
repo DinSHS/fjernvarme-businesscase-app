@@ -32,7 +32,7 @@ describe("målt før runde 14c: hvad Konfiguration kan tilføje", () => {
         const udkast = new Map([["balancing.method", { tekst: "activation_value", json: '"activation_value"', fejl: null }]]);
         const r = ændringerFraUdkast(udkast, arkVaerk);
         expect(r.ændringer).toEqual([]);
-        expect(r.fejl.map((f) => f.besked)).toEqual(["Feltet findes ikke længere i værket — genindlæs."]);
+        expect(r.fejl.map((f) => f.besked)).toEqual(["Feltet findes ikke længere i værket. Genindlæs siden."]);
     });
     it("Ny enhed opretter kun under units.<navn>", () => {
         const r = nyEnhed("electric_boiler", "elkedel_x", new Map());

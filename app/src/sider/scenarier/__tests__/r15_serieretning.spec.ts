@@ -39,43 +39,43 @@ describe("fund G: sætning 1 siger, hvad SCENARIET gør — i begge retninger", 
     it("efterprøvningens tilfælde: målt reference, syntetisk scenarie", () => {
         const s = s1(input(frossen(A)), input());
         // Før rettelsen: "I dette scenarie bruger vi målt varmelast (–) i stedet for syntesen — ellers som referencen."
-        expect(s).toBe("I dette scenarie bruger vi syntesen i stedet for den målte varmelast 'Billund målt 2025–26' — ellers som referencen.");
+        expect(s).toBe("I dette scenarie bruger vi syntesen i stedet for den målte varmelast 'Billund målt 2025–26', ellers som referencen.");
         expect(s).not.toMatch(/\(–\)/);
     });
     it("den oprindelige retning: syntetisk reference, målt scenarie", () => {
-        expect(s1(input(), input(frossen(A)))).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt 2025–26' i stedet for syntesen — ellers som referencen.");
+        expect(s1(input(), input(frossen(A)))).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt 2025–26' i stedet for syntesen, ellers som referencen.");
     });
     it("serie → anden serie: begge navne, scenariets først", () => {
-        expect(s1(input(frossen(A)), input(frossen(B)))).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt, renset' i stedet for 'Billund målt 2025–26' — ellers som referencen.");
-        expect(s1(input(frossen(B)), input(frossen(A)))).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt 2025–26' i stedet for 'Billund målt, renset' — ellers som referencen.");
+        expect(s1(input(frossen(A)), input(frossen(B)))).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt, renset' i stedet for 'Billund målt 2025–26', ellers som referencen.");
+        expect(s1(input(frossen(B)), input(frossen(A)))).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt 2025–26' i stedet for 'Billund målt, renset', ellers som referencen.");
     });
     it("to serier med SAMME navn er stadig en ændring — og skelnes på deres sha256", () => {
         const s = s1(input(frossen(A)), input(frossen(A2)));
         // Før rettelsen: "Scenariet har samme input som referencen." — navnet var det eneste, der blev sammenlignet.
         expect(s).not.toMatch(/samme input/);
-        expect(s).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt 2025–26' (sha256 cccccccccccc) i stedet for 'Billund målt 2025–26' (sha256 aaaaaaaaaaaa) — ellers som referencen.");
+        expect(s).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt 2025–26' (sha256 cccccccccccc) i stedet for 'Billund målt 2025–26' (sha256 aaaaaaaaaaaa), ellers som referencen.");
     });
     it("samme serie på begge sider er ikke en ændring", () => {
         expect(s1(input(frossen(A)), input(frossen(A)))).toBe("Scenariet har samme input som referencen.");
     });
     it("en serie, hvis navn ikke kendes her (fx et importeret arkiv), nævnes på sit sha256 — aldrig som en tom parentes", () => {
-        expect(s1(input(frossen(A)), input(), [])).toBe("I dette scenarie bruger vi syntesen i stedet for den målte varmelast (tidsserie, sha256 aaaaaaaaaaaa) — ellers som referencen.");
+        expect(s1(input(frossen(A)), input(), [])).toBe("I dette scenarie bruger vi syntesen i stedet for den målte varmelast (tidsserie, sha256 aaaaaaaaaaaa), ellers som referencen.");
     });
 });
 
 describe("fund G: modelrepoets varmelastfiler (heat_csv) har samme tre retninger", () => {
     it("fil → syntese (før: 'målt varmelast (–) i stedet for syntesen')", () => {
-        expect(s1(input(fil("billund_2025.csv")), input())).toBe("I dette scenarie bruger vi syntesen i stedet for den målte varmelast (billund_2025.csv) — ellers som referencen.");
+        expect(s1(input(fil("billund_2025.csv")), input())).toBe("I dette scenarie bruger vi syntesen i stedet for den målte varmelast (billund_2025.csv), ellers som referencen.");
     });
     it("syntese → fil", () => {
-        expect(s1(input(), input(fil("billund_2025.csv")))).toBe("I dette scenarie bruger vi den målte varmelast (billund_2025.csv) i stedet for syntesen — ellers som referencen.");
+        expect(s1(input(), input(fil("billund_2025.csv")))).toBe("I dette scenarie bruger vi den målte varmelast (billund_2025.csv) i stedet for syntesen, ellers som referencen.");
     });
     it("fil → anden fil", () => {
-        expect(s1(input(fil("a.csv")), input(fil("b.csv")))).toBe("I dette scenarie bruger vi den målte varmelast (b.csv) i stedet for (a.csv) — ellers som referencen.");
+        expect(s1(input(fil("a.csv")), input(fil("b.csv")))).toBe("I dette scenarie bruger vi den målte varmelast (b.csv) i stedet for (a.csv), ellers som referencen.");
     });
     it("fil → værkets tidsserie er ÉN ændring af varmelasten, ikke to modsatrettede", () => {
         const s = s1(input(fil("a.csv")), input(frossen(B)));
-        expect(s).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt, renset' i stedet for (a.csv) — ellers som referencen.");
+        expect(s).toBe("I dette scenarie bruger vi den målte varmelast 'Billund målt, renset' i stedet for (a.csv), ellers som referencen.");
         expect(s.match(/varmelast/g)?.length).toBe(1);
     });
 });
@@ -93,7 +93,7 @@ describe("fund G: hele historien efter kørsel bærer serien frem", () => {
     }
     it("målt reference, syntetisk scenarie: sætning 1 siger 'syntesen i stedet for den målte'", () => {
         const h = historieEfterKørsel(kørsel("Målt last", 5_000_000, [frossen(A)]), kørsel("Syntetisk last", 5_100_000, []), "Billund", new Set(), [A, B]);
-        expect(h.tekst).toMatch(/^I dette scenarie bruger vi syntesen i stedet for den målte varmelast 'Billund målt 2025–26' — ellers som Målt last\./);
+        expect(h.tekst).toMatch(/^I dette scenarie bruger vi syntesen i stedet for den målte varmelast 'Billund målt 2025–26', ellers som Målt last\./);
         expect(h.vurdering.delta).toBeCloseTo(100_000, 2);
     });
     it("to serier med samme navn: historien udebliver ikke som 'samme input'", () => {

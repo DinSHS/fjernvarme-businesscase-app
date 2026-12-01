@@ -1,7 +1,7 @@
 /* Indholdslister og linkknapper — kun tokens. */
 .fjv-liste { font-size: var(--t-brod); line-height: var(--t-brod-lh); }
 .fjv-liste-gruppe + .fjv-liste-gruppe { margin-top: 14px; }
-.fjv-liste-navn { font-size: var(--t-mærke); font-weight: 650; color: var(--dash-ink-3); margin-bottom: 4px; }
+.fjv-liste-navn { margin-bottom: 4px; } /* skriften er gruppenavnets (layout.css) */
 .fjv-liste ul { list-style: none; padding: 0; }
 .fjv-liste li + li { margin-top: 2px; }
 .fjv-liste a { display: block; padding: 3px 8px; border-radius: var(--r-felt); color: var(--dash-ink-2); text-decoration: none; overflow-wrap: anywhere; }
@@ -12,6 +12,4 @@
 .fjv-liste li[data-niveau="2"] a { padding-left: 22px; font-size: var(--t-tabel); }
 /* .fjv-liste-fast klæbede før selv — men dens ramme (kortets indhold) var ikke højere end listen, så den rullede væk efter
    første skærm (E6). Nu klæber KORTET (Kort klaeb i et gitter med egen højde, layout.css). */
-.fjv-liste-fold > summary { cursor: pointer; font-size: var(--t-brod); font-weight: 650; color: var(--dash-series); padding: 4px 0; }
-.fjv-liste-fold[open] > summary { margin-bottom: 8px; }
 .fjv-linkknap { text-decoration: none; }

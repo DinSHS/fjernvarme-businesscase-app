@@ -51,7 +51,7 @@ export function KopierKnap({ tekst, etiket = "Kopiér som tekst" }: { tekst: str
     };
     return (
         <Knap variant="sekundaer" onClick={kopiér} title="Til en mail eller et bestyrelsesnotat">
-            {status === "fejl" ? "Kunne ikke kopiere — markér teksten" : etiket}
+            {status === "fejl" ? "Kunne ikke kopiere. Markér teksten" : etiket}
         </Knap>
     );
 }
@@ -71,7 +71,7 @@ export function HistorieKort({ par, historie, koersler }: { par: Par; historie: 
 
 export function AnbefalingKort({ v, vaerkKode, kopiTekst }: { v: Vurdering; vaerkKode: string | null; kopiTekst: string }) {
     return (
-        <Kort titel="Anbefaling" afgraensning={`${v.maerke.toLowerCase()} — efter appens anbefalingsregler`}
+        <Kort titel="Anbefaling" afgraensning={`${v.maerke.toLowerCase()} efter appens anbefalingsregler`}
             budskab={v.saetning}
             handling={<div className="fjv-a-raekke"><Maerke tone={v.tone}>{v.maerke}</Maerke><KopierKnap tekst={kopiTekst} etiket="Kopiér" /></div>}
             fod={<>{KATEGORIER[v.kategori]?.betydning}{v.investering ? ` ${v.investering}` : ""}</>}>

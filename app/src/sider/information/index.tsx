@@ -52,14 +52,21 @@ export default function Information({ sti }: OmraadeProps) {
             </Side>
         );
     }
+    // Runde 20 (CLS 0,11 på forsiden og 0,46 på ordlisten før): forsiden tegner selv sit skelet i sit eget gitter. Et emne
+    // venter i emnesidens gitter (3-9) uden kort. Budskabet står i samme plads som emnets (EmneRamme), og under 640 px
+    // holder titlen to linjer (data-venter), da de fleste emnetitler bryder der.
+    if (!id) return <Forside emner={e.emner} />;
     if (!e.emner) {
         return (
-            <Side omraade="Information" titel="Metode og begreber" budskab="Henter emnerne …">
-                <Gitter form="12"><Kort titel="Emner"><div className="fjv-skelet" style={{ height: 160 }} aria-busy="true" /></Kort></Gitter>
+            <Side omraade="Information" titel="Metode og begreber" budskab={<span className="fjv-budskab-plads" data-venter="">Henter emnet …</span>}
+                handlinger={<LinkKnap href={rutehref("information")}>← Oversigt</LinkKnap>}>
+                <Gitter form="3-9" hoejde="egen">
+                    <div className="fjv-skelet" style={{ height: 320 }} aria-busy="true" />
+                    <div className="fjv-skelet" style={{ height: 320 }} aria-busy="true" />
+                </Gitter>
             </Side>
         );
     }
-    if (!id) return <Forside emner={e.emner} />;
 
     const emne = emneFraId(e.emner, id);
     if (!emne) {

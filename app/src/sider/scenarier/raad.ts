@@ -27,14 +27,14 @@ const RÅD: readonly { mønster: RegExp; råd: Råd }[] = [
     {
         mønster: /infeasible|kan ikke l.ses|ul.selig/i,
         råd: {
-            tekst: "Modellen kunne ikke finde en drift, der dækker varmebehovet. Typiske årsager: driven-blokke større end eleffekten, driven uden tank om sommeren, eller kedler tændt ved start med minimumslast. Slår scenariet en enhed eller tanken fra, så prøv uden — eller sæt initial_status 0 på kedlerne i værket.",
+            tekst: "Modellen kunne ikke finde en drift, der dækker varmebehovet. Typiske årsager: driven-blokke større end eleffekten, driven uden tank om sommeren, eller kedler tændt ved start med minimumslast. Slår scenariet en enhed eller tanken fra, så prøv uden, eller sæt initial_status 0 på kedlerne i værket.",
             kilde: "validering.md §11 (src/solve.py:128-140)",
         },
     },
     {
         mønster: /hjerteslag|stoppede uden at afslutte/i,
         råd: {
-            tekst: "Beregningen stoppede uden at melde tilbage — fx fordi kapaciteten blev sat på pause, eller jobbet blev stoppet i Fabric. Bestil kørslen igen.",
+            tekst: "Beregningen stoppede uden at melde tilbage, fx fordi kapaciteten blev sat på pause, eller jobbet blev stoppet i Fabric. Bestil kørslen igen.",
             kilde: "Sådan bruger du appen (køen og kørslens status)",
         },
     },
@@ -48,7 +48,7 @@ const RÅD: readonly { mønster: RegExp; råd: Råd }[] = [
     },
     {
         mønster: /heat.?csv|varmelastfil|Heat-CSV/i,
-        råd: { tekst: "Varmelastfilen findes ikke eller passer ikke til perioden. Vælg en fil fra listen — Billunds målinger passer kun til Billund-værkerne.", kilde: "validering.md §9" },
+        råd: { tekst: "Varmelastfilen findes ikke eller passer ikke til perioden. Vælg en fil fra listen: Billunds målinger passer kun til Billund-værkerne.", kilde: "validering.md §9" },
     },
     {
         mønster: /TypeError|KeyError|ukendte? (n.gler|felt)/i,
@@ -56,7 +56,7 @@ const RÅD: readonly { mønster: RegExp; råd: Råd }[] = [
     },
     {
         mønster: /RuntimeError|netv.rk|klon/i,
-        råd: { tekst: "Hentningen af df-data fejlede. Det er som regel forbigående — bestil igen om lidt.", kilde: "validering.md §11 (src/data_loader_github.py:126)" },
+        råd: { tekst: "Hentningen af df-data fejlede. Det er som regel forbigående. Bestil igen om lidt.", kilde: "validering.md §11 (src/data_loader_github.py:126)" },
     },
 ];
 

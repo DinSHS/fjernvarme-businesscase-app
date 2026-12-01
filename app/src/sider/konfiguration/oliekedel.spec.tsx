@@ -91,7 +91,7 @@ describe("oliekedel — Tilføj enhed opretter brændslets pris i samme ændring
         expect(r.ændringer.filter((æ) => æ.sti.startsWith("units.oliekedel.")).length).toBe(ENHEDSTYPER.oil_boiler.skabelon.length);
         expect(nyEnhed("oil_boiler", "oliekedel", new Map(), { sti: PRIS, tekst: "900" }).ændringer.find((æ) => æ.sti === PRIS)?.ny_json).toBe("900.0");
         expect(nyEnhed("oil_boiler", "oliekedel", new Map(), { sti: PRIS, tekst: " " }).fejl)
-            .toEqual([{ sti: PRIS, besked: "Sæt en pris for fyringsolie — værket har ingen, og modellen kan ikke regne enheden uden." }]);
+            .toEqual([{ sti: PRIS, besked: "Sæt en pris for fyringsolie: værket har ingen, og modellen kan ikke regne enheden uden." }]);
         expect(nyEnhed("oil_boiler", "oliekedel", new Map(), { sti: PRIS, tekst: "dyr" }).fejl.map((x) => x.sti)).toEqual([PRIS]);
     });
     it("hver enhedstypes skabelon giver et gyldigt værk i Andeby, når den manglende pris følger med", () => {

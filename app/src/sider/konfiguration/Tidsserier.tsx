@@ -86,17 +86,17 @@ function BrugerNu({ blade, rækker }: { blade: ReadonlyMap<string, string>; ræk
     const b = brugerNu(blade, rækker ?? []);
     const område = (() => { try { return JSON.parse(blade.get("data.dmi_area") ?? "null") as string | null; } catch { return null; } })();
     const zone = (() => { try { return JSON.parse(blade.get("data.price_zone") ?? "null") as string | null; } catch { return null; } })();
-    const varmeTekst = b.varme.length === 1 ? `målt varmelast "${b.varme[0].navn}"` : b.varme.length > 1 ? `${b.varme.length} aktive varmelaster — det må højst være én` : "varmelastmodellen (syntetisk)";
+    const varmeTekst = b.varme.length === 1 ? `målt varmelast "${b.varme[0].navn}"` : b.varme.length > 1 ? `${b.varme.length} aktive varmelaster: det må højst være én` : "varmelastmodellen (syntetisk)";
     return (
         <Kort titel="Hvad bruger værket nu?" afgraensning="uden scenarie" budskab={`Kørsler bruger ${varmeTekst}.`}
             fod="Et scenarie kan vælge en anden af værkets tidsserier eller varmelastmodellen. Kørslens side viser altid det fulde datagrundlag.">
             <div className="kf-noegletal">
-                <div><strong>{b.varme.length === 1 ? b.varme[0].navn : "Syntetisk"}</strong><span>varmelast{b.varme.length === 1 ? "" : " — værkets parametre + DMI"}</span></div>
+                <div><strong>{b.varme.length === 1 ? b.varme[0].navn : "Syntetisk"}</strong><span>varmelast{b.varme.length === 1 ? "" : ": værkets parametre + DMI"}</span></div>
                 {b.profiler.length === 0 && <div><strong>Ingen</strong><span>solprofil (ingen enhed har en profil)</span></div>}
                 {b.profiler.map((p) => (
                     <div key={p.enhed}>
                         <strong>{p.sti === SOLPROFIL_MARKØR ? (b.sol.length === 1 ? b.sol[0].navn : "Mangler") : p.sti.replace(/^data\//, "")}</strong>
-                        <span>solprofil for {p.enhed}{p.sti === SOLPROFIL_MARKØR ? (b.sol.length === 1 ? " (værkets tidsserie)" : " — værkets tidsserie, men ingen er aktiv; kørsler afvises") : " (fil i modelrepoet)"}</span>
+                        <span>solprofil for {p.enhed}{p.sti === SOLPROFIL_MARKØR ? (b.sol.length === 1 ? " (værkets tidsserie)" : ": værkets tidsserie, men ingen er aktiv; kørsler afvises") : " (fil i modelrepoet)"}</span>
                     </div>
                 ))}
                 <div><strong>{område ?? "–"} · {zone ?? "–"}</strong><span>DMI-område · priszone (df-data)</span></div>
@@ -133,7 +133,7 @@ function Detalje({ vaerk, r, blade, bruger, alle, genindlæs }: {
                 <Kort titel={r.navn} afgraensning={`${ROLLE_NAVN[r.rolle]} · ${KILDE_NAVN[r.kilde]}`}
                     budskab={r.status === "gyldig"
                         ? `${r.aktiv ? "Aktiv" : "Ikke aktiv"} ${rolleNavn}: ${dkFri(r.antal_raekker ?? 0)} ${r.oploesning === "15min" ? "kvarterer" : "timer"} fra ${r.start ? dkTid(ms(r.start), false) : "–"} til ${r.slut ? dkTid(ms(r.slut), false) : "–"}${r.antal_huller ? `, ${dkFri(r.antal_huller)} huller` : ", ingen huller"}.`
-                        : r.status === "afvist" ? "Filen blev afvist og kan ikke bruges i en kørsel — se grunden til højre." : "Filen valideres."}
+                        : r.status === "afvist" ? "Filen blev afvist og kan ikke bruges i en kørsel. Grunden står til højre." : "Filen valideres."}
                     handling={<a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", vaerk.kode, "tidsserier")}>Alle tidsserier</a>}>
                     <div className="kf-noegletal">
                         <div><strong>{r.filnavn}</strong><span>oprindelig fil</span></div>
@@ -145,7 +145,7 @@ function Detalje({ vaerk, r, blade, bruger, alle, genindlæs }: {
                 </Kort>
                 <Kort titel="Validering og brug" afgraensning="backendens kontrol"
                     budskab={v ? (v.fejl.length ? `${v.fejl.length} ${v.fejl.length === 1 ? "fejl" : "fejl"}: ${v.fejl[0]}` : v.advarsler.length ? `Gyldig med ${v.advarsler.length} ${v.advarsler.length === 1 ? "advarsel" : "advarsler"}.` : "Gyldig uden advarsler.") : STATUS_NAVN[r.status]}
-                    fod={r.status === "afvist" ? "En afvist fil gemmes ikke og kan ikke aktiveres. Ret filen, og upload den igen — forhåndstjekket viser fejlen, før du sender." : r.rolle === "varmelast" ? "Den aktive varmelast bruges af kørsler, hvis scenariet ikke vælger andet. Deaktivér for at gå tilbage til varmelastmodellen." : "Den aktive solprofil bruges for værkets solenhed, når værket peger på sin solprofil-tidsserie."}>
+                    fod={r.status === "afvist" ? "En afvist fil gemmes ikke og kan ikke aktiveres. Ret filen, og upload den igen: forhåndstjekket viser fejlen, før du sender." : r.rolle === "varmelast" ? "Den aktive varmelast bruges af kørsler, hvis scenariet ikke vælger andet. Deaktivér for at gå tilbage til varmelastmodellen." : "Den aktive solprofil bruges for værkets solenhed, når værket peger på sin solprofil-tidsserie."}>
                     {v && (v.fejl.length + v.advarsler.length > 0) && (
                         <ul className="kf-fund">
                             {v.fejl.map((f) => <li key={`f${f}`}><Maerke tone="fejl">fejl</Maerke><span>{f}</span></li>)}
@@ -222,7 +222,7 @@ function Upload({ vaerk, blade, gåTil, bruger, eksisterende }: {
         setSvar(undefined); setFilFejl(undefined); setKolonne(null);
         if (!f) return;
         if (f.size > MAKS_UPLOAD_BYTES) { setFilFejl(`Filen er ${dkFri(f.size / 1_000_000, 1)} MB; højst ${dkFri(MAKS_UPLOAD_BYTES / 1_000_000, 1)} MB kan sendes.`); return; }
-        if (/\.xlsx?$/i.test(f.name)) { setFilFejl("Det er et regneark. Gem det som CSV — eller upload et udfyldt værksark under Konfiguration → Værker."); return; }
+        if (/\.xlsx?$/i.test(f.name)) { setFilFejl("Det er et regneark. Gem det som CSV, eller upload et udfyldt værksark under Konfiguration → Værker."); return; }
         const buf = await f.arrayBuffer();
         const { tekst, tegnsæt } = afkod(buf);
         setFil({ navn: f.name, tekst, data: new Uint8Array(buf), bytes: f.size, tegnsæt });
@@ -251,7 +251,7 @@ function Upload({ vaerk, blade, gåTil, bruger, eksisterende }: {
         : undefined;
     const budskab = !fil ? "Træk en CSV-fil hertil, eller vælg den. Intet sendes, før du trykker Upload."
         : r?.status !== "gyldig" ? `Filen kan ikke bruges: ${fejl[0]?.besked ?? "ingen serie."}`
-            : `${dkFri(Number(v?.kilde_raekker))} rækker (${v?.kilde_oploesning === "15min" ? "kvarterværdier, midlet til timer" : "timeværdier"}) fra ${String(v?.start).slice(0, 16).replace("T", " ")} UTC${mangler.length ? ` — foreløbig: vælg ${mangler.join(", ")}` : ""}.`;
+            : `${dkFri(Number(v?.kilde_raekker))} rækker (${v?.kilde_oploesning === "15min" ? "kvarterværdier, midlet til timer" : "timeværdier"}) fra ${String(v?.start).slice(0, 16).replace("T", " ")} UTC${mangler.length ? `. Foreløbig: vælg ${mangler.join(", ")}` : ""}.`;
 
     return (
         <>
@@ -283,13 +283,13 @@ function Upload({ vaerk, blade, gåTil, bruger, eksisterende }: {
                     )}
                 </Kort>
                 <Kort titel="Indstillinger og forhåndstjek" afgraensning="samme regler som appen"
-                    budskab={!fil ? "Vælg en fil." : mangler.length ? `Vælg ${mangler.join(", ")} — det gættes ikke.` : fejl.length ? `${fejl.length} ${fejl.length === 1 ? "fejl" : "fejl"} skal rettes i filen eller valgene.` : `Klar til upload${fund.some((f) => f.niveau === "advarsel") ? " med advarsler" : ""}.`}
+                    budskab={!fil ? "Vælg en fil." : mangler.length ? `Vælg ${mangler.join(", ")}. Appen gætter ikke selv.` : fejl.length ? `${fejl.length} ${fejl.length === 1 ? "fejl" : "fejl"} skal rettes i filen eller valgene.` : `Klar til upload${fund.some((f) => f.niveau === "advarsel") ? " med advarsler" : ""}.`}
                     fod="Forhåndstjekket er fv-data's regler (data_krav.json), kørt i browseren. Appen validerer filen igen ved upload, og den validering står på tidsserien bagefter.">
                     <div className="kf-formular">
                         <label>Hvad er det?
                             <select className="fjv-felt" value={rolle} onChange={(e) => setRolle(e.target.value as Rolle)}>
-                                <option value="varmelast">Varmelast — målt produktion ab værk</option>
-                                <option value="solprofil">Solprofil — målt solvarme</option>
+                                <option value="varmelast">Varmelast: målt produktion ab værk</option>
+                                <option value="solprofil">Solprofil: målt solvarme</option>
                             </select>
                         </label>
                         <label>Navn

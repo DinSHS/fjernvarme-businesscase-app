@@ -11,7 +11,7 @@ describe("sidens budskab ved ukendt tolerance (r18)", () => {
     it("Δ = +89.000 kr. med ukendt tolerance: budskabet siger, at det ikke kan afgøres, om forskellen er reel", () => {
         const d: Difference = { delta: 89_000, tolerance: null, interval: null, indenForTolerance: false, retning: "dyrere" };
         expect(sammenligningsBudskab(v, d, energi)).toBe(
-            "Enhedsfordelingen er den samme, og driften bliver 89.000 kr. dyrere — men solverens tolerance kendes ikke, så det kan ikke afgøres, om forskellen kan skelnes fra nul.");
+            "Enhedsfordelingen er den samme, og driften bliver 89.000 kr. dyrere, men solverens tolerance kendes ikke, så det kan ikke afgøres, om forskellen kan skelnes fra nul.");
     });
     it("kontrol: kendt tolerance giver intet forbehold", () => {
         const d: Difference = { delta: 89_000, tolerance: 100, interval: [88_950, 89_050], indenForTolerance: false, retning: "dyrere" };
