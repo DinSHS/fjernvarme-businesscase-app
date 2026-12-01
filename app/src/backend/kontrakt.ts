@@ -26,7 +26,7 @@ export interface Udgavetekster {
     ikkeLoggetIndTekst: string;
     /** Foran fejlteksten, når `afstem` fejler. */
     afstemFejl: string;
-    /** Tooltip på "Opdatér". */
+    /** Tooltip på "Hent data igen". */
     opdaterTitel: string;
 }
 

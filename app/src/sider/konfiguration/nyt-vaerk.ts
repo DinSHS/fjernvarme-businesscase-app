@@ -158,6 +158,10 @@ export function foreslåKode(navn: string): string {
 
 // ------------------------------------------------------------------ trinvalidering
 
+/** Tomme felter på første trin. Guiden viser dem neutralt, ikke som fejl (runde 19): de er tomme fra start. */
+export const NAVN_MANGLER = "Giv værket et navn.";
+export const KODE_MANGLER = "Giv værket en kode.";
+
 export interface TrinKontekst { optagneKoder: ReadonlySet<string> }
 
 /** Fejl der forhindrer at gå videre fra trinnet (tom liste = videre). */
@@ -165,9 +169,9 @@ export function tjekTrin(trin: TrinId, u: Udkast, s: NytVaerkSkabelon, ctx: Trin
     const f: string[] = [];
     switch (trin) {
         case "navn":
-            if (!u.navn.trim()) f.push("Giv værket et navn.");
+            if (!u.navn.trim()) f.push(NAVN_MANGLER);
             if (u.navn.length > MAKS.navn) f.push(`Navnet må højst være ${MAKS.navn} tegn.`);
-            if (!u.kode) f.push("Giv værket en kode.");
+            if (!u.kode) f.push(KODE_MANGLER);
             else if (!NAVN_MOENSTER.test(u.kode)) f.push("Koden må kun indeholde små bogstaver, cifre og _ (fx mit_vaerk).");
             else if (u.kode.length > MAKS.kode) f.push(`Koden må højst være ${MAKS.kode} tegn.`);
             else if (RESERVEREDE_KODER.includes(u.kode)) f.push(`Koden ${u.kode} er reserveret af appen — vælg en anden.`);

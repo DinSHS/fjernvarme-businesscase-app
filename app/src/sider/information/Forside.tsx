@@ -10,11 +10,9 @@ import { useMarkdown } from "../dokumentation/hjaelp";
 import { LinkKnap } from "../dokumentation/komponenter";
 import { Inl, MarkdownBlokke } from "../dokumentation/markdown/Markdown";
 import { linkOmskriver } from "../dokumentation/markdown/links";
-import { foersteSaetning, inlineTekst, udenTitel, type Blok } from "../dokumentation/markdown/parse";
-import { useTekst } from "../dokumentation/tekster";
+import { udenTitel, type Blok } from "../dokumentation/markdown/parse";
 import { begraensninger } from "./begraensninger";
 import { emneHref, gruppeInddelt, type Emne } from "./emner";
-import { ordposter } from "./ordliste";
 import { flertal } from "./tal";
 
 const VEJE: readonly string[] = ["Metoden", "Balancemarkedet", "Værket og tallene"];
@@ -29,29 +27,17 @@ function forsideBudskab(blokke: readonly Blok[] | undefined): string | undefined
     return dele.length ? dele.join(" · ") : undefined;
 }
 
-const foersteLinje = (s: string) => foersteSaetning([{ t: "afsnit", b: [{ t: "tekst", v: s }] }]) ?? s;
-
 /** Hvor mange begrænsninger forsiden nævner; resten står under "Kendte begrænsninger". */
 const FREMVIST = 4;
 
 export function Forside({ emner }: { emner: readonly Emne[] }) {
     const forside = useMarkdown("viden/forside.md");
     const begr = useMarkdown("viden/begraensninger.md");
-    const ordliste = useMarkdown("viden/ordliste.md");
-    const refJson = useTekst("viden/referencetal.json");
     const link = useMemo(() => linkOmskriver({ rute: "information", mappe: "" }), []);
 
-    const antalOrd = ordliste.data ? ordposter(ordliste.data.blokke).length : undefined;
-    const antalRef = useMemo(() => {
-        if (refJson.tekst === undefined) return undefined;
-        try { return (JSON.parse(refJson.tekst) as { grupper: { id: string; referencer: unknown[] }[] }).grupper.find((g) => g.id === "readme")?.referencer.length; } catch { return undefined; }
-    }, [refJson.tekst]);
     const liste = begr.data ? begraensninger(begr.data.blokke) : [];
 
-    const budskab = [
-        `Modellen regner den billigste drift time for time over en periode — her står metoden, begreberne og de tal, den er prøvet mod`,
-        antalOrd !== undefined && antalRef !== undefined ? `: ${flertal(emner.filter((e) => e.gruppe !== "Opslag").length, "emne", "emner")}, ${flertal(antalOrd, "fagord", "fagord")} og ${flertal(antalRef, "referencetal", "referencetal")}.` : ".",
-    ].join("");
+    const budskab = "Modellen finder den billigste drift time for time i en valgt periode. Her står metoden, begreberne og de tal, modellen er prøvet mod.";
 
     return (
         <Side omraade="Information" titel="Metode og begreber" budskab={budskab}
@@ -63,15 +49,14 @@ export function Forside({ emner }: { emner: readonly Emne[] }) {
                 </>
             )}>
             <Gitter form="8-4">
-                <Kort titel="Hvad modellen gør" afgraensning="kort fortalt"
+                <Kort titel="Hvad modellen gør"
                     budskab={forsideBudskab(forside.data?.blokke)}
                     fod="Skrevet til appen af fagsiden; kilderne står i teksten.">
                     <DataTilstand h={forside as Hentet<{ blokke: Blok[] }>} højde={260}>
                         {(d) => <MarkdownBlokke blokke={udenTitel(d.blokke)} link={link} />}
                     </DataTilstand>
                 </Kort>
-                <Kort titel="Hvad den ikke kan" afgraensning={`de ${FREMVIST} vigtigste af ${liste.length || "…"}`}
-                    budskab={liste[0] ? `Først: ${foersteLinje(inlineTekst(liste[0].betyder))}` : undefined}
+                <Kort titel="Hvad den ikke kan" afgraensning={`de ${FREMVIST} første af ${liste.length || "…"}`}
                     fod={<a className="fjv-lnk" href={emneHref("begraensninger")}>Se alle begrænsningerne →</a>}>
                     <DataTilstand h={begr as Hentet<{ blokke: Blok[] }>} højde={200}>
                         {() => (

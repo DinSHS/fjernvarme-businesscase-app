@@ -19,6 +19,9 @@
 [data-omraade="scenarier"] select.fjv-felt { padding-right: 4px; } /* afgrænset: al CSS er én fil (fv-web 2026-10-19) */
 
 .fs-raekke { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+/* Resuméet over bestillingsknappen og "Skift periode" (runde 19): knappen står ved siden af teksten og ombrydes under den
+   ved 320 px. Ikke .fs-raekke, som testene læser som knaprækken. */
+.fs-resume { display: flex; gap: 4px 8px; flex-wrap: wrap; align-items: center; }
 /* Etiketten er klikmålet (mindst 24 px; del E, B4). */
 .fs-afkryds { display: inline-flex; gap: 6px; align-items: center; min-height: 24px; font-size: var(--t-brod); color: var(--dash-ink); cursor: pointer; }
 
@@ -38,20 +41,20 @@
 .fs-spm-radio { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 12px; align-items: start; width: 100%; min-width: 0;
   padding: 10px 12px; text-align: left; font: inherit; color: var(--dash-ink); cursor: pointer;
   border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); }
-.fs-spm-radio:hover { background: var(--color-hover); }
+@media (hover: hover) { .fs-spm-radio:hover { background: var(--color-hover); } }
 .fs-spm-radio:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 .fs-spm-radio strong { font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; }
 .fs-spm-forkl { grid-column: 2; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
 /* Det valgte bæres af formen (fyldt cirkel, kant og streg i venstre side), ikke kun af farven. */
 .fs-spm-rund { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--fjv-streg-felt); box-sizing: border-box; }
-.fs-spm-radio[aria-checked="true"] { border-color: var(--dash-navy); background: var(--color-accent); box-shadow: inset 3px 0 0 var(--dash-navy); }
-.fs-spm-radio[aria-checked="true"] .fs-spm-rund { border: 5px solid var(--dash-navy); }
+.fs-spm-radio[aria-checked="true"] { border-color: var(--fjv-valgt-markoer); background: var(--color-accent); box-shadow: inset 3px 0 0 var(--fjv-valgt-markoer); }
+.fs-spm-radio[aria-checked="true"] .fs-spm-rund { border: 5px solid var(--fjv-valgt-markoer); }
 .fs-spm-fold { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 8px 12px; text-align: left;
   font: inherit; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); cursor: pointer;
   border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); background: var(--color-card); }
 .fs-spm-fold::before { content: "›"; display: inline-block; width: 12px; color: var(--dash-ink-2); transition: transform 0.15s; }
 .fs-spm-fold[aria-expanded="true"]::before { transform: rotate(90deg); }
-.fs-spm-fold:hover { background: var(--color-hover); }
+@media (hover: hover) { .fs-spm-fold:hover { background: var(--color-hover); } }
 /* Folden med det valgte spørgsmål kan ikke lukkes (del H, P3.4): grunden står i knappen, med lille skrift. */
 .fs-spm-fold[aria-disabled="true"] { cursor: default; }
 .fs-spm-laast { margin-left: auto; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 400; color: var(--dash-ink-2); text-align: right; }
@@ -74,7 +77,7 @@
 .fs-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 8px; }
 .fs-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 12px; border: 1px solid var(--dash-hairline); border-radius: var(--r-felt);
   font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); overflow-wrap: break-word; }
-.fs-side[data-side="aendret"] { border-color: var(--dash-navy); background: var(--color-accent); }
+.fs-side[data-side="aendret"] { border-color: var(--fjv-valgt-markoer); background: var(--color-accent); }
 .fs-side-navn { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 650; color: var(--dash-ink-2); }
 .fs-side-navn small { font-weight: 400; font-size: inherit; }
 /* Regnet før (trin 7): modellens differens for et færdigt par med samme frosne input. */

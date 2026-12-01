@@ -307,7 +307,7 @@ export async function bestillingensKoersel(
 
 export const annullerKoersel = (koerselId: string) => kald("annullerKoersel", { koerselId });
 
-/** Afstemmer kørsler mod jobstatus og starter en arbejder ved behov (KONTRAKT §6). Kaldes ved appstart og "Opdatér". */
+/** Afstemmer kørsler mod jobstatus og starter en arbejder ved behov (KONTRAKT §6). Kaldes ved appstart og "Hent data igen". */
 export const afstem = () => kald("afstem", {} as AppFunctionsSchema["afstem"]["input"]);
 
 // ------------------------------------------------------------------ betroede læsninger

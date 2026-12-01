@@ -92,7 +92,8 @@ describe("feltlisten: værdien ved etiketten, forklaring og kilde bag et fold", 
     });
     it("tabellen strækkes ikke til kortets bredde (værdien stod 600–1050 px fra etiketten)", () => {
         expect(regel(css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, ""), ".kf-felter")).toMatch(/width:\s*auto/);
-        expect(regel(css, ".kf-felter .kf-vaerdi")).toMatch(/font-weight:\s*650/);
+        // Runde 19: værdien i 600 og navnet i 400 (før 650 og 650); værdien er stadig rækkens tydeligste.
+        expect(regel(css, ".kf-felter .kf-vaerdi")).toMatch(/font-weight:\s*600/);
     });
     it("telefon: hvert felt er en blok med værdien og enheden under navnet; rollerne står udtrykkeligt", () => {
         const smal = blok(/@media \(max-width: 639px\)/);

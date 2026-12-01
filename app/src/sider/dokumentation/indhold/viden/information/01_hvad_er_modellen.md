@@ -10,7 +10,7 @@ Det er et **blandet heltalsproblem (MILP)**, fordi nogle kedler har minimumslast
 driftstid og startomkostning, som kræver tænd/sluk-variable. Det løses med den åbne solver HiGHS.
 (Kilde: rapport v4 §1; README.md:10-11)
 
-## Tre egenskaber, I skal kende
+## Sådan skal tallene læses
 
 - **Den kender fremtiden.** Modellen ser hele periodens spotpriser, vejr og balancepriser på én
   gang. Den regner, hvad driften *burde* have været, ikke hvad man kunne have planlagt. Det gør

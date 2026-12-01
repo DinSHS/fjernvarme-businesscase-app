@@ -29,9 +29,12 @@ describe("Nyt værk — guiden", () => {
         render(<NytVaerk sti={["nyt"]} gåTil={() => {}} bruger="planlaegger@example.com" />);
         await act(async () => {});
         expect(knap("Næste")).toBeDisabled();
+        // Runde 19: tomme felter fra start er ikke fejl; teksten er neutral, og intet står i fejlfarven.
+        expect(screen.getByText("Navn og kode mangler.")).not.toHaveClass("kf-felt-fejl");
+        expect(document.querySelector(".kf-felt-fejl")).toBeNull();
         fireEvent.change(screen.getByLabelText(/^Navn/), { target: { value: "Andeby" } });
         await act(async () => {});
-        expect(screen.getByText(/Koden andeby er i brug/)).toBeInTheDocument();
+        expect(screen.getByText(/Koden andeby er i brug/)).toHaveClass("kf-felt-fejl");
         expect(knap("Næste")).toBeDisabled();
         fireEvent.change(screen.getByLabelText(/^Navn/), { target: { value: "Fjernvarme Vesterby" } });
         expect(knap("Næste")).toBeEnabled();

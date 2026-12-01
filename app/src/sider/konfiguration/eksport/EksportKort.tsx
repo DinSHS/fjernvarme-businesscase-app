@@ -12,6 +12,7 @@
 
 import { useMemo } from "react";
 import { useHent } from "@/lib/data/hooks";
+import { rutehref } from "@/lib/rute";
 import { Gitter, Knap, Kort, Maerke } from "@/components/layout";
 import { dkFri, visFelt } from "../vis";
 import type { Eksport } from "./eksporter";
@@ -69,7 +70,7 @@ export function EksportKort({ vaerk }: { vaerk: Vaerkhoved }) {
                     ? "Hele værket står i værksarket: modelrepoets faner og appens egne faner bærer hvert felt."
                     : `${n} ${n === 1 ? "felt er" : "felter er"} ikke med i arket — se listen, før du henter arket. Resten af værket står i modelrepoets faner og i appens egne.`}
                 handling={e && <Knap onClick={hent}>Hent {e.filnavn}</Knap>}
-                fod={<>Arket er modelrepoets <span className="fjv-mono">vaerksdata_skabelon.xlsx</span> (ved den pinnede commit) udfyldt med værket; vejledning, dropdowns og formatering i dens faner er skabelonens. De tre faner <em>{START_OG_DRIFT}</em>, <em>{BALANCEMARKED}</em> og <em>{OEVRIGE}</em> er <strong>appens egne (egen antagelse)</strong>: modelrepoets script læser dem ikke; appen læser dem ved upload og lægger værdierne oven på scriptets læsning. Kører du scriptet selv på arket, får du derfor en case uden dem. I appens faner betyder en tom celle, at appen ikke rører feltet (modelscriptets værdi); {FINDES_IKKE} betyder, at feltet ikke sættes. Ret arket i Excel, og upload det under <em>Konfiguration › Upload værksark</em>: appen genkender det og gemmer dine ændringer som revision {vaerk.revision + 1} af {vaerk.navn}; uploades det som et nyt værk, får værket hele indholdet — også appens faner. Felterne på listen "ikke med i arket" beholder deres værdi ved genupload.</>}>
+                fod={<>Arket er modelrepoets <span className="fjv-mono">vaerksdata_skabelon.xlsx</span> (ved den pinnede commit) udfyldt med værket; vejledning, dropdowns og formatering i dens faner er skabelonens. De tre faner <em>{START_OG_DRIFT}</em>, <em>{BALANCEMARKED}</em> og <em>{OEVRIGE}</em> er <strong>appens egne (egen antagelse)</strong>: modelrepoets script læser dem ikke; appen læser dem ved upload og lægger værdierne oven på scriptets læsning. Kører du scriptet selv på arket, får du derfor en case uden dem. I appens faner betyder en tom celle, at appen ikke rører feltet (modelscriptets værdi); {FINDES_IKKE} betyder, at feltet ikke sættes. Ret arket i Excel, og <a className="fjv-lnk" href={rutehref("konfiguration")}>upload det rettede ark</a> i kortet Upload værksark på siden Værker. Appen genkender det og gemmer dine ændringer som revision {vaerk.revision + 1} af {vaerk.navn}. Uploades det som et nyt værk, får værket hele indholdet, også appens faner. Felterne på listen "ikke med i arket" beholder deres værdi ved genupload.</>}>
                 {p && (
                     <ul className="kf-fund" aria-label="Indhold i arket">
                         <li><Maerke tone="ok">med</Maerke><span>Modelrepoets faner: anlæg (også slåede-fra enheder), tanke, varmepumpernes målepunkter, priser, eltarif, DMI-område og priszone.</span></li>

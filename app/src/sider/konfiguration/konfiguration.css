@@ -11,9 +11,8 @@
 @media (min-width: 900px) { .kf-faner { flex-wrap: wrap; overflow-x: visible; } }
 .kf-faner a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 8px; white-space: nowrap;
   text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.kf-faner a:hover { color: var(--dash-ink); }
+@media (hover: hover) { .kf-faner a:hover { color: var(--dash-ink); } }
 .kf-faner a[aria-current="page"] { color: var(--dash-ink); border-bottom-color: var(--dash-navy); }
-.kf-faner .kf-antal { font-weight: 400; color: var(--dash-ink-3); margin-left: 4px; }
 
 /* ---- feltliste ----
    Værdien står VED etiketten (runde 17, trin 8; K1): tabellen strækkes ikke til kortets bredde — før stod værdien
@@ -22,8 +21,15 @@
 .kf-felter { width: auto; min-width: min(100%, 26rem); }
 .kf-felter td:first-child { max-width: 46ch; }
 .kf-felter td.fjv-h { padding-left: 28px; }
-.kf-felter .kf-vaerdi { font-weight: 650; }
+.kf-felter .kf-vaerdi { font-weight: 600; }
+/* Runde 19: ⓘ står dæmpet i hver række og først fuldt frem, når rækken er i brug. Den skjules ikke: den er eneste vej
+   til sti og kilde. Dæmpningen er ringen, ikke opacity: tegnet står i ink-3, det laveste målte teksttoken, og en
+   opacity-tone ville lave et par, intet token beskriver (tema.spec.ts › F10). På touch er der ingen hover, så ringen står. */
 .kf-mere-knap { margin-left: 4px; vertical-align: middle; }
+.kf-mere-knap > span { border-color: transparent; }
+.kf-felter tr:focus-within .kf-mere-knap > span, .kf-mere-knap[aria-expanded="true"] > span { border-color: currentColor; }
+@media (hover: hover) { .kf-felter tr:hover .kf-mere-knap > span { border-color: currentColor; } }
+@media (pointer: coarse) { .kf-mere-knap > span { border-color: currentColor; } }
 .kf-felter tr:has(+ .kf-mere) td { border-bottom-color: transparent; }
 .kf-mere td { padding-top: 0; max-width: 80ch; white-space: normal; }
 /* E7 (break-ui): lange koder og navne ombrydes i stedet for at skubbe handlingen ud af kortet. Mindstebredden hører
@@ -69,14 +75,34 @@
 }
 /* ---- feltlistens indhold ---- */
 .kf-feltnavn { font-weight: 650; color: var(--dash-ink); }
+/* I feltlisten er værdien rækkens tydeligste tal, ikke navnet (runde 19). Kun her: .kf-feltnavn bruges også i Historik,
+   KomIGang, NytVaerk og BalancemarkedFane. */
+.kf-felter .kf-feltnavn { font-weight: 400; }
 .kf-sti { font-family: var(--font-monospace); font-size: var(--t-fodnote); color: var(--dash-ink-3); word-break: break-all; }
 .kf-forklaring { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); margin-top: 2px; max-width: 70ch; }
 .kf-kommentar { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); margin-top: 2px; white-space: pre-wrap;
   border-left: 2px solid var(--dash-hairline); padding-left: 6px; max-width: 70ch; }
 .kf-kilde { font-size: var(--t-fodnote); color: var(--dash-ink-3); }
+/* Runde 19: guidens hjælpelinje ved sidehovedets knap holder sig til en læselinje og bryder ved siden af knappen. */
+.kf-guidehjaelp { flex: 1 1 32ch; min-width: 0; max-width: 60ch; }
+/* Kun for skærmlæsere (fx Kassér-knappens spørgsmål). */
+.kf-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Runde 19: værkslistens kilde (Modelrepo/Appen) er en egenskab, ikke en status; derfor tekst og ikke et mærke. */
+.kf-kildetekst { color: var(--dash-ink-2); }
 .kf-maerker { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-left: 6px; vertical-align: middle; }
-.kf-gruppe td { font-size: var(--t-tabelhoved); font-weight: 650; color: var(--dash-ink-3);
-  padding-top: 14px; }
+/* Gruppen adskilles med luft over sig og står i ink; før stod den i ink-3 tættere på rækken ovenfor. */
+.kf-gruppe td { font-size: var(--t-tabelhoved); font-weight: 650; color: var(--dash-ink);
+  padding-top: 18px; }
+/* [BEKRÆFT] for en hel gruppe står én gang i gruppens række; rækkerne beholder ordet som dæmpet tekst uden prik. */
+.kf-bekraeft-gruppe { font-weight: 400; color: var(--dash-ink-2); }
+.kf-bekraeft { font-size: var(--t-fodnote); color: var(--dash-ink-3); }
+/* Mærker er til status (runde 19). Til/Fra er tekst, og "Fra" er afvigelsen; kode, revision og "beregnet" er noter. */
+.kf-til { color: var(--dash-ink-2); }
+.kf-fra { color: var(--dash-ink); font-weight: 600; }
+.kf-note { font-size: var(--t-fodnote); font-weight: 400; color: var(--dash-ink-3); white-space: nowrap; }
+/* En lukket fold under feltlisten (El: tarifprofilens tidsintervaller, som også står i ugeskemaet). */
+.kf-feltfold { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.kf-feltfold > summary { cursor: pointer; font-size: var(--t-brod); color: var(--dash-ink-2); padding: 2px 0; min-height: 28px; align-content: center; }
 .kf-vaerdi { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kf-vaerdi[data-lang="true"] { white-space: normal; word-break: break-word; font-family: var(--font-monospace); font-size: var(--t-fodnote); }
 .kf-aendret { background: var(--color-accent); }
@@ -153,11 +179,11 @@
 .kf-trin { display: flex; flex-direction: column; gap: 4px; list-style: none; padding: 0; margin: 0; }
 .kf-trinknap { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font-size: var(--t-brod); color: var(--dash-ink-2);
   background: none; border: 0; border-radius: var(--r-felt); padding: 6px 8px; cursor: pointer; }
-.kf-trinknap:hover:not(:disabled) { background: var(--dash-elevated); color: var(--dash-ink); }
-.kf-trinknap:disabled { opacity: 0.45; cursor: not-allowed; }
+@media (hover: hover) { .kf-trinknap:hover:not(:disabled) { background: var(--dash-elevated); color: var(--dash-ink); } }
+.kf-trinknap:disabled { opacity: 1; color: var(--dash-ink-3); cursor: not-allowed; }
 .kf-trin li[aria-current="step"] .kf-trinknap { color: var(--dash-ink); font-weight: 650; background: var(--color-accent); }
 .kf-trinnr { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px;
-  font-size: var(--t-mærke); font-weight: 650; border: 1px solid var(--dash-hairline); color: var(--dash-ink-2); flex: none; }
+  font-size: var(--t-mærke); font-weight: 650; border: 1px solid var(--fjv-streg-felt); color: var(--dash-ink-2); flex: none; }
 .kf-trinnr[data-ok="true"] { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
 .kf-gruppefelt { border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .kf-gruppefelt legend { font-size: var(--t-kort-titel); font-weight: 650; color: var(--dash-ink); padding: 0 4px; }
@@ -177,7 +203,7 @@
 .kf-zoom { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .kf-slip { border: 2px dashed var(--dash-hairline); border-radius: var(--r-felt); padding: 18px; text-align: center; color: var(--dash-ink-2);
   font-size: var(--t-brod); display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.kf-slip[data-over="true"] { border-color: var(--dash-navy); background: var(--color-accent); }
+.kf-slip[data-over="true"] { border-color: var(--fjv-valgt-markoer); background: var(--color-accent); }
 .kf-tabelramme { overflow-x: auto; max-width: 100%; }
 .kf-tabelramme table { border-collapse: collapse; font-size: var(--t-fodnote); font-family: var(--font-monospace); }
 .kf-tabelramme th, .kf-tabelramme td { padding: 3px 8px; border-bottom: 1px solid var(--dash-hairline); text-align: left; white-space: nowrap; }

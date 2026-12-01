@@ -155,3 +155,18 @@ describe("her er du er ikke tryk her (I13)", () => {
         expect(emneliste).toMatch(/background:\s*var\(--color-accent\)/);
     });
 });
+
+describe("hover kun med ægte hover (runde 19)", () => {
+    // På touch bliver :hover hængende efter et tryk: en knap eller række så ud, som om musen stadig var over den.
+    // Hver :hover-regel står derfor i @media (hover: hover), på sin plads i stilarket, så rækkefølgen er uændret.
+    const alle = [{ sti: "styles/layout.css", regler: layout }, ...sideCss];
+    it("pakker hver :hover-regel i layout.css og sidernes stilark ind i @media (hover: hover)", () => {
+        const hover = alle.flatMap((f) => f.regler.filter((r) => /:hover\b/.test(r.vaelger)).map((r) => ({ ...r, sti: f.sti })));
+        expect(hover.length).toBeGreaterThan(20);
+        const udenfor = hover.filter((r) => !/^@media \(hover: hover\)$/.test(r.medie)).map((r) => `${r.sti}: ${r.vaelger}`);
+        expect(udenfor).toEqual([]);
+    });
+    it("lader ⓘ's åbne tilstand stå uden for mediereglen", () => {
+        expect(krop(/^\.fjv-hjaelp\[aria-expanded="true"\]$/)).toMatch(/color:\s*var\(--dash-series\)/);
+    });
+});

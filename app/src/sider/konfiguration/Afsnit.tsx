@@ -4,11 +4,11 @@
 // visualisering regnet af data + afsnittets felter (redigérbare).
 //-----------------------------------------------------------------------
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Gitter, Kort, Maerke, Tabel } from "@/components/layout";
 import { tidspunkt } from "@/lib/format";
 import { BRAENDSEL, findFelt, type AfsnitId } from "./katalog";
-import { LAGER_KAPACITET_FOD, lager, tal, tekst, type Afsnit, type Gruppering, type VistBlad } from "./gruppering";
+import { LAGER_KAPACITET_FOD, lager, tal, type Afsnit, type Gruppering, type VistBlad } from "./gruppering";
 import { balanceringBudskab, elBudskab, lagreBudskab, priserBudskab, tidBudskab, varmelastBudskab } from "./budskaber";
 import { DAGTYPE_NAVN, ELAFGIFT_NET, laesTarif, type Tarif } from "./tarif";
 import { FeltListe } from "./FeltListe";
@@ -23,16 +23,36 @@ interface Fælles { g: Gruppering; rt: RedigeringsTilstand; visAlle: boolean }
 /** Afsnittets blade inkl. objekternes, i visningsrækkefølge. */
 const afsnitsBlade = (a: Afsnit): VistBlad[] => [...a.blade, ...a.objekter.flatMap((o) => o.blade)];
 
+/** En del af felterne, der står i en lukket fold under de øvrige (El: tarifprofilens tidsintervaller). */
+interface Fold { med: (b: VistBlad) => boolean; titel: (antal: number, bekraeft: number) => string }
+
 /** Feltkortet alle faner deler: titel, budskab, Redigér/Gem, felterne. */
-function Feltkort({ a, rt, visAlle, budskab, gruppe, valg }: Fælles & {
+function Feltkort({ a, rt, visAlle, budskab, gruppe, valg, fod, skjulEnkeltGrupper, fold }: Fælles & {
     a: Afsnit; budskab: string; gruppe?: (b: VistBlad) => string; valg?: (b: VistBlad) => readonly string[] | undefined;
+    fod?: ReactNode; skjulEnkeltGrupper?: (b: VistBlad) => boolean; fold?: Fold;
 }) {
     const blade = afsnitsBlade(a);
     const skjulte = blade.filter((b) => b.skjult).length;
+    const markeret = blade.filter((b) => b.bekraeft).length;
+    // Er alle felter markeret, siger budskabet det én gang; mærket står så pr. gruppe i listen (FeltListe).
+    const fuldtBudskab = blade.length > 1 && markeret === blade.length ? `${budskab} ${markeret} af ${blade.length} felter er markeret [BEKRÆFT].` : budskab;
+    const iFold = fold ? blade.filter(fold.med) : [];
+    const udenFor = fold ? blade.filter((b) => !fold.med(b)) : blade;
+    // Folden åbner ved Redigér (forklaringen er det, man skriver efter), og fejl og advarsler foldes aldrig væk.
+    const foldAaben = rt.red.aktiv || iFold.some((b) => rt.fund.some((f) => f.sti === b.sti));
+    const liste = (bl: readonly VistBlad[]) => (
+        <FeltListe blade={bl} visAlle={visAlle} red={rt.red} fund={rt.fund} gruppe={gruppe} valg={valg} skjulEnkeltGrupper={skjulEnkeltGrupper} />
+    );
     return (
-        <Kort titel={a.def.navn} afgraensning={`${blade.length} felter${!visAlle && skjulte ? `, ${skjulte} skjult` : ""}`} budskab={budskab}
-            handling={<RedigerKnapper rt={rt} />} fod={<RedigerSvar rt={rt} />}>
-            <FeltListe blade={blade} visAlle={visAlle} red={rt.red} fund={rt.fund} gruppe={gruppe} valg={valg} />
+        <Kort titel={a.def.navn} afgraensning={`${blade.length} felter${!visAlle && skjulte ? `, ${skjulte} skjult` : ""}`} budskab={fuldtBudskab}
+            handling={<RedigerKnapper rt={rt} />} fod={fod ? <>{fod} <RedigerSvar rt={rt} /></> : <RedigerSvar rt={rt} />}>
+            {liste(udenFor)}
+            {fold && iFold.length > 0 && (
+                <details className="kf-feltfold" key={foldAaben ? "aaben" : "lukket"} open={foldAaben}>
+                    <summary>{fold.titel(iFold.length, iFold.filter((b) => b.bekraeft).length)}</summary>
+                    {liste(iFold)}
+                </details>
+            )}
             <TilfoejFelt rt={rt} sektioner={a.def.sektioner} />
         </Kort>
     );
@@ -57,10 +77,10 @@ export function Lagre({ g, rt, visAlle }: Fælles) {
                     <Tabel rækker={lagre} nøgle={(l) => l.navn} tom="Værket har intet varmelager."
                         kolonner={[
                             { navn: "Lager", vis: (l) => <span className="fjv-mono">{l.navn}</span> },
-                            { navn: "Til", vis: (l) => <Maerke tone={l.til ? "ok" : "neutral"}>{l.til ? "Til" : "Fra"}</Maerke> },
+                            { navn: "Til", vis: (l) => <span className={l.til ? "kf-til" : "kf-fra"}>{l.til ? "Til" : "Fra"}</span> },
                             { navn: "Volumen m³", vis: (l) => dkFri(l.volumen, 0), tal: true },
                             { navn: "ΔT K", vis: (l) => dkFri(l.deltaT, 1), tal: true },
-                            { navn: "Kapacitet MWh", vis: (l) => <>{dk(l.kapacitet, 1)}{l.kapacitetBeregnet && <> <Maerke>beregnet</Maerke></>}</>, tal: true },
+                            { navn: "Kapacitet MWh", vis: (l) => <>{dk(l.kapacitet, 1)}{l.kapacitetBeregnet && <> <span className="kf-note">beregnet</span></>}</>, tal: true },
                             { navn: "Start MWh", vis: (l) => dkFri(l.eStart, 1), tal: true },
                             { navn: "Lade/aflade MW", vis: (l) => `${dkFri(l.pLad, 1)}/${dkFri(l.pAflad, 1)}`, tal: true },
                             { navn: "Tab pr. time", vis: (l) => pctTekst(l.tab, 3), tal: true },
@@ -76,27 +96,20 @@ export function Lagre({ g, rt, visAlle }: Fælles) {
 
 // ------------------------------------------------------------------ Priser
 
+/** Feltet har en post for netop dette brændsel (prices.straw.value: "Halmpris"), så navnet bærer brændslet. */
+const egenPrispost = (b: VistBlad) => !b.ukendt && !!b.post && !b.post.sti.includes("*");
+
 export function Priser({ g, rt, visAlle }: Fælles) {
     const a = g.efterId("priser");
     const v = rt.nu;
-    const priser = a.objekter.map((o) => ({
-        navn: o.navn,
-        pris: tal(o.blade.find((b) => b.rel === "value")?.vaerdi_json),
-        enhed: tekst(o.blade.find((b) => b.rel === "unit")?.vaerdi_json),
-        bekraeft: o.blade.some((b) => b.bekraeft),
-    }));
+    // Runde 19: priserne stod to gange, i en tabel til venstre og i feltkortet ved siden af. Nu står de kun i
+    // feltkortet, som har tabellens budskab og fodnote. En gruppeoverskrift over et enkelt felt skjules, når feltet har sin
+    // egen post i kataloget ("Halmpris"); et brændsel uden for kataloget hedder kun "value" og beholder overskriften.
     return (
-        <Gitter form="4-8">
-            <Kort titel="Priser" afgraensning="ekskl. moms" budskab={priserBudskab(v)}
-                fod="Brændselspriser er pr. MWh brændsel; 'unit' er dokumentation og læses ikke af modellen.">
-                <Tabel rækker={priser} nøgle={(p) => p.navn}
-                    kolonner={[
-                        { navn: "Brændsel", vis: (p) => <>{BRAENDSEL[p.navn] ?? p.navn}{p.bekraeft && <> <Maerke tone="advarsel">[BEKRÆFT]</Maerke></>}</> },
-                        { navn: "Pris", vis: (p) => dkFri(p.pris, 2), tal: true },
-                        { navn: "Enhed", vis: (p) => p.enhed ?? "" },
-                    ]} />
-            </Kort>
-            <Feltkort a={a} g={g} rt={rt} visAlle={visAlle} budskab="Prisen pr. brændsel og CO₂-kvoten." gruppe={(b) => BRAENDSEL[b.sti.split(".")[1]] ?? b.sti.split(".")[1]} />
+        <Gitter>
+            <Feltkort a={a} g={g} rt={rt} visAlle={visAlle} budskab={priserBudskab(v)}
+                fod="Priserne er ekskl. moms. Brændselspriser er pr. MWh brændsel; 'unit' er dokumentation og læses ikke af modellen."
+                gruppe={(b) => BRAENDSEL[b.sti.split(".")[1]] ?? b.sti.split(".")[1]} skjulEnkeltGrupper={egenPrispost} />
         </Gitter>
     );
 }
@@ -128,13 +141,21 @@ function Ugeskema({ t }: { t: Tarif }) {
     );
 }
 
+/** Et tidsinterval i tarifprofilens sæsoner (hverdag/weekend); de står også i ugeskemaet ovenfor. */
+const erInterval = (b: VistBlad) => /\.seasons\.[^.]+\.(weekday|weekend)\./.test(b.sti);
+
 function elGruppe(b: VistBlad): string {
     const d = b.sti.split(".");
     if (d[0] === "grid") return "Nettilslutning";
     if (d[1] !== "tariff_consumption") return "Spotområde, flade satser og elafgift";
     if (d[2] === "fixed_components") return "Tarifprofil · faste tillæg";
     if (d[2] === "net_tariff" && d[3] === "bands") return "Tarifprofil · bånd";
-    if (d[2] === "net_tariff" && d[3] === "seasons") return `Tarifprofil · sæson ${d[4]}`;
+    // Sæsonens måneder og dens to dagtyper er hver sin gruppe; dagtypen står i overskriften, så folden ikke viser
+    // "Tarifprofil · sæson vinter" to gange uden at sige, om det er hverdag eller weekend.
+    if (d[2] === "net_tariff" && d[3] === "seasons") {
+        const dag = d[5] === "weekday" ? " · hverdag" : d[5] === "weekend" ? " · weekend og helligdag" : "";
+        return `Tarifprofil · sæson ${d[4]}${dag}`;
+    }
     return "Tarifprofil";
 }
 
@@ -187,7 +208,8 @@ export function ElTarif({ g, rt, visAlle }: Fælles) {
             <Gitter>
                 <Feltkort a={a} g={g} rt={rt} visAlle={visAlle} budskab="Spotområde, flade satser, elafgift og tarifprofilens bånd og tidsintervaller."
                     gruppe={elGruppe}
-                    valg={(b) => (/\.seasons\.[^.]+\.(weekday|weekend)\./.test(b.sti) ? båndNavne : undefined)} />
+                    valg={(b) => (erInterval(b) ? båndNavne : undefined)}
+                    fold={{ med: erInterval, titel: (n, m) => `Tidsintervaller (${n}${m ? `, heraf ${m} til bekræftelse` : ""}). Samme værdier som gitteret ovenfor.` }} />
             </Gitter>
         </>
     );

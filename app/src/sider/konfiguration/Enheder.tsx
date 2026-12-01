@@ -8,7 +8,7 @@
 //-----------------------------------------------------------------------
 
 import { useMemo, useState } from "react";
-import { Gitter, Knap, Kort, Maerke, Tabel } from "@/components/layout";
+import { Gitter, Knap, Kort, Tabel } from "@/components/layout";
 import { rutehref } from "@/lib/rute";
 import { BRAENDSEL, ENHEDSTYPER, enhedstypeNavn } from "./katalog";
 import { enhed, type Blad, type Gruppering, type Objekt } from "./gruppering";
@@ -24,6 +24,9 @@ import { TilfoejFelt } from "./TilfoejFelt";
 export interface ScenarieRef { id: string; navn: string }
 
 const UNITS = ["units"] as const;
+
+/** Danske navne på enhedens underblokke i inspektøren; modellens nøgle står stadig i stien bag ⓘ. */
+const UNDERBLOK: Record<string, string> = { cop_curve: "Ydelseskurve (COP)", ancillary: "Balancemarked" };
 
 export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer, scenarier, gåTil }: {
     g: Gruppering; rt: RedigeringsTilstand; visAlle: boolean; kode: string; valgt: string | undefined;
@@ -51,11 +54,11 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
                         kolonner={[
                             { navn: "Enhed", vis: (x) => <span className="fjv-mono">{x.navn}</span> },
                             { navn: "Type", vis: (x) => enhedstypeNavn(x.type ?? undefined) },
-                            { navn: "Til", vis: (x) => <Maerke tone={x.til ? "ok" : "neutral"}>{x.til ? "Til" : "Fra"}</Maerke> },
+                            { navn: "Til", vis: (x) => <span className={x.til ? "kf-til" : "kf-fra"}>{x.til ? "Til" : "Fra"}</span> },
                             { navn: "Min–maks MW", vis: (x) => `${dkFri(x.pMin, 2)}–${dkFri(x.pMax, 2)}`, tal: true },
                             { navn: "Virkn. / COP", vis: (x) => (x.cop.length ? `${dk(x.cop[0].cop, 2)}–${dk(x.cop[x.cop.length - 1].cop, 2)}` : x.copFraAlpha !== null ? dk(x.copFraAlpha, 2) : x.eta !== null ? dkFri(x.eta, 3) : "–"), tal: true },
                             { navn: "Brændsel", vis: (x) => (x.fuel ? BRAENDSEL[x.fuel] ?? x.fuel : "–") },
-                            { navn: "Var. D&V kr./MWh", vis: (x) => dkFri(x.varOm, 2), tal: true },
+                            { navn: "Var. D&V kr./MWh", vis: (x) => dk(x.varOm, 2), tal: true },
                             { navn: "Balance", vis: (x) => {
                                 const flag = [x.afrr && "aFRR", x.mfrr && "mFRR"].filter(Boolean).join(", ");
                                 if (!flag) return "–";
@@ -73,7 +76,7 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
                         handling={<RedigerKnapper rt={rt} />}
                         fod={<RedigerSvar rt={rt} />}>
                         <FeltListe blade={valgtObj.blade} visAlle={visAlle} red={rt.red} fund={rt.fund}
-                            gruppe={(b) => (b.rel.includes(".") ? b.rel.split(".")[0] : "Enheden")} />
+                            gruppe={(b) => (b.rel.includes(".") ? UNDERBLOK[b.rel.split(".")[0]] ?? b.rel.split(".")[0] : "Enheden")} />
                         <TilfoejFelt rt={rt} sektioner={UNITS} objekt={valgtObj.navn} />
                         {rt.red.aktiv && <FjernEnhed navn={valgtObj.navn} blade={blade} rt={rt}
                             scenarieAendringer={scenarieAendringer} scenarier={scenarier} efter={() => gåTil(`konfiguration/${kode}/enheder`)} />}
@@ -88,8 +91,8 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
                                     <Tabel rækker={e.cop} nøgle={(p) => String(p.t_ambient)}
                                         kolonner={[
                                             { navn: "Ude °C", vis: (p) => dkFri(p.t_ambient, 1), tal: true },
-                                            { navn: "Varme MW", vis: (p) => dkFri(p.heat_mw, 3), tal: true },
-                                            { navn: "El MW", vis: (p) => dkFri(p.el_mw, 3), tal: true },
+                                            { navn: "Varme MW", vis: (p) => dk(p.heat_mw, 3), tal: true },
+                                            { navn: "El MW", vis: (p) => dk(p.el_mw, 3), tal: true },
                                             { navn: "COP", vis: (p) => dk(p.cop, 2), tal: true },
                                         ]} />
                                 </>

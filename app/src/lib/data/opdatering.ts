@@ -1,5 +1,5 @@
 //-----------------------------------------------------------------------
-// "Opdatér"-knappen: én global version, som alle hooks lytter på. Et tryk
+// "Hent data igen"-knappen: én global version, som alle hooks lytter på. Et tryk
 // (eller en gemt ændring) øger versionen, og hver synlig hook henter igen.
 // Ingen timer — databasen røres kun, når nogen beder om det.
 //-----------------------------------------------------------------------

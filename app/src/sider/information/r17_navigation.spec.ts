@@ -27,8 +27,8 @@ describe("appens egne tekster beskriver navigationen, som den er", () => {
 
     it("vejledningen nævner arbejdsgangens tre trin i rækkefølge og de to opslag", () => {
         const tekst = readFileSync(join(VIDEN, "saadan_bruger_du_appen.md"), "utf8").replace(/\s+/g, " ");
-        expect(tekst).toMatch(/tre trin i arbejdsgangen — \*\*Konfiguration\*\*, \*\*Scenarier\*\* og \*\*Analyser\*\* — og to opslag: \*\*Information\*\* og \*\*Dokumentation\*\*/);
-        // Den typiske vej er uændret (fagligt indhold røres ikke).
-        expect(tekst).toContain("find et værk i Konfiguration → stil et spørgsmål under Scenarier → læs svaret under Analyser");
+        // Runde 19: samme indhold uden tankestreg-indskud og pilekæde. Den typiske vej står stadig i rækkefølge.
+        expect(tekst).toContain("Arbejdet går i tre trin: find et værk under **Konfiguration**, stil et spørgsmål under **Scenarier**, og læs svaret under **Analyser**.");
+        expect(tekst).toContain("**Information** og **Dokumentation** er opslag.");
     });
 });

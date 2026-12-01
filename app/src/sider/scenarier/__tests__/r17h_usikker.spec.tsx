@@ -40,7 +40,8 @@ const par = (ref: Partial<Koersel>, scen: Partial<Koersel>) => {
     render(<Scenarier sti={["nyt", "andeby", "tankens_vaerdi", "vinter"]} gåTil={() => {}} bruger="a@example.org" />);
 };
 const svar = () => document.querySelector(".fs-svar-foer")?.textContent ?? "";
-const knapper = () => [...document.querySelectorAll(".fs-forslag .fjv-knap")].map((k) => [k.textContent, k.getAttribute("data-variant") ?? "primaer"]);
+// Handlingsrækken; "Skift periode" i resuméet over den (runde 19) er ikke en af bestillingens handlinger.
+const knapper = () => [...document.querySelectorAll(".fs-forslag .fs-raekke .fjv-knap")].map((k) => [k.textContent, k.getAttribute("data-variant") ?? "primaer"]);
 
 describe("Regnet før viser kun et beløb, når Analysers dom er entydig", () => {
     it("kontrol: begge optimale med kendt gab og forskellen uden for tolerancen → beløbet og Se svaret", () => {

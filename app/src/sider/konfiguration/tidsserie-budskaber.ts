@@ -158,9 +158,20 @@ export function læsValidering(json: string | null | undefined): Valideringsvisn
     return { fejl: tekster(r.fejl), advarsler: [...tekster(r.advarsler), ...tekster(r.advarsel)], tal };
 }
 
+/**
+ * Importens log begynder med arbejderens resumé (fabric/fjv/vaerksark.py › revisionstekst). Et ark, der blev gemt som
+ * ny revision, begynder med "Revision N af '<kode>' er gemt"; et ark uden ændringer med "Ingen ændringer".
+ */
+const NY_REVISION = /^Revision (\d+) af '/;
+const UAENDRET = /^Ingen ændringer/;
+
 /** Værksark-kortets budskab ud fra den seneste import. */
 export function vaerksarkBudskab(i: VaerksarkimportRække, vaerker: readonly { id: string; kode: string; navn: string }[]): string {
     const v = vaerker.find((x) => x.id === i.vaerk_id);
+    // Runde 19 (designplanen afsnit 4): en genupload sagde "værket X er oprettet", også når den gav værket en ny revision.
+    const rev = v && i.status === "faerdig" ? NY_REVISION.exec(i.log ?? "") : null;
+    if (v && rev) return `Importen er færdig: ${v.navn} har fået revision ${rev[1]}.`;
+    if (v && i.status === "faerdig" && UAENDRET.test(i.log ?? "")) return `Importen er færdig: ${v.navn} er uændret.`;
     switch (i.status) {
         case "faerdig": return `Seneste import (${i.filnavn}) er færdig${v ? `: værket ${v.navn} er oprettet` : ""}${i.tidsserie_id ? " med en tidsserie" : ""}.`;
         case "fejl": return `Seneste import (${i.filnavn}) fejlede — se loggen nedenfor.`;

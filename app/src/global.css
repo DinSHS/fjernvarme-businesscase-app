@@ -74,9 +74,12 @@
   --fjv-heat-niveau-1: #cdd8e2; --fjv-heat-niveau-1-tekst: #16202b; --fjv-heat-niveau-2: #a5b9cb; --fjv-heat-niveau-2-tekst: #16202b; --fjv-heat-niveau-3: #7c99b3; --fjv-heat-niveau-3-tekst: #16202b; --fjv-heat-niveau-4: #4f7699; --fjv-heat-niveau-4-tekst: #ffffff; --fjv-heat-niveau-5: #1d4f7c; --fjv-heat-niveau-5-tekst: #ffffff;
   --fjv-streg-felt: #8592a2;
   --fjv-segment-ring: #7f8c9c;
+  --fjv-valgt-markoer: #1d4f7c;
   --fjv-fokus: #1f62a8;
   --fjv-signatur: linear-gradient(90deg, #1d4f7c 0.0% 66.7%, #5b8fc4 66.7% 83.3%, #a9c6e4 83.3% 100.0%);
   --fjv-skygge-kort: none;
+  --fjv-skygge-flydende: 0 12px 32px -12px rgb(16 24 40 / .28), 0 2px 6px -2px rgb(16 24 40 / .14);
+  --fjv-skygge-tip: 0 2px 6px -2px rgb(16 24 40 / .14);
   --fjv-kort-kant: #dde3ea;
 
   --radius-none: 0;

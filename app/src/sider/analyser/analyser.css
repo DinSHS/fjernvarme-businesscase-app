@@ -30,7 +30,8 @@
 /* Tooltip: popover-flade, tekst i tekst-tokens (aldrig seriefarven). */
 .fjv-a-tip { position: absolute; z-index: 5; pointer-events: none; min-width: 160px; max-width: 280px;
   background: var(--color-popover); color: var(--color-popover-foreground); border: 1px solid var(--dash-hairline);
-  border-radius: var(--r-felt); padding: 6px 8px; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
+  border-radius: var(--r-felt); padding: 6px 8px; font-size: var(--t-tabel); line-height: var(--t-tabel-lh);
+  box-shadow: var(--fjv-skygge-tip); }
 .fjv-a-tip-titel { font-weight: 650; margin-bottom: 2px; }
 .fjv-a-tip-rk { display: flex; align-items: baseline; gap: 6px; }
 .fjv-a-tip-rk > :nth-child(2) { flex: 1; color: var(--dash-ink-2); }
@@ -96,7 +97,7 @@
 .fjv-a-kand > li + li { border-top: 1px solid var(--dash-grid); }
 .fjv-a-kand-rk { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px 24px;
   padding: 10px 8px; border-radius: var(--r-felt); color: var(--dash-ink); text-decoration: none; }
-a.fjv-a-kand-rk:hover { background: var(--color-hover); }
+@media (hover: hover) { a.fjv-a-kand-rk:hover { background: var(--color-hover); } }
 a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-offset: -2px; }
 .fjv-a-kand-rk[data-deaktiveret="true"] { opacity: 0.75; }
 .fjv-a-kand-tekst { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -115,7 +116,7 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
 .fjv-a-kl th.fjv-h .fjv-a-kl-th { justify-content: flex-end; }
 /* min-height: all: unset gav knapperne tekstens højde, 16 px (del E, B4: klikmål på mindst 24 px). */
 .fjv-a-kl-sort { all: unset; cursor: pointer; text-transform: inherit; letter-spacing: inherit; font: inherit; color: inherit; min-height: 24px; align-content: end; }
-.fjv-a-kl-sort:hover { color: var(--dash-ink); }
+@media (hover: hover) { .fjv-a-kl-sort:hover { color: var(--dash-ink); } }
 .fjv-a-kl-sort:focus-visible { outline: 2px solid var(--dash-series); outline-offset: 2px; border-radius: 2px; }
 .fjv-a-kl th[aria-sort="ascending"], .fjv-a-kl th[aria-sort="descending"] { color: var(--dash-ink); }
 .fjv-a-kl-pil { color: var(--dash-ink-3); }

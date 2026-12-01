@@ -55,7 +55,7 @@ Hele kontrakten (felter, fejl og advarsler, målt på udfyldte ark) står i [`vi
 
 ### Ret et værk i Excel: eksport og genupload som revision
 
-**Konfiguration › værket › Eksportér værksark (.xlsx)** (også i værkslisten) udfylder modelrepoets egen
+**Konfiguration › værket › Åbn værksark** (også i værkslisten) udfylder modelrepoets egen
 `vaerksdata_skabelon.xlsx` ved pinnen med værket — anlæg (også slåede-fra enheder), tanke, varmepumpernes målepunkter,
 priser, eltarif, DMI-område og priszone, den aktive målte varmelast (Timedata) og den aktive målte solvarme (et ark
 *Solvarme*, som modelscriptet læser). Arket bygges i browseren i begge udgaver; filen hedder `<kode>_rev<N>.xlsx`.

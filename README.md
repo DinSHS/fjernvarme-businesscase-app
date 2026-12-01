@@ -73,7 +73,7 @@ python -m venv .venv
 Browseren åbner `http://localhost:8000`. Første start henter modelkoden og df-data på de pinnede commits (ca. 60 MB).
 
 **Prøv en kørsel:** *Scenarier › Nyt scenarie fra et spørgsmål* → værket **Andeby** → spørgsmålet *Hvad er tanken værd?*
-→ perioden *Egen periode*, 05-01-2026 til 06-01-2026 → *Bekræft og kør begge*. Appen bestiller to kørsler: referencen
+→ perioden *Egen periode*, 05-01-2026 til 06-01-2026 → *Regn begge (2 kørsler)*. Appen bestiller to kørsler: referencen
 (Andeby, som modelrepoet kører casen) og scenariet (uden tanke). Efter et par minutter (første gang henter den
 data) står de under *Analyser*. Referencens driftsomkostning skal være **866.567,72 kr.** — samme tal som modellen selv
 giver ved den pinnede commit (939228a, modellens version 0.11.0; samme tal ved den forrige pin, 90fb16e). Ved eef950a

@@ -3,7 +3,7 @@
 // afsendelse som ÉN anmodning (gemVaerksaendringer) med værkets revision.
 //-----------------------------------------------------------------------
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { gemVaerksaendringer, type Parameterændring } from "@/lib/data/skriv";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { kvitter } from "@/lib/kvittering";
@@ -33,6 +33,16 @@ export function useRedigering(vaerk: { id: string; revision: number } | undefine
     const effektiv = useMemo(() => anvend(nu, ændringer), [nu, ændringer]);
     const fund = useMemo(() => (ændringer.length ? validerVaerk(effektiv) : grundFund), [ændringer, effektiv, grundFund]);
     const blokerende = useMemo(() => nyeFejl(grundFund, fund), [grundFund, fund]);
+
+    // Runde 19: et udkast forsvandt tavst, når fanen blev lukket eller genindlæst. Browseren spørger nu først.
+    // (Ruteskift inde i appen er ikke dækket her; det kræver en vagt i lib/rute.ts.)
+    const harUdkast = udkast.size > 0;
+    useEffect(() => {
+        if (!harUdkast) return;
+        const vagt = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+        window.addEventListener("beforeunload", vagt);
+        return () => window.removeEventListener("beforeunload", vagt);
+    }, [harUdkast]);
 
     const sæt = useCallback((sti: string, k: Kladde | null) => {
         setUdkast((m) => { const n = new Map(m); if (k) n.set(sti, k); else n.delete(sti); return n; });

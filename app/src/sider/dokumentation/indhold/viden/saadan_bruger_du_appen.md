@@ -1,8 +1,7 @@
 # Sådan bruger du appen
 
-Appen har tre trin i arbejdsgangen — **Konfiguration**, **Scenarier** og **Analyser** — og to opslag:
-**Information** og **Dokumentation**. Den typiske vej er: find et værk i Konfiguration → stil et spørgsmål
-under Scenarier → læs svaret under Analyser.
+Arbejdet går i tre trin: find et værk under **Konfiguration**, stil et spørgsmål under **Scenarier**, og
+læs svaret under **Analyser**. **Information** og **Dokumentation** er opslag.
 
 ## 1. Konfiguration — værkerne
 
@@ -35,7 +34,7 @@ datarepoet og uploades aldrig. (Kilde: KONTRAKT §6d)
 Et værk og en tidsserie oprettes af arket, og importen viser sin status og log. Hvad der skal stå hvor, står i
 *Information → Hvilke data skal med?*. (Kilde: KONTRAKT §6d)
 
-**Ret et værk i Excel:** tryk **Eksportér værksark (.xlsx)** på værkets side (eller i værkslisten). Appen udfylder
+**Ret et værk i Excel:** tryk **Åbn værksark** på værkets side (eller i værkslisten) og hent arket. Appen udfylder
 modellens egen skabelon med værket og tilføjer fire faner, som er appens egne: **Læs først** (forrest: hvilket værk
 arket hører til, hvad fanerne og farverne betyder, og hvor modellens faner ikke viser det, modellen bruger), **Start og
 drift** (værkets nettilslutning og modelperiode, og pr. enhed i drift, tændt ved
@@ -73,7 +72,7 @@ veje til en blok, og de giver de samme felter:
    Enhedsnavnene er værkets egne. Appen viser hele blokken felt for felt med fil og linje i modelrepoet; tallene fra
    kilden er eksempler og kan rettes, før du bekræfter. Blokken gemmes som én revision, og de valgte enheder markeres
    som prækvalificeret til både aFRR og mFRR (feltet kan rettes pr. marked bagefter under Enheder).
-2. **I værksarket:** eksportér værket (*Eksportér værksark*), udfyld fanen **Balancemarked**, og upload arket. En
+2. **I værksarket:** eksportér værket (*Åbn værksark*), udfyld fanen **Balancemarked**, og upload arket. En
    udfyldt fane lægger blokken ind. Hvad en tom celle i fanen betyder, står øverst i fanen.
 
 **Fjern balancemarkedet…** sletter blokken igen (ikke mens et scenarie ændrer et felt i den); prækvalifikationen på
@@ -102,7 +101,7 @@ om <værk>?". Værket står øverst; har installationen flere værker, skiftes d
 2. **Læs forslaget, og kør.** Forslaget står lige under spørgsmålet (på en bred skærm ved siden af). Appen regner
    værket to gange med samme periode og data: **Som i dag** (referencen) og **Ændret** (scenariet), så kun spørgsmålet
    er forskelligt. Start med et kort vindue: vinter 5.–16. januar 2026 eller sommer 8.–19. juni 2026. Periode,
-   balancemarked og varmelast ændres under *Justér*. (Kilde: doc/KOERSEL.md:109-110) Tryk **Bekræft og kør**:
+   balancemarked og varmelast ændres under *Justér*. (Kilde: doc/KOERSEL.md:109-110) Tryk **Regn begge**:
    referencen bestilles først. Er referencen regnet før med samme input, genbruges den, og kun scenariet bestilles.
 
 **Regnet før.** Er netop det par regnet før — begge kørsler færdige med præcis samme input, data og modelversion — viser
@@ -136,7 +135,7 @@ Typiske regnetider målt i Fabric: et vindue på 12 døgn ca. 10 sekunder; Billu
 1½ minut uden og knap 3 minutter med balancemarked; Andeby et helt år uden balancemarked knap 5
 minutter og med balancemarked op til en time. (Kilde: README.md:157-160; demo_scenarier.json)
 
-Status opdateres, mens fanen er åben og du har en kørsel i gang. Tryk **Opdatér** (ved navigationen),
+Status opdateres, mens fanen er åben og du har en kørsel i gang. Tryk **Hent data igen** (ved navigationen),
 hvis du har været væk. (Kilde: KONTRAKT §6)
 
 ## 4. Analyser — læs svaret
@@ -158,10 +157,10 @@ uden farve og uden "billigere" eller "dyrere"; kendes et af felterne ikke for be
 der "kan ikke afgøres". Rollerne er parrets: er scenariet oprettet med den anden kørsels scenarie
 som reference, er det referencen. Ellers er scenariet den kørsel, der alene bærer ændringen i
 forhold til værket — uanset hvilken rækkefølge de blev valgt i. Peger ingen af delene en af dem
-ud, gælder den rækkefølge, I valgte, og siden har knappen *Byt reference og scenarie*.
+ud, gælder den rækkefølge, du valgte, og siden har knappen *Byt reference og scenarie*.
 (Kilde: KONTRAKT §6b)
 
-Tjek altid, om resultatet giver mening: kører enhederne i den rækkefølge, I kender? Er tanken tom
+Tjek altid, om resultatet giver mening: kører enhederne i den rækkefølge, du kender fra driften? Er tanken tom
 eller fuld hele tiden? "Det kan ikke passe" er det rigtige svar at give — find så ud af, om det
 skyldes data, en antagelse eller modellen. (Kilde: doc/EGET_VAERK.md:120-123)
 

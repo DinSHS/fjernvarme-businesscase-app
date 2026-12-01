@@ -110,6 +110,8 @@ Et tema behøver kun det, der adskiller det: **mangler en nøgle, arves den fra 
 | `skygge_kort` | `box-shadow` på kort, eller `"none"`. Kortets kant er **afledt**: et kort med skygge har ingen kant, et kort uden har `streg` (`--fjv-kort-kant`). I mørk modus ses en skygge ikke; brug en ring, fx `"0 0 0 1px #2a313b"` | — |
 | `skygge_valgt` | valgfri: `box-shadow` på det valgte punkt i et segment, som **tillæg** til ringen. Ringen tegnes altid og er **afledt** (`--fjv-segment-ring`): `streg_felt`, mørknet mod `tekst` netop så den står mod både `flade` og `flade_haevet` (segmentets bane) | ringen ≥ 3:1 mod `flade` og `flade_haevet` |
 
+Tre tokens mere er afledte eller faste og kan ikke sættes i temaets JSON. Markøren ved det valgte (`--fjv-valgt-markoer`, fx en valgt række eller et valgt spørgsmål) er `primaer` blandet mod `tekst` i skridt på 5 %, til den står ≥ 3:1 mod både `flade_valgt` og `flade`. Skyggen under svævende flader som temapanelet og popoverne (`--fjv-skygge-flydende`) er én fast værdi pr. modus. Små tips over graferne (`--fjv-skygge-tip`) får kun skyggens lille lag i lys modus og ingen skygge i mørk, hvor kanten afgrænser dem.
+
 ## Tjek et tema — altid før det tages i brug
 
 ```

@@ -34,7 +34,7 @@ vi.mock("@/lib/data/hooks", async (original) => ({
 const side = (sti: string[]) => <Scenarier sti={sti} gåTil={() => {}} bruger="a@example.org" />;
 const ro = async () => { for (let i = 0; i < 6; i++) await act(async () => { await Promise.resolve(); }); };
 const titel = () => screen.getByRole("heading", { level: 1 }).textContent;
-const bestilKnap = () => screen.getAllByRole("button").find((k) => /Bekræft og kør|Prøv igen|Opretter|Bestiller|Arbejder|Kontrollerer/.test(k.textContent ?? ""))!;
+const bestilKnap = () => screen.getAllByRole("button").find((k) => /Regn (begge|scenariet)|Prøv igen|Opretter|Bestiller|Arbejder|Kontrollerer/.test(k.textContent ?? ""))!;
 
 // Målt 2026-11-30: 1 s alene, over 5 s under hele suiten i rest-udgaven (dovent hentede dele) — samme grænse som de andre sideprøver.
 vi.setConfig({ testTimeout: 20_000 });
