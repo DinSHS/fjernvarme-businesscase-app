@@ -11,6 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const afstemMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/data/skriv", () => ({ afstem: afstemMock }));
 vi.mock("@/lib/data/opdatering", () => ({ opdaterAlt: vi.fn() }));
+const kvitterMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/kvittering", async (original) => ({ ...(await original<typeof import("@/lib/kvittering")>()), kvitter: kvitterMock }));
 // Områderne i appens egen rækkefølge (omraader.ts): Dokumentation, Information, Konfiguration, Analyser, Scenarier.
 // Hvert område tegner en rigtig Side, så kontekstlinjen har en titel at vise.
 vi.mock("@/sider/omraader", () => {
@@ -75,6 +77,34 @@ describe("skinnen: arbejdsgangen først, opslagene for sig", () => {
         expect(within(skinne).getByRole("button", { name: /Tema:/ })).toBeInTheDocument();
         const første = container.querySelector<HTMLElement>("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])");
         expect(første?.textContent).toBe("Spring til indhold");
+    });
+});
+
+// Runde 19 (designplanen 3.5.5): "Hent data igen" kvitterer, når afstemningen lykkedes. En fejl bliver i den faste linje
+// under skinnen; kvitteringer er kun til succes (lib/kvittering.ts).
+describe("Hent data igen kvitterer kun ved succes", () => {
+    beforeEach(() => { afstemMock.mockReset(); kvitterMock.mockReset(); });
+    afterEach(() => { window.location.hash = ""; });
+    const tryk = async (skinne: HTMLElement) => {
+        await act(async () => { within(skinne).getByRole("button", { name: "Hent data igen" }).click(); });
+        await act(async () => { await Promise.resolve(); });
+    };
+
+    it("vellykket afstemning: én kvittering", async () => {
+        afstemMock.mockResolvedValue(undefined);
+        const { container } = await visApp("#/analyser");
+        await tryk(container.querySelector<HTMLElement>(".fjv-skinne")!);
+        expect(afstemMock).toHaveBeenCalledTimes(2);                                    // ved åbning og ved trykket
+        expect(kvitterMock).toHaveBeenCalledTimes(1);
+        expect(kvitterMock.mock.calls[0][0]).toMatchObject({ titel: "Kørsler afstemt" });
+    });
+
+    it("afstemningen kaster: ingen kvittering", async () => {
+        afstemMock.mockRejectedValue(new Error("forbindelsen døde"));
+        const { container } = await visApp("#/analyser");
+        await tryk(container.querySelector<HTMLElement>(".fjv-skinne")!);
+        expect(afstemMock).toHaveBeenCalledTimes(2);
+        expect(kvitterMock).not.toHaveBeenCalled();
     });
 });
 

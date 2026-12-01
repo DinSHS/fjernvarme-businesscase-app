@@ -92,8 +92,9 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
      * Giver et filter 0 kørsler, bliver alt stående, så filteret kan slås fra igen.
      */
     const ingen = alle?.length === 0;
+    // Kun skjulte røgtests og intet filter: "passer til filtrene" ville være forkert, når intet filter er sat.
     const budskab = !alle ? undefined : ingen ? "Der er ingen kørsler endnu. Bestil en under Scenarier."
-        : filtreret.length === 0 ? "Ingen kørsler passer til filtrene."
+        : filtreret.length === 0 ? (erFiltreret ? "Ingen kørsler passer til filtrene." : `Ingen kørsler at vise: ${flertal(roegtests, "røgtest", "røgtests")} er skjult.`)
             : `${flertal(filtreret.length, "kørsel", "kørsler")}${erFiltreret ? " passer til filtrene" : ""}: ${flertal(tæl("scenarie"), "scenarie", "scenarier")} med en reference, ${flertal(tæl("reference"), "reference", "referencer")}, ${flertal(tæl("gentagelse"), "gentagelse", "gentagelser")} og ${flertal(tæl("enkelt"), "enkeltkørsel", "enkeltkørsler")}${!visRoegtest && roegtests ? ` — ${flertal(roegtests, "røgtest", "røgtests")} er skjult` : ""}.`;
     const sortNavn = aktiv ? KOLONNER.find((k) => k.id === aktiv.kolonne)?.navn.toLowerCase() : null;
     const afgraensning = kronologisk
@@ -117,8 +118,9 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
             </Gitter>
             <Gitter>
                 <Kort titel="Alle kørsler" afgraensning={afgraensning}
-                    // Uden kørsler siger sidens budskab og tomteksten det samme; kortet gentager det ikke.
+                    // Uden viste kørsler siger sidens budskab og tomteksten det; kortet gentager det ikke ("0 grupper …").
                     budskab={ingen ? undefined : par ? (ikkeFærdig ? "Begge valgte kørsler skal være færdige, før de kan sammenlignes." : "To kørsler valgt. Scenariet er den, der har en ændring i forhold til værket; har begge eller ingen en ændring, er den først modtagne referencen.")
+                        : filtreret.length === 0 ? undefined
                         : kronologisk ? "Sortér efter spørgsmål for at samle reference, scenarier og gentagelser; klik på en række for at åbne kørslen."
                             : `${familier} ${familier === 1 ? "gruppe" : "grupper"} med reference og scenarier; sortér med en overskrift eller "Sortér efter", og klik på en række for at åbne kørslen.`}
                     fod={ingen ? undefined : <>Δ er scenariet minus parrets reference. Parrene er de samme som under Anbefalinger: to direkte sammenlignelige kørsler, der kun

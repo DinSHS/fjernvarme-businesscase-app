@@ -426,10 +426,12 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 <Fundliste fund={fund.filter((f) => f.niveau === "fejl")} />
                 {/* Handlingen lige efter sætningen og svaret (del H, P3.5; H7): ved 320 × 568 lå Se svaret 753 px og Bekræft og kør
                     623 px under spørgsmålet, efter Som i dag/Ændret og detaljelisten. */}
+                {/* En flexrække, ikke knappen inline i et afsnit: knappen er højere end fodnoteteksten og gjorde linjen ujævn. */}
                 {!færdig && resumé && (
-                    <p className="fs-lille">
-                        {resumé}{" "}<Knap variant="stille" onClick={skiftPeriode}>Skift periode</Knap>
-                    </p>
+                    <div className="fs-resume">
+                        <span className="fs-lille">{resumé}</span>
+                        <Knap variant="stille" onClick={skiftPeriode}>Skift periode</Knap>
+                    </div>
                 )}
                 {!færdig && (
                     <div className="fs-raekke">
@@ -461,9 +463,11 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     <dt>Periode</dt><dd>{periodeTekst(periodeSvar?.start, periodeSvar?.slut, periodeSvar?.doegn)}</dd>
                     {/* Linjerne om, hvad der VIL blive bestilt, hører til før bestillingen: bagefter regnes "genbrug" om
                         (den nye reference er nu selv en kandidat), og de ville beskrive et andet par. Forløbet nedenfor tager over. */}
+                    {/* Tid og antal kørsler står i resuméet over knappen (runde 19); her kun genbrugets detalje, som resuméet
+                        ikke har plads til. */}
                     {!færdig && <>
-                    <dt>Tid</dt><dd>{par.par ? `${varighed(par.par.scenarie)} pr. kørsel (appens skøn)` : "–"}</dd>
-                    <dt>Kørsler</dt><dd>{kørsler}</dd>
+                    {!resumé && <><dt>Tid</dt><dd>{par.par ? `${varighed(par.par.scenarie)} pr. kørsel (appens skøn)` : "–"}</dd></>}
+                    {(!resumé || genbrug.fundet) && <><dt>Kørsler</dt><dd>{kørsler}</dd></>}
                     {!knapStyrerBalancering(knap) && <><dt>Balancemarked</dt><dd>{medBalEff ? "med" : "uden"}{medBal === undefined ? (mk ? ", som modelrepoets kørsel af casen" : " (egen antagelse: modelrepoet har ingen kørsel af værket)") : ""}</dd></>}
                     {!knapStyrerVarmelast(knap) && <><dt>Varmelast</dt><dd>{varmelastTekst(fællesValg, serier)}</dd></>}
                     <dt>Dine pladser i køen</dt><dd>{pladser} af {GRAENSER.ventendePrBruger} ledige; parret bruger {behov}</dd>
