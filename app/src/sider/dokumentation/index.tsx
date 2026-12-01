@@ -10,7 +10,7 @@
 
 import { useMemo } from "react";
 import { TomSkabelonKnap } from "../konfiguration/eksport/TomSkabelon";
-import { DataTilstand, Gitter, Kort, Maerke, Side } from "@/components/layout";
+import { DataTilstand, Gitter, Kort, Side } from "@/components/layout";
 import type { Hentet } from "@/lib/data/hooks";
 import { rutehref } from "@/lib/rute";
 import type { OmraadeProps } from "../typer";
@@ -38,29 +38,36 @@ export default function Dokumentation({ sti }: OmraadeProps) {
 
 //-- indeks ---------------------------------------------------------------
 
+/**
+ * Slutgennemgangen i runde 20: indekset er én sektion pr. gruppe med en overskrift og en linkliste under en hårstreg, som
+ * Informations forside. Før otte lige høje kort, hvor de korteste stod med 200-250 px tom flade. Format og "valgfri" er
+ * dæmpet tekst efter linket, ikke mærker: det er oplysninger, ikke status.
+ */
 function DokPost({ d }: { d: Dok }) {
     const eksternt = !erLaesbar(d);
+    const note = [eksternt ? (d.format === "pdf" ? "PDF på GitHub" : "Excel, download") : null, d.valgfri ? "valgfri" : null].filter(Boolean).join(", ");
     return (
         <li className="fjv-dok-post">
             <a className="fjv-lnk fjv-dok-titel" href={dokHref(d.id)}>{d.titel}</a>
-            {eksternt && <> <Maerke>{d.format === "pdf" ? "PDF på GitHub" : "Excel · download"}</Maerke></>}
-            {d.valgfri && <> <Maerke>valgfri</Maerke></>}
+            {note && <span className="fjv-dok-note"> ({note})</span>}
             <span className="fjv-dok-hvad">{d.beskrivelse}</span>
         </li>
     );
 }
 
-function GruppeKort({ gruppe, udeladt }: { gruppe: string; udeladt?: string[] }) {
+function Gruppe({ gruppe, udeladt }: { gruppe: string; udeladt?: string[] }) {
     const dok = DOKUMENTER.filter((d) => d.gruppe === gruppe && !udeladt?.includes(d.id));
     const laes = dok.filter(erLaesbar).length;
     const nu = dok.length === 1 ? "dokument" : "dokumenter";
-    const budskab = laes === dok.length
+    const om = laes === dok.length
         ? `${dok.length} ${nu}, ${dok.length === 1 ? "det kan" : "alle kan"} læses her`
-        : `${dok.length} ${nu} — ${laes} kan læses her, ${dok.length - laes} åbnes på GitHub`;
+        : `${dok.length} ${nu}: ${laes} kan læses her, ${dok.length - laes} åbnes på GitHub`;
     return (
-        <Kort titel={gruppe} budskab={budskab}>
+        <div>
+            <h2 className="fjv-dok-gruppe">{gruppe}</h2>
+            <p className="fjv-dok-om">{om}</p>
             <ul className="fjv-dok-liste">{dok.map((d) => <DokPost key={d.id} d={d} />)}</ul>
-        </Kort>
+        </div>
     );
 }
 
@@ -71,18 +78,10 @@ function Indeks() {
     return (
         <Side omraade="Dokumentation" titel="Vejledninger og dokumentation"
             budskab={`${DOKUMENTER.length} dokumenter i ${grupper.length} grupper: ${laes} kan læses her i appen, resten åbnes på GitHub. Alle hører til modelversion ${MODELREPO.kort}.`}>
-            <Gitter form="4-4-4">
-                <GruppeKort gruppe="Kom i gang" />
-                <GruppeKort gruppe="Appen" />
-                <GruppeKort gruppe="Modellen" />
-            </Gitter>
-            <Gitter form="4-4-4">
-                <GruppeKort gruppe="Brug" />
-                <GruppeKort gruppe="Balancemarked" />
-                <GruppeKort gruppe="Værket" />
-            </Gitter>
-            <Gitter form="6-6">
-                <GruppeKort gruppe="Baggrund" udeladt={["licens"]} />
+            <section className="fjv-dok-blok" aria-label="Dokumenter">
+                {grupper.map((g) => <Gruppe key={g} gruppe={g} udeladt={g === "Baggrund" ? ["licens"] : undefined} />)}
+            </section>
+            <Gitter>
                 <Kort titel="Om og kredit" budskab={`Appen er en brugerflade til modellen. Dokumenterne er hentet ved én bestemt udgivelse, ${MODELREPO.kort}, og er ${MODELREPO.licens}-licenseret.`}
                     fod="Ikke med: arkiverede rapporter, udviklernes interne notater og udkast, der ikke hører til udgivelsen.">
                     <div className="fjv-brod">
@@ -139,7 +138,7 @@ function Laesevisning({ dok, anker }: { dok: Dok; anker: string | undefined }) {
             {dok.rettelse && (
                 <p className="fjv-dok-rettelse" role="note"><strong>Rettelse i forhold til kilden:</strong> {dok.rettelse}</p>
             )}
-            <DataTilstand h={md as Hentet<{ blokke: Blok[] }>} højde={320}>
+            <DataTilstand h={md as Hentet<{ blokke: Blok[] }>} højde={430}>
                 {(d) => (afsnit ? <MarkdownAfsnit afsnit={afsnit} link={link} /> : <MarkdownBlokke blokke={d.blokke} link={link} />)}
             </DataTilstand>
         </Kort>
@@ -184,7 +183,7 @@ function Eksternt({ dok }: { dok: Dok }) {
                         <p>{dok.beskrivelse}</p>
                         <p><LinkKnap href={href} ekstern variant="primaer">{pdf ? "Åbn PDF på GitHub" : "Hent regnearket"}</LinkKnap></p>
                         {dok.id === "vaerksdata_skabelon" && (
-                            <p>Skal arket uploades i appen, så hent i stedet skabelonen med appens faner (Læs først, Start og drift, Balancemarked og Øvrige felter) — de bærer det, modellens faner ikke kan, fx tændt ved start og balancemarkedet. <TomSkabelonKnap /></p>
+                            <p>Skal arket uploades i appen, så hent i stedet skabelonen med appens faner (Læs først, Start og drift, Balancemarked og Øvrige felter): de bærer det, modellens faner ikke kan, fx tændt ved start og balancemarkedet. <TomSkabelonKnap /></p>
                         )}
                     </div>
                 </Kort>

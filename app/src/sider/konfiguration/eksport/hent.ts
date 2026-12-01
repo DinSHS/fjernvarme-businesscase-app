@@ -17,7 +17,7 @@ export async function hentEksportkilde(v: Vaerkhoved): Promise<Eksportkilde> {
     const serier = await læs("Tidsserie", { filter: { vaerk_id: { eq: v.id } } });
     const aktiv = async (rolle: "varmelast" | "solprofil"): Promise<Tidsseriekilde | null> => {
         const a = serier.filter((t) => t.rolle === rolle && t.aktiv && t.status === "gyldig");
-        if (a.length > 1) throw new Error(`Værket har ${a.length} aktive ${rolle}-serier — gør én aktiv under Tidsserier, før arket eksporteres.`);
+        if (a.length > 1) throw new Error(`Værket har ${a.length} aktive ${rolle}-serier. Gør én aktiv under Tidsserier, før arket eksporteres.`);
         if (!a.length) return null;
         const d = await hentTidsserie(a[0].id);
         if (!d.ok || !d.start || !d.vaerdier) throw new Error(`${rolle}en "${a[0].navn}" kunne ikke hentes: ${d.fejl ?? "ukendt fejl"}`);

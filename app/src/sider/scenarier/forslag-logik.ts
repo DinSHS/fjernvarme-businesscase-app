@@ -79,6 +79,6 @@ export function somIdagOgÆndret(rækker: readonly Parrække[]): { somIdag: stri
     const scen = rækker.filter((r) => r.scen !== r.ref);
     return {
         somIdag: ref.length ? `Værket, men ${saml(ref.map((r) => ord(r, r.ref)))}` : "Værket, som det står",
-        ændret: scen.length ? saml(scen.map((r) => ord(r, r.scen))) : "Intet — samme som referencen",
+        ændret: scen.length ? saml(scen.map((r) => ord(r, r.scen))) : "Intet: samme som referencen",
     };
 }

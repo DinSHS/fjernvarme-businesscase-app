@@ -21,7 +21,10 @@ import { findReference, køTid, oversigtsbudskab, tidspunktMs, type Reference, t
 
 /** Kolonnen Reference: én klar tekst pr. udfald (oversigt-logik.ts › Reference). */
 /** Fodteksten under oversigtens tabel (en konstant, så den kan holdes op mod dommens regel i en test). */
-export const OVERSIGT_FOD = "Reference: parrets reference (grøn), eller en anden kørsel, der kan sammenlignes direkte. Direkte sammenlignelig betyder samme værk, periode (time for time), opløsning, df-data, modelversion og gab, og samme varmelast og solprofil, medmindre scenariet selv har valgt en anden (differensmetoden). En kendt forskel i værksrevision bryder også; kendes revisionen ikke for begge, er det kun en note. Kendes et af de nødvendige felter ikke for begge kørsler, kan det ikke afgøres (neutralt mærke). Dommen læses af kørslernes frosne input. ΔRef = scenarie − reference i t.kr., kun for et direkte sammenligneligt par og kun for scenariets seneste kørsel; hvert par har sin egen periode.";
+export const OVERSIGT_FOD = "Reference: parrets reference, eller en anden kørsel, der kan sammenlignes direkte. Direkte sammenlignelig betyder samme værk, periode (time for time), opløsning, df-data, modelversion og gab, og samme varmelast og solprofil, medmindre scenariet selv har valgt en anden (differensmetoden). En kendt forskel i værksrevision bryder også; kendes revisionen ikke for begge, er det kun en note. Kendes et af de nødvendige felter ikke for begge kørsler, kan det ikke afgøres (neutralt mærke). Dommen læses af kørslernes frosne input. ΔRef = scenarie − reference i t.kr., kun for et direkte sammenligneligt par og kun for scenariets seneste kørsel; hvert par har sin egen periode.";
+
+/** Køens grænser: i Kø-kortets fod, eller i Scenarier-kortets fod, når køen er tom og kortet ikke vises. */
+const GRAENSE_TEKST = `Grænser: højst ${GRAENSER.ventendePrBruger} ventende kørsler pr. bruger · én kørsel ad gangen · periode ≤ ${GRAENSER.maksPeriodeDoegn} døgn · tidsgrænse ≤ ${GRAENSER.maksTidsgraenseS.toLocaleString("da-DK")} s.`;
 
 export function ReferenceCelle({ r }: { r: Reference | undefined }) {
     if (!r) return <span className="fs-lille">ikke kørt endnu</span>;
@@ -30,15 +33,17 @@ export function ReferenceCelle({ r }: { r: Reference | undefined }) {
             // Tre udfald (gennemgangens fund 4): grønt kun for et direkte sammenligneligt par; en kendt afvigelse er en
             // advarsel; et ukendt grundlag er ingen af delene. Mærkerne ombrydes (del E, B1): dommen er en hel sætning, og
             // på én linje gjorde den tabellen bredere end sin ramme — også i den stablede række på telefon.
-            return r.direkte ? <Maerke bryd tone="ok">{r.navn}</Maerke>
+            // Slutgennemgangen: et direkte sammenligneligt par er referencens navn som almindelig tekst; kun afvigelserne har
+            // et mærke. Før var navnet en grøn pille, der brød over fire linjer i fem af seks rækker.
+            return r.direkte ? <span className="fs-refnavn">{r.navn}</span>
                 : r.dom === "ukendt" ? <Maerke bryd>{`${r.navn} (kan ikke afgøres: ${r.ukendt.join(", ")} kendes ikke for begge)`}</Maerke>
                     : <Maerke bryd tone="advarsel">{`${r.navn} (${r.afviger.join(", ")} afviger)`}</Maerke>;
         case "par_ikke_koert":
             return <span className="fs-lille">{`referencen «${r.navn}» er ikke kørt`}</span>;
         case "seneste_ikke_faerdig":
-            return <span className="fs-lille" title="ΔRef vises kun for scenariets seneste kørsel, og kun når den er færdig">{`${r.navn} — seneste kørsel er ikke færdig (${(STATUS_TEKST[r.status as KoerselStatus] ?? r.status).toLowerCase()})`}</span>;
+            return <span className="fs-lille" title="ΔRef vises kun for scenariets seneste kørsel, og kun når den er færdig">{`${r.navn}: seneste kørsel er ikke færdig (${(STATUS_TEKST[r.status as KoerselStatus] ?? r.status).toLowerCase()})`}</span>;
         case "er_reference":
-            return <Maerke bryd>{`reference for ${r.antal} scenarie${r.antal === 1 ? "" : "r"}`}</Maerke>;
+            return <span className="fs-lille">{`reference for ${r.antal} scenarie${r.antal === 1 ? "" : "r"}`}</span>;
         case "sammenlignelig":
             return <span className="fs-lille" title="Ikke oprettet som par, men samme værk, periode, opløsning, df-data, model og gab">kan sammenlignes med {r.navn}</span>;
         case "ingen":
@@ -93,6 +98,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
     // ΔRef (driftsomkostning) som almindeligt tal med fortegn i brødtekstens farve: listen er en indgang, ikke en analyse,
     // så den har intet farvevalg og ingen cellefarver (brief 41, tillæg 2). Farvevalget gælder analysesiderne.
     const delta = (x: ScenarieRække) => (x.reference?.art === "par" && x.reference.delta !== undefined ? x.reference.delta : null);
+    const visKoe = aktive.length > 0;
     const regner = aktive.filter((k) => k.status !== "koe");
     // FIFO efter server-tid `modtaget` (KONTRAKT §6c); klientens `bestilt` kun indtil feltet findes.
     const venter = aktive.filter((k) => k.status === "koe").sort((a, b) => køTid(a) - køTid(b));
@@ -108,11 +114,16 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                 <Knap onClick={() => gåTil("scenarier/nyt")}>Nyt scenarie fra et spørgsmål</Knap>
                 <Knap variant="sekundaer" onClick={() => gåTil("scenarier/arkiv")} title="Eksportér scenarier og kørsler til Excel, og importér dem igen">Backup og flytning</Knap>
             </>}>
-            <Gitter form="8-4">
+            {/* Slutgennemgangen: Kø-kortet står kun, når noget regner eller venter. Tomt fyldte det en tredjedel af bredden med
+                én sætning, som sidens budskab allerede sagde, og gjorde scenarietabellen så smal, at navnene brød over tre linjer.
+                Grænserne står så i Scenarier-kortets fod. */}
+            <Gitter form={visKoe ? "8-4" : "12"}>
                 <Kort titel="Scenarier" afgraensning="pr. værk, nyeste først"
                     budskab={rækker ? (rækker.length ? `${rækker.filter((r) => r.seneste).length} af ${rækker.length} er kørt; vælg et for at redigere, køre og sammenligne.` : "Stil et spørgsmål for at få et reference/scenarie-par.") : samlet.fejl ? undefined : "Henter …"}
                     // Uden scenarier er der ingen kolonne Reference at forklare (runde 19, designplanen afsnit 4).
-                    fod={rækker?.length ? OVERSIGT_FOD : undefined}>
+                    fod={rækker?.length || !visKoe ? <>{rækker?.length ? OVERSIGT_FOD : null}{rækker?.length && !visKoe ? " " : null}{!visKoe && GRAENSE_TEKST}</> : undefined}>
+                    {/* På telefon er listen linjer på ca. 50 px: skelettet er højere der (scenarier.css), så Kø-kortet ikke ryger ud. */}
+                    <div className="fs-scenarieliste">
                     <DataTilstand h={samlet} højde={260}>
                         {(r) => (<div ref={liste}>
                             {/* De første VIS_TRIN scenarier (break-ui: 164 scenarier gav 47.684 px på telefon, hvor hver række er et kort). */}
@@ -133,10 +144,11 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                 fokusNy={(nr) => liste.current?.querySelectorAll<HTMLElement>("tbody tr")[nr]?.focus()} />
                         </div>)}
                     </DataTilstand>
+                    </div>
                 </Kort>
-                <Kort titel="Kø" afgraensning="én kørsel ad gangen, først modtaget først"
+                {visKoe && <Kort titel="Kø" afgraensning="én kørsel ad gangen, først modtaget først"
                     budskab={koersler.data ? (aktive.length === 0 ? "Ingen kørsler regner eller venter." : `${regner.length} regner nu, ${venter.length} venter; du har ${egne.length} i gang.`) : koersler.fejl ? undefined : "Henter …"}
-                    fod={`Grænser: højst ${GRAENSER.ventendePrBruger} ventende kørsler pr. bruger · én kørsel ad gangen · periode ≤ ${GRAENSER.maksPeriodeDoegn} døgn · tidsgrænse ≤ ${GRAENSER.maksTidsgraenseS.toLocaleString("da-DK")} s. Status opdateres hvert 20. sekund, mens noget er i gang.`}>
+                    fod={`${GRAENSE_TEKST} Status opdateres hvert 20. sekund, mens noget er i gang.`}>
                     {/* Runde 20 (CLS): et lavt skelet. Køen er som regel tom, og et skelet på 120 px trak foden 120 px op. */}
                     <DataTilstand h={koersler} højde={40}>
                         {/* En tom kø har intet at liste (runde 19, designplanen punkt 18): budskabet "Ingen kørsler regner eller
@@ -168,12 +180,12 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                 <p className="fs-tekst">
                                     {egne.length === 0 ? "Du har ingen kørsler i gang."
                                         : `${egne.length} i gang, heraf ${egneVenter} i kø (højst ${GRAENSER.ventendePrBruger}).`}
-                                    {egneVenter >= GRAENSER.ventendePrBruger - 1 && " Et nyt par fylder to pladser — vent, til en af dine er startet."}
+                                    {egneVenter >= GRAENSER.ventendePrBruger - 1 && " Et nyt par fylder to pladser. Vent, til en af dine er startet."}
                                 </p>
                             </div>
                         ))}
                     </DataTilstand>
-                </Kort>
+                </Kort>}
             </Gitter>
         </Side>
     );

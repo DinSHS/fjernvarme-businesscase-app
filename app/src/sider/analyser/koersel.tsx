@@ -45,9 +45,13 @@ export default function KoerselSide({ id, gåTil, sammenlign = false }: { id: st
         return kandidater({ k: færdig.k, scenarie: færdig.scenarie, vaerkNavn: færdig.vaerkNavn, input: egneRaekker(færdig.input) }, alle.data).anbefalet[0];
     }, [færdig, alle.data]);
     const titel = p.data?.scenarie?.navn ?? "Kørsel";
-    const budskab = p.data && k?.status === "faerdig" ? sideBudskab(p.data) : k ? statusBudskab(k.status, k.fase, k.fejlbesked) : p.data === null ? "Kørslen findes ikke." : undefined;
+    // Mens pakken hentes, står "Henter kørslen …" i budskabets plads (runde 20, CLS), også når status allerede er færdig.
+    const budskab = p.data && k?.status === "faerdig" ? sideBudskab(p.data)
+        : k && k.status !== "faerdig" ? statusBudskab(k.status, k.fase, k.fejlbesked)
+            : p.data === null ? "Kørslen findes ikke." : p.fejl ? "Kørslen kunne ikke hentes." : "Henter kørslen …";
     return (
-        <Side omraade="Analyser · Kørsel" titel={titel} budskab={budskab} titelblok={færdig ? titelblok(færdig) : undefined}
+        <Side omraade="Analyser · Kørsel" titel={titel} budskab={<span className="fjv-budskab-plads">{budskab}</span>}
+            titelblok={færdig ? titelblok(færdig) : p.data === undefined && !p.fejl && (!k || k.status === "faerdig") ? "plads" : undefined}
             handlinger={<>
                 <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
                 {færdig && top?.naturlig && (
@@ -82,7 +86,7 @@ function titelblok(d: Pakke) {
 
 function statusBudskab(status: string, fase?: string | null, fejl?: string | null): string {
     if (status === "fejl") return `Kørslen fejlede${fejl ? `: ${fejl.split("\n")[0]}` : "."}`;
-    if (status === "annulleret") return "Kørslen blev annulleret — der er ingen resultater.";
+    if (status === "annulleret") return "Kørslen blev annulleret: der er ingen resultater.";
     if (erAktiv(status)) return `Kørslen er i gang${fase ? ` (${fase})` : ""}; resultaterne vises, når den er færdig.`;
     return "Kørslen har ingen resultater.";
 }
@@ -135,7 +139,7 @@ function Spoergsmaal({ d }: { d: Pakke }) {
                 ["Data (df-data)", <Commit sha={d.k.data_commit} />],
                 ["Bestilt", `${tidspunkt(d.k.bestilt)} af ${d.k.bestilt_af}${d.k.kilde === "notebook" ? " (notebook)" : ""}`],
                 v != null && ["Varighed", varighed(v)],
-                !!imp && ["Oprindelse", `${importTekst(imp)} af ${imp.af}${imp.filnavn ? ` (${imp.filnavn})` : ""} — en historisk kørsel; den er ikke kørt i denne installation`],
+                !!imp && ["Oprindelse", `${importTekst(imp)} af ${imp.af}${imp.filnavn ? ` (${imp.filnavn})` : ""}: en historisk kørsel; den er ikke kørt i denne installation`],
             ]} />
             <KodeOprindelse miljoe_json={d.k.miljoe_json} />
         </Kort>
@@ -292,7 +296,7 @@ export function Maaneder({ d, pladser }: { d: Pakke; pladser: Map<string, number
         .filter((x): x is readonly [string, number] => x[1] != null).sort((a, b) => a[1] - b[1]) : [];
     const budskab = t.maaneder.length === 0 ? "Ingen månedstal for kørslen."
         : maal === "andel" && pAndel != null
-            ? `${størst} leverer ${pct1(pAndel)} af periodens produktion${spænd.length > 1 ? ` — fra ${pct1(spænd[0][1])} i ${maanedKort(spænd[0][0])} til ${pct1(spænd[spænd.length - 1][1])} i ${maanedKort(spænd[spænd.length - 1][0])}` : ""}.`
+            ? `${størst} leverer ${pct1(pAndel)} af periodens produktion${spænd.length > 1 ? `, fra ${pct1(spænd[0][1])} i ${maanedKort(spænd[0][0])} til ${pct1(spænd[spænd.length - 1][1])} i ${maanedKort(spænd[spænd.length - 1][0])}` : ""}.`
             : t.maaneder.length === 1 ? `Hele perioden ligger i ${maanedKort(t.maaneder[0])} (${ellers(t.periode(null, "antal_interval"), tal)} intervaller); varmebehovet er ${ellers(t.periode(null, "varmebehov_gwh"), (v) => dec(v, 2))} GWh.`
                 : `Varmebehovet topper i ${maanedKort(behovMaaned[0][0])} med ${dec(behovMaaned[0][1], 2)} GWh af periodens ${ellers(t.periode(null, "varmebehov_gwh"), (v) => dec(v, 2))} GWh.`;
     // Heatmap på enhedernes produktion (sekventiel): én skala for månederne, og 'Hele perioden' deler skala med
@@ -310,8 +314,8 @@ export function Maaneder({ d, pladser }: { d: Pakke; pladser: Map<string, number
         : forklaring(vis, art, [["månederne", mM, `${dec(mM, 2)} GWh`], ["hele perioden", mP, `${dec(mP, 2)} GWh, samme skala som enhedstabellen`]]);
     const GWH2 = { factor: 1, prefix: "", decimals: 2 }, PCT1 = { factor: 1, prefix: "", decimals: 1 };
     const fod = maal === "andel"
-        ? "% af total: hver søjle er 100 % — enhedens andel af søjlens samlede produktion. Nævneren er summen af enhedernes produktion i måneden; for 'Hele perioden' summen af enhedernes periode-rækker (regnet på kørslens fulde, uafrundede tidsserie), ikke summen af månederne. Andelene er afrundet til én decimal med største rest, så hver række summerer til 100,0 %. Totalen er søjlens, ikke grand total over alle måneder: en andel af den ville tegne samme form som MWh. – = måneden har ingen produktion at fordele; 'ukendt' = målingen mangler — aldrig 0. Varmebehov, spot og temperatur står i deres egne enheder."
-        : "Månederne har samme skala (px pr. MWh) som 'Varmeproduktion pr. enhed' ovenfor, så en GWh er lige lang i begge grafer. Enhedskulørerne er enhedens identitet, ikke en vurdering. Rækken 'Hele perioden' er regnet på kørslens fulde, uafrundede tidsserie — ikke som summen af de viste måneder. En måned med færre intervaller end døgn × 24 er en delmåned. Spotprisen er tidsvægtet, ikke produktionsvægtet.";
+        ? "% af total: hver søjle er 100 %: enhedens andel af søjlens samlede produktion. Nævneren er summen af enhedernes produktion i måneden; for 'Hele perioden' summen af enhedernes periode-rækker (regnet på kørslens fulde, uafrundede tidsserie), ikke summen af månederne. Andelene er afrundet til én decimal med største rest, så hver række summerer til 100,0 %. Totalen er søjlens, ikke grand total over alle måneder: en andel af den ville tegne samme form som MWh. – = måneden har ingen produktion at fordele; 'ukendt' = målingen mangler: aldrig 0. Varmebehov, spot og temperatur står i deres egne enheder."
+        : "Månederne har samme skala (px pr. MWh) som 'Varmeproduktion pr. enhed' ovenfor, så en GWh er lige lang i begge grafer. Enhedskulørerne er enhedens identitet, ikke en vurdering. Rækken 'Hele perioden' er regnet på kørslens fulde, uafrundede tidsserie, ikke som summen af de viste måneder. En måned med færre intervaller end døgn × 24 er en delmåned. Spotprisen er tidsvægtet, ikke produktionsvægtet.";
     return (
         <Kort titel="Måned for måned" afgraensning={`lokale måneder (dansk tid), ${maal === "andel" ? "enhedernes andel i % af månedens produktion" : "GWh"}`} budskab={budskab}
             handling={<div className="fjv-farvevalg-raekke"><MaalValg /><FarveValg slags="niveau" /></div>}
@@ -356,7 +360,7 @@ function Balancering({ d }: { d: Pakke }) {
     const kol = b.harProdukter ? KOL : KOL.filter((k) => k.felt === "netto" || k.felt === "brutto");
     const budskab = b.harProdukter
         ? `Netto ${ellers(b.i_alt.netto, tal)} kr., heraf kapacitet ${ellers(b.i_alt.kapacitet, tal)} og aktivering ${ellers(b.i_alt.aktivering_netto, tal)} kr.; aFRR ${ellers(b.afrr.netto, tal)} og mFRR ${ellers(b.mfrr.netto, tal)} kr.`
-        : `Netto ${ellers(b.i_alt.netto, tal)} kr.: aFRR ${ellers(b.afrr.netto, tal)} og mFRR ${ellers(b.mfrr.netto, tal)} kr. — brutto ${ellers(b.i_alt.brutto, tal)} kr.`;
+        : `Netto ${ellers(b.i_alt.netto, tal)} kr.: aFRR ${ellers(b.afrr.netto, tal)} og mFRR ${ellers(b.mfrr.netto, tal)} kr.; brutto ${ellers(b.i_alt.brutto, tal)} kr.`;
     return (
         <Kort titel="Balancemarked" afgraensning="hele perioden, pr. marked og produkt, kr." budskab={budskab}
             fod={<>{forbehold("altid ved balancetal")} {sp === "A" ? SPOR_A_FORBEHOLD : SPOR_B_FORBEHOLD} Brutto = netto + {KOL[2].etiket.toLowerCase()}: {KOL[2].forklaring}
@@ -391,7 +395,7 @@ export function Lager({ d }: { d: Pakke }) {
                 ]} />
             )}
             <Fakta par={[["Tankens værdi", d.samlet.tank_arbitrage_dkk == null
-                ? "ikke tilgængelig (MILP) — regn den som differensen mod en kørsel uden tank"
+                ? "ikke tilgængelig (MILP). Regn den som differensen mod en kørsel uden tank"
                 : `${tal(d.samlet.tank_arbitrage_dkk)} kr. (skyggepris)`]]} />
         </Kort>
     );

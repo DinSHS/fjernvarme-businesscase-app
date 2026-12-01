@@ -42,7 +42,7 @@ export function startAdvarsel(nu: ReadonlyMap<string, string>): StartAdvarsel | 
     return {
         enheder: uc, stier,
         tekst: `Ingen enhed med start/stop-logik er tændt ved start: «${START_ETIKET}» står til 0 (slukket) på ${uc.join(", ")}. `
-            + "En kørsel uden tank, eller med tanken slået fra, kan da blive uløselig — målt på værker fra værksarket i januar 2026 (på det ene også i juni). "
+            + "En kørsel uden tank, eller med tanken slået fra, kan da blive uløselig: målt på værker fra værksarket i januar 2026 (på det ene også i juni). "
             + "Sæt den til 1 (tændt) på den enhed, der kører, når perioden begynder (Enheder › vælg enheden › Redigér).",
     };
 }

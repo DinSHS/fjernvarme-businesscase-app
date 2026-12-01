@@ -42,7 +42,7 @@ export function aktive(rækker: readonly TidsserieRække[]): Map<Rolle, Tidsseri
 }
 
 export function listeBudskab(rækker: readonly TidsserieRække[]): string {
-    if (rækker.length === 0) return "Værket har ingen egne tidsserier — varmelasten regnes af varmelastmodellen.";
+    if (rækker.length === 0) return "Værket har ingen egne tidsserier: varmelasten regnes af varmelastmodellen.";
     const a = aktive(rækker);
     const gyldige = rækker.filter((r) => r.status === "gyldig").length;
     const afviste = rækker.filter((r) => r.status === "afvist").length;
@@ -66,7 +66,7 @@ export function energiBudskab(a: Analyse, rolle: Rolle): string {
     const hvad = rolle === "varmelast" ? "Varmeproduktion" : "Solvarme";
     if (hele.length) return `${hvad} ${hele.map((å) => `${å.nøgle}: ${energi(å.mwh)}`).join(", ")}.`;
     const døgn = Math.round((a.intervaller * a.timerPrInterval) / 24);
-    return `${hvad} ${energi(a.mwh)} over ${dkFri(døgn)} døgn — ca. ${energi(a.mwhPrÅr ?? 0)} pr. år.`;
+    return `${hvad} ${energi(a.mwh)} over ${dkFri(døgn)} døgn, ca. ${energi(a.mwhPrÅr ?? 0)} pr. år.`;
 }
 
 export function spidsBudskab(a: Analyse): string {
@@ -79,14 +79,14 @@ export function månedBudskab(a: Analyse): string {
     if (hele.length === 0) return "Ingen hel måned i serien.";
     const maks = hele.reduce((x, y) => (y.mwh > x.mwh ? y : x));
     const min = hele.reduce((x, y) => (y.mwh < x.mwh ? y : x));
-    return `Størst i ${månedNavn(maks.nøgle)} (${energi(maks.mwh)}), mindst i ${månedNavn(min.nøgle)} (${energi(min.mwh)}) — hele måneder.`;
+    return `Størst i ${månedNavn(maks.nøgle)} (${energi(maks.mwh)}), mindst i ${månedNavn(min.nøgle)} (${energi(min.mwh)}), hele måneder.`;
 }
 
 export function varighedBudskab(punkter: readonly { andel: number; mw: number }[], maks: number | null, timer: number): string {
     if (!punkter.length || !maks) return "Serien har ingen værdier.";
     const over = punkter.filter((p) => p.mw >= maks / 2);
     const andel = over.length ? over[over.length - 1].andel : 0;
-    return `Over halvdelen af spidsen (${dk(maks / 2, 1)} MW) i ${dk(andel * 100, 0)} % af tiden — ca. ${dkFri(Math.round(andel * timer))} timer.`;
+    return `Over halvdelen af spidsen (${dk(maks / 2, 1)} MW) i ${dk(andel * 100, 0)} % af tiden, ca. ${dkFri(Math.round(andel * timer))} timer.`;
 }
 
 export function døgnBudskab(profil: readonly (number | null)[], rolle: Rolle, nat?: { timer: number; mørke: number }): string {
@@ -99,7 +99,7 @@ export function døgnBudskab(profil: readonly (number | null)[], rolle: Rolle, n
     if (rolle === "solprofil" && nat) {
         return nat.timer === 0
             ? `${grund}; ingen sol i mørke timer.`
-            : `${grund}; ${dkFri(nat.timer)} mørke timer (kl. 22–04 dansk tid) har sol over 0 — tjek tidszonen.`;
+            : `${grund}; ${dkFri(nat.timer)} mørke timer (kl. 22–04 dansk tid) har sol over 0. Tjek tidszonen.`;
     }
     return `${grund}.`;
 }
@@ -175,7 +175,7 @@ export function vaerksarkBudskab(i: VaerksarkimportRække, vaerker: readonly { i
     if (v && i.status === "faerdig" && UAENDRET.test(i.log ?? "")) return `Importen er færdig: ${v.navn} er uændret.`;
     switch (i.status) {
         case "faerdig": return `Seneste import (${i.filnavn}) er færdig${v ? `: værket ${v.navn} er oprettet` : ""}${i.tidsserie_id ? " med en tidsserie" : ""}.`;
-        case "fejl": return `Seneste import (${i.filnavn}) fejlede — se loggen nedenfor.`;
+        case "fejl": return `Seneste import (${i.filnavn}) fejlede. Se loggen nedenfor.`;
         case "koerer": return `${i.filnavn} importeres nu.`;
         default: return `${i.filnavn} venter på at blive importeret.`;
     }

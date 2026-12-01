@@ -70,7 +70,7 @@ function EksportérAlt({ bruger, gåTil }: { bruger: string | undefined; gåTil:
             const { eksporterSamling, download } = await import("@/lib/arkiv/eksport");
             const z = await eksporterSamling(valgte, bruger, (t) => setStatus({ arbejder: true, tekst: t }));
             download(z.navn, z.bytes, "application/zip");
-            setStatus({ arbejder: false, tekst: `Hentet: ${z.navn} — ${z.manifest.filer.length} fil(er), ${z.manifest.filer.reduce((s, f) => s + f.koersler, 0)} kørsler.` });
+            setStatus({ arbejder: false, tekst: `Hentet: ${z.navn}: ${z.manifest.filer.length} fil(er), ${z.manifest.filer.reduce((s, f) => s + f.koersler, 0)} kørsler.` });
         } catch (e) {
             setStatus({ arbejder: false, fejl: tekstFejl(e) });
         }
@@ -79,7 +79,7 @@ function EksportérAlt({ bruger, gåTil }: { bruger: string | undefined; gåTil:
     return (
         <Kort titel="Eksportér arkiv" afgraensning="alle scenarier"
             budskab={valgte ? `${antalScen} ${antalScen === 1 ? "scenarie" : "scenarier"} i ${valgte.length} ${valgte.length === 1 ? "familie" : "familier"} (et scenarie og dets reference), ${antalKørsler} afsluttede ${antalKørsler === 1 ? "kørsel" : "kørsler"}.` : undefined}
-            fod="Én .zip med én Excel-fil pr. familie og manifest.json. Hver fil kan importeres for sig. Kørsler, der ikke er færdige, kommer ikke med. Værker og tidsserier eksporteres ikke. Kørsler kan kun flyttes til et værk med præcis de samme parametre, som de blev regnet med — et værksark, der er uploadet igen, giver ikke altid det. Hver tabel tælles også i databasen; mangler en række, stopper eksporten. Tal arkiveres med dobbelt præcision (ca. 15–17 betydende cifre), som appen læser dem.">
+            fod="Én .zip med én Excel-fil pr. familie og manifest.json. Hver fil kan importeres for sig. Kørsler, der ikke er færdige, kommer ikke med. Værker og tidsserier eksporteres ikke. Kørsler kan kun flyttes til et værk med præcis de samme parametre, som de blev regnet med: et værksark, der er uploadet igen, giver ikke altid det. Hver tabel tælles også i databasen; mangler en række, stopper eksporten. Tal arkiveres med dobbelt præcision (ca. 15–17 betydende cifre), som appen læser dem.">
             <DataTilstand h={scenarier}>
                 {() => (
                     <div className="fs-blok">
@@ -115,10 +115,10 @@ function EksportérFamilie({ scenarieId, bruger }: { scenarieId: string; bruger:
         setStatus({ arbejder: true, tekst: "Henter regnearkskoden …" });
         try {
             const { eksporterFamilie, download } = await import("@/lib/arkiv/eksport");
-            const f = await eksporterFamilie({ scenarier: familie, koersler: new Set(valgte.map((k) => k.id)), bruger, titel: `Arkiv — ${navn(scenarieId)} (${vaerk?.navn ?? "værk"})` },
+            const f = await eksporterFamilie({ scenarier: familie, koersler: new Set(valgte.map((k) => k.id)), bruger, titel: `Arkiv: ${navn(scenarieId)} (${vaerk?.navn ?? "værk"})` },
                 (t) => setStatus({ arbejder: true, tekst: t }));
             download(f.navn, f.bytes);
-            setStatus({ arbejder: false, tekst: `Hentet: ${f.navn} — ${f.manifest.tabeller.Koersel.raekker} kørsler, ${f.manifest.tabeller.KoerselTime.raekker.toLocaleString("da-DK")} timerækker.` });
+            setStatus({ arbejder: false, tekst: `Hentet: ${f.navn}: ${f.manifest.tabeller.Koersel.raekker} kørsler, ${f.manifest.tabeller.KoerselTime.raekker.toLocaleString("da-DK")} timerækker.` });
         } catch (e) {
             setStatus({ arbejder: false, fejl: tekstFejl(e) });
         }
@@ -196,7 +196,7 @@ function Importér({ bruger }: { bruger: string | undefined }) {
             const { importér } = await import("@/lib/arkiv/genimport");
             let oprettet = 0, fandtes = 0;
             for (const p of t.planer) {
-                const r = await importér(p, bruger, (gjort, ialt, tekst) => setT((x) => ({ ...x, fremdrift: `${p.filnavn}: ${gjort.toLocaleString("da-DK")} af ${ialt.toLocaleString("da-DK")} rækker — ${tekst}` })));
+                const r = await importér(p, bruger, (gjort, ialt, tekst) => setT((x) => ({ ...x, fremdrift: `${p.filnavn}: ${gjort.toLocaleString("da-DK")} af ${ialt.toLocaleString("da-DK")} rækker: ${tekst}` })));
                 oprettet += r.oprettet;
                 fandtes += r.fandtes;
             }
@@ -215,7 +215,7 @@ function Importér({ bruger }: { bruger: string | undefined }) {
 
     return (
         <Kort titel="Importér arkiv" afgraensning={t.planer ? t.planer.map((p) => p.filnavn).join(", ") : undefined} budskab={budskab}
-            fod="En kørsel importeres som historisk kørsel med sit frosne input, sine pins og resultater uændret — den køres ikke om. Samme id og samme indhold springes over; samme id og andet indhold er en konflikt og overskrives aldrig. Kørsler kan kun flyttes, når værket her har præcis de samme parametre (og en tidsserie, kørslen bygger på, samme indhold) — et værksark, der er uploadet igen, giver ikke altid det. Forhåndsvisningen viser, hvad der ikke kan komme med, og hvorfor; kan en af en families kørsler ikke komme med, springes hele familien over. Et arkiv, hvor et tal er rettet, afvises.">
+            fod="En kørsel importeres som historisk kørsel med sit frosne input, sine pins og resultater uændret: den køres ikke om. Samme id og samme indhold springes over; samme id og andet indhold er en konflikt og overskrives aldrig. Kørsler kan kun flyttes, når værket her har præcis de samme parametre (og en tidsserie, kørslen bygger på, samme indhold): et værksark, der er uploadet igen, giver ikke altid det. Forhåndsvisningen viser, hvad der ikke kan komme med, og hvorfor; kan en af en families kørsler ikke komme med, springes hele familien over. Et arkiv, hvor et tal er rettet, afvises.">
             <div className="fs-blok">
                 <div className="fs-raekke">
                     <label className="fjv-knap" data-variant={t.planer ? "sekundaer" : undefined}>

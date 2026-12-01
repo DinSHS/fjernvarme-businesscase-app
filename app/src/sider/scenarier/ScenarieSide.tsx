@@ -111,7 +111,7 @@ function kladdeÆndringer(k: Kladde, blade: Blade, serier: readonly TidsserieInf
     const navne = objekter(blade).map((o) => o.navn);
     for (const [navn, type] of Object.entries(k.tilFra).sort(([a], [b]) => navne.indexOf(a) - navne.indexOf(b))) ændringer.push({ type, sti: navn });
     for (const r of k.sæt) {
-        if (!r.sti) { fund.push({ niveau: "fejl", tekst: "En ændring mangler et felt — vælg et eller fjern rækken." }); continue; }
+        if (!r.sti) { fund.push({ niveau: "fejl", tekst: "En ændring mangler et felt. Vælg et eller fjern rækken." }); continue; }
         try {
             const json = r.oprindelig && r.input === r.oprindelig.input ? r.oprindelig.json : kodVaerdi(blade.get(r.sti) ?? null, r.input);
             if (json.length > MAKS.json) throw new Error(`Værdien for ${r.sti} er for lang (højst ${MAKS.json} tegn).`);
@@ -278,7 +278,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
                     : `seneste kørsel: ${STATUS_TEKST[seneste.status].toLowerCase()}.`);
 
     return (
-        <Side omraade="Scenarier" titel={s.navn} budskab={budskab}
+        <Side omraade="Scenarier" titel={s.navn} budskab={<span className="fjv-budskab-plads" data-plads="tre">{budskab}</span>}
             handlinger={<>
                 <Knap ref={gemRef} onClick={gem} disabled={!ændret || blokeret || gemmer}>{gemmer ? "Gemmer…" : ændret ? "Gem ændringer" : "Gemt"}</Knap>
                 {ændret && <Knap variant="sekundaer" onClick={() => { setK(start); setFortrudt((n) => n + 1); }}>Fortryd</Knap>}

@@ -96,7 +96,7 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
     // Runde 20: budskabet står fra første billede, så sidehovedet ikke vokser, når kørslerne kommer (CLS 0,10 før).
     const budskab = !alle ? (h.fejl ? "Kørslerne kunne ikke hentes." : "Henter kørslerne …") : ingen ? "Der er ingen kørsler endnu. Bestil en under Scenarier."
         : filtreret.length === 0 ? (erFiltreret ? "Ingen kørsler passer til filtrene." : `Ingen kørsler at vise: ${flertal(roegtests, "røgtest", "røgtests")} er skjult.`)
-            : `${flertal(filtreret.length, "kørsel", "kørsler")}${erFiltreret ? " passer til filtrene" : ""}: ${flertal(tæl("scenarie"), "scenarie", "scenarier")} med en reference, ${flertal(tæl("reference"), "reference", "referencer")}, ${flertal(tæl("gentagelse"), "gentagelse", "gentagelser")} og ${flertal(tæl("enkelt"), "enkeltkørsel", "enkeltkørsler")}${!visRoegtest && roegtests ? ` — ${flertal(roegtests, "røgtest", "røgtests")} er skjult` : ""}.`;
+            : `${flertal(filtreret.length, "kørsel", "kørsler")}${erFiltreret ? " passer til filtrene" : ""}: ${flertal(tæl("scenarie"), "scenarie", "scenarier")} med en reference, ${flertal(tæl("reference"), "reference", "referencer")}, ${flertal(tæl("gentagelse"), "gentagelse", "gentagelser")} og ${flertal(tæl("enkelt"), "enkeltkørsel", "enkeltkørsler")}${!visRoegtest && roegtests ? `; ${flertal(roegtests, "røgtest", "røgtests")} er skjult` : ""}.`;
     const sortNavn = aktiv ? KOLONNER.find((k) => k.id === aktiv.kolonne)?.navn.toLowerCase() : null;
     const afgraensning = kronologisk
         ? (sortering ? `sorteret efter ${sortNavn}` : "kronologisk, nyeste først")
@@ -135,7 +135,7 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                             onVælg={(v) => gåTil(sorteringsRute(v === "kronologisk", sortering))}
                             valg={[
                                 { v: "grupperet", navn: "Grupperet pr. spørgsmål", title: "Reference, scenarier og gentagelser samlet" },
-                                { v: "kronologisk", navn: "Kronologisk", title: "Alle kørsler i én liste — sorteringen følger med" },
+                                { v: "kronologisk", navn: "Kronologisk", title: "Alle kørsler i én liste: sorteringen følger med" },
                             ]} />
                         <label>Værk
                             <select className="fjv-felt" value={filtre.vaerkId} onChange={(e) => sætFilter({ vaerkId: e.target.value })}>

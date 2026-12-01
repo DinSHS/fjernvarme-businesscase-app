@@ -162,11 +162,13 @@ export function ElTarif({ g, rt, visAlle }: Fælles) {
     const paritetOk = t.elafgiftNet === null || t.elafgift === t.elafgiftNet;
     return (
         <>
-            <Gitter form="8-4">
+            {/* Egen højde (designplanen afsnit 5, slutgennemgangen): strakt til Elafgift-kortets højde stod Nettarif med ca.
+                300 px tom flade under gitteret. */}
+            <Gitter form="8-4" hoejde="egen">
                 <Kort titel="Nettarif" afgraensning="bånd × sæson × hverdag/weekend" budskab={elBudskab(t, rt.nu)}
                     fod="Timerne er lokal tid; intervaller er halvåbne ('06-21' = time 6 til og med 20). Kilde: src/tariff.py.">
                     {!t.findes ? (
-                        <p className="fjv-tilstand">Værket har ingen tarifprofil — modellen bruger den flade forbrugstarif ({dkFri(tal(rt.nu.get("electricity.tariff_consumption_flat")))} kr./MWh) hele året.</p>
+                        <p className="fjv-tilstand">Værket har ingen tarifprofil, så modellen bruger den flade forbrugstarif ({dkFri(tal(rt.nu.get("electricity.tariff_consumption_flat")))} kr./MWh) hele året.</p>
                     ) : (
                         <>
                             {/* En ufuldstændig profil vises som det, den er — ikke som "ingen profil" (Codex K3-N7). */}
@@ -191,7 +193,7 @@ export function ElTarif({ g, rt, visAlle }: Fælles) {
                         <Tabel rækker={[...t.faste.map((f) => ({ ...f, sum: false })), { navn: "I alt i tariffen", pris: t.fastSum, sum: true }]} nøgle={(f) => f.navn}
                             kolonner={[
                                 { navn: "Fast tillæg", vis: (f) => (f.sum ? <strong>{f.navn}</strong>
-                                    : f.navn === ELAFGIFT_NET ? <>{f.navn} <Maerke>dokumentation — ikke i summen</Maerke></> : f.navn) },
+                                    : f.navn === ELAFGIFT_NET ? <>{f.navn} <span className="fjv-hjaelpetekst">dokumentation, ikke i summen</span></> : f.navn) },
                                 { navn: "kr./MWh", vis: (f) => (f.sum ? <strong>{dkFri(f.pris, 2)}</strong>
                                     : <span className={f.navn === ELAFGIFT_NET ? "kf-uden-virkning" : undefined}>{dkFri(f.pris, 2)}</span>), tal: true },
                             ]} />

@@ -1,4 +1,6 @@
-// Runde 19 (designplanen punkt 18): en tom kø har intet at liste. Før stod "Regner nu", "Venter" og "Dine" med "Intet."
+// Runde 19 (designplanen punkt 18): en tom kø har intet at liste. Slutgennemgangen i runde 20: en tom kø har heller
+// intet kort; budskabet "Køen er tom" stod både på siden og i kortet.
+// Runde 19: Før stod "Regner nu", "Venter" og "Dine" med "Intet."
 // under budskabet "Ingen kørsler regner eller venter.", som allerede sagde det.
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -23,13 +25,14 @@ afterEach(() => { cleanup(); prøve.koersler = []; });
 const køkort = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>("article.fjv-kort")].find((k) => /Ingen kørsler regner|regner nu,/.test(k.textContent ?? ""))!;
 
 describe("kø-kortet på Scenarier", () => {
-    it("tom kø: budskabet står, men ingen 'Regner nu' og ingen tomme afsnit", () => {
+    it("tom kø: intet Kø-kort; scenarierne får hele bredden, og grænserne står i deres fod", () => {
         prøve.koersler = [koersel("k1", "faerdig")];
         const { container } = render(<Oversigt gåTil={() => {}} bruger="a@example.org" sti={[]} />);
-        const kort = køkort(container);
-        expect(kort).toHaveTextContent("Ingen kørsler regner eller venter.");
-        expect(kort.textContent).not.toMatch(/Regner nu/);
-        expect(kort.textContent).not.toMatch(/Intet\./);
+        expect(køkort(container)).toBeUndefined();
+        expect(container.textContent).not.toMatch(/Regner nu/);
+        expect(container.querySelector(".fjv-gitter-8-4")).toBeNull();
+        const scenarier = [...container.querySelectorAll<HTMLElement>("article.fjv-kort")].find((k) => k.querySelector("h2")?.textContent?.startsWith("Scenarier"))!;
+        expect(scenarier.textContent).toMatch(/Grænser: højst \d+ ventende kørsler pr\. bruger/);
     });
 
     it("kontrol: en ventende kørsel giver listen med 'Regner nu'", () => {

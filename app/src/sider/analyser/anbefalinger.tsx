@@ -40,19 +40,23 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
                 {rækker?.length === 0 && <LinkKnap href={rutehref("scenarier")}>Til Scenarier</LinkKnap>}
                 {rækker && rækker.length > 0 && <KopierKnap tekst={alt} etiket="Kopiér alle som tekst" />}
             </>}>
-            {rækker && rækker.some((x) => x.v.delta !== null) && (
+            {/* Grafkortet står også under hentningen med et skelet i grafens højde (slutgennemgangen: før kom det først med
+                rækkerne og skubbede listekortet 323 px ned). Har intet par en delta, fjernes det som før. */}
+            {((!rækker && !h.fejl) || rækker?.some((x) => x.v.delta !== null)) && (
                 <Gitter>
-                    <Kort titel="Δ driftsomkostning pr. par" afgraensning={`ΔRef = scenarie − reference, ${pengeSkala(rækker.map((x) => x.v.delta)).enhed}`}
-                        budskab={(() => {
+                    <Kort titel="Δ driftsomkostning pr. par" afgraensning={`ΔRef = scenarie − reference${rækker ? `, ${pengeSkala(rækker.map((x) => x.v.delta)).enhed}` : ""}`}
+                        budskab={rækker ? (() => {
                             const m = [...rækker].filter((x) => x.v.delta !== null).sort((x, y) => Math.abs(y.v.delta!) - Math.abs(x.v.delta!))[0];
                             return `Størst: "${m.p.scen.navn}" ${m.v.delta! < 0 ? "sparer" : "koster"} ${krRund(m.v.delta!)} ${m.v.delta! < 0 ? "" : "mere "}i perioden.`.replace("  ", " ");
-                        })()}
-                        fod="Rød = dyrere, grøn = billigere end referencen. Blå: forskellen er inden for summen af de to kørslers solvergab og kan ikke skelnes fra nul. Hvert par har sin egen periode — se rækken nedenfor.">
-                        <ParVarians par={rækker.filter((x) => x.v.delta !== null).map((x) => ({
-                            // v.delta !== null betyder, at begge objektiver kendes (anbefaling.ts › vurder).
-                            navn: x.p.scen.navn, ref: x.p.ref.k.objektiv_dkk!, scen: x.p.scen.k.objektiv_dkk!, delta: x.v.delta!,
-                            indenForTolerance: x.v.tolerance !== null && Math.abs(x.v.delta!) <= x.v.tolerance,
-                        }))} />
+                        })() : "Henter …"}
+                        fod="Rød = dyrere, grøn = billigere end referencen. Blå: forskellen er inden for summen af de to kørslers solvergab og kan ikke skelnes fra nul. Hvert par har sin egen periode; den står i rækken nedenfor.">
+                        <DataTilstand h={h} højde={260}>
+                            {() => <ParVarians par={(rækker ?? []).filter((x) => x.v.delta !== null).map((x) => ({
+                                // v.delta !== null betyder, at begge objektiver kendes (anbefaling.ts › vurder).
+                                navn: x.p.scen.navn, ref: x.p.ref.k.objektiv_dkk!, scen: x.p.scen.k.objektiv_dkk!, delta: x.v.delta!,
+                                indenForTolerance: x.v.tolerance !== null && Math.abs(x.v.delta!) <= x.v.tolerance,
+                            }))} />}
+                        </DataTilstand>
                     </Kort>
                 </Gitter>
             )}
@@ -61,7 +65,7 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
             {rækker?.length !== 0 && <Gitter>
                 <Kort titel="Reference/scenarie-par" afgraensning="nyeste sammenlignelige kørsel pr. scenarie, sorteret efter kategori og værdi"
                     budskab={rækker?.[0] ? `Øverst står "${rækker[0].p.scen.navn}" (${rækker[0].v.maerke.toLowerCase()}).` : undefined}
-                    fod={<>Et par er to direkte sammenlignelige kørsler (differensmetoden), hvor scenariet bærer præcis én knaps ændring ift. referencen.
+                    fod={<>Et par er to direkte sammenlignelige kørsler (differensmetoden), hvor scenariet har præcis én ændring i forhold til referencen.
                         Kategorierne og forbeholdene følger appens anbefalingsregler. Følsomheder og metodevalg får mærket
                         "Følsomhed": de beskriver noget, værket ikke selv vælger.</>}>
                     <DataTilstand h={h} højde={260}>

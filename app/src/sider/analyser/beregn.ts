@@ -411,11 +411,11 @@ export function differenceTekst(d: Difference): string {
         case "nul":
             if (d.tolerance === null) return `${kerne}; solverens tolerance kendes ikke for begge kørsler.`;
             return d.tolerance === 0
-                ? `${kerne} — begge er løst uden gab, så forskellen er nul.`
-                : `${kerne} — forskellen er nul, inden for solverens tolerance (summen af gabene, ${tol}).`;
+                ? `${kerne}: begge er løst uden gab, så forskellen er nul.`
+                : `${kerne}: forskellen er nul, inden for solverens tolerance (summen af gabene, ${tol}).`;
         case "ukendt": return `${kerne}; solverens tolerance kendes ikke for begge kørsler.`;
-        case "inden": return `${kerne} — inden for solverens tolerance (summen af gabene, ${tol}), så forskellen kan ikke skelnes fra nul.`;
-        case "lig": return `${kerne}; forskellen er præcis lig med solverens tolerance (summen af gabene, ${tol}) — efter reglen |Δ| < tolerance regnes den ikke som inden for, men den ligger på grænsen.`;
+        case "inden": return `${kerne}, inden for solverens tolerance (summen af gabene, ${tol}), så forskellen kan ikke skelnes fra nul.`;
+        case "lig": return `${kerne}; forskellen er præcis lig med solverens tolerance (summen af gabene, ${tol}), efter reglen |Δ| < tolerance regnes den ikke som inden for, men den ligger på grænsen.`;
         default: return `${kerne}; forskellen er større end solverens tolerance (summen af gabene, ${tol}).`;
     }
 }
@@ -1201,7 +1201,7 @@ export function spoergsmaal(input: readonly InputRække[]): string[] {
     const indhold = ænd.filter((x) => x.sti !== `${KOERSEL_PRAEFIKS}start` && x.sti !== `${KOERSEL_PRAEFIKS}slut`
         && !x.sti.startsWith("solver.") && x.sti !== `${KOERSEL_PRAEFIKS}med_balancering` && !METADATA_FLAG.has(x.sti));
     for (const x of indhold) linjer.push(aendringTekst(x.sti, x.vaerk_json, x.ny_json));
-    if (linjer.length === 0) linjer.push("Værket som det er — ingen ændringer");
+    if (linjer.length === 0) linjer.push("Værket som det er: ingen ændringer");
     const bal = ænd.find((x) => x.sti === `${KOERSEL_PRAEFIKS}med_balancering`);
     if (bal) linjer.push(aendringTekst(bal.sti, undefined, bal.ny_json));
     if (start && slut) {
@@ -1403,7 +1403,7 @@ export function co2Opgoerelse(input: readonly InputRække[], samlet: Pick<Samlet
         return {
             status: "ikke_opgjort", opgjort: false, enheder,
             grund: `Ikke opgjort: emissionsfaktoren (co2_emissions_per_mwh_fuel) er 0 for ${opremsning(enheder)}, som producerede varme på ${braendsler}. `
-                + "Modellen regner da ingen udledning for dem — typisk fordi CO₂-omkostningen ligger i brændselsprisen. Økonomien er uændret; kun udledningen mangler.",
+                + "Modellen regner da ingen udledning for dem, typisk fordi CO₂-omkostningen ligger i brændselsprisen. Økonomien er uændret; kun udledningen mangler.",
         };
     }
     if (uafgjort.length > 0) {
@@ -1473,7 +1473,7 @@ export function sammenligningsBudskab(varians: readonly EnhedVarians[], d: Diffe
         if (d.indenForTolerance || d.retning === "ens") dele.push("og forskellen i driftsomkostning kan ikke skelnes fra nul");
         else dele.push(`og driften bliver ${tal(Math.abs(d.delta))} kr. ${d.retning}`);
         // Runde 18: Δ tegnes i farve, også når tolerancen er ukendt; budskabet må da ikke stå uden forbehold.
-        if (d.tolerance === null && d.retning !== "ens") return `${dele.join(", ")} — men solverens tolerance kendes ikke, så det kan ikke afgøres, om forskellen kan skelnes fra nul.`;
+        if (d.tolerance === null && d.retning !== "ens") return `${dele.join(", ")}, men solverens tolerance kendes ikke, så det kan ikke afgøres, om forskellen kan skelnes fra nul.`;
     }
     return `${dele.join(", ")}.`;
 }

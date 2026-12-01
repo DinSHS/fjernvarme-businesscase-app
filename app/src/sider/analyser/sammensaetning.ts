@@ -106,10 +106,10 @@ export function oprindelse(k: Koersel, scenarie: Scenarie | null, vaerkKode: str
     // en færdig kørsel, så en kontrolkørsel, der ikke blev færdig (fx F3's annulleringstest), genskaber intet tal.
     const r = readmeReferencer().find((x) => x.kode === vaerkKode && kvalificer(x, k, input, vaerk).maaling);
     if (r) return svar("readme", `README ${tal(r.objektiv)} kr.${demo ? ` · ${demo}` : ""}`, r);
-    if (TESTNAVN.test(navn)) return svar("roegtest", "test af kørselsvejen — ikke en analyse");
-    if (KONTROLNAVN.test(navn) && k.status !== "faerdig") return svar("roegtest", "kontrolkørsel fra opsætningen — ikke en analyse");
+    if (TESTNAVN.test(navn)) return svar("roegtest", "test af kørselsvejen, ikke en analyse");
+    if (KONTROLNAVN.test(navn) && k.status !== "faerdig") return svar("roegtest", "kontrolkørsel fra opsætningen, ikke en analyse");
     if (demo) return svar("demo", demo);
-    if (KONTROLNAVN.test(navn)) return svar("roegtest", "kontrolkørsel fra opsætningen — ikke en analyse");
+    if (KONTROLNAVN.test(navn)) return svar("roegtest", "kontrolkørsel fra opsætningen, ikke en analyse");
     return k.kilde === "app" ? svar("app", null) : svar("notebook", null);
 }
 
@@ -362,8 +362,8 @@ export function listeRaekker(g: ListeGrundlag, visRoegtest = false): ListeRaekke
         let aendringer: string;
         if (egne.length) aendringer = egne.join(" · ");
         // Markedet står i sin egen kolonne; her kun hvad scenariet slår til/fra ("slår balancemarkedet til").
-        else if (egenP && egenP.diff.length) aendringer = `Ingen i værket — ${aendringsfraser(egenP).map((x) => x.replace(" (aFRR og mFRR)", "")).join(", ")}`;
-        else aendringer = rolle.type === "reference" || o.type === "readme" ? "Ingen — reference" : "Ingen — værket som det er";
+        else if (egenP && egenP.diff.length) aendringer = `Ingen i værket; ${aendringsfraser(egenP).map((x) => x.replace(" (aFRR og mFRR)", "")).join(", ")}`;
+        else aendringer = rolle.type === "reference" || o.type === "readme" ? "Ingen (reference)" : "Ingen (værket som det er)";
 
         const demoRef = egenP ? opr.get(id(egenP.ref))?.demoId ?? null : null;
         const spoergsmaal = egenP ? parSpoergsmaal(egenP, demoRef, o.demoId)
@@ -399,7 +399,7 @@ export function grupper(rækker: readonly ListeRaekke[]): Gruppe[] {
             continue;
         }
         if (noegle === "roegtest") {
-            ud.push({ noegle, type: "roegtest", titel: "Røgtests og testkørsler", undertitel: `${xs.length} ${xs.length === 1 ? "kørsel" : "kørsler"}, der tester kørselsvejen — ikke analyser`, raekker: [...xs].sort((a, b) => modtaget(b.k).getTime() - modtaget(a.k).getTime()) });
+            ud.push({ noegle, type: "roegtest", titel: "Røgtests og testkørsler", undertitel: `${xs.length} ${xs.length === 1 ? "kørsel" : "kørsler"}, der tester kørselsvejen, ikke analyser`, raekker: [...xs].sort((a, b) => modtaget(b.k).getTime() - modtaget(a.k).getTime()) });
             continue;
         }
         const træ = [...xs].sort((a, b) => a.plads - b.plads);

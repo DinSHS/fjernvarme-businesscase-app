@@ -195,9 +195,9 @@ export function datagrundlag(k: Koersel, vaerkNavn: string, profil: Profil, inpu
             const sp = solprofil(input);
             if (t && sp.slags === "tidsserie") linje(`${tidsserieTekst(l.vaerdi, t)} (${sp.brugere.join(", ")})`, { fuld: t.sha256 });
             // Frosset, men ubrugt: står med, så man kan se den, men som "ikke med" (Codex K5-F12).
-            else if (t && sp.slags === "tidsserie_ubrugt") linje(`${tidsserieTekst(l.vaerdi, t)} — frosset, men bruges ikke: ${sp.grund}`, { fuld: t.sha256, med: false, fodnote: null });
+            else if (t && sp.slags === "tidsserie_ubrugt") linje(`${tidsserieTekst(l.vaerdi, t)}: frosset, men bruges ikke: ${sp.grund}`, { fuld: t.sha256, med: false, fodnote: null });
             else if (sp.slags === "repo") linje(sp.filer.map((x) => `${udfyldSkabelon(alternativ(l.vaerdi, "repo").replace(/\{units\.<sol>\.production_profile_path\}/, "{sti}"), { sti: x.sti })} (${x.enhed})`).join("; "));
-            else if (sp.slags === "markoer_uden_serie") linje(`${sp.enheder.join(", ")} er sat til værkets solprofil-tidsserie, men ingen er frosset — motoren afviser kørslen`, { med: false, fodnote: null });
+            else if (sp.slags === "markoer_uden_serie") linje(`${sp.enheder.join(", ")} er sat til værkets solprofil-tidsserie, men ingen er frosset: motoren afviser kørslen`, { med: false, fodnote: null });
             else linje(alternativ(l.vaerdi, "ingen"));
             continue;
         }

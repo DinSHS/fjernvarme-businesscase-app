@@ -45,7 +45,7 @@ function jvKort(v: JV): string {
 export function visFelt(json: string | null | undefined): string {
     if (json == null) return "–";
     // fv-fabric2's markør i units.<sol>.production_profile_path for et værk, hvis solprofil er en tidsserie (KONTRAKT §6d).
-    if (json.trim() === '"tidsserie:solprofil"') return "Værkets solprofil (tidsserie — se fanen Tidsserier)";
+    if (json.trim() === '"tidsserie:solprofil"') return "Værkets solprofil (tidsserie, se fanen Tidsserier)";
     const t = værditype(json);
     if (t === "liste") {
         try {
@@ -69,12 +69,22 @@ export function redigerbarTekst(json: string | null | undefined): string {
     return json;
 }
 
+/** Ydelsesmodellens værdier (units.*.cop_curve.type) på dansk. */
+const YDELSESMODEL: Readonly<Record<string, string>> = { table: "måletabel", linear: "lineær" };
+
 /** Enhedsværdier, casen skriver som nøgle (tarifprofilens `unit`). */
 const ENHEDSNOEGLE: Readonly<Record<string, string>> = { kr_per_mwh: "kr./MWh" };
 
 /** Visningsværdi med dansk navn for enhedstype, brændsel, tarifbånd og enhedsnøgle. Den rå værdi står i foldet (ⓘ). */
-export function visFeltDansk(b: { sti: string; vaerdi_json: string }): string {
+export function visFeltDansk(b: { sti: string; vaerdi_json: string; post?: { enhed?: string | null } | null }): string {
     const v = visFelt(b.vaerdi_json);
+    // Ydelsesmodellen (slutgennemgangen): "table" er modellens ord; den rå værdi står i foldet, som for tarifbåndene.
+    if (/^units\.[^.]+\.cop_curve\.type$/.test(b.sti)) return YDELSESMODEL[v] ?? v;
+    // Priser i kr./MWh står med to faste decimaler, som i enhedstabellen ("13,40", ikke "13,4" lige under "13,40").
+    if (b.post?.enhed && /^DKK\/MWh/.test(b.post.enhed)) {
+        const n = Number(b.vaerdi_json);
+        if (b.vaerdi_json.trim() !== "" && Number.isFinite(n)) return dk(n, 2);
+    }
     if (/^units\.[^.]+\.type$/.test(b.sti)) return enhedstypeNavn(v);
     if (/^units\.[^.]+\.fuel$/.test(b.sti)) return BRAENDSEL[v] ?? v;
     if (/\.net_tariff\.seasons\.[^.]+\.(weekday|weekend)\.[^.]+$/.test(b.sti)) return baandNavn(v);

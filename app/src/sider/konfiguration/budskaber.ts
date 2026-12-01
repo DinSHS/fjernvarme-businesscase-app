@@ -25,7 +25,7 @@ export function effektTekst(til: readonly Enhed[]): string {
 }
 
 export function enhederBudskab(e: readonly Enhed[]): string {
-    if (e.length === 0) return "Værket har ingen enheder — modellen kan ikke køre uden mindst én.";
+    if (e.length === 0) return "Værket har ingen enheder: modellen kan ikke køre uden mindst én.";
     const til = e.filter((x) => x.til);
     // Kun el-enheder byder, uanset flagene (doc/BALANCEMARKED.md:7-8).
     const byder = til.filter((x) => x.kanByde);
@@ -55,7 +55,7 @@ export function enhedBudskab(e: Enhed): string {
     if (virkning) dele.push(virkning);
     if (e.pMin) dele.push(`minimumslast ${dkFri(e.pMin, 2)} MW`);
     if (e.uc && (e.minOp ?? 1) > 1) dele.push(`mindst ${dkFri(e.minOp)} timers drift`);
-    return `${dele.join(", ")}${e.til ? "." : " — slået fra."}`;
+    return `${dele.join(", ")}${e.til ? "." : ": slået fra."}`;
 }
 
 export function lagreBudskab(l: readonly Lager[]): string {
@@ -83,7 +83,7 @@ export function priserBudskab(v: V): string {
 export function elBudskab(t: Tarif, v: V): string {
     const paritet = t.elafgiftNet === null
         ? `elafgift ${dkFri(t.elafgift)} kr./MWh`
-        : t.elafgift === t.elafgiftNet ? `elafgift ${dkFri(t.elafgift)} kr./MWh = elafgift_net` : `elafgift ${dkFri(t.elafgift)} ≠ elafgift_net ${dkFri(t.elafgiftNet)} — casen afvises`;
+        : t.elafgift === t.elafgiftNet ? `elafgift ${dkFri(t.elafgift)} kr./MWh = elafgift_net` : `elafgift ${dkFri(t.elafgift)} ≠ elafgift_net ${dkFri(t.elafgiftNet)}: casen afvises`;
     if (!t.findes) {
         return `Flad forbrugstarif ${dkFri(tal(v.get("electricity.tariff_consumption_flat")))} kr./MWh (ingen tarifprofil); ${paritet}.`;
     }

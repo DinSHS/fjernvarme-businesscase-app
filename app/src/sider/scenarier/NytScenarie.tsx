@@ -15,7 +15,8 @@ import { bestilKoersel, gemScenarieAendringer, opdaterScenarie, opretScenarie } 
 import { erAktiv } from "@/lib/data/koersel-status";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { visVaerdi } from "@/lib/data/vaerdi";
-import { modelDato, tal, tidspunkt } from "@/lib/format";
+import { tal, tidspunkt } from "@/lib/format";
+import { periodeTekst as fællesPeriode } from "../analyser/fmt";
 import { kvitter } from "@/lib/kvittering";
 import { koerselskilde, modelKoersel, type Modelkoersel } from "@/lib/modelspejl";
 import { rutehref } from "@/lib/rute";
@@ -33,6 +34,7 @@ import {
     bygPar, forventetFrosset, forventetInput, forventetVarighed, frosset, knapStatus, pinsAf, pinsPasser, knapStyrerBalancering, knapStyrerVarmelast,
     datoTilFelt, feltfejl, feltTilDato, sammeKort, STRAMT_GAB, tjekPeriode, tjekÆndringer, varighedTekst, visningsnavn, værdifelter,
     type Blade, type Forslag, type Fund, type Pins, type Scenariefelter,
+    kortNavn,
 } from "./logik";
 import { parRaekker, somIdagOgÆndret } from "./forslag-logik";
 import { saetningFørKørsel } from "./historie";
@@ -67,9 +69,13 @@ function settleRealized(f: Forslag, blade: Blade): boolean {
     return (æ?.vaerdi_json ?? blade.get("balancing.activation.settle")) === '"realized"';
 }
 
+/**
+ * Perioden i resuméet og Periode-rækken i samme form som scenarieoversigten og Kørsler ("5. jan.–16. jan. 2026 (12 døgn)").
+ * Før "05-01-2026 – 16-01-2026" midt i en dansk sætning (slutgennemgangen); felterne, der redigeres, beholder dd-mm-åååå.
+ */
 function periodeTekst(start: string | undefined, slut: string | undefined, doegn: number | undefined): string {
     if (!start || !slut) return "–";
-    return `${modelDato(start)} – ${modelDato(slut)}${doegn ? ` (${Math.round(doegn)} døgn)` : ""}`;
+    return `${fællesPeriode(start, slut)}${doegn ? ` (${Math.round(doegn)} døgn)` : ""}`;
 }
 
 /**
@@ -447,7 +453,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                             sekundært. Er svaret usikkert (del H, P2.4), er Regn igen hovedknappen og sammenligningen sekundær. */}
                         {regnet?.sikker && <LinkKnap href={rutehref("analyser", "sammenlign", regnet.ref.id, regnet.scen.id)} variant="primaer">Se svaret</LinkKnap>}
                         <Knap variant={regnet?.sikker ? "sekundaer" : undefined} onClick={bekræft} disabled={sender || blokeret || !par.par || !bruger || genbrug.søger || serierHentes}
-                            title={serierHentes ? "Henter værkets tidsserier — varmelasten afhænger af dem" : undefined}>
+                            title={serierHentes ? "Henter værkets tidsserier: varmelasten afhænger af dem" : undefined}>
                             {sender ? (skridt ?? "Arbejder…") : fejl && påbegyndt ? "Prøv igen" : regnet ? "Regn igen" : tekster.knap}
                         </Knap>
                         {regnet && !regnet.sikker && <LinkKnap href={rutehref("analyser", "sammenlign", regnet.ref.id, regnet.scen.id)} variant="sekundaer">Se sammenligningen</LinkKnap>}
@@ -624,14 +630,6 @@ export function Parforskel({ par, blade, serier, mk, standardVarmelast }: { par:
                 { navn: "Scenarie", vis: (r) => <span className={r.scen !== r.ref ? "fs-ny" : undefined}>{r.scen}</span> },
             ]} />
     );
-}
-
-/**
- * Værkets navn uden undertitel til sidens overskrift (runde 19): "Andeby — fiktivt referenceværk" gav "Hvad vil du vide om
- * Andeby — fiktivt referenceværk?". Det fulde navn står i værkvælgeren lige under.
- */
-function kortNavn(navn: string): string {
-    return navn.split(" — ")[0];
 }
 
 function stort(s: string): string {

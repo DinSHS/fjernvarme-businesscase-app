@@ -261,7 +261,7 @@ describe("input og klartekst", () => {
             ind("scenarie", "_koersel.med_balancering", "false"), ind("scenarie", "_koersel.start", "\"2026-01-05\""),
             ind("scenarie", "_koersel.slut", "\"2026-01-16\""), ind("scenarie", "solver.mip_rel_gap", "0.0002")]);
         expect(s).toEqual(["Lageret tank_lav er slået fra", "Uden balancemarked", "Periode 5. jan.–16. jan. 2026"]);
-        expect(spoergsmaal(værk)).toEqual(["Værket som det er — ingen ændringer"]);
+        expect(spoergsmaal(værk)).toEqual(["Værket som det er: ingen ændringer"]);
     });
     it("input-diff sammenligner effektive værdier og ignorerer 12 mod 12.0", () => {
         const a = [...værk, ind("scenarie", "_koersel.med_balancering", "false")];
@@ -312,7 +312,7 @@ describe("§6c: modtaget og frosne commits", () => {
     });
     it("frosne model-/data-SHA'er er metadata: ikke i spørgsmålet, men profilen bruger dem", () => {
         const input = [ind("scenarie", "_koersel.model_commit", "\"abcdef0123\""), ind("scenarie", "_koersel.data_commit", "\"9876543210\"")];
-        expect(spoergsmaal(input)).toEqual(["Værket som det er — ingen ændringer"]);
+        expect(spoergsmaal(input)).toEqual(["Værket som det er: ingen ændringer"]);
         const p = profil(kørsel({ model_commit: undefined, data_commit: undefined }), "A", null, input);
         expect([p.model_commit, p.data_commit]).toEqual(["abcdef0123", "9876543210"]);
         expect(aendringTekst("_koersel.model_commit", undefined, "\"abcdef0123\"")).toBe("Modelversion (frosset): abcdef0");

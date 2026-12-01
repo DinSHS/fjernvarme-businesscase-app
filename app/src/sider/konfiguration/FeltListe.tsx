@@ -32,6 +32,9 @@ export interface Redigering {
     sæt: (sti: string, k: Kladde | null) => void;
 }
 
+/** Et tal er det samme tal med to faste decimaler (kr./MWh): foldet gentager det ikke som "rå" værdi. */
+const erTal = (json: string) => json.trim() !== "" && Number.isFinite(Number(json));
+
 /** `samlet`: hele feltets gruppe er markeret [BEKRÆFT], og gruppens række bærer mærket. Rækken beholder ordet (det er
  *  modelrepoets markør), men som dæmpet tekst uden prik; 24 ens mærker under hinanden druknede de øvrige. */
 export function FeltMaerker({ b, samlet = false }: { b: VistBlad; samlet?: boolean }) {
@@ -101,13 +104,15 @@ export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, skjulE
             if (b.bekraeft) t.bekraeft += 1;
             tilGruppe.push(t);
         });
-        const samlet = (t: GruppeTal) => t.i_alt > 1 && t.bekraeft === t.i_alt;
+        // Også en gruppe med ét felt (slutgennemgangen): før fik den den gule pille i rækken, mens gruppen lige over havde
+        // den dæmpede tekst, så samme markering stod i to stile. Det gælder kun, når gruppens række vises.
+        const samlet = (t: GruppeTal) => t.i_alt >= 1 && t.bekraeft === t.i_alt;
         return liste.map((b, i) => {
             const g = grupper[i], gt = tilGruppe[i];
             const vis = g !== undefined && (i === 0 || g !== grupper[i - 1]) && !(gt.i_alt === 1 && skjulEnkeltGrupper?.(b));
-            const fælles = g !== undefined && samlet(gt);
+            const fælles = g !== undefined && samlet(gt) && !(gt.i_alt === 1 && skjulEnkeltGrupper?.(b));
             const overskrift: ReactNode = vis
-                ? <tr className="kf-gruppe" role="row"><td role="cell" colSpan={3}><span className="kf-gruppetekst">{g}{fælles && <span className="kf-bekraeft-gruppe"> ({gt.bekraeft} af {gt.i_alt} [BEKRÆFT])</span>}</span></td></tr>
+                ? <tr className="kf-gruppe" role="row"><td role="cell" colSpan={3}><span className="kf-gruppetekst">{g}{fælles && <span className="kf-bekraeft-gruppe">{gt.i_alt === 1 ? " ([BEKRÆFT])" : ` (${gt.bekraeft} af ${gt.i_alt} [BEKRÆFT])`}</span>}</span></td></tr>
                 : null;
             const k = red.udkast.get(b.sti);
             const egneFund = fund.filter((f) => f.sti === b.sti);
@@ -136,7 +141,7 @@ export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, skjulE
                     {vist && (
                         <tr className="kf-mere" id={mereId} role="row">
                             <td role="cell" colSpan={3}>
-                                <div className="kf-sti">{dansk === rå ? b.sti : `${b.sti}: ${rå}`}</div>
+                                <div className="kf-sti">{dansk === rå || erTal(b.vaerdi_json) ? b.sti : `${b.sti}: ${rå}`}</div>
                                 {b.post?.forklaring && <div className="kf-forklaring">{b.post.forklaring}</div>}
                                 {b.kommentar && <div className="kf-kommentar" title="Kommentar fra kildefilen">{b.kommentar}</div>}
                                 {b.post?.kilde && <div className="kf-kilde">Kilde: {b.post.kilde}</div>}

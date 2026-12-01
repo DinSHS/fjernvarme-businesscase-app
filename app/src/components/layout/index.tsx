@@ -32,10 +32,10 @@ export interface Titelblok { hvem: ReactNode; hvad: ReactNode; hvornaar: ReactNo
 /**
  * Sidens ramme: område-mærke, titel, budskab (én sætning), IBCS-titelblok, handlinger, indhold.
  * `meta` (runde 20): en linje i fodnotens størrelse under budskabet om, hvor sidens tal kommer fra (fx modelrepoet). Før
- * stod sådan en sætning i sit eget kort.
+ * stod sådan en sætning i sit eget kort. `titelblok="plads"` holder titelblokkens højde tom, mens sidens data hentes.
  */
 export function Side({ omraade, titel, budskab, meta, titelblok, handlinger, children }: {
-    omraade: string; titel: string; budskab?: ReactNode; meta?: ReactNode; titelblok?: Titelblok; handlinger?: ReactNode; children: ReactNode;
+    omraade: string; titel: string; budskab?: ReactNode; meta?: ReactNode; titelblok?: Titelblok | "plads"; handlinger?: ReactNode; children: ReactNode;
 }) {
     // Skallens kontekstlinje viser, hvor man er (runde 17): siden melder sit område og sin titel (lib/sidekontekst.ts).
     useEffect(() => {
@@ -50,7 +50,9 @@ export function Side({ omraade, titel, budskab, meta, titelblok, handlinger, chi
                 <h1 className="fjv-side-titel">{titel}</h1>
                 {budskab && <p className="fjv-side-budskab">{budskab}</p>}
                 {meta && <p className="fjv-side-meta">{meta}</p>}
-                {titelblok && (
+                {/* "plads": titelblokken holdes tom, mens data hentes, så knapperne under den ikke rykker, når den kommer. */}
+                {titelblok === "plads" && <div className="fjv-titelblok" data-plads="" aria-hidden="true" />}
+                {titelblok && titelblok !== "plads" && (
                     <div className="fjv-titelblok" data-layout="titelblok">
                         <span data-linje="hvem">{titelblok.hvem}</span>
                         <span data-linje="hvad">{titelblok.hvad}</span>

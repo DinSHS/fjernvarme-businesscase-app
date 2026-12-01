@@ -75,12 +75,19 @@ describe("3.3: en gentagelse kræver samme periode — og mærket afhænger ikke
 });
 
 describe("3.3: perioden står ved navnet", () => {
-    it("to rækker med samme navn kan skelnes på perioden i navnecellen", () => {
+    it("to rækker med samme navn kan skelnes på perioden: i rækken grupperet, i navnecellen kronologisk", () => {
         const rk = listeRaekker(grundlag(fire("2")));
-        const { container } = render(<KoerselTabel grupper={grupper(rk)} raekker={[]} flere={false} sortering={null} onSorter={() => {}} valgte={[]} onVaelg={() => {}} onAabn={() => {}} levende={new Map()} />);
-        const navne = [...container.querySelectorAll("td[data-kolonne='spoergsmaal']")].map((td) => td.textContent ?? "");
-        expect(navne.filter((t) => t.includes(REF))).toHaveLength(2);
-        expect(navne.filter((t) => t.includes(REF)).map((t) => /5\. jan\.–6\. jan\. 2026/.test(t) || /5\. jan\.–16\. jan\. 2026/.test(t))).toEqual([true, true]);
-        expect(new Set(navne.filter((t) => t.includes(REF))).size).toBe(2);
+        const periode = (t: string) => /5\. jan\.–6\. jan\. 2026/.test(t) || /5\. jan\.–16\. jan\. 2026/.test(t);
+        // Grupperet (runde 20): gruppens overskrift og kolonnen Periode siger perioden; navnecellen gentager den ikke.
+        const g = render(<KoerselTabel grupper={grupper(rk)} raekker={[]} flere={false} sortering={null} onSorter={() => {}} valgte={[]} onVaelg={() => {}} onAabn={() => {}} levende={new Map()} />);
+        const rækker = [...g.container.querySelectorAll("tr[data-valgbar]")].map((tr) => tr.textContent ?? "").filter((t) => t.includes(REF));
+        expect(rækker).toHaveLength(2);
+        expect(rækker.map(periode)).toEqual([true, true]);
+        expect(new Set(rækker).size).toBe(2);
+        g.unmount();
+        const { container } = render(<KoerselTabel grupper={null} raekker={rk} flere={false} sortering={null} onSorter={() => {}} valgte={[]} onVaelg={() => {}} onAabn={() => {}} levende={new Map()} />);
+        const navne = [...container.querySelectorAll("td[data-kolonne='spoergsmaal']")].map((td) => td.textContent ?? "").filter((t) => t.includes(REF));
+        expect(navne.map(periode)).toEqual([true, true]);
+        expect(new Set(navne).size).toBe(2);
     });
 });

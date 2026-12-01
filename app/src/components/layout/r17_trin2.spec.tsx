@@ -106,6 +106,15 @@ describe("én knapfamilie", () => {
         expect(layout.some((r) => /transition:\s*all\b/.test(r.krop))).toBe(false);
     });
 
+    it("faner, trinknapper, sorteringsknapper og telefonlistens linjer svarer også på tryk, uden for hover (runde 20)", () => {
+        const alle = [...layout, ...sideCss.flatMap((f) => f.regler)];
+        const tryk = (v: RegExp) => alle.filter((r) => v.test(r.vaelger) && !/hover/.test(r.medie)).map((r) => r.krop).join(" ");
+        expect(tryk(/^\.kf-faner a:active:not\(\[aria-current="page"\]\)$/)).toMatch(/background:\s*var\(--color-hover\)/);
+        expect(tryk(/^\.kf-trinknap:active:not\(:disabled\)$/)).toMatch(/background:\s*var\(--color-hover\)/);
+        expect(tryk(/^button\.fjv-linje:active$/)).toMatch(/background:\s*var\(--color-hover\)/);
+        expect(tryk(/^\.fjv-a-kl-sort:active$/)).toMatch(/color:\s*var\(--dash-ink\)/);
+    });
+
     it("bruger faresignalets målte flader (ingen ny farve uden om temaet)", () => {
         const fare = layout.filter((r) => /^\.fjv-knap\[data-variant="fare"\]/.test(r.vaelger)).map((r) => r.krop).join(" ");
         expect(fare).toMatch(/color:\s*var\(--dash-neg\)/);

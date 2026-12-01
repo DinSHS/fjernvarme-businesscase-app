@@ -60,7 +60,7 @@ describe("Om og kredit", () => {
         const tekst = () => container.textContent ?? "";
         await waitFor(() => expect(tekst()).toContain(BRUGERFLADE_TIL_MODELLEN));
         expect(BRUGERFLADE_TIL_MODELLEN).toMatch(/brugerflade til modellen/);
-        expect(tekst()).toMatch(/metoden, valideringen og referencetallene — er forfatterens/);
+        expect(tekst()).toMatch(/metoden, valideringen og referencetallene, er forfatterens/);
         expect(tekst()).toMatch(/Appen distribuerer ikke modellens kode: den afhænger af den på en pinnet commit/);
     });
 

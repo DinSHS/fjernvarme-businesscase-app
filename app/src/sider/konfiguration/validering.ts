@@ -106,12 +106,12 @@ export function validerVaerk(v: V): Fund[] {
     const units = børn(v, "units");
     const storage = børn(v, "storage");
     const aktive = units.filter((u) => værdi(v, `units.${u}.enabled`) !== false);
-    if (aktive.length === 0) fejl("units", "Ingen aktive produktionsenheder — modellen er tom.");
+    if (aktive.length === 0) fejl("units", "Ingen aktive produktionsenheder: modellen er tom.");
     for (const u of units) {
         const p = `units.${u}`;
         for (const s of [...v.keys()].filter((s) => s.startsWith(`${p}.`))) {
             const rel = s.slice(p.length + 1);
-            if (!UNITS_FELTER.has(rel)) fejl(s, `${u}: ukendt felt "${rel}" — enheden bygges med Unit(**felter) og afviser det.`);
+            if (!UNITS_FELTER.has(rel)) fejl(s, `${u}: ukendt felt "${rel}": enheden bygges med Unit(**felter) og afviser det.`);
         }
         for (const k of ENHED_PAAKRAEVET) if (værdi(v, `${p}.${k}`) == null) fejl(`${p}.${k}`, `${u}: påkrævet felt "${k}" mangler.`);
         const pMin = num(v, `${p}.p_min_heat`), pMax = num(v, `${p}.p_max_heat`);
@@ -148,7 +148,7 @@ export function validerVaerk(v: V): Fund[] {
                 const set = new Set<number>();
                 for (const [i, q] of pkt.entries()) {
                     if (q.heat_mw <= 0 || q.el_mw <= 0) fejl(`${p}.cop_curve.points`, `${u}: punkt ${i + 1}: varme og el skal være > 0.`);
-                    else if (q.cop < 1 || q.cop > 8) fejl(`${p}.cop_curve.points`, `${u}: punkt ${i + 1} har COP ${q.cop.toFixed(2).replace(".", ",")} — er varme og el byttet om, eller står et tal i kW?`);
+                    else if (q.cop < 1 || q.cop > 8) fejl(`${p}.cop_curve.points`, `${u}: punkt ${i + 1} har COP ${q.cop.toFixed(2).replace(".", ",")}: er varme og el byttet om, eller står et tal i kW?`);
                     if (set.has(q.t_ambient)) fejl(`${p}.cop_curve.points`, `${u}: samme udetemperatur (${q.t_ambient} °C) står to gange.`);
                     set.add(q.t_ambient);
                 }
@@ -161,16 +161,16 @@ export function validerVaerk(v: V): Fund[] {
         const p = `storage.${s}`;
         for (const k of [...v.keys()].filter((k) => k.startsWith(`${p}.`))) {
             const rel = k.slice(p.length + 1);
-            if (!STORAGE_FELTER.has(rel)) fejl(k, `${s}: ukendt felt "${rel}" — lageret bygges med Storage(**felter) og afviser det.`);
+            if (!STORAGE_FELTER.has(rel)) fejl(k, `${s}: ukendt felt "${rel}": lageret bygges med Storage(**felter) og afviser det.`);
         }
         for (const k of LAGER_PAAKRAEVET) if (værdi(v, `${p}.${k}`) == null) fejl(`${p}.${k}`, `${s}: påkrævet felt "${k}" mangler.`);
         const vol = num(v, `${p}.volume_m3`), dt = num(v, `${p}.delta_t_k`), emax = num(v, `${p}.e_max_mwh`), e0 = num(v, `${p}.e_initial_mwh`);
         const kap = emax ?? (vol !== null && dt !== null ? (vol * MODEL_KWH_PR_M3_K * dt) / 1000 : null);
         // Kapaciteten rundes NED (to decimaler), så den viste værdi altid er mindre end det viste startindhold — rundet til
         // nærmeste lød 232,58 MWh-tilfældet "større end kapaciteten (232,6 MWh)" (runde 18).
-        if (kap !== null && e0 !== null && e0 > kap) adv(`${p}.e_initial_mwh`, `${s}: startindholdet (${String(e0).replace(".", ",")} MWh) er større end kapaciteten (${(Math.floor(kap * 100) / 100).toFixed(2).replace(".", ",")} MWh) — modellen sætter det til halvfuldt.`);
+        if (kap !== null && e0 !== null && e0 > kap) adv(`${p}.e_initial_mwh`, `${s}: startindholdet (${String(e0).replace(".", ",")} MWh) er større end kapaciteten (${(Math.floor(kap * 100) / 100).toFixed(2).replace(".", ",")} MWh): modellen sætter det til halvfuldt.`);
     }
-    for (const n of units) if (storage.includes(n)) fejl(`storage.${n}`, `"${n}" findes både som enhed og som lager — til/fra i et scenarie kan ikke skelne dem.`);
+    for (const n of units) if (storage.includes(n)) fejl(`storage.${n}`, `"${n}" findes både som enhed og som lager: til/fra i et scenarie kan ikke skelne dem.`);
 
     // ---- priser
     if (num(v, "prices.co2_eua.value") === null) fejl("prices.co2_eua.value", "prices.co2_eua mangler i casen. Skriv 0, hvis gasprisen allerede indeholder CO2-afgiften.");
@@ -191,7 +191,7 @@ export function validerVaerk(v: V): Fund[] {
     for (const k of ["dmi_area", "price_zone"]) if (!v.has(`data.${k}`)) fejl(`data.${k}`, `data.${k} mangler i casen og har med vilje ingen standard.`);
     for (const k of børn(v, "data")) if (!findFelt(`data.${k}`)) fejl(`data.${k}`, `Ukendt nøgle i data-blokken: ${k}.`);
     const zone = str(v, "data.price_zone"), spot = str(v, "electricity.spot_area");
-    if (zone && spot && zone !== spot) adv("data.price_zone", `Priszonen (${zone}) er ikke lig electricity.spot_area (${spot}) — spotpriser hentes for ${zone}, balancepriser for ${spot}.`);
+    if (zone && spot && zone !== spot) adv("data.price_zone", `Priszonen (${zone}) er ikke lig electricity.spot_area (${spot}): spotpriser hentes for ${zone}, balancepriser for ${spot}.`);
     for (const k of ["start", "end", "resolution"]) if (!v.has(`time.${k}`)) fejl(`time.${k}`, `time.${k} mangler.`);
     const start = str(v, "time.start"), slut = str(v, "time.end");
     const ts = start ? Date.parse(start) : NaN, te = slut ? Date.parse(slut) : NaN;
@@ -202,7 +202,7 @@ export function validerVaerk(v: V): Fund[] {
     const gab = num(v, "solver.mip_rel_gap");
     if (gab === 1) fejl("solver.mip_rel_gap", "solver.mip_rel_gap skal ligge i [0, 1).");
     const tl = num(v, "solver.time_limit");
-    if (tl !== null && tl > GRAENSER.maksTidsgraenseS) adv("solver.time_limit", `Tidsgrænsen er over ${GRAENSER.maksTidsgraenseS} s — en kørsel fra appen afvises, medmindre scenariet sætter en lavere.`);
+    if (tl !== null && tl > GRAENSER.maksTidsgraenseS) adv("solver.time_limit", `Tidsgrænsen er over ${GRAENSER.maksTidsgraenseS} s: en kørsel fra appen afvises, medmindre scenariet sætter en lavere.`);
 
     // ---- varmelast
     if (!harUnder(v, "heat_load_params")) fejl("heat_load_params", "heat_load_params mangler (også når målt varmelast bruges).");

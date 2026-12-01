@@ -107,7 +107,7 @@ describe("upload-kortet genkender et eksporteret ark", () => {
         const kopi = { id: "11111111-2222-4333-8444-555555555555", kode: "andeby_fiktivt_referencevaerk", navn: "Kopi", revision: 1 };
         await vælgArk(e.bytes, [{ ...ANDEBY, revision: 2 }, kopi]);
         await screen.findByRole("alert", {}, { timeout: 15_000 });
-        const valg = screen.getByLabelText(/Opret som nyt værk i stedet — arket hører til Andeby — fiktivt referenceværk \(kode andeby\)/);
+        const valg = screen.getByLabelText(/Opret som nyt værk i stedet: arket hører til Andeby — fiktivt referenceværk \(kode andeby\)/);
         await act(async () => { fireEvent.click(valg); });
         // Værkets navn i Priser giver koden andeby_fiktivt_referencevaerk, som findes: intet kan sendes.
         expect(document.querySelector('[data-tilstand="kode_findes"]')?.textContent).toMatch(/koden andeby_fiktivt_referencevaerk findes allerede/);

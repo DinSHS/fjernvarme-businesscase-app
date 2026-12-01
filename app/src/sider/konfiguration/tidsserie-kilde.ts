@@ -99,7 +99,7 @@ export function useDmiTemperatur(omraade: string | undefined, fraMs: number | un
         const d = h.data;
         if (!d.ok || !d.tider || !d.vaerdier) return { fejl: new Afvist(d.fejl || "DMI-temperaturen kunne ikke hentes.") };
         // Et tal fra en anden temperaturkolonne må ikke udgives som modellens syntese (K5-F11).
-        if (d.kolonne !== kolonne) return { fejl: new Afvist(`Værket regner med DMI-kolonnen ${kolonne}, men svaret er ${d.kolonne ?? "uden kolonne"} — varmelastmodellen vises derfor ikke.`) };
+        if (d.kolonne !== kolonne) return { fejl: new Afvist(`Værket regner med DMI-kolonnen ${kolonne}, men svaret er ${d.kolonne ?? "uden kolonne"}: varmelastmodellen vises derfor ikke.`) };
         return { data: { data_commit: d.data_commit ?? "", tider: d.tider, vaerdier: d.vaerdier } };
     }, [h.data, kolonne]);
     return { ...h, data: tolket.data, fejl: h.fejl ?? tolket.fejl };

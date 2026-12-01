@@ -60,14 +60,14 @@ describe("P2-5 · anbefalingens sætning følger samme klassifikation som histor
         const h = fortalt([fil("billund_abvaerk_hourly.csv")], []);
         expect(h.vurdering.sammenlignelig).toBe(true);
         // Før rettelsen: "Målt varmelast i stedet for syntesen flytter driftsomkostningen 30.000 kr. () — et mål for syntesens fejl."
-        expect(h.vurdering.saetning).toBe("Syntesen i stedet for den målte varmelast flytter driftsomkostningen 30.000 kr. (0,6 %) — et mål for syntesens fejl.");
+        expect(h.vurdering.saetning).toBe("Syntesen i stedet for den målte varmelast flytter driftsomkostningen 30.000 kr. (0,6 %): et mål for syntesens fejl.");
         expect(h.tekst).toMatch(/^I dette scenarie bruger vi syntesen i stedet for den målte varmelast/);
         expect(h.vurdering.saetning).not.toMatch(/\(\)/);
     });
     it("efterprøvningens tilfælde — måling → måling (to repo-filer): ingen af siderne er syntesen", () => {
         const h = fortalt([fil("billund_abvaerk_hourly.csv")], [fil("billund_abvaerk_hourly_splejset_jun2026.csv")]);
         // Før rettelsen: samme sætning som ovenfor — "i stedet for syntesen … et mål for syntesens fejl".
-        expect(h.vurdering.saetning).toBe("En anden målt varmelast flytter driftsomkostningen 30.000 kr. (0,6 %) — forskellen mellem to målinger, ikke et mål for syntesens fejl.");
+        expect(h.vurdering.saetning).toBe("En anden målt varmelast flytter driftsomkostningen 30.000 kr. (0,6 %): forskellen mellem to målinger, ikke et mål for syntesens fejl.");
         expect(h.vurdering.saetning).not.toMatch(/i stedet for syntesen/);
     });
     it("…og mellem en repo-fil og en af værkets tidsserier", () => {

@@ -189,6 +189,9 @@
   .fjv-skinne-opslag a { min-height: var(--l-kontrol-h); }
   .fjv-kontekst { position: static; min-height: 0; padding-block: 8px; }
   .fjv-kontekst li { white-space: normal; }
+  /* Sidens titel bliver på linjen med ellipsis: ellers bryder linjen til to, når en lang titel afløser "Henter …", og
+     hele siden rykker. Grundlaget 0 holder den på samme linje som leddene før. */
+  .fjv-kontekst li[aria-current="page"] { white-space: nowrap; flex: 1 1 0; min-width: 4em; }
   .fjv-kontekst ol { flex-wrap: wrap; row-gap: 0; }
   .fjv-indhold { padding-top: 16px; }
 }
@@ -205,13 +208,20 @@
    budskab på én linje, som kun bryder under 640 px. */
 .fjv-budskab-plads { display: block; min-height: calc(2 * var(--t-budskab-lh)); }
 .fjv-budskab-plads[data-plads="smal"] { min-height: 0; }
+/* "tre": et budskab, der vokser til tre linjer, når mere data kommer (scenariets side, når de frosne input er hentet). */
+.fjv-budskab-plads[data-plads="tre"] { min-height: calc(3 * var(--t-budskab-lh)); }
 @media (max-width: 640px) {
   .fjv-budskab-plads { min-height: calc(3 * var(--t-budskab-lh)); }
   .fjv-budskab-plads[data-plads="smal"] { min-height: calc(2 * var(--t-budskab-lh)); }
+  .fjv-budskab-plads[data-plads="tre"] { min-height: calc(4 * var(--t-budskab-lh)); }
+  /* Mens siden venter på sin titel (data-venter), holder titlen to linjer: den rigtige titel bryder ofte her. */
+  .fjv-side-hoved:has(.fjv-budskab-plads[data-venter]) .fjv-side-titel { min-height: calc(2 * var(--t-sidetitel-lh)); }
 }
 /* IBCS-titelblok (UN 2.2): tre beskrivende linjer under budskabet; målet i fed. Én linje med " | " på smalle skærme. */
 .fjv-titelblok { display: flex; flex-direction: column; margin-top: 8px; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); color: var(--dash-ink-2); }
 .fjv-titelblok strong { color: var(--dash-ink); font-weight: 650; }
+/* Tom titelblok, mens data hentes (Side titelblok="plads"): tre linjer, også under 640 px, hvor linjen bryder til tre. */
+.fjv-titelblok[data-plads] { min-height: calc(3 * var(--t-tabel-lh)); }
 @media (max-width: 640px) {
   .fjv-titelblok { flex-direction: row; flex-wrap: wrap; }
   .fjv-titelblok > span + span::before { content: " | "; white-space: pre; }
@@ -221,6 +231,9 @@
    kort med én sætning og en fodnote. */
 .fjv-side-meta { margin-top: 4px; max-width: var(--l-tekst-maks); font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); text-wrap: pretty; }
 .fjv-side-meta .fjv-maerke { margin-right: 6px; vertical-align: baseline; }
+/* Metalinjens plads, mens værket hentes: to linjer (målt 35 px ved 1280 px), tre under 640 px (52 px ved 390 px). */
+.fjv-meta-plads { display: block; min-height: calc(2 * var(--t-fodnote-lh)); }
+@media (max-width: 640px) { .fjv-meta-plads { min-height: calc(3 * var(--t-fodnote-lh)); } }
 
 /* ---------------- Nummer: ÉN form (runde 20) ---------------- */
 /* Før tre fyldte cirkler med tre betydninger (skinnen, guiden, analysens trin). Nu en ring; kun en tilstand fylder den. */
@@ -319,6 +332,8 @@ p.fjv-brod, .fjv-brod > p, .fjv-brod li { max-width: var(--l-tekst-maks); }
    højden. I løbende tekst er linket inline, og reglen er virkningsløs — det er WCAG's undtagelse for tekstlinks.
    Målt før: 17–20 px høje, "Se" 14 px bred. */
 a.fjv-lnk, .fjv-nabo a { min-height: 24px; min-width: 24px; align-content: center; }
+/* Et fritstående link (det eneste i en linje, en fod eller en celle) får sit klikmål som blok: inline virker min-height ikke. */
+.fs-lille > a.fjv-lnk:only-child, .fjv-fod > a.fjv-lnk:only-child, .fjv-tabel td > a.fjv-lnk:only-child { display: inline-block; }
 
 /* ---------------- Tabel ---------------- */
 /* IBCS: kraftig linje under hovedet, hårfine linjer mellem rækker, tal højrestillet i tal-fonten. */
@@ -386,12 +401,15 @@ a.fjv-lnk, .fjv-nabo a { min-height: 24px; min-width: 24px; align-content: cente
   font: inherit; text-align: left; overflow-wrap: anywhere; }
 button.fjv-linje { cursor: pointer; transition: background-color var(--overgang); }
 @media (hover: hover) { button.fjv-linje:hover { background: var(--color-hover); } }
+button.fjv-linje:active { background: var(--color-hover); }
 .fjv-linje[aria-current="true"] { background: var(--color-accent); box-shadow: inset 3px 0 0 var(--fjv-valgt-markoer); }
 .fjv-linje strong { font-weight: var(--v-etiket); }
 /* Tillægget (fx værkslistens "Til eksport") står til højre for linjens knap, ikke i den. */
 .fjv-linjeliste > li[data-tillaeg="true"] { display: flex; align-items: center; gap: 8px; }
 .fjv-linjeliste > li[data-tillaeg="true"] > .fjv-linje { flex: 1 1 auto; min-width: 0; }
-.fjv-linje-tillaeg { flex: none; padding-right: 6px; font-size: var(--t-fodnote); }
+.fjv-linje-tillaeg { flex: none; font-size: var(--t-fodnote); }
+/* Klikmålet (slutgennemgangen): linket stod inline i spannet, så min-height på a.fjv-lnk virkede ikke (målt 55 × 16 px). */
+.fjv-linje-tillaeg > a.fjv-lnk { display: inline-flex; align-items: center; min-height: var(--l-kontrol-h); padding: 0 6px; }
 
 /* ---------------- Mærker ---------------- */
 /* Tone bæres af BÅDE en form (prik) og teksten — aldrig af farven alene. */
@@ -534,6 +552,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
 @media (prefers-reduced-motion: reduce) { .fjv-skelet { animation: fjv-frem 1ms linear 150ms both; } }
 /* Skelet som tabelrækker (DataTilstand `raekker`): så mange rækker på 37 px, som tabellen ventes at få. Hver række er 36 px
    plus 1 px mellemrum; den sidste får sin ene px som padding, så fire rækker er 148 px som tabellen. */
+/* Områdets ventetilstand (Suspense i App.tsx) fylder skærmen under 900 px, så sidefoden ligger under folden, til siden er
+   tegnet. Før stod kreditlinjen inde i første skærmbillede og blev skubbet ud (CLS 0,10-0,13 ved 390 px). */
+@media (max-width: 899px) { .fjv-omraade-venter { min-height: calc(100dvh - 200px); } }
 .fjv-skelet-raekker { display: flex; flex-direction: column; gap: 1px; padding-bottom: 1px; }
 .fjv-skelet-raekker > .fjv-skelet { height: 36px; }
 

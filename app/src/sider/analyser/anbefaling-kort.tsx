@@ -51,7 +51,7 @@ export function KopierKnap({ tekst, etiket = "Kopiér som tekst" }: { tekst: str
     };
     return (
         <Knap variant="sekundaer" onClick={kopiér} title="Til en mail eller et bestyrelsesnotat">
-            {status === "fejl" ? "Kunne ikke kopiere — markér teksten" : etiket}
+            {status === "fejl" ? "Kunne ikke kopiere. Markér teksten" : etiket}
         </Knap>
     );
 }

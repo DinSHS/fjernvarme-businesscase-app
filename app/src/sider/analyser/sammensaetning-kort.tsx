@@ -58,7 +58,7 @@ export function SammensaetningMaaned({ a, b, pladser }: { a: Pakke; b: Pakke; pl
     const dom = sammenlignelighedsDom(a.profil, b.profil);
     const ukendt = dom.status === "ukendt";
     const budskab = måneder.length === 0 ? "Ingen månedstal."
-        : ukendt ? `${dom.tekst} Sammensætningen i de to kørsler står side om side, hver for sin egen periode — uden at en forskydning udpeges.`
+        : ukendt ? `${dom.tekst} Sammensætningen i de to kørsler står side om side, hver for sin egen periode, uden at en forskydning udpeges.`
         : flyt.length === 0 ? "Sammensætningen kan ikke sammenlignes: andelene er ukendte."
             : Math.abs(flyt[0][1]) < 0.05 ? "Enhedernes andel af periodens produktion er den samme i begge kørsler."
                 : `${flyt[0][0]}s andel af periodens produktion går fra ${pct1(flyt[0][2])} i referencen til ${pct1(flyt[0][3])} i scenariet.`;
@@ -85,13 +85,13 @@ export function SammensaetningMaaned({ a, b, pladser }: { a: Pakke; b: Pakke; pl
 
     const navn = (p: Pakke, std: string) => p.scenarie?.navn ?? std;
     const fod = maal === "andel"
-        ? `% af total: hver søjle er 100 % — enhedens andel af søjlens samlede produktion. Nævneren er summen af kørslens enheders produktion i måneden; for 'Hele perioden' summen af enhedernes periode-rækker (regnet på de fulde tidsserier), ikke summen af månederne. Andelene er afrundet til én decimal med største rest, så hver søjle summerer til 100,0 %. Totalen er søjlens, ikke grand total over alle måneder: en andel af den ville tegne samme form som MWh. Varmebehovet har ingen andel og vises kun under MWh.`
+        ? `% af total: hver søjle er 100 %: enhedens andel af søjlens samlede produktion. Nævneren er summen af kørslens enheders produktion i måneden; for 'Hele perioden' summen af enhedernes periode-rækker (regnet på de fulde tidsserier), ikke summen af månederne. Andelene er afrundet til én decimal med største rest, så hver søjle summerer til 100,0 %. Totalen er søjlens, ikke grand total over alle måneder: en andel af den ville tegne samme form som MWh. Varmebehovet har ingen andel og vises kun under MWh.`
         : `Ref og Scen har samme akse og samme px pr. MWh (IBCS CH 4.1), samme enhedsrækkefølge og enhedskulører som resten af siden; enhedskulørerne er enhedens identitet, ikke en vurdering. Stregen er varmebehovet. 'Hele perioden' i tabellen er regnet på de fulde tidsserier, ikke som summen af månederne.`;
     return (
         <Kort titel="Sammensætning måned for måned" afgraensning={`niveau, Ref og Scen, ${maal === "andel" ? "% af søjlens produktion" : `${G.enhed} pr. enhed`}`}
             budskab={budskab}
             handling={<div className="fjv-farvevalg-raekke"><MaalValg /><FarveValg slags="niveau" /></div>}
-            fod={`${fod} – = enheden findes ikke i kørslen, måneden ligger uden for dens periode, eller søjlen har ingen produktion at fordele; 'ukendt' = kørslen har enheden, men målingen mangler — aldrig 0.${legende ? ` Tabellen: ${legende.charAt(0).toLowerCase()}${legende.slice(1)}` : ""}`}>
+            fod={`${fod} – = enheden findes ikke i kørslen, måneden ligger uden for dens periode, eller søjlen har ingen produktion at fordele; 'ukendt' = kørslen har enheden, men målingen mangler: aldrig 0.${legende ? ` Tabellen: ${legende.charAt(0).toLowerCase()}${legende.slice(1)}` : ""}`}>
             <Forklaring serier={enheder.map((e) => ({ navn: e, plads: pladser.get(e) ?? 0 }))}
                 ekstra={maal === "mwh" ? <span><i className="fjv-a-streg" />Varmebehov</span> : undefined} />
             <ScaleProvider>

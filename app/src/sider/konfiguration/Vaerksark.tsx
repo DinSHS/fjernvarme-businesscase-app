@@ -238,7 +238,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
 
     return (
         <Kort titel="Upload værksark" afgraensning="nyt værk eller ny revision" budskab={budskab}
-            fod={<>Skabelonen er modelrepoets <span className="fjv-mono">vaerksdata_skabelon.xlsx</span> (i repoets rod). Importen kører modelrepoets <span className="fjv-mono">scripts/vaerksark_til_yaml.py</span> uændret og opretter et nyt værk (kilde Appen) — og en tidsserie, hvis arket har timedata. Et ark, appen har eksporteret (<em>værk › Åbn værksark</em>), har også appens egne faner <em>Start og drift</em>, <em>Balancemarked</em> og <em>Øvrige felter</em>: modelscriptet læser dem ikke, men appen lægger deres værdier oven på scriptets læsning (<strong>egen antagelse</strong> — importens log og værkets revision 2 viser, hvad der kom derfra). Findes værket, gemmes arket som en ny revision: kun det, du har ændret i arket, ændres. En række med navn, men uden type eller volumen, afviser importen med rækkenummer — modelscriptet ville springe den over uden besked.</>}>
+            fod={<>Skabelonen er modelrepoets <span className="fjv-mono">vaerksdata_skabelon.xlsx</span> (i repoets rod). Importen kører modelrepoets <span className="fjv-mono">scripts/vaerksark_til_yaml.py</span> uændret og opretter et nyt værk (kilde Appen), og en tidsserie, hvis arket har timedata. Et ark, appen har eksporteret (<em>værk › Åbn værksark</em>), har også appens egne faner <em>Start og drift</em>, <em>Balancemarked</em> og <em>Øvrige felter</em>: modelscriptet læser dem ikke, men appen lægger deres værdier oven på scriptets læsning (<strong>egen antagelse</strong>; importens log og værkets revision 2 viser, hvad der kom derfra). Findes værket, gemmes arket som en ny revision: kun det, du har ændret i arket, ændres. En række med navn, men uden type eller volumen, afviser importen med rækkenummer: modelscriptet ville springe den over uden besked.</>}>
             <div className="kf-formular">
                 <label className="kf-slip">
                     <span>{fil ? <><strong>{fil.name}</strong> · {dkFri(fil.size / 1024, 0)} kB</> : "Udfyldt værksark (.xlsx)"}</span>
@@ -253,7 +253,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
                 {analyse && markeret && "vaerk" in analyse && (
                     <label className="kf-kontakt" data-tilstand="som_nyt">
                         <input type="checkbox" checked={somNyt} onChange={(e) => setValg((x) => (x ? { ...x, somNyt: e.target.checked } : x))} />
-                        Opret som nyt værk i stedet — arket hører til {analyse.vaerk.navn} (kode {analyse.vaerk.kode}), som ikke røres
+                        Opret som nyt værk i stedet: arket hører til {analyse.vaerk.navn} (kode {analyse.vaerk.kode}), som ikke røres
                     </label>
                 )}
                 {analyse && somNyt && !kodeFindes && (
@@ -266,7 +266,7 @@ export function VaerksarkKort({ vaerker, bruger }: { vaerker: readonly Vaerkrad[
                 )}
                 {analyse && forældet && (
                     <p className="kf-svar" data-tone="fejl" role="alert" data-tilstand="forældet">
-                        Et værk er ændret, siden arket blev læst — analysen gælder ikke længere. <Knap variant="sekundaer" onClick={læsIgen}>Læs arket igen</Knap>
+                        Et værk er ændret, siden arket blev læst: analysen gælder ikke længere. <Knap variant="sekundaer" onClick={læsIgen}>Læs arket igen</Knap>
                     </p>
                 )}
                 {!revision && !blokeret && !markeret && !fraAppen && (
@@ -309,7 +309,7 @@ function Analyse({ a, kode }: { a: Uploadanalyse; kode?: { egen?: string; optage
         return (
             <p className="kf-svar" role="status" data-tilstand="nyt"><Maerke>nyt værk</Maerke> {a.grund}{" "}
                 {/* Runde 17, del J, J8 (Codex 5, P3.3): samme forbehold som arkivsiden — koden alene flytter ingen kørsler. */}
-                {kode?.egen ? <>Det får koden <strong>{kode.egen}</strong> (arkets egen kode). Kørsler fra en backup kan kun importeres til værket, hvis det her får præcis de samme parametre, som de blev regnet med — det giver et uploadet værksark ikke altid; forhåndsvisningen ved importen viser, hvad der ikke kan komme med.</>
+                {kode?.egen ? <>Det får koden <strong>{kode.egen}</strong> (arkets egen kode). Kørsler fra en backup kan kun importeres til værket, hvis det her får præcis de samme parametre, som de blev regnet med: det giver et uploadet værksark ikke altid; forhåndsvisningen ved importen viser, hvad der ikke kan komme med.</>
                     : kode?.optaget ? <>Arkets egen kode {kode.optaget} er optaget her, så det får koden <strong>{kode.navn}</strong> (af værkets navn i Priser).</>
                         : null}
             </p>
@@ -319,14 +319,14 @@ function Analyse({ a, kode }: { a: Uploadanalyse; kode?: { egen?: string; optage
     if (a.art === "konflikt") {
         return (
             <p className="kf-svar" data-tone="fejl" role="alert" data-tilstand="konflikt">
-                Arket er eksporteret fra {a.vaerk.navn} revision {a.arkRevision}, men værket er siden ændret (nu revision {a.vaerk.revision}). Intet bliver gemt — en upload ville skrive hen over de nyere ændringer. {eksport}, og læg dine ændringer ind i det nye ark.
+                Arket er eksporteret fra {a.vaerk.navn} revision {a.arkRevision}, men værket er siden ændret (nu revision {a.vaerk.revision}). Intet bliver gemt: en upload ville skrive hen over de nyere ændringer. {eksport}, og læg dine ændringer ind i det nye ark.
             </p>
         );
     }
     if (a.art === "anden_eksport" && a.ældre) {
         return (
             <p className="kf-svar" data-tone="fejl" role="alert" data-tilstand="aeldre_format">
-                Arket er eksporteret af en ældre udgave af appen — før appens egne faner (Start og drift, Balancemarked og Øvrige felter) kom med i arket. Det kan ikke gemmes som en revision af {a.vaerk.navn}, fordi appen ikke kan se, hvad du har ændret i forhold til en ny eksport. Intet bliver gemt. {eksport}, og læg dine ændringer ind i det nye ark.
+                Arket er eksporteret af en ældre udgave af appen: før appens egne faner (Start og drift, Balancemarked og Øvrige felter) kom med i arket. Det kan ikke gemmes som en revision af {a.vaerk.navn}, fordi appen ikke kan se, hvad du har ændret i forhold til en ny eksport. Intet bliver gemt. {eksport}, og læg dine ændringer ind i det nye ark.
             </p>
         );
     }
@@ -341,7 +341,7 @@ function Analyse({ a, kode }: { a: Uploadanalyse; kode?: { egen?: string; optage
         return (
             <div className="kf-diff" data-tilstand="ingen_aendringer">
                 <p className="kf-svar" data-tone="fejl" role="alert">
-                    Arket ændrer kun felter, der ikke gemmes ved genupload. Intet bliver gemt — {a.vaerk.navn} forbliver revision {a.vaerk.revision}.
+                    Arket ændrer kun felter, der ikke gemmes ved genupload. Intet bliver gemt: {a.vaerk.navn} forbliver revision {a.vaerk.revision}.
                 </p>
                 <IkkeGemt felter={a.ikkeGemt} />
             </div>
@@ -356,7 +356,7 @@ function Analyse({ a, kode }: { a: Uploadanalyse; kode?: { egen?: string; optage
     return (
         <div className="kf-diff" data-tilstand="revision">
             <p className="kf-svar" role="status">
-                Arket hører til <strong>{a.vaerk.navn}</strong> (kode {a.vaerk.kode}), revision {a.vaerk.revision}. Disse ændringer gemmes som revision {a.vaerk.revision + 1} af netop dette værk — felter, arket ikke bærer, røres ikke. Er det ikke meningen, så vælg "Opret som nyt værk i stedet":
+                Arket hører til <strong>{a.vaerk.navn}</strong> (kode {a.vaerk.kode}), revision {a.vaerk.revision}. Disse ændringer gemmes som revision {a.vaerk.revision + 1} af netop dette værk: felter, arket ikke bærer, røres ikke. Er det ikke meningen, så vælg "Opret som nyt værk i stedet":
             </p>
             {gemmes.length > 0 && (
                 <div className="fjv-tabelrul"><table className="fjv-tabel" data-layout="tabel" aria-label="Ændringer i arket">

@@ -57,11 +57,13 @@ describe("kørselslisten: tekstkolonnerne ombrydes, og deres mindstebredde følg
         expect(regel(analyser, '.fjv-a-kl td[data-kolonne="aendringer"]')).toMatch(/min-width:\s*clamp\(80px,[^,]*cqw,\s*120px\)/);
     });
     it("mærkerne i listen (oprindelse, anbefaling, status) må ombrydes, og talkolonnernes hoveder også (beregnet stil)", () => {
-        const { container: c } = render(<table className="fjv-tabel fjv-a-kl"><thead><tr><th><span className="fjv-a-kl-th">Driftsomkostning (t.kr.)</span></th></tr></thead>
+        const { container: c } = render(<table className="fjv-tabel fjv-a-kl"><thead><tr><th><span className="fjv-a-kl-th"><button type="button" className="fjv-a-kl-sort">Driftsomkostning (t.kr.)</button></span></th></tr></thead>
             <tbody><tr><td><span className="fjv-maerke" data-tone="advarsel">Undersøg nærmere</span></td>
                 <td data-kolonne="objektiv">3.111,6</td><td><span className="fjv-a-kl-delta">−329,4</span></td></tr></tbody></table>);
         expect(ws(c.querySelector(".fjv-maerke"))).toBe("normal");
-        expect(getComputedStyle(c.querySelector(".fjv-a-kl-th")!).flexWrap).toBe("wrap");
+        // Runde 20 (slutgennemgangen): ⓘ bliver på linje med navnet (nowrap); navnet ombrydes inde i sorteringsknappen.
+        expect(getComputedStyle(c.querySelector(".fjv-a-kl-th")!).flexWrap).toBe("nowrap");
+        expect(ws(c.querySelector(".fjv-a-kl-sort"))).not.toBe("nowrap");
         // Tallene selv står stadig på én linje.
         expect(ws(c.querySelector('td[data-kolonne="objektiv"]'))).toBe("nowrap");
         expect(ws(c.querySelector(".fjv-a-kl-delta"))).toBe("nowrap");

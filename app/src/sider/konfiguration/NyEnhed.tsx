@@ -12,7 +12,7 @@ import { objektnavne, type Blad } from "./gruppering";
 import { anvend, manglendeBraendselspris, nyEnhed, tjekNavn } from "./redigering";
 import { nyeFejl, type RedigeringsTilstand } from "./useRedigering";
 import { validerVaerk } from "./validering";
-import { redigerbarTekst, visFelt } from "./vis";
+import { redigerbarTekst, visEnhed, visFelt } from "./vis";
 
 /** Felterne formularen spørger om (resten tages fra skabelonen og kan rettes bagefter). */
 const SPØRG = ["p_max_heat", "p_min_heat", "alpha", "eta_fuel_to_heat", "var_om", "start_cost", "uc_enabled", "min_uptime", "min_downtime", "initial_status"];
@@ -57,14 +57,14 @@ export function NyEnhed({ kode, blade, rt, gåTil }: { kode: string; blade: read
             <Kort titel="Ny enhed" afgraensning={t.navn}
                 budskab={plan ? `${plan.ændringer.filter((æ) => æ.sti.startsWith("units.")).length} felter oprettes under units.${navn} i én ændring${plan.ændringer.some((æ) => æ.sti === prisSti) ? `, sammen med ${prisSti}` : ""}.` : "Vælg type og navn; felterne starter med typens skabelonværdier."}
                 // Gennemgangens fund 9: forslagene er appens egne, ikke modelrepoets — det skal stå, hvor de vælges.
-                fod={`Skabelonens tal er appens egne forslag (egen antagelse; viden/enhedstyper.json), ikke værdier fra modelrepoet${CO2_FAKTOR_FRA_MODELREPOET.has(type) ? " — undtagen CO₂-faktoren, som er modelrepoets (værksarkets konvertering)" : ""}. Erstat dem med værkets egne. Øvrige felter kan rettes bagefter under Enheder.`}>
+                fod={`Skabelonens tal er appens egne forslag (egen antagelse; viden/enhedstyper.json), ikke værdier fra modelrepoet${CO2_FAKTOR_FRA_MODELREPOET.has(type) ? ", undtagen CO₂-faktoren, som er modelrepoets (værksarkets konvertering)" : ""}. Erstat dem med værkets egne. Øvrige felter kan rettes bagefter under Enheder.`}>
                 <div className="kf-formular" data-spalter="2">
                     <label>Type
                         <select className="fjv-felt" value={type} onChange={(e) => vælgType(e.target.value)}>
                             {typer.map(([k, x]) => <option key={k} value={k}>{x.navn}</option>)}
                         </select>
                     </label>
-                    <label>Navn <small>små bogstaver, cifre og _ — fx vp_ny</small>
+                    <label>Navn <small>små bogstaver, cifre og _, fx vp_ny</small>
                         <input className="fjv-felt" value={navn} aria-invalid={navnFejl ? true : undefined} onChange={(e) => setNavn(e.target.value.trim())} />
                         {navnFejl && <span className="kf-felt-fejl">{navnFejl}</span>}
                     </label>
@@ -74,7 +74,7 @@ export function NyEnhed({ kode, blade, rt, gåTil }: { kode: string; blade: read
                         </select>
                     </label>
                     {prisSti && (
-                        <label>{prisPost?.etiket ?? `Pris for ${BRAENDSEL[prisSti.split(".")[1]] ?? prisSti.split(".")[1]}`}<small>{prisPost?.enhed ?? "DKK/MWh brændsel"} · påkrævet · værket har ingen</small>
+                        <label>{prisPost?.etiket ?? `Pris for ${BRAENDSEL[prisSti.split(".")[1]] ?? prisSti.split(".")[1]}`}<small>{visEnhed(prisPost?.enhed ?? "DKK/MWh brændsel")} · påkrævet · værket har ingen</small>
                             <input className="fjv-felt kf-tal-input" inputMode="decimal" aria-invalid={prisFejl ? true : undefined} value={pris} onChange={(e) => setPris(e.target.value)} />
                             {prisFejl && <span className="kf-felt-fejl">{prisFejl}</span>}
                         </label>
@@ -92,7 +92,7 @@ export function NyEnhed({ kode, blade, rt, gåTil }: { kode: string; blade: read
                             );
                         }
                         return (
-                            <label key={f}>{post?.etiket ?? f}<small>{post?.enhed ?? ""}{t.paakraevede.includes(f) ? " · påkrævet" : ""}{værdier.has(f) ? "" : ` · forslag: ${skabelonKilde(type, f)}`}</small>
+                            <label key={f}>{post?.etiket ?? f}<small>{[visEnhed(post?.enhed), t.paakraevede.includes(f) && "påkrævet", !værdier.has(f) && `forslag: ${skabelonKilde(type, f)}`].filter(Boolean).join(" · ")}</small>
                                 <input className="fjv-felt kf-tal-input" inputMode="decimal" aria-invalid={fejl ? true : undefined}
                                     value={værdier.get(f) ?? redigerbarTekst(gammel)} onChange={(e) => sæt(f, e.target.value)} />
                                 {fejl && <span className="kf-felt-fejl">{fejl}</span>}

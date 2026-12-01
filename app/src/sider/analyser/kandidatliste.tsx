@@ -25,7 +25,7 @@ function Raekke({ c, denne }: { c: Kandidat; denne: string }) {
                     <span>{c.navn}</span>
                     {c.naturlig && <Maerke tone="ok">Naturlig reference</Maerke>}
                     {c.status === "ja" && <Maerke tone="ok">Sammenlignelig</Maerke>}
-                    {c.sammeInput && c.status === "ja" && <Maerke>Samme input — kontrol for solverstøj</Maerke>}
+                    {c.sammeInput && c.status === "ja" && <Maerke>Samme input: kontrol for solverstøj</Maerke>}
                     {!c.faerdig && <StatusMaerke status={c.k.status} />}
                 </div>
                 <div className="fjv-a-kand-meta">
@@ -41,7 +41,7 @@ function Raekke({ c, denne }: { c: Kandidat; denne: string }) {
             <div className="fjv-a-kand-tal">
                 <div><span className="fjv-a-tal">{c.k.objektiv_dkk == null ? "–" : `${tal(c.k.objektiv_dkk)} kr.`}</span> <span className="fjv-a-svag">driftsomkostning</span></div>
                 {/* Runde 15 (mail 1): ingen "billigere/dyrere end denne" om en kørsel, der ikke kan sammenlignes direkte. */}
-                <div className={c.delta == null ? "fjv-a-svag" : undefined}>{c.status === "ja" || !c.faerdig ? deltaTekst(c.delta) : c.status === "ukendt" ? "ingen differens — det kan ikke afgøres, om den kan sammenlignes" : "ingen differens — kan ikke sammenlignes direkte"}</div>
+                <div className={c.delta == null ? "fjv-a-svag" : undefined}>{c.status === "ja" || !c.faerdig ? deltaTekst(c.delta) : c.status === "ukendt" ? "ingen differens: det kan ikke afgøres, om den kan sammenlignes" : "ingen differens: kan ikke sammenlignes direkte"}</div>
             </div>
         </>
     );

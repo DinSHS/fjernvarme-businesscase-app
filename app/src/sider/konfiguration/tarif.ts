@@ -111,12 +111,12 @@ export function laesTarif(værdi: ReadonlyMap<string, string>): Tarif {
     const saesoner = [...sæsonMap.values()];
     if (findes) {
         if (saesoner.length === 0) fejl.push({ sti: `${NET}.seasons`, besked: "Tarifprofilen er ufuldstændig: net_tariff.seasons mangler eller er tom (src/tariff.py:231-234)." });
-        if (baand.length === 0) fejl.push({ sti: `${NET}.bands`, besked: "Tarifprofilen er ufuldstændig: net_tariff.bands mangler — ingen tidsintervaller kan pege på et bånd." });
+        if (baand.length === 0) fejl.push({ sti: `${NET}.bands`, besked: "Tarifprofilen er ufuldstændig: net_tariff.bands mangler: ingen tidsintervaller kan pege på et bånd." });
         let alleHarMåneder = true;
         for (const s of saesoner) {
             const har = harNøgle.get(s.navn) ?? new Set();
             for (const k of ["months", "weekday", "weekend"]) {
-                if (!har.has(k)) fejl.push({ sti: `${NET}.seasons.${s.navn}.${k}`, besked: `Sæson ${s.navn}: ${k} mangler — modellen kræver months, weekday og weekend i hver sæson.` });
+                if (!har.has(k)) fejl.push({ sti: `${NET}.seasons.${s.navn}.${k}`, besked: `Sæson ${s.navn}: ${k} mangler: modellen kræver months, weekday og weekend i hver sæson.` });
             }
             if (!har.has("months")) alleHarMåneder = false;
             for (const dag of ["weekday", "weekend"] as const) {

@@ -25,7 +25,7 @@ export function useFarvesaet(): Farvesaet {
 const SAET_ETIKET: Record<Farvesaet, string> = { roedgroen: "Rød/grøn", blaaroed: "Blå/rød", neutral: "Neutral" };
 const SAET_FORKLARING: Record<Farvesaet, string> = {
     roedgroen: "Grøn = mere eller bedre, rød = mindre eller dårligere",
-    blaaroed: "Blå = mere eller bedre, rød = mindre eller dårligere — kan skelnes af farveblinde",
+    blaaroed: "Blå = mere eller bedre, rød = mindre eller dårligere: kan skelnes af farveblinde",
     neutral: "IBCS: blå/orange for retning, temaets god/dårlig for virkning",
 };
 

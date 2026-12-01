@@ -212,7 +212,7 @@ function App() {
                         </UkendtAdresse>
                     ) : (
                         <ErrorBoundary FallbackComponent={OmraadeFejl} resetKeys={[valgt.id, sti.join("/")]}>
-                            <Suspense fallback={<div className="fjv-skelet" style={{ height: 240 }} aria-busy="true" />}>
+                            <Suspense fallback={<div className="fjv-skelet fjv-omraade-venter" style={{ height: 240 }} aria-busy="true" />}>
                                 <valgt.Komponent sti={omraade === valgt.id ? sti : []} gåTil={gåTil} bruger={bruger} />
                             </Suspense>
                         </ErrorBoundary>

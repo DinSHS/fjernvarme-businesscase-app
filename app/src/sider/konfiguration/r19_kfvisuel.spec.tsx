@@ -67,6 +67,17 @@ describe("[BEKRÆFT] samlet pr. gruppe", () => {
         render(<FeltListe blade={[med(a, true), med(b, true), med(c, false)]} visAlle red={RED(false)} gruppe={(x) => (x.sti === c.sti ? "B" : "A")} />);
         expect([...document.querySelectorAll("tr.kf-gruppe")].map((r) => r.textContent)).toEqual(["A (2 af 2 [BEKRÆFT])", "B"]);
     });
+    it("en gruppe med ét markeret felt får samme dæmpede stil som en hel gruppe (runde 20), ikke pillen i rækken", () => {
+        render(<FeltListe blade={[med(a, true), med(b, true), med(c, true)]} visAlle red={RED(false)} gruppe={(x) => (x.sti === c.sti ? "B" : "A")} />);
+        expect([...document.querySelectorAll("tr.kf-gruppe")].map((r) => r.textContent)).toEqual(["A (2 af 2 [BEKRÆFT])", "B ([BEKRÆFT])"]);
+        expect(document.querySelectorAll("tbody .fjv-maerke")).toHaveLength(0);
+        expect(document.querySelectorAll("tbody .kf-bekraeft")).toHaveLength(3);
+        cleanup();
+        // Er gruppens række skjult (feltet bærer selv navnet), står pillen stadig i rækken.
+        render(<FeltListe blade={[med(c, true)]} visAlle red={RED(false)} gruppe={() => "B"} skjulEnkeltGrupper={() => true} />);
+        expect(document.querySelector("tr.kf-gruppe")).toBeNull();
+        expect([...document.querySelectorAll("tbody .fjv-maerke")].map((m) => m.textContent)).toEqual(["[BEKRÆFT]"]);
+    });
     it("skjulEnkeltGrupper skjuler kun overskriften over en gruppe med ét felt, og kun når feltet selv bærer navnet", () => {
         render(<FeltListe blade={[a, b, c]} visAlle red={RED(false)} gruppe={(x) => (x.sti === c.sti ? "B" : "A")} skjulEnkeltGrupper={() => true} />);
         expect([...document.querySelectorAll("tr.kf-gruppe")].map((r) => r.textContent)).toEqual(["A"]);

@@ -45,7 +45,7 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
                             <input className="fjv-felt" value={filter} onChange={(e) => setFilter(e.target.value)} />
                         </label>
                     </div>
-                    <DataTilstand h={log}>
+                    <DataTilstand h={log} raekker={6}>
                         {() => (
                             <Tabel rækker={rækker.slice(0, 500)} nøgle={(r) => r.id}
                                 tom={filter ? "Ingen ændringer matcher filteret." : visImport ? "Loggen er tom." : "Ingen ændringer siden importen."}
@@ -65,7 +65,7 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
             <Gitter form="6-6">
                 <Kort titel="Revisioner" afgraensning="pr. gem" budskab={log.data ? `${revs.length} ${revs.length === 1 ? "revision" : "revisioner"}; værket er på revision ${vaerk.revision}.` : undefined}
                     fod="En revision er én anmodning udført i én transaktion.">
-                    <DataTilstand h={log}>
+                    <DataTilstand h={log} raekker={4}>
                         {() => (
                             <Tabel rækker={revs} nøgle={(r) => String(r.revision)}
                                 kolonner={[
@@ -109,9 +109,9 @@ export function AendringerSidenKoersel({ vaerk, blade, koerselId, gåTil }: { va
     const tillæg = useMemo(() => (input.data ? koerselsTillaeg(input.data) : []), [input.data]);
     const n = (art: string) => diff?.filter((d) => d.art === art).length ?? 0;
     const budskab = !valgt ? undefined : !diff ? undefined
-        : input.data!.length === 0 ? "Kørslen har intet frosset input (kørt før frysningen fandtes) — den kan ikke sammenlignes."
+        : input.data!.length === 0 ? "Kørslen har intet frosset input (kørt før frysningen fandtes): den kan ikke sammenlignes."
         : diff.length === 0
-            ? `Værkets blade er uændrede siden kørslen (revision ${valgt.vaerk_revision}) — med samme model- og datacommit kan resultatet genskabes.`
+            ? `Værkets blade er uændrede siden kørslen (revision ${valgt.vaerk_revision}): med samme model- og datacommit kan resultatet genskabes.`
             : `${diff.length} ${diff.length === 1 ? "blad er" : "blade er"} ændret siden kørslen (revision ${valgt.vaerk_revision} → ${vaerk.revision}): ${n("ændret")} ændret, ${n("tilføjet")} tilføjet, ${n("fjernet")} fjernet.`;
 
     return (
@@ -119,7 +119,7 @@ export function AendringerSidenKoersel({ vaerk, blade, koerselId, gåTil }: { va
             <Gitter form="4-8">
                 <Kort titel="Kørsler" afgraensning="af dette værk" budskab={koersler.data ? (koersler.data.length ? `${koersler.data.length} ${koersler.data.length === 1 ? "kørsel" : "kørsler"}; vælg én at sammenligne med.` : "Værket er ikke kørt endnu.") : undefined}
                     fod="Sammenligningen bruger kørslens frosne input (KoerselInput, kilde = værk).">
-                    <DataTilstand h={koersler}>
+                    <DataTilstand h={koersler} raekker={4}>
                         {(rk) => (
                             <Tabel rækker={rk} nøgle={(k) => k.id} valgt={valgt?.id} onVælg={(k) => gåTil(`konfiguration/${vaerk.kode}/aendringer/${k.id}`)}
                                 tom="Ingen kørsler."
@@ -134,7 +134,7 @@ export function AendringerSidenKoersel({ vaerk, blade, koerselId, gåTil }: { va
                 <Kort titel="Ændringer siden kørslen" afgraensning={valgt ? `${tidspunkt(valgt.bestilt)} · revision ${valgt.vaerk_revision}` : "ingen kørsel valgt"} budskab={budskab}
                     fod={valgt ? <>Model {valgt.model_commit?.slice(0, 7) ?? "–"} · data {valgt.data_commit?.slice(0, 7) ?? "–"}. Tekstlig sammenligning: 12 og 12,0 er forskellige værdier for modellen.</> : undefined}>
                     {valgt ? (
-                        <DataTilstand h={input}>
+                        <DataTilstand h={input} raekker={6}>
                             {() => (
                                 <Tabel rækker={diff ?? []} nøgle={(d) => d.sti} tom="Ingen forskelle."
                                     kolonner={[
@@ -172,21 +172,22 @@ export function Kildefil({ vaerk, blade }: { vaerk: VaerkInfo; blade: readonly B
     const kilde = useKildeYaml(vaerk.id);
     const [rekonstrueret, setRekonstrueret] = useState(false);
     const yaml = useMemo(() => rekonstruerYaml(blade, [
-        `Rekonstrueret af appen ud fra databasens blade — værk ${vaerk.kode}, revision ${vaerk.revision}.`,
+        `Rekonstrueret af appen ud fra databasens blade: værk ${vaerk.kode}, revision ${vaerk.revision}.`,
         "Kommentarerne er dem, importen gemte pr. felt; sektionsoverskrifter fra den oprindelige fil er ikke med.",
     ]), [blade, vaerk.kode, vaerk.revision]);
     const original = kilde.data?.ok ? kilde.data.tekst : undefined;
     const vis = rekonstrueret || !original ? yaml : original;
     const budskab = kilde.data === undefined && !kilde.fejl ? undefined
         : original && !rekonstrueret
-            ? `Den oprindelige ${vaerk.kilde_fil ?? "kildefil"} (${(kilde.data!.bytes ?? original.length).toLocaleString("da-DK")} tegn)${vaerk.revision > 1 ? ` — værket er siden ændret (revision ${vaerk.revision}); den rekonstruerede viser de nuværende værdier.` : "; værket er uændret siden importen."}`
-            : `Rekonstrueret YAML med de nuværende værdier (${blade.length} felter)${original ? "." : ` — ${kilde.data?.fejl ?? kilde.fejl?.message ?? "der er ingen oprindelig kildefil"}.`}`;
+            ? `Den oprindelige ${vaerk.kilde_fil ?? "kildefil"} (${(kilde.data!.bytes ?? original.length).toLocaleString("da-DK")} tegn)${vaerk.revision > 1 ? `: værket er siden ændret (revision ${vaerk.revision}); den rekonstruerede viser de nuværende værdier.` : "; værket er uændret siden importen."}`
+            : `Rekonstrueret YAML med de nuværende værdier (${blade.length} felter)${original ? "." : `: ${kilde.data?.fejl ?? kilde.fejl?.message ?? "der er ingen oprindelig kildefil"}.`}`;
     return (
         <Gitter>
             <Kort titel="Kildefil" afgraensning={original && !rekonstrueret ? "som importeret" : "rekonstrueret"} budskab={budskab}
                 handling={original ? <label className="kf-kontakt"><input type="checkbox" checked={rekonstrueret} onChange={(e) => setRekonstrueret(e.target.checked)} />Vis rekonstrueret</label> : undefined}
                 fod="Kun til visning. Ændringer laves i fanerne; den oprindelige fil i lakehouset røres aldrig.">
-                {kilde.data === undefined && !kilde.fejl ? <div className="fjv-skelet" style={{ height: 240 }} aria-busy="true" /> : <pre className="kf-pre" data-layout="kildefil">{vis}</pre>}
+                {/* Skelettet har kildefilens målte højde (ca. 520 px); 240 px gav et hop på 275 px, når filen kom. */}
+                {kilde.data === undefined && !kilde.fejl ? <div className="fjv-skelet" style={{ height: 520 }} aria-busy="true" /> : <pre className="kf-pre" data-layout="kildefil">{vis}</pre>}
             </Kort>
         </Gitter>
     );

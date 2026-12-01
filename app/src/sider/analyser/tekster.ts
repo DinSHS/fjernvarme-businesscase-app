@@ -29,7 +29,7 @@ export const SPOR_B_FORBEHOLD = "Spor B (værkets egen reservation som loft): be
  */
 export const FLERE_LAGRE_FORBEHOLD = "Fordelingen mellem flere lagre er ikke entydig: der findes flere optimale løsninger med samme samlede "
     + "lagerindhold, produktion og driftsomkostning. Hvad der afgør, hvilken modellen vælger, er ikke fundet. Læs summen over lagrene; et tal "
-    + "pr. lager — og et ΔRef pr. lager — kan skifte, uden at resultatet er et andet.";
+    + "pr. lager (og et ΔRef pr. lager) kan skifte, uden at resultatet er et andet.";
 
 /** Fodnoten om N−1: intervaldata mangler første interval. */
 export const N_MINUS_1 = "Intervaldata mangler kørslens første interval: modellens timefil udelader det. Objektivet og nøgletallene "

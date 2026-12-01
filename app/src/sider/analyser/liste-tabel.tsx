@@ -29,10 +29,13 @@ const stop = (e: React.MouseEvent) => e.stopPropagation();
  * tekst er kun navnet, og parflowet giver alle par af samme spørgsmål samme navne — i en skærmlæsers linkliste stod
  * samme spørgsmål for januar og juni som to ens links. Den synlige tekst står først i navnet (WCAG 2.5.3).
  */
-const linknavn = (r: ListeRaekke) => `${r.scenarie?.navn ?? r.side.navn} — ${r.side.vaerkNavn}, ${r.periode.datoer}`;
+const linknavn = (r: ListeRaekke) => `${r.scenarie?.navn ?? r.side.navn} (${r.side.vaerkNavn}, ${r.periode.datoer})`;
 
-/** `indryk`: dybden i familiens træ vises kun, når rækkerne står i træets rækkefølge. */
-function Navn({ r, indryk }: { r: ListeRaekke; indryk: boolean }) {
+/**
+ * `indryk`: dybden i familiens træ vises kun, når rækkerne står i træets rækkefølge. `grupperet`: gruppens overskrift og
+ * kolonnen Periode siger værk og periode, så de står ikke en tredje gang under navnet (slutgennemgangen, runde 20).
+ */
+function Navn({ r, indryk, grupperet }: { r: ListeRaekke; indryk: boolean; grupperet: boolean }) {
     const d = indryk ? r.dybde : 0;
     return (
         <div className="fjv-a-kl-navn" data-dybde={d || undefined} style={{ marginLeft: d ? `${(d - 1) * 12}px` : undefined }}>
@@ -42,18 +45,20 @@ function Navn({ r, indryk }: { r: ListeRaekke; indryk: boolean }) {
             <a className="fjv-lnk fjv-a-kl-titel" href={`#/analyser/${r.k.id}`} onClick={stop} aria-label={linknavn(r)}>{r.scenarie?.navn ?? r.side.navn}</a>
             {r.spoergsmaal && <span className="fjv-a-kl-spm">{r.spoergsmaal}</span>}
             {/* Fund 3.3: parflowet giver alle par af samme spørgsmål samme navn — perioden skelner dem, lige ved navnet. */}
-            <span className="fjv-a-kl-lille fjv-a-svag">{r.side.vaerkNavn} · {r.periode.datoer}</span>
+            {!grupperet && <span className="fjv-a-kl-lille fjv-a-svag">{r.side.vaerkNavn} · {r.periode.datoer}</span>}
         </div>
     );
 }
 
-/** Kolonnen "Oprindelse". Eksporteret til test (information/r15c_loesning.spec.tsx). */
+/**
+ * Kolonnen "Oprindelse". Eksporteret til test (information/r15c_loesning.spec.tsx). Oprindelsen er almindelig tekst; kun
+ * røgtesten er et mærke, fordi den er en advarsel (slutgennemgangen: "Bestilt i appen" stod som grå pille i hver række).
+ */
 export function OprindelseCelle({ r }: { r: ListeRaekke }) {
     const o = r.oprindelse;
-    const tone = o.type === "roegtest" ? "advarsel" : o.type === "readme" ? "ok" : "neutral";
     return (
         <div className="fjv-a-kl-stak">
-            <Maerke tone={tone}>{o.etiket}</Maerke>
+            {o.type === "roegtest" ? <Maerke tone="advarsel">{o.etiket}</Maerke> : <span className="fjv-a-kl-oprindelse">{o.etiket}</span>}
             {/* P2-6: en README-reference, der blev kørt som teknisk prøve (probe-…), beholder røgtestmærket. */}
             {o.type !== "roegtest" && o.roegtest && <span title="Scenariet bærer et teknisk testnavn (probe-…): kørslen er en prøve af kørselsvejen, som også opfylder kravene til en README-reference."><Maerke tone="advarsel">{OPRINDELSE_ETIKET.roegtest}</Maerke></span>}
             {o.detalje && <span className="fjv-a-kl-lille fjv-a-svag" title={o.readme ? `README-referencetal: ${o.readme.navn} (${o.readme.vindue})` : undefined}>{o.detalje}</span>}
@@ -83,11 +88,17 @@ function Delta({ r }: { r: ListeRaekke }) {
     );
 }
 
+/** Rollen i grupperet visning, hvor gruppens overskrift siger resten. */
+const KORT_ROLLE: Partial<Record<string, string>> = { reference: "Reference", scenarie: "Scenarie" };
+
 /** Cellernes indhold pr. kolonne-id (kolonnernes navne og rækkefølge: `KOLONNER` i liste-visning.ts). */
-const VIS: Record<string, (r: ListeRaekke, k: Koersel, indryk: boolean) => ReactNode> = {
-    spoergsmaal: (r, _k, indryk) => <Navn r={r} indryk={indryk} />,
+const VIS: Record<string, (r: ListeRaekke, k: Koersel, indryk: boolean, grupperet: boolean) => ReactNode> = {
+    spoergsmaal: (r, _k, indryk, grupperet) => <Navn r={r} indryk={indryk} grupperet={grupperet} />,
     aendringer: (r) => <span className="fjv-a-kl-aendr">{r.aendringer}</span>,
-    rolle: (r) => <span className={r.rolle.type === "gentagelse" ? "fjv-a-svag" : undefined}>{r.rolle.tekst}</span>,
+    // Grupperet siger gruppens overskrift, hvilket par det er; rollen er så kun "Reference" eller "Scenarie" (den fulde
+    // tekst står i title og i kronologisk visning).
+    rolle: (r, _k, _i, grupperet) => <span className={r.rolle.type === "gentagelse" ? "fjv-a-svag" : undefined}
+        title={grupperet && KORT_ROLLE[r.rolle.type] ? r.rolle.tekst : undefined}>{grupperet ? KORT_ROLLE[r.rolle.type] ?? r.rolle.tekst : r.rolle.tekst}</span>,
     oprindelse: (r) => <OprindelseCelle r={r} />,
     periode: (r) => <div className="fjv-a-kl-stak"><span>{r.periode.laengde ?? "–"}</span><span className="fjv-a-kl-lille fjv-a-svag fjv-fast">{r.periode.datoer}</span></div>,
     markeder: (r) => <Markeder r={r} />,
@@ -150,7 +161,7 @@ export function KoerselTabel({ grupper, raekker, flere, sortering, onSorter, val
                 {/* Etiketten er klikmålet, 24 × 24 px (del E, B4); et klik på den åbner ikke kørslen (rækkens onClick). */}
                 <td><label className="fjv-a-vaelg-maal" onClick={stop}><input type="checkbox" className="fjv-a-vaelg" aria-label="Vælg til sammenligning" checked={valgte.includes(r.k.id)}
                     onChange={() => onVaelg(r.k.id)} /></label></td>
-                {kolonner.map((c) => <td key={c.id} className={c.tal ? "fjv-h" : undefined} data-kolonne={c.id}>{VIS[c.id](r, k, indryk)}</td>)}
+                {kolonner.map((c) => <td key={c.id} className={c.tal ? "fjv-h" : undefined} data-kolonne={c.id}>{VIS[c.id](r, k, indryk, grupper !== null)}</td>)}
             </tr>
         );
     };

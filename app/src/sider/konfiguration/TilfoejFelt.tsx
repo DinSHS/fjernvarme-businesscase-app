@@ -66,7 +66,7 @@ export function TilfoejFelt({ rt, sektioner, objekt }: { rt: RedigeringsTilstand
                     <p className="kf-kilde">
                         {k.standard_json !== null
                             ? `Modellens standard: ${redigerbarTekst(k.standard_json)} (${k.standardKilde}). Med standarden regner modellen som før; feltet kan bagefter rettes og bruges i scenarier.`
-                            : `Modellen har ingen standard for feltet — skriv værkets egen værdi. Kilde: ${k.post.kilde}.`}
+                            : `Modellen har ingen standard for feltet. Skriv værkets egen værdi. Kilde: ${k.post.kilde}.`}
                     </p>
                 </div>
             )}

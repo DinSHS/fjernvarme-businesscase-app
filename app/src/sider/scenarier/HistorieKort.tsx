@@ -17,7 +17,7 @@ import { sammenlignHref } from "./koersel-logik";
 import { forventetInput, type Blade, type Scenariefelter, type Ændring } from "./logik";
 import type { TidsserieInfo } from "./varmelast";
 
-export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod }: {
+export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod, venter }: {
     /** 1 sætning før kørsel; 2–3 efter kørsel med reference. */
     saetninger: readonly string[];
     fase: "før" | "efter";
@@ -25,6 +25,8 @@ export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod }
     kategori?: { tekst: string; tone: "ok" | "advarsel" | "fejl" | "neutral" };
     sammenlignHref?: string;
     fod?: string;
+    /** Kørslernes resultater hentes: et skelet i den fulde histories højde, så kortene under ikke rykker, når den kommer. */
+    venter?: boolean;
 }) {
     // Det lykkedes: en kvittering (runde 17). Det mislykkedes: beskeden står i kortet, hvor teksten kan markeres.
     const [kopieret, setKopieret] = useState<"fejl" | undefined>();
@@ -47,6 +49,7 @@ export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod }
                 </Knap>
             </span>}
             fod={fod}>
+            {venter && <div className="fjv-skelet" style={{ height: 115 }} role="status" aria-busy="true" aria-label="Henter data" />}
             {(saetninger.length > 1 || kategori || sammenlignHref) && (
                 <div className="fs-blok">
                     {saetninger.slice(1).map((s, i) => <p key={i} className="fs-tekst">{s}</p>)}
@@ -56,7 +59,7 @@ export function HistorieKort({ saetninger, fase, kategori, sammenlignHref, fod }
                     </div>
                 </div>
             )}
-            {kopieret === "fejl" && <p className="fs-lille" role="status">Browseren tillod ikke at kopiere — markér teksten i stedet.</p>}
+            {kopieret === "fejl" && <p className="fs-lille" role="status">Browseren tillod ikke at kopiere. Markér teksten i stedet.</p>}
         </Kort>
     );
 }
@@ -111,7 +114,7 @@ export function ScenarieHistorie({ s, ændringer, felter, blade, vaerkNavn, bekr
             vaerkNavn, bekraeft, serier,
         );
         // Runde 15 (mail 2): kortet siger, hvilke to kørsler det er regnet af — de samme som nøgletallet i kortet "Kørsel".
-        const koersler = `Scenariet: kørslen bestilt ${tidspunkt(seneste!.bestilt)}; referencen «${r?.navn ?? "referencen"}»: kørslen bestilt ${tidspunkt(reference!.bestilt)} — de samme to kørsler som nøgletallet i kortet "Kørsel".`;
+        const koersler = `Scenariet: kørslen bestilt ${tidspunkt(seneste!.bestilt)}; referencen «${r?.navn ?? "referencen"}»: kørslen bestilt ${tidspunkt(reference!.bestilt)}: de samme to kørsler som nøgletallet i kortet "Kørsel".`;
         return (
             <HistorieKort fase="efter" saetninger={[h.tekst]}
                 kategori={{ tekst: h.vurdering.maerke, tone: h.vurdering.tone }}
@@ -120,7 +123,9 @@ export function ScenarieHistorie({ s, ændringer, felter, blade, vaerkNavn, bekr
         );
     }
     return (
-        <HistorieKort fase="før" saetninger={s1 ? [s1] : []}
+        // Slutgennemgangen (CLS): mens de to kørslers resultater hentes, holder et skelet den fulde histories plads. Før voksede
+        // kortet 133 > 248 px, og Indstillinger rykkede 139 px ned, et øjeblik efter at siden var tegnet.
+        <HistorieKort fase={færdigt ? "efter" : "før"} saetninger={s1 ? [s1] : []} venter={færdigt}
             fod={færdigt ? "Henter kørslernes resultater …"
                 : seneste?.status === "faerdig" && !refId
                     ? "Scenariet har ingen reference, så resultatet fortælles ikke som en forskel. Opret et par fra \"Nyt scenarie fra et spørgsmål\", eller sammenlign i Analyser."

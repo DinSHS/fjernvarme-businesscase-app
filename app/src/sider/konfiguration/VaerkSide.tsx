@@ -93,7 +93,10 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
             budskab={<span className="fjv-budskab-plads">{parametre.data ? vaerkBudskab(g, enheder, lagre)
                 : (vaerker.fejl ?? parametre.fejl) ? "Værket kunne ikke hentes."
                 : vaerker.data && !vaerk ? undefined : "Henter værket …"}</span>}
-            meta={vaerk && parametre.data ? <ModelrepoLinje vaerk={vaerk} rod={rodKode(vaerk, vaerker.data)} blade={modelBlade} /> : undefined}
+            // Metalinjen har sin plads, mens værket hentes (slutgennemgangen): før kom den med parametrene og skubbede knapper og
+            // faner 41 px ned (58 px ved 390 px).
+            meta={vaerk && parametre.data ? <ModelrepoLinje vaerk={vaerk} rod={rodKode(vaerk, vaerker.data)} blade={modelBlade} />
+                : (vaerker.fejl ?? parametre.fejl) || (vaerker.data && !vaerk) ? undefined : <span className="fjv-meta-plads" />}
             handlinger={<>
                 {/* Fra værket til et spørgsmål (runde 17, del G, trin 8; fund 10): vejledningen siger "find et værk → stil et
                     spørgsmål", men siden havde ingen vej dertil. */}
@@ -105,7 +108,7 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
                 <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}>Åbn værksark</a>
                 <label className="kf-kontakt"><input type="checkbox" checked={visAlle} onChange={(e) => setVisAlle(e.target.checked)} />Vis alle felter</label>
                 {vaerk && <span className="kf-note">{vaerk.kode} · revision {vaerk.revision}</span>}
-                {rt.red.aktiv && <Maerke tone="advarsel">Redigerer — {rt.ændringer.length} {rt.ændringer.length === 1 ? "ændring" : "ændringer"} i udkastet</Maerke>}
+                {rt.red.aktiv && <Maerke tone="advarsel">Redigerer: {rt.ændringer.length} {rt.ændringer.length === 1 ? "ændring" : "ændringer"} i udkastet</Maerke>}
             </>}>
             <nav ref={fanelinje} className="kf-faner" aria-label="Værkets afsnit">
                 {faner.map((f) => (

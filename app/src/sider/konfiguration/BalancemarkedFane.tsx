@@ -251,7 +251,7 @@ export function FjernBalancemarked({ kode, rt, gåTil, scenarieAendringer, scena
         <Gitter>
             <Kort titel="Fjern balancemarkedet" afgraensning={`${plan.stier.length} felter i én revision`}
                 budskab={plan.stier.length ? "Hele balancing-blokken slettes. Ændringen logges og kan ses i revisionsloggen; blokken kan lægges til igen." : "Værket har ingen balancing-blok."}
-                fod="Prækvalifikationen på enhederne (units.<enhed>.ancillary) står urørt — den er enhedernes egne felter.">
+                fod="Prækvalifikationen på enhederne (units.<enhed>.ancillary) står urørt: den er enhedernes egne felter.">
                 <ul className="kf-fund">{plan.stier.map((s) => <li key={s}><span className="kf-sti">{s}</span><span>{visFelt(rt.nu.get(s) ?? "null")}</span></li>)}</ul>
                 {refs === undefined && <p className="kf-kilde">Tjekker scenarier…</p>}
                 {navne.length > 0 && <p className="kf-svar" data-tone="fejl">Kan ikke fjernes: scenarierne {navne.join(", ")} ændrer felter i blokken. Ret eller arkivér dem først.</p>}

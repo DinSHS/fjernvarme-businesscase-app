@@ -71,7 +71,7 @@ export function varmelastMuligheder(serier: readonly TidsserieInfo[], rodKode: s
     const add = (valg: Varmelastvalg, etiket: string) => ud.push({ valg, nøgle: valgNøgle(valg), etiket });
     add({ type: "aktiv" }, aktiv
         ? `Værkets aktive tidsserie: ${aktiv.navn} (${serieperiode(aktiv)})`
-        : "Følg værkets aktive tidsserie (ingen aktiv nu — regnes syntetisk)");
+        : "Følg værkets aktive tidsserie (ingen aktiv nu, så den regnes syntetisk)");
     add({ type: "syntetisk" }, "Syntetisk (af værkets varmelastparametre og vejret)");
     for (const s of varmelastSerier(serier)) {
         if (s.status !== "gyldig") continue;
@@ -160,13 +160,13 @@ export function tjekVarmelast(valg: Varmelastvalg, serier: readonly TidsserieInf
     const s = valgtSerie(valg, serier);
     // "Følg værkets aktive" uden en aktiv serie er bare syntetisk — ingen fejl (K5-F6).
     if (!s && valg.type === "aktiv") return [];
-    if (!s) return [{ niveau: "fejl", tekst: "Den valgte tidsserie findes ikke længere i værket — vælg en anden." }];
+    if (!s) return [{ niveau: "fejl", tekst: "Den valgte tidsserie findes ikke længere i værket. Vælg en anden." }];
     if (s.rolle !== "varmelast") return [{ niveau: "fejl", tekst: `"${s.navn}" er ikke en varmelast-serie (${s.rolle}).` }];
     if (s.status !== "gyldig") return [{ niveau: "fejl", tekst: `Tidsserien "${s.navn}" er ikke gyldig (status: ${s.status}) og kan ikke bruges.` }];
     const fund: Fund[] = [];
     if (valg.type === "aktiv") {
         const aktive = varmelastSerier(serier).filter((x) => x.aktiv && x.status === "gyldig");
-        if (aktive.length > 1) fund.push({ niveau: "fejl", tekst: `Værket har ${aktive.length} aktive varmelast-serier — gør kun én aktiv under Konfiguration → Tidsserier, eller vælg en bestemt serie her.` });
+        if (aktive.length > 1) fund.push({ niveau: "fejl", tekst: `Værket har ${aktive.length} aktive varmelast-serier. Gør kun én aktiv under Konfiguration → Tidsserier, eller vælg en bestemt serie her.` });
     }
     // Kørslens EFFEKTIVE akse, som backendens effektivAkse og tjekSolprofil: scenariets datoer som hele døgn (00–23 UTC),
     // ellers værkets time.start/time.end PRÆCIST. Runde 17, del J, J1 (Codex 5, P2.1): før blev *Værkets egen* til hele
@@ -262,15 +262,15 @@ export function tjekSolprofil(ændringer: readonly Ændring[], _heat_csv: string
     let s: TidsserieInfo | undefined;
     if (typeof valg === "string" && valg) {
         s = gyldige.find((x) => x.id.toLowerCase() === valg.toLowerCase());
-        if (!s) return [{ niveau: "fejl", tekst: "Den valgte solprofil findes ikke blandt værkets gyldige tidsserier — vælg en anden." }];
+        if (!s) return [{ niveau: "fejl", tekst: "Den valgte solprofil findes ikke blandt værkets gyldige tidsserier. Vælg en anden." }];
     } else {
         const aktive = gyldige.filter((x) => x.rolle === "solprofil" && x.aktiv);
-        if (aktive.length > 1) return [{ niveau: "fejl", tekst: `Værket har ${aktive.length} aktive solprofil-tidsserier — gør kun én aktiv under Konfiguration → Tidsserier, før der køres.` }];
+        if (aktive.length > 1) return [{ niveau: "fejl", tekst: `Værket har ${aktive.length} aktive solprofil-tidsserier. Gør kun én aktiv under Konfiguration → Tidsserier, før der køres.` }];
         s = aktive[0];
     }
     if (!s) {
         const markør = [...blade].some(([sti, v]) => /^units\.[^.]+\.production_profile_path$/.test(sti) && v === JSON.stringify(SOLPROFIL_MARKOER));
-        return markør ? [{ niveau: "fejl", tekst: "Værket bruger en solprofil-tidsserie, men ingen er aktiv eller valgt — gør en af værkets solprofiler aktiv under Konfiguration → Tidsserier." }] : [];
+        return markør ? [{ niveau: "fejl", tekst: "Værket bruger en solprofil-tidsserie, men ingen er aktiv eller valgt. Gør en af værkets solprofiler aktiv under Konfiguration → Tidsserier." }] : [];
     }
     let fra: number, til: number;
     if (periode.start && periode.slut) { fra = Date.parse(`${periode.start}T00:00:00Z`); til = Date.parse(`${periode.slut}T23:00:00Z`); }

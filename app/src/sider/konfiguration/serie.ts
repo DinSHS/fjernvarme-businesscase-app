@@ -38,7 +38,7 @@ export const MAKS_POSITIONER = DATAKRAV.graenser.max_raekker;
 export function forLangTekst(positioner: number, medVærdi?: number): string {
     const år = positioner / 8766;
     return `Serien spænder over ${positioner.toLocaleString("da-DK")} timer (${år.toLocaleString("da-DK", { maximumFractionDigits: 1 })} år)`
-        + `${medVærdi !== undefined ? `, men kun ${medVærdi.toLocaleString("da-DK")} har en værdi` : ""} — huller gør den for lang til at blive vist`
+        + `${medVærdi !== undefined ? `, men kun ${medVærdi.toLocaleString("da-DK")} har en værdi` : ""}: huller gør den for lang til at blive vist`
         + ` (højst ${MAKS_POSITIONER.toLocaleString("da-DK")} timer). Del filen op, eller fjern de fjerne enkeltrækker.`;
 }
 

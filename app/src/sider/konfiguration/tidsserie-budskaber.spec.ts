@@ -58,7 +58,7 @@ describe("analyse-budskaber", () => {
         expect(dækningBudskab(a)).toBe("1 hul på i alt 2 timer (0,3 %); det længste er 2 timer fra 5. jan. 2025 kl. 05.");
     });
     it("energi uden helt år", () => {
-        expect(energiBudskab(a, "varmelast")).toMatch(/^Varmeproduktion 16,0 GWh over 31 døgn — ca\. 188,5 GWh pr\. år\.$/);
+        expect(energiBudskab(a, "varmelast")).toMatch(/^Varmeproduktion 16,0 GWh over 31 døgn, ca\. 188,5 GWh pr\. år\.$/);
     });
     it("et helt dansk kalenderår uden huller nævnes ved navn", () => {
         const start = Date.parse("2024-12-31T23:00:00Z"), n = 8760;
@@ -74,10 +74,10 @@ describe("analyse-budskaber", () => {
         expect(månedBudskab(a)).toBe("Ingen hel måned i serien.");
     });
     it("varighed", () => {
-        expect(varighedBudskab([{ andel: 0, mw: 10 }, { andel: 0.5, mw: 6 }, { andel: 1, mw: 1 }], 10, 100)).toBe("Over halvdelen af spidsen (5,0 MW) i 50 % af tiden — ca. 50 timer.");
+        expect(varighedBudskab([{ andel: 0, mw: 10 }, { andel: 0.5, mw: 6 }, { andel: 1, mw: 1 }], 10, 100)).toBe("Over halvdelen af spidsen (5,0 MW) i 50 % af tiden, ca. 50 timer.");
     });
     it("døgnprofil for sol siger fra ved sol om natten", () => {
-        expect(døgnBudskab([0, 1, ...new Array(22).fill(0)], "solprofil", { timer: 30, mørke: 200 })).toMatch(/30 mørke timer .* tjek tidszonen/);
+        expect(døgnBudskab([0, 1, ...new Array(22).fill(0)], "solprofil", { timer: 30, mørke: 200 })).toMatch(/30 mørke timer .* Tjek tidszonen/);
         expect(døgnBudskab([0, 1, ...new Array(22).fill(0)], "solprofil", { timer: 0, mørke: 200 })).toMatch(/ingen sol i mørke timer/);
     });
     it("målt mod model: retning, procent og største måned", () => {

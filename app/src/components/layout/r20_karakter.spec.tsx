@@ -89,19 +89,26 @@ describe("analysens proceslinje", () => {
         expect(screen.getByRole("button", { name: "Forklaring: Periode" })).toBeInTheDocument();
     });
     it("er lukket som standard, når der er kørsler, og brugerens valg huskes", () => {
-        render(<SammensaetningForklaring eksempel={null} ingenKoersler={false} />);
-        expect(screen.queryByRole("list", { name: "Trinene i en analyse" })).toBeNull();
-        fireEvent.click(screen.getByRole("button", { name: "Vis forklaring" }));
-        expect(screen.getByRole("list", { name: "Trinene i en analyse" })).toBeInTheDocument();
+        const { container } = render(<SammensaetningForklaring eksempel={null} ingenKoersler={false} />);
+        const fold = container.querySelector("details.fjv-fold") as HTMLDetailsElement;
+        expect(fold.open).toBe(false);
+        fold.open = true;
+        fireEvent(fold, new Event("toggle"));
         cleanup();
-        render(<SammensaetningForklaring eksempel={null} ingenKoersler={false} />);
-        expect(screen.getByRole("list", { name: "Trinene i en analyse" })).toBeInTheDocument();
+        const igen = render(<SammensaetningForklaring eksempel={null} ingenKoersler={false} />);
+        expect((igen.container.querySelector("details.fjv-fold") as HTMLDetailsElement).open).toBe(true);
     });
-    it("tegnes først, når det vides, om der er kørsler: ingen åbning midt i siden, når en tom liste kommer tilbage", () => {
+    it("står som en lukket fold på én linje fra første billede og åbner kun, når listen kommer tilbage tom", () => {
         const { container, rerender } = render(<SammensaetningForklaring eksempel={null} ingenKoersler={undefined} />);
-        expect(container.firstChild).toBeNull();
+        const fold = container.querySelector("details.fjv-fold") as HTMLDetailsElement;
+        expect(fold).toHaveAttribute("data-vaegt", "let");
+        expect(fold.open).toBe(false);
+        expect(container.querySelector(".fjv-kort")).toBeNull();
+        expect(fold.querySelector("summary")!.textContent).toMatch(/En kørsel er et værk med scenariets ændringer/);
+        rerender(<SammensaetningForklaring eksempel={null} ingenKoersler={false} />);
+        expect(fold.open).toBe(false);
         rerender(<SammensaetningForklaring eksempel={null} ingenKoersler />);
-        expect(screen.getByRole("list", { name: "Trinene i en analyse" })).toBeInTheDocument();
+        expect(fold.open).toBe(true);
     });
     it("alle syv titler har samme udtryk; linket til ordlisten står i ⓘ, ikke ved siden af", () => {
         render(<SammensaetningForklaring eksempel={null} ingenKoersler />);

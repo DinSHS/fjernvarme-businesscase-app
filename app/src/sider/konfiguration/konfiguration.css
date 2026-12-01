@@ -14,6 +14,8 @@
   text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 @media (hover: hover) { .kf-faner a:hover { color: var(--dash-ink); } }
 .kf-faner a[aria-current="page"] { color: var(--dash-ink); border-bottom-color: var(--dash-navy); }
+/* Tryk-svar uden for hover (slutgennemgangen): en flade som skinnens links, så et tryk på touch også svarer. */
+.kf-faner a:active:not([aria-current="page"]) { background: var(--color-hover); }
 
 /* ---- feltliste ----
    Værdien står VED etiketten (runde 17, trin 8; K1): tabellen strækkes ikke til kortets bredde — før stod værdien
@@ -147,6 +149,8 @@
 .kf-fund { display: flex; flex-direction: column; gap: 6px; font-size: var(--t-brod); }
 .kf-fund li { display: flex; gap: 8px; align-items: baseline; }
 .kf-fund li > span:last-child { min-width: 0; }
+/* Det, der er med i værksarket, er en almindelig punktliste uden mærke (slutgennemgangen); kun afvigelserne har et. */
+.kf-fund li[data-med]::before { content: "•" / ""; flex: none; color: var(--dash-ink-3); }
 
 /* ---- lister (redigering) ---- */
 .kf-liste-gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
@@ -156,7 +160,9 @@
 .kf-uge { display: grid; grid-template-columns: 120px repeat(24, minmax(0, 1fr)); gap: 1px; font-size: var(--t-fodnote); }
 .kf-uge > div { min-width: 0; }
 .kf-uge-etiket { color: var(--dash-ink-2); padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: center; }
-.kf-uge-time { color: var(--dash-ink-3); text-align: center; }
+/* Etiketten må stikke ud over sin smalle celle (ca. 7,6 px ved 390 px): der står kun én i hver tredje kolonne. Før knækkede
+   "00" … "21" ciffer for ciffer på to linjer. Cellen beholder min-width: 0, så gitteret ikke bliver bredere. */
+.kf-uge-time { color: var(--dash-ink-3); text-align: center; white-space: nowrap; overflow: visible; }
 .kf-uge-celle { height: 22px; border-radius: 2px; }
 .kf-uge-celle[data-trin="0"] { background: color-mix(in srgb, var(--dash-series) 22%, transparent); }
 .kf-uge-celle[data-trin="1"] { background: color-mix(in srgb, var(--dash-series) 55%, transparent); }
@@ -200,6 +206,7 @@
   background: none; border: 0; border-radius: var(--r-felt); padding: 6px 8px; cursor: pointer; }
 @media (hover: hover) { .kf-trinknap:hover:not(:disabled) { background: var(--dash-elevated); color: var(--dash-ink); } }
 .kf-trinknap:disabled { opacity: 1; color: var(--dash-ink-3); cursor: not-allowed; }
+.kf-trinknap:active:not(:disabled) { background: var(--color-hover); }
 .kf-trin li[aria-current="step"] .kf-trinknap { color: var(--dash-ink); font-weight: 650; background: var(--color-accent); }
 .kf-gruppefelt { border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 /* Guidens grupper og nøgletallene står i 14 px for sig: et trin under kortets titel (15), som de står inde i. */

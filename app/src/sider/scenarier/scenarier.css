@@ -157,3 +157,8 @@
 .fs-blok { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fs-skillelinje { border: 0; border-top: 1px solid var(--dash-grid); margin: 2px 0; }
 .fs-fast { flex: 0 0 auto; white-space: nowrap; }
+
+/* Scenarielistens skelet på telefon (slutgennemgangen): linjerne er ca. 50 px, så 260 px var for lidt (målt 357 px). */
+@media (max-width: 640px) { .fs-scenarieliste > .fjv-skelet { min-height: 360px; } }
+/* Referencens navn i scenarielisten er almindelig tekst (slutgennemgangen); kun afvigelserne har et mærke. */
+.fs-refnavn { overflow-wrap: anywhere; }

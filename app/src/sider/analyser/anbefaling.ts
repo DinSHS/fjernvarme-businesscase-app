@@ -486,7 +486,7 @@ export function neutralSaetning(delta: number, T: number | null, V: number | nul
     if (T !== null && a <= T) return `${målt}, men den kan ikke skelnes fra nul.`;
     if (T !== null && a <= 2 * T) return `${målt}. Den er større end solverens tolerance, men højst 2 × tolerancen, så den kan ikke skelnes sikkert fra nul.`;
     if (V !== null && a <= V) return `${målt}, men den er under væsentlighedsgrænsen på ${krRund(V)} og for lille til at bære en anbefaling.`;
-    return `${målt}; tallet bærer ingen anbefaling — se begrundelsen.`;
+    return `${målt}; tallet bærer ingen anbefaling. Se begrundelsen.`;
 }
 
 /**
@@ -582,7 +582,7 @@ export function vurder(p: Par, bekraeft: ReadonlySet<string> = new Set()): Vurde
     // Følsomheder og metoder får ingen beslutningskategori (anbefalingsregler.json → ikke_beslutning).
     if (type === "foelsomhed" || type === "metode") {
         const inden = Math.abs(delta) <= 2 * T || (V !== null && Math.abs(delta) <= V);
-        return svar("foelsomhed", inden ? trin5Begrundelse(delta, T, V) : "En følsomhed eller et metodevalg — ikke noget værket selv beslutter.");
+        return svar("foelsomhed", inden ? trin5Begrundelse(delta, T, V) : "En følsomhed eller et metodevalg, ikke noget værket selv beslutter.");
     }
     // 5. Inden for tolerance eller under væsentlighed
     if (Math.abs(delta) <= 2 * T || (V !== null && Math.abs(delta) <= V)) {
@@ -636,8 +636,8 @@ function sammeVarmelast(a: Varmelastkilde, b: Varmelastkilde): boolean {
  * (viden/knapper.json › maalt_varmelast › anbefaling.tekst er syntese → måling). Appens egne formuleringer.
  */
 const VARMELAST_SAETNING: Record<Exclude<Varmelastskift, "syntese_til_maaling">, string> = {
-    maaling_til_syntese: "Syntesen i stedet for den målte varmelast flytter driftsomkostningen {abs} ({pct}) — et mål for syntesens fejl.",
-    maaling_til_maaling: "En anden målt varmelast flytter driftsomkostningen {abs} ({pct}) — forskellen mellem to målinger, ikke et mål for syntesens fejl.",
+    maaling_til_syntese: "Syntesen i stedet for den målte varmelast flytter driftsomkostningen {abs} ({pct}): et mål for syntesens fejl.",
+    maaling_til_maaling: "En anden målt varmelast flytter driftsomkostningen {abs} ({pct}): forskellen mellem to målinger, ikke et mål for syntesens fejl.",
 };
 
 function varmelastkilde(s: Pick<Side, "input">, navne: ReadonlyMap<string, string> | undefined): Varmelastkilde {
@@ -765,7 +765,7 @@ export function konsekvenser(p: Par, delta: number): string[] {
     }
     const periode = periodeTekst(scen.profil.periode_start, scen.profil.periode_slut);
     ud.push(krNul(delta)
-        ? `ændrer ikke driftsomkostningen i perioden (${periode})${delta === 0 ? "" : " — forskellen er under 100 kr."}`
+        ? `ændrer ikke driftsomkostningen i perioden (${periode})${delta === 0 ? "" : ": forskellen er under 100 kr."}`
         : `gør driften ${krRund(delta)} ${delta < 0 ? "billigere" : "dyrere"} i perioden (${periode})`);
     return ud;
 }
@@ -777,7 +777,7 @@ export function historie(p: Par, v: Vurdering): string {
     // Ledstilling: "I dette scenarie slår VI tankene fra …" — subjektet efter første verbum.
     const medVi = (s: string) => s.replace(/^(\S+)/, "$1 vi");
     const s1 = fraser.length
-        ? `I dette scenarie ${medVi(fraser.length > 3 ? `${vis.slice(0, 3).join(", ")} ${vis[3]}` : liste(vis))} — ellers som ${p.ref.navn}.`
+        ? `I dette scenarie ${medVi(fraser.length > 3 ? `${vis.slice(0, 3).join(", ")} ${vis[3]}` : liste(vis))}, ellers som ${p.ref.navn}.`
         : `Scenariet har samme input som ${p.ref.navn}.`;
     if (v.delta === null) return s1;
     // Runde 15 (mail 1): et par, der ikke er direkte sammenligneligt, fortælles ikke som en virkning ("gør driften
@@ -788,8 +788,8 @@ export function historie(p: Par, v: Vurdering): string {
     const første = v.naesteSkridt[0] ? lille(v.naesteSkridt[0]) : "";
     let s3: string;
     switch (v.kategori) {
-        case "anbefalet": s3 = `${nT ?? "Forskellen er reel"} — den er reel. Anbefaling: gennemfør${første ? `, og ${første}` : ""}.`; break;
-        case "fraraades": s3 = `${nT ?? "Forskellen er reel"} — den er reel. ${v.saetning}`; break;
+        case "anbefalet": s3 = `${nT ? `${nT}. Den er reel.` : "Forskellen er reel."} Anbefaling: gennemfør${første ? `, og ${første}` : ""}.`; break;
+        case "fraraades": s3 = `${nT ? `${nT}. Den er reel.` : "Forskellen er reel."} ${v.saetning}`; break;
         case "undersoeg_naermere": s3 = `${nT ?? "Forskellen er tydelig"}, men ${lille(v.forbehold[0]?.tekst ?? v.begrundelse).replace(/\.$/, "")}. Næste skridt: ${første}.`; break;
         case "foelsomhed": s3 = `${nT ? `${nT}. ` : ""}Det er en følsomhed, ikke en beslutning værket træffer.`; break;
         default: s3 = v.begrundelse;

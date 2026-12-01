@@ -128,13 +128,13 @@ describe("(c) kørselslinkene kan skelnes i en linkliste: navnet bærer værk og
         }
         expect(datoer.vinter).not.toBe(datoer.sommer);
         // Skærmlæserens opslag: linket findes på sit fulde navn.
-        expect(within(tabel).getByRole("link", { name: `Tank · reference — Andeby, ${datoer.sommer}` }).getAttribute("href")).toBe("#/analyser/sommer");
+        expect(within(tabel).getByRole("link", { name: `Tank · reference (Andeby, ${datoer.sommer})` }).getAttribute("href")).toBe("#/analyser/sommer");
     });
     it("… og i kortene på smal skærm", () => {
         const { container, datoer } = vis();
         const kort = [...container.querySelectorAll<HTMLAnchorElement>("a.fjv-a-kl-kort-navn")];
         expect(kort).toHaveLength(2);
-        expect(kort.map((a) => a.getAttribute("aria-label")).sort()).toEqual([`Tank · reference — Andeby, ${datoer.vinter}`, `Tank · reference — Andeby, ${datoer.sommer}`].sort());
+        expect(kort.map((a) => a.getAttribute("aria-label")).sort()).toEqual([`Tank · reference (Andeby, ${datoer.vinter})`, `Tank · reference (Andeby, ${datoer.sommer})`].sort());
     });
 });
 

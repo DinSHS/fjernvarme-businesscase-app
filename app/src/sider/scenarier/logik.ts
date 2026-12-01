@@ -69,7 +69,7 @@ export function erTil(navn: string, blade: Blade): boolean | undefined {
 export function enabledFejl(navn: string, blade: Blade): string | undefined {
     if (!navn || navn.includes(".")) return `Til/fra skal pege på et enheds- eller lagernavn, ikke en sti ("${navn}").`;
     const slags = new Set(objekter(blade).filter((o) => o.navn === navn).map((o) => o.slags));
-    if (slags.size === 2) return `"${navn}" findes både som enhed og som lager — angiv ændringen som en sti i stedet.`;
+    if (slags.size === 2) return `"${navn}" findes både som enhed og som lager. Angiv ændringen som en sti i stedet.`;
     if (slags.size === 0) return `Værket har ingen enhed eller lager ved navn "${navn}".`;
     return undefined;
 }
@@ -161,6 +161,14 @@ const NAVNERUM: Record<string, string> = { "<braendsel>": "braendsel" };
 export function visningsnavn(pladsholder: string, værdi: string): string {
     const rum = NAVNERUM[pladsholder];
     return (rum && VISNINGSNAVNE[rum]?.[værdi]) || værdi;
+}
+
+/**
+ * Værkets navn uden undertitel (runde 19): "Andeby — fiktivt referenceværk" gav "Hvad vil du vide om Andeby — fiktivt
+ * referenceværk?". Bruges i sidens overskrift og i spørgsmålslistens fold; det fulde navn står i værkvælgeren.
+ */
+export function kortNavn(navn: string): string {
+    return navn.split(" — ")[0];
 }
 
 // ------------------------------------------------------------------ par
@@ -337,7 +345,7 @@ export function tjekÆndringer(ændringer: readonly Ændring[], blade: Blade): F
         }
         if (æ.type === "set") {
             if (!blade.has(æ.sti)) {
-                fund.push({ niveau: "fejl", sti: æ.sti, tekst: `"${æ.sti}" findes ikke i værket. Et scenarie kan kun ændre eksisterende værdier — nye enheder eller blokke er en værksændring.` });
+                fund.push({ niveau: "fejl", sti: æ.sti, tekst: `"${æ.sti}" findes ikke i værket. Et scenarie kan kun ændre eksisterende værdier: nye enheder eller blokke er en værksændring.` });
                 continue;
             }
             if (æ.vaerdi_json == null || æ.vaerdi_json === "") fund.push({ niveau: "fejl", sti: æ.sti, tekst: `"${æ.sti}" mangler en værdi.` });
@@ -345,7 +353,7 @@ export function tjekÆndringer(ændringer: readonly Ændring[], blade: Blade): F
                 try { JSON.parse(æ.vaerdi_json); } catch { fund.push({ niveau: "fejl", sti: æ.sti, tekst: `Værdien for "${æ.sti}" kan ikke læses.` }); }
             }
             if (FELTSTI.test(æ.sti)) {
-                fund.push({ niveau: "fejl", sti: æ.sti, tekst: `"${æ.sti}" sættes med scenariets egne felter (periode, gab, tidsgrænse) — ikke som en ændring.` });
+                fund.push({ niveau: "fejl", sti: æ.sti, tekst: `"${æ.sti}" sættes med scenariets egne felter (periode, gab, tidsgrænse), ikke som en ændring.` });
             }
             brug(æ.sti, `ændringen af ${æ.sti}`);
         } else {
@@ -362,7 +370,7 @@ export function tjekÆndringer(ændringer: readonly Ændring[], blade: Blade): F
         if (æ.type === "set" && m && til.has(m[1])) til.set(m[1], æ.vaerdi_json?.trim() === "true");
     }
     if (til.size > 0 && ![...til.values()].some(Boolean)) {
-        fund.push({ niveau: "fejl", tekst: "Ingen aktive produktionsenheder — modellen er tom. Lad mindst én enhed være slået til." });
+        fund.push({ niveau: "fejl", tekst: "Ingen aktive produktionsenheder: modellen er tom. Lad mindst én enhed være slået til." });
     }
     return fund;
 }

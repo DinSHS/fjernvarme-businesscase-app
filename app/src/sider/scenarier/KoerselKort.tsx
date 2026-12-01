@@ -99,7 +99,7 @@ export function KoerselDetaljer({ k, varighed, reference, rådkontekst, tidsgrae
             )}
             {afvig.length > 0 && (
                 <p className="fjv-tilstand" data-tone="advarsel" role="alert">
-                    Kan ikke sammenlignes direkte med referencen: {afvig.join(", ")} afviger. Der vises derfor ingen ΔRef — kør referencen igen med samme {afvig.join(", ")}.
+                    Kan ikke sammenlignes direkte med referencen: {afvig.join(", ")} afviger. Der vises derfor ingen ΔRef. Kør referencen igen med samme {afvig.join(", ")}.
                 </p>
             )}
             {afvig.length === 0 && ukendt.length > 0 && (

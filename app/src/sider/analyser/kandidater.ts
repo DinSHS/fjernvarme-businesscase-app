@@ -82,9 +82,9 @@ export function aendringsResume(input: readonly InputRække[]): string[] {
         if (x.sti === `${KOERSEL_PRAEFIKS}heat_csv`) { andet.push(`Målt varmelast (${visJson(x.ny_json)})`); continue; }
         const ts = /^_koersel\.tidsserie\.(varmelast|solprofil)$/.exec(x.sti);
         if (ts) {
-            let sha = "ukendt";
-            try { sha = (JSON.parse(x.ny_json) as { sha256?: string }).sha256?.slice(0, 12) ?? sha; } catch { /* vises som ukendt */ }
-            andet.push(`${ts[1] === "varmelast" ? "Målt varmelast" : "Solprofil"} (tidsserie ${sha})`);
+            // Slutgennemgangen: ikke hashen i klartekst (den stod i hver række og brød midt i "35706793bf4 / d"). Seriens navn
+            // står i kolonnen Varmelast og på kørslens side; her er det nok at sige, at værkets egen tidsserie bruges.
+            andet.push(`${ts[1] === "varmelast" ? "Målt varmelast" : "Solprofil"} (værkets tidsserie)`);
             continue;
         }
         if (x.sti === `${KOERSEL_PRAEFIKS}balancing_method`) { andet.push(`Balanceringsmetode: ${vaerdiTekst(x.sti, x.ny_json)}`); continue; }

@@ -48,7 +48,7 @@ interface Skabelonblad { sti: string; vaerdi_json: string; fil: string; linje: n
 
 const fællesBlok = (): Budblok => {
     const b = BUDSTRATEGI.blokke.find((x) => !x.fortsaetter_balancing && Object.keys(x.blade).some((s) => s.startsWith("balancing.")));
-    if (!b) throw new Error("Modelspejlet har ingen fælles balancing-blok fra BUDSTRATEGI.md — kør byg_modelspejl.py.");
+    if (!b) throw new Error("Modelspejlet har ingen fælles balancing-blok fra BUDSTRATEGI.md. Kør byg_modelspejl.py.");
     return b;
 };
 const profilBlok = (n: number): Budblok | undefined => BUDSTRATEGI.blokke.find((x) => x.titel.startsWith(`Profil ${n} `));
@@ -58,7 +58,7 @@ const fraBlok = (b: Budblok): Skabelonblad[] =>
 
 function andebyBlade(): Skabelonblad[] {
     const c = spejlcase("andeby");
-    if (!c) throw new Error("Modelspejlet har ikke Andeby — kør byg_modelspejl.py.");
+    if (!c) throw new Error("Modelspejlet har ikke Andeby. Kør byg_modelspejl.py.");
     return Object.entries(c.blade).filter(([s]) => s.startsWith("balancing."))
         .map(([sti, [vaerdi_json, linje]]) => ({ sti, vaerdi_json, fil: c.fil, linje, kommentar: null }))
         .sort((a, b) => a.linje - b.linje);
@@ -69,7 +69,7 @@ const PROFILER = [1, 2, 3, 4] as const;
 function skabelon(id: UdgangspunktId): Skabelonblad[] {
     if (id === "andeby") return andebyBlade();
     const p = profilBlok(Number(id.slice(6)));
-    if (!p) throw new Error(`Modelspejlet har ikke BUDSTRATEGI.md's ${id} — kør byg_modelspejl.py.`);
+    if (!p) throw new Error(`Modelspejlet har ikke BUDSTRATEGI.md's ${id}. Kør byg_modelspejl.py.`);
     return [...fraBlok(fællesBlok()), ...fraBlok(p)];
 }
 
@@ -213,7 +213,7 @@ export function planlægBalancemarked(nu: ReadonlyMap<string, string>, valg: Bal
     const fejl: BalancePlan["fejl"] = [];
     const advarsler: string[] = [];
     if (harBalancemarked(nu)) {
-        return { felter: [], ændringer: [], advarsler, fejl: [{ sti: "balancing", besked: "Værket har allerede en balancing-blok — ret den under Balancering, eller fjern den først." }] };
+        return { felter: [], ændringer: [], advarsler, fejl: [{ sti: "balancing", besked: "Værket har allerede en balancing-blok. Ret den under Balancering, eller fjern den først." }] };
     }
     const sk = skabelon(valg.udgangspunkt);
     const enheder = balanceEnheder(nu);
@@ -223,7 +223,7 @@ export function planlægBalancemarked(nu: ReadonlyMap<string, string>, valg: Bal
     for (const n of valgte) {
         const e = pr.get(n);
         if (!e) fejl.push({ sti: `units.${n}`, besked: `Enheden ${n} findes ikke i værket.` });
-        else if (!e.kanByde) fejl.push({ sti: `units.${n}`, besked: `${n} kan ikke byde i balancemarkedet — kun el-enheder (${(KAN_BYDE ?? []).join(", ")}) byder.` });
+        else if (!e.kanByde) fejl.push({ sti: `units.${n}`, besked: `${n} kan ikke byde i balancemarkedet, kun el-enheder (${(KAN_BYDE ?? []).join(", ")}) byder.` });
         else if (!e.til) advarsler.push(`${n} er slået fra (enabled: false) og byder ikke, før den slås til.`);
     }
     const bydende = valgte.filter((n) => pr.get(n)?.kanByde);
@@ -247,7 +247,7 @@ export function planlægBalancemarked(nu: ReadonlyMap<string, string>, valg: Bal
     const refBlade = sk.filter((b) => REFERENCE.test(b.sti));
     if (refBlade.length && !(valg.reference && bydende.includes(valg.reference))) {
         fejl.push({ sti: refBlade[0].sti, besked: valg.reference
-            ? `${valg.reference} er ikke en af de valgte el-enheder — budtærsklen regnes for en enhed, der byder.`
+            ? `${valg.reference} er ikke en af de valgte el-enheder: budtærsklen regnes for en enhed, der byder.`
             : "Vælg den enhed, budtærsklen regnes for (opportunity_cost.reference_unit)." });
     }
     const markeder = [...new Set(sk.filter((b) => b.sti.startsWith(MARKED)).map((b) => b.sti.split(".").pop()!))];
@@ -294,7 +294,7 @@ export function planlægBalancemarked(nu: ReadonlyMap<string, string>, valg: Bal
             sti: b.sti, vaerdi_json: tekst === undefined ? b.vaerdi_json : kod(b.sti, b.vaerdi_json, tekst, post?.etiket ?? b.sti),
             kilde: kilde(b), kommentar: b.kommentar, slags: "blok",
             eksempel: post?.type === "number",
-            tagStilling: b.sti === TOTAL ? "Værkets samlede prækvalificerede kapacitet (MW el) — kildens tal er et eksempel." : null,
+            tagStilling: b.sti === TOTAL ? "Værkets samlede prækvalificerede kapacitet (MW el): kildens tal er et eksempel." : null,
         });
     }
     // BUDSTRATEGI.md: "sætte afrr_qualified: true / mfrr_qualified: true på de enheder, der er prækvalificeret".

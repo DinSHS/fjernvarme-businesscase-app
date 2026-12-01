@@ -48,7 +48,7 @@ describe("3.1: en kort periode skaleres ikke til et år", () => {
         for (const tekst of [v.saetning, v.begrundelse, h]) {
             expect(tekst).not.toMatch(/skaleret|715\.000/i);
         }
-        expect(v.saetning).toBe("Tanken sparer ca. 24.000 kr. i perioden — behold den.");
+        expect(v.saetning).toBe("Tanken sparer ca. 24.000 kr. i perioden. Behold den.");
         expect(v.aarligt).toBeNull();
     });
 
@@ -71,7 +71,7 @@ describe("3.1: en kort periode skaleres ikke til et år", () => {
         const { v } = tankpar(HELAAR, 30_000_000, 30_715_000);
         expect(v.doegn).toBe(365);
         expect(v.aarligt).toBe(715_000);
-        expect(v.saetning).toBe("Tanken sparer 715.000 kr. i perioden (et helt år) — behold den.");
+        expect(v.saetning).toBe("Tanken sparer 715.000 kr. i perioden (et helt år). Behold den.");
         const t = render(<AnbefalingKort v={v} vaerkKode="andeby" kopiTekst="" />).container.textContent!;
         expect(t).toMatch(/Perioden er et helt år \(365 døgn\)/);
         expect(t).not.toMatch(/skaleret/i);
