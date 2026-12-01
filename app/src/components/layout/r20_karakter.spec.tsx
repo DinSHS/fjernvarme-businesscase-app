@@ -10,6 +10,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Side, Tom } from "@/components/layout";
 import { SammensaetningForklaring } from "@/sider/analyser/forklaring";
+import { ModelrepoLinje } from "@/sider/konfiguration/Modelrepo";
+import { spejlcase } from "@/lib/modelspejl";
 
 afterEach(() => { cleanup(); try { window.localStorage.clear(); } catch { /* intet lager */ } });
 const SRC = resolve(__dirname, "../..");
@@ -87,12 +89,53 @@ describe("analysens proceslinje", () => {
         expect(screen.getByRole("button", { name: "Forklaring: Periode" })).toBeInTheDocument();
     });
     it("er lukket som standard, når der er kørsler, og brugerens valg huskes", () => {
-        render(<SammensaetningForklaring eksempel={null} />);
+        render(<SammensaetningForklaring eksempel={null} ingenKoersler={false} />);
         expect(screen.queryByRole("list", { name: "Trinene i en analyse" })).toBeNull();
         fireEvent.click(screen.getByRole("button", { name: "Vis forklaring" }));
         expect(screen.getByRole("list", { name: "Trinene i en analyse" })).toBeInTheDocument();
         cleanup();
-        render(<SammensaetningForklaring eksempel={null} />);
+        render(<SammensaetningForklaring eksempel={null} ingenKoersler={false} />);
         expect(screen.getByRole("list", { name: "Trinene i en analyse" })).toBeInTheDocument();
+    });
+    it("tegnes først, når det vides, om der er kørsler: ingen åbning midt i siden, når en tom liste kommer tilbage", () => {
+        const { container, rerender } = render(<SammensaetningForklaring eksempel={null} ingenKoersler={undefined} />);
+        expect(container.firstChild).toBeNull();
+        rerender(<SammensaetningForklaring eksempel={null} ingenKoersler />);
+        expect(screen.getByRole("list", { name: "Trinene i en analyse" })).toBeInTheDocument();
+    });
+    it("alle syv titler har samme udtryk; linket til ordlisten står i ⓘ, ikke ved siden af", () => {
+        render(<SammensaetningForklaring eksempel={null} ingenKoersler />);
+        const liste = screen.getByRole("list", { name: "Trinene i en analyse" });
+        expect(liste.querySelectorAll(".fjv-a-proces-titel")).toHaveLength(7);
+        expect(liste.querySelectorAll("a")).toHaveLength(0);
+        fireEvent.click(screen.getByRole("button", { name: "Forklaring: Sammenligning" }));
+        expect(screen.getByRole("link", { name: "Læs mere om differensmetoden" })).toBeInTheDocument();
+    });
+});
+
+describe("modelrepoets metalinje", () => {
+    const tekst = (vaerk: { kode: string; kilde: string; revision: number }, rod: string, blade?: Map<string, string>) => {
+        const { container } = render(<ModelrepoLinje vaerk={vaerk} rod={rod} blade={blade} />);
+        const t = container.textContent ?? "";
+        cleanup();
+        return t;
+    };
+    const antal = (t: string, s: RegExp) => [...t.matchAll(s)].length;
+    const andeby = () => new Map(Object.entries(spejlcase("andeby")!.blade).map(([sti, [v]]) => [sti, v]));
+    it("siger casefilen og \"egen antagelse\" højst én gang", () => {
+        const linjer = [
+            tekst({ kode: "vesterby", kilde: "app", revision: 1 }, "vesterby"),
+            tekst({ kode: "andeby", kilde: "repo", revision: 1 }, "andeby", andeby()),
+            tekst({ kode: "andeby", kilde: "repo", revision: 1 }, "andeby"),
+            tekst({ kode: "andeby", kilde: "repo", revision: 2 }, "andeby", andeby()),
+            tekst({ kode: "kopi", kilde: "app", revision: 1 }, "andeby"),
+            tekst({ kode: "billund_sporb_rullende", kilde: "app", revision: 1 }, "billund_sporb_rullende"),
+        ];
+        for (const t of linjer) {
+            expect(antal(t, /cases\/[a-z_]+\.yaml/gi), t).toBeLessThanOrEqual(1);
+            expect(antal(t, /egen antagelse/gi), t).toBeLessThanOrEqual(1);
+        }
+        expect(linjer[0]).toMatch(/^Egen antagelse: værket findes ikke i modelrepoet/);
+        expect(linjer[1]).toMatch(/^Værket svarer felt for felt til cases\/andeby\.yaml @ 939228a\./);
     });
 });

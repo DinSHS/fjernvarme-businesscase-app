@@ -114,7 +114,8 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                 {valgte.length > 0 && <Knap variant="stille" onClick={() => setValgte([])}>Ryd valg</Knap>}
             </>}>
             <Gitter>
-                <SammensaetningForklaring eksempel={ek} ingenKoersler={ingen} />
+                {/* Under hentningen er antallet ukendt (undefined); ved en fejl er der ingen tom liste at forklare. */}
+                <SammensaetningForklaring eksempel={ek} ingenKoersler={alle ? ingen : h.fejl ? false : undefined} />
             </Gitter>
             <Gitter>
                 <Kort titel="Alle kørsler" afgraensning={afgraensning}

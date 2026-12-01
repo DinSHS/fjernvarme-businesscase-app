@@ -76,8 +76,9 @@
 .fs-forslag h2:focus { outline: none; }
 .fs-forslag h2:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 /* Forslaget i driftens sprog (del G, trin 6): Som i dag og Ændret side om side, når der er plads; to folder nederst. */
-.fs-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 8px; }
-/* Runde 20: Som i dag og Ændret er hver sin blok uden kasse; "Ændret" og ▪ ved de nye værdier bærer forskellen. */
+/* Runde 20: Som i dag og Ændret er hver sin blok uden kasse. Etiketterne skelner dem, og 24 px mellem spalterne holder de
+   to tekster fra hinanden, så de ikke læses som én sætning på tværs (før gav kassernes padding afstanden). */
+.fs-to { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 12px 24px; }
 .fs-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0; border: 0; background: transparent;
   font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); overflow-wrap: break-word; }
 .fs-side-navn { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 650; color: var(--dash-ink-2); }

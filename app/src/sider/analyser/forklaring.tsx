@@ -26,11 +26,15 @@ function gemSkjult(v: boolean): void {
 }
 
 /**
- * Runde 20 (designplanen 3.2.2): trinene er en vandret proceslinje, ikke syv ens kasser. Trinteksten står bag ⓘ, og
- * eksemplet er én linje under linjen. Uden kørsler er forklaringen åben; ellers lukket, til brugeren åbner den.
+ * Runde 20 (designplanen 3.2.2): trinene er en vandret proceslinje, ikke syv ens kasser. Alle syv titler har samme
+ * udtryk; teksten og linket til ordlisten eller differensmetoden står bag ⓘ. Eksemplet er én linje under linjen.
+ * Uden kørsler er forklaringen åben; ellers lukket, til brugeren åbner den. ingenKoersler er undefined, mens kørslerne
+ * hentes: uden et gemt valg tegnes kortet så først, når svaret er kommet. Før stod det lukket under hentningen og
+ * sprang op, når listen kom tilbage tom, så "Alle kørsler" rykkede ned.
  */
-export function SammensaetningForklaring({ eksempel, ingenKoersler = false }: { eksempel: { ref: ListeRaekke; scen: ListeRaekke } | null; ingenKoersler?: boolean }) {
+export function SammensaetningForklaring({ eksempel, ingenKoersler }: { eksempel: { ref: ListeRaekke; scen: ListeRaekke } | null; ingenKoersler: boolean | undefined }) {
     const [gemt, setGemt] = useState(læsSkjult);
+    if (gemt === undefined && ingenKoersler === undefined) return null;
     const skjult = gemt ?? !ingenKoersler;
     const skift = () => { gemSkjult(!skjult); setGemt(!skjult); };
     const ek = eksempel ? eksempelTekster(eksempel.ref, eksempel.scen) : null;
@@ -48,16 +52,19 @@ export function SammensaetningForklaring({ eksempel, ingenKoersler = false }: { 
                     {TRIN.map((t, i) => (
                         <li key={t.id} data-trin={t.id}>
                             <span className="fjv-nr" aria-hidden="true">{i + 1}</span>
-                            {t.href ? <a className="fjv-lnk" href={t.href} title="Se forklaringen">{t.titel}</a> : <span className="fjv-a-proces-titel">{t.titel}</span>}
-                            <Hjaelp navn={`Forklaring: ${t.titel}`}>{t.tekst}</Hjaelp>
+                            <span className="fjv-a-proces-titel">{t.titel}</span>
+                            <Hjaelp navn={`Forklaring: ${t.titel}`}>
+                                {t.tekst}
+                                {t.href && <> <a className="fjv-lnk" href={t.href}>{t.href === DIFFERENSMETODEN_HREF ? "Læs mere om differensmetoden" : "Læs mere i ordlisten"}</a></>}
+                            </Hjaelp>
                         </li>
                     ))}
                 </ol>
                 {ek && (
+                    // Trinene skilles med → som i proceslinjen; · står inde i indstillingernes tekst. Budskabet har sagt "Eksempel".
                     <p className="fjv-a-proces-eks">
-                        <span className="fjv-a-svag">Eksempel:</span>{" "}
-                        {TRIN.filter((t) => t.id !== "anbefaling").map((t) => ek[t.id]).join(" · ")}
-                        {eksempel?.scen.vurdering && <> · <Maerke tone={eksempel.scen.vurdering.tone}>{ek.anbefaling}</Maerke></>}
+                        {TRIN.filter((t) => t.id !== "anbefaling").map((t) => ek[t.id]).join(" → ")}
+                        {eksempel?.scen.vurdering && <> → <Maerke tone={eksempel.scen.vurdering.tone}>{ek.anbefaling}</Maerke></>}
                     </p>
                 )}
             </>}

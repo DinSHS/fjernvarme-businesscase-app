@@ -67,8 +67,9 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
         ...AFSNIT.filter((a) => a.id !== "oevrige" || g.oevrige > 0).map((a) => ({ id: a.id as string, navn: a.navn })),
         ...EKSTRA,
     ];
-    // Hvor værkets tal kommer fra: en metalinje under budskabet på de faner, der viser værket som helhed (runde 20).
-    const visModelrepo = ["enheder", "meta", "kilde"].includes(aktiv);
+    // Hvor værkets tal kommer fra: en metalinje under budskabet (runde 20). Den handler om værket som helhed og står på alle
+    // fanerne; stod den kun på nogle, rykkede fanerækken op og ned ved hvert skift. Kun tabellen over afvigelserne følger fanen.
+    const visAfvigelser = ["enheder", "meta", "kilde"].includes(aktiv);
     const modelBlade = parametre.data ? new Map(parametre.data.map((b) => [b.sti, b.vaerdi_json])) : undefined;
     const grundFejl = rt.grundFund.filter((f) => f.alvor === "fejl");
     const grundAdv = rt.grundFund.filter((f) => f.alvor === "advarsel");
@@ -76,7 +77,7 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
     return (
         <Side omraade="Konfiguration" titel={vaerk?.navn ?? kode}
             budskab={parametre.data ? vaerkBudskab(g, enheder, lagre) : undefined}
-            meta={vaerk && parametre.data && visModelrepo ? <ModelrepoLinje vaerk={vaerk} rod={rodKode(vaerk, vaerker.data)} blade={modelBlade} /> : undefined}
+            meta={vaerk && parametre.data ? <ModelrepoLinje vaerk={vaerk} rod={rodKode(vaerk, vaerker.data)} blade={modelBlade} /> : undefined}
             handlinger={<>
                 {/* Fra værket til et spørgsmål (runde 17, del G, trin 8; fund 10): vejledningen siger "find et værk → stil et
                     spørgsmål", men siden havde ingen vej dertil. */}
@@ -95,7 +96,7 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
                     </a>
                 ))}
             </nav>
-            {vaerk && parametre.data && visModelrepo && (
+            {vaerk && parametre.data && visAfvigelser && (
                 <ModelrepoAfvigelser vaerk={vaerk} rod={rodKode(vaerk, vaerker.data)} blade={modelBlade} />
             )}
             {rt.grundFund.length > 0 && !["log", "aendringer", "kilde", "tidsserier"].includes(aktiv) && (

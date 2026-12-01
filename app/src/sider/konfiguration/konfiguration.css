@@ -101,7 +101,8 @@
 .kf-fra { color: var(--dash-ink); font-weight: 600; }
 .kf-note { font-size: var(--t-fodnote); font-weight: 400; color: var(--dash-ink-3); white-space: nowrap; }
 /* En lukket fold under feltlisten (El: tarifprofilens tidsintervaller, som også står i ugeskemaet). */
-.kf-feltfold { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+/* Runde 20: ingen flex-gap; afstanden fra overskrift til indhold er .fjv-folds 8 px, som i de andre folder (gap lagde 8 px oveni). */
+.kf-feltfold { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; }
 .kf-vaerdi { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kf-vaerdi[data-lang="true"] { white-space: normal; word-break: break-word; font-family: var(--font-monospace); font-size: var(--t-fodnote); }
 .kf-aendret { background: var(--color-accent); }
@@ -227,5 +228,6 @@
 .kf-diff ins { text-decoration: none; font-weight: 600; }
 
 /* Runde 14c: "Tilføj et felt" under et afsnits felter (fold ud). */
-.kf-tilfoej { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-.kf-tilfoej[open] { gap: 10px; }
+/* Runde 20: overskrift til indhold er .fjv-folds 8 px; kun blokkene under hinanden har 10 px (før flex-gap oveni foldens margen). */
+.kf-tilfoej { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; }
+.kf-tilfoej > div + div { margin-top: 10px; }

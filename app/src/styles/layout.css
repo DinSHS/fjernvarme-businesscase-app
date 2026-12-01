@@ -117,6 +117,8 @@
    med navigationen. Temaets navn står i knappens title og aria-label, ikke i skinnen. */
 @media (min-width: 900px) {
   .fjv-skinne-fod .fjv-knap, .fjv-skinne-fod .fjv-ikonknap { border-color: transparent; background: transparent; color: var(--dash-ink-2); }
+  /* "Henter…": .fjv-knap:disabled står senere med samme specificitet og gav en grå kasse, så længe hentningen varede. */
+  .fjv-skinne-fod .fjv-knap:disabled { background: transparent; border-color: transparent; color: var(--dash-ink-3); }
 }
 .fjv-skinne .fjv-tema-navn { display: none; }
 

@@ -17,14 +17,16 @@ type ModelrepoVaerk = { kode: string; kilde: string; revision: number; repo_comm
 
 const PAROLE = "Værdierne er læst fra casefilen ved den pinnede commit. Standardkørslen (balancemarked og varmelast) er modelrepoets egen kommando for casen. Hvor appen afviger, står der »egen antagelse«.";
 
-/** Metalinjen: kilden (casefil @ commit eller egen antagelse), budskabet og ⓘ med parolen. */
+/**
+ * Metalinjen: mærket ved afdrift, budskabet og ⓘ med parolen. Budskabet bærer selv fil @ commit eller "Egen antagelse";
+ * et præfiks med kilden gentog det ("egen antagelse: Egen antagelse: …").
+ */
 export function ModelrepoLinje({ vaerk, blade, rod }: { vaerk: ModelrepoVaerk; blade: ReadonlyMap<string, string> | undefined; rod: string }) {
     const a = afdrift(vaerk, blade);
-    const c = spejlcase(rod);
     return (
         <span data-layout="modelrepo">
             {harAfdrift(a) && <Maerke tone="advarsel">Afviger fra modelrepoet</Maerke>}
-            <span className="fjv-mono">{c ? `${c.fil} @ ${kort(SPEJL_COMMIT)}` : "egen antagelse"}</span>: {modelrepoBudskab(vaerk, a, rod)}{" "}
+            {modelrepoBudskab(vaerk, a, rod)}{" "}
             <Hjaelp navn="Om modelrepoet">{PAROLE}</Hjaelp>
         </span>
     );
