@@ -59,7 +59,8 @@ export function Forside({ emner }: { emner?: readonly Emne[] }) {
                     budskab={forside.data ? forsideBudskab(forside.data.blokke) : forside.fejl ? undefined : "Henter …"}
                     fod={<>Skrevet til appen af fagsiden.{forsideDelt && <Kildelinje kilder={forsideDelt.kilder} link={link} />}</>}>
                     <DataTilstand h={forside as Hentet<{ blokke: Blok[] }>} højde={260}>
-                        {(d) => <MarkdownBlokke blokke={forsideDelt?.blokke ?? udenTitel(d.blokke)} link={link} />}
+                        {/* Forsidens H2 står i et kort og må ikke være større end kortets titel (læsevisningens 18 px). */}
+                        {(d) => <div data-md="i-kort"><MarkdownBlokke blokke={forsideDelt?.blokke ?? udenTitel(d.blokke)} link={link} /></div>}
                     </DataTilstand>
                 </Kort>
                 <Kort titel="Hvad den ikke kan" afgraensning={`de ${FREMVIST} første af ${liste.length || "…"}`}

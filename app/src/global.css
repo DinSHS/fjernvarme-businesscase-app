@@ -116,11 +116,6 @@
   --text-hero-900: 40px;
   --text-hero-1000: 68px;
 
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
   /* Systemskrifter — ingen webfont at hente (Fabric-iframen og offline community-installationer).
      Segoe UI Variable er Windows 11's optiske skrift; resten er faldbagen på andre platforme.
      Tal står i Bahnschrift (DIN 1451-familie, faste cifre) — samme skrift som vejskilte og tekniske tegninger. */

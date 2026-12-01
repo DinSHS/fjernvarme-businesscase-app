@@ -14,6 +14,11 @@ export const ELAFGIFT_NET = "elafgift_net";
 export type Dagtype = "weekday" | "weekend";
 export const DAGTYPE_NAVN: Record<Dagtype, string> = { weekday: "Hverdag", weekend: "Weekend" };
 
+/** Tarifbåndenes nøgler på dansk, kun i visning: casens nøgle "hoej" står som "høj". Redigering, stier og validering
+ *  bruger nøglen, og den står stadig i feltets fold (ⓘ). Et bånd uden for listen vises med sin nøgle. */
+const BAAND_NAVN: Readonly<Record<string, string>> = { hoej: "høj", lav: "lav", spids: "spids" };
+export const baandNavn = (nøgle: string): string => BAAND_NAVN[nøgle] ?? nøgle;
+
 export interface Saeson {
     navn: string;
     maaneder: number[];

@@ -14,7 +14,7 @@ import type { OmraadeProps } from "../typer";
 import { NAVN_MOENSTER } from "./redigering";
 import { RESERVEREDE_KODER, TRIN } from "./nyt-vaerk";
 import { rutehref } from "@/lib/rute";
-import { kopiForslag, senesteKoersel } from "./oversigt-logik";
+import { egetNavn, kopiForslag, senesteKoersel, vaerkLinje } from "./oversigt-logik";
 import { budskabForTabel } from "./budskaber";
 import { VaerksarkKort } from "./Vaerksark";
 import { NYT_VAERK_SKABELON } from "./nyt-vaerk.data";
@@ -69,12 +69,30 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                     fod="Klik på et værk for at se og redigere det. Enheder = slået til / i alt.">
                     <DataTilstand h={vaerker} raekker={4}>
                         {(rækker) => (
-                            <Tabel stablet rækker={rækker} nøgle={(v) => v.kode} onVælg={(v) => gåTil(`konfiguration/${v.kode}`)}
+                            <Tabel rækker={rækker} nøgle={(v) => v.kode} onVælg={(v) => gåTil(`konfiguration/${v.kode}`)}
                                 tom="Ingen værker endnu. De importeres af notebooken fjv_importer_vaerker."
+                                // Runde 20: på telefon én linje pr. værk ("andeby · rev. 1 · 6/8 enheder · 2 lagre · ingen kørsel"). Som
+                                // stablet kort fyldte hvert værk otte linjer med en etiket foran hver værdi.
+                                linje={(v) => {
+                                    const k = seneste.get(v.id), navn = egetNavn(v);
+                                    return <>
+                                        <strong className="fjv-mono">{v.kode}</strong>{navn && <> · {navn}</>}{v.arkiveret && " · arkiveret"}
+                                        {` · ${vaerkLinje(v.revision, tal.get(v.id))} · `}
+                                        {k ? <>kørsel {tidspunkt(k.bestilt)} <StatusMaerke status={k.status} /></> : "ingen kørsel"}
+                                    </>;
+                                }}
+                                // Genvejen til eksporten står også på telefon (afsnit 5 beholder den). Kilden (Modelrepo/Appen) står
+                                // kun i tabellen fra 640 px; den skiller ikke værkerne ad i en hurtig liste.
+                                linjeTillaeg={(v) => <a className="fjv-lnk" href={rutehref("konfiguration", v.kode, "eksport")}
+                                    aria-label={`Til eksport af værksarket for ${v.navn}`}>Til eksport</a>}
                                 kolonner={[
                                     // E7 (break-ui): en kode på 60 tegn og et navn på 200 gjorde tabellen bredere end kortet, så "Eksportér" var skåret af.
-                                    { navn: "Kode", vis: (v) => <span className="fjv-mono kf-bryd">{v.kode}</span> },
-                                    { navn: "Navn", vis: (v) => <span className="kf-bryd">{v.navn}{v.arkiveret && <> <Maerke>arkiveret</Maerke></>}</span> },
+                                    // Runde 20: kode og navn i én celle; navnet står kun, når det siger mere end koden ("Andeby" ved "andeby").
+                                    { navn: "Værk", vis: (v) => {
+                                        const navn = egetNavn(v);
+                                        return <span className="kf-bryd"><span className="fjv-mono">{v.kode}</span>{v.arkiveret && <> <Maerke>arkiveret</Maerke></>}
+                                            {navn && <span className="kf-vaerknavn">{navn}</span>}</span>;
+                                    } },
                                     // Runde 19: kilden er en egenskab, ikke en status; et mærke i hver række var pynt.
                                     { navn: "Kilde", vis: (v) => <span className="kf-kildetekst">{v.kilde === "repo" ? "Modelrepo" : "Appen"}</span> },
                                     { navn: "Rev.", vis: (v) => v.revision, tal: true },

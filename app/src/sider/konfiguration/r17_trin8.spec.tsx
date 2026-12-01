@@ -92,8 +92,9 @@ describe("feltlisten: værdien ved etiketten, forklaring og kilde bag et fold", 
     });
     it("tabellen strækkes ikke til kortets bredde (værdien stod 600–1050 px fra etiketten)", () => {
         expect(regel(css.replace(/@media[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/g, ""), ".kf-felter")).toMatch(/width:\s*auto/);
-        // Runde 19: værdien i 600 og navnet i 400 (før 650 og 650); værdien er stadig rækkens tydeligste.
-        expect(regel(css, ".kf-felter .kf-vaerdi")).toMatch(/font-weight:\s*600/);
+        // Runde 19: værdien i 600 og navnet i 400 (før 650 og 650); værdien er stadig rækkens tydeligste. Runde 20: 600 er
+        // etikettens token (layout.css › --v-etiket).
+        expect(regel(css, ".kf-felter .kf-vaerdi")).toMatch(/font-weight:\s*var\(--v-etiket\)/);
     });
     it("telefon: hvert felt er en blok med værdien og enheden under navnet; rollerne står udtrykkeligt", () => {
         const smal = blok(/@media \(max-width: 639px\)/);
@@ -130,14 +131,15 @@ describe("enhedsfanen: inspektøren står ved siden af enhedstabellen", () => {
 });
 
 describe("E7: en lang kode eller et langt navn skærer ikke værkslistens handling af", () => {
-    it("kode og navn må ombryde hvor som helst — men ikke smallere end 18 tegn — og på telefon er hvert værk et kort", () => {
+    it("kode og navn må ombryde hvor som helst — men ikke smallere end 18 tegn — og på telefon er hvert værk én linje", () => {
         expect(regel(css, ".kf-bryd")).toMatch(/overflow-wrap:\s*anywhere/);
         // Uden mindstebredden gør "anywhere" kolonnen så smal, den kan blive ("billund_sporA" stod over fem linjer).
         expect(regel(css, ".kf-bryd")).toMatch(/min-width:\s*min\(18ch, 60vw\)/);
         const kilde = readFileSync(resolve(__dirname, "Oversigt.tsx"), "utf8");
-        // K15: på telefon kunne kun kode og navn ses, og navnet var klippet. Nu ét kort pr. værk (Tabel stablet).
-        expect(kilde).toMatch(/<Tabel stablet rækker=\{rækker\}/);
-        expect(kilde).toMatch(/navn: "Kode", vis: \(v\) => <span className="fjv-mono kf-bryd">/);
-        expect(kilde).toMatch(/navn: "Navn", vis: \(v\) => <span className="kf-bryd">/);
+        // K15: på telefon kunne kun kode og navn ses, og navnet var klippet. Runde 17: ét kort pr. værk (Tabel stablet).
+        // Runde 20: én linje pr. værk (Tabel linje, r20_typo.spec.tsx viser linjen); kode og navn i én celle, der brydes.
+        expect(kilde).toMatch(/<Tabel rækker=\{rækker\}/);
+        expect(kilde).toMatch(/linje=\{\(v\) => \{/);
+        expect(kilde).toMatch(/navn: "Værk", vis: \(v\) => \{[\s\S]*?<span className="kf-bryd"><span className="fjv-mono">\{v\.kode\}<\/span>/);
     });
 });

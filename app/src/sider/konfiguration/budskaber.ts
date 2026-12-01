@@ -5,7 +5,7 @@
 
 import { BRAENDSEL, enhedstypeNavn } from "./katalog";
 import { tal, tekst, type Enhed, type Gruppering, type Lager } from "./gruppering";
-import { DAGTYPE_NAVN, dyresteBlok, type Tarif } from "./tarif";
+import { DAGTYPE_NAVN, baandNavn, dyresteBlok, type Tarif } from "./tarif";
 import { dk, dkFri, pctTekst } from "./vis";
 
 type V = ReadonlyMap<string, string>;
@@ -93,7 +93,7 @@ export function elBudskab(t: Tarif, v: V): string {
         return `Tarifprofilen er ufuldstændig, og modellen afviser casen: ${strukturfejl[0].besked}${strukturfejl.length > 1 ? ` (+${strukturfejl.length - 1} fejl mere)` : ""}`;
     }
     const d = dyresteBlok(t);
-    const dyr = d ? `Dyreste bånd (${d.baand}, ${dkFri(d.pris)} kr./MWh) gælder ${d.saeson}, ${DAGTYPE_NAVN[d.dag].toLowerCase()} ${timer(d.fra, d.til)}` : "Ingen tidsbånd";
+    const dyr = d ? `Dyreste bånd (${baandNavn(d.baand)}, ${dkFri(d.pris)} kr./MWh) gælder ${d.saeson}, ${DAGTYPE_NAVN[d.dag].toLowerCase()} ${timer(d.fra, d.til)}` : "Ingen tidsbånd";
     // Faste tillæg UDEN elafgift_net; elafgiften (electricity_tax) lægges til separat (src/tariff.py:165-184).
     const lav = t.billigsteTime !== null
         ? `, så profilens billigste time koster ${dk(t.billigsteTime, 1)} kr./MWh${t.elafgift !== null ? ` (${dk(t.billigsteTime + t.elafgift, 1)} med elafgift)` : ""}`

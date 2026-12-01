@@ -8,7 +8,7 @@
 //   Fanetal      "Enheder 132" talte felter under en side om 8 enheder; fanerne bærer ikke tal.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MODELSPEJL } from "@/lib/modelspejl.data";
 import type { Parameterændring } from "@/lib/data/skriv";
@@ -102,11 +102,19 @@ describe("Priser står én gang", () => {
 describe("El: tidsintervallerne i en lukket fold", () => {
     it("lukket ved læsning, med antal i titlen; åben ved Redigér", () => {
         render(<ElTarif g={g} rt={rt()} visAlle={false} />);
-        const fold = document.querySelector("details.kf-feltfold") as HTMLDetailsElement;
-        expect(fold.open).toBe(false);
-        const titel = fold.querySelector("summary")!.textContent!;
+        // Runde 20: folden er en rækkegruppe i feltlistens egen tabel med en knap (før <details> med en tabel for sig, så
+        // værdikolonnen sprang, når den blev åbnet).
+        const knap = document.querySelector("button.kf-foldknap") as HTMLButtonElement;
+        expect(knap).toHaveAttribute("aria-expanded", "false");
+        expect(document.querySelector(".kf-foldraekker")).toBeNull();
+        const titel = knap.textContent!;
         expect(titel).toMatch(/^Tidsintervaller \(\d+(, heraf \d+ til bekræftelse)?\)\. Samme værdier som gitteret ovenfor\.$/);
         const n = Number(/\((\d+)/.exec(titel)![1]);
+        fireEvent.click(knap);
+        expect(knap).toHaveAttribute("aria-expanded", "true");
+        const fold = document.getElementById(knap.getAttribute("aria-controls")!)!;
+        expect(fold.tagName).toBe("TBODY");
+        expect(fold.closest("table")).toBe(knap.closest("table"));
         expect(fold.querySelectorAll("tr[data-sti]")).toHaveLength(n);
         expect([...fold.querySelectorAll("tr[data-sti]")].every((r) => /\.seasons\.[^.]+\.(weekday|weekend)\./.test(r.getAttribute("data-sti")!))).toBe(true);
         // Overskrifterne i folden siger dagtypen, så samme sæson ikke står to gange uden forskel.
@@ -116,7 +124,8 @@ describe("El: tidsintervallerne i en lukket fold", () => {
         expect(new Set(fold_grupper).size).toBe(fold_grupper.length);
         cleanup();
         render(<ElTarif g={g} rt={rt(true)} visAlle={false} />);
-        expect((document.querySelector("details.kf-feltfold") as HTMLDetailsElement).open).toBe(true);
+        expect(document.querySelector("button.kf-foldknap")).toHaveAttribute("aria-expanded", "true");
+        expect(document.querySelectorAll(".kf-foldraekker tr[data-sti]")).toHaveLength(n);
     });
 });
 
@@ -150,8 +159,9 @@ describe("mærker kun til status", () => {
 
 describe("feltlistens hierarki og ⓘ", () => {
     it("navnet står i normal vægt i feltlisten, værdien i 600, og gruppen i ink med luft over", () => {
-        expect(regel(".kf-felter .kf-feltnavn")).toMatch(/font-weight:\s*400/);
-        expect(regel(".kf-felter .kf-vaerdi")).toMatch(/font-weight:\s*600/);
+        // Runde 20: vægtene er tokens (layout.css: --v-brod 400, --v-etiket 600).
+        expect(regel(".kf-felter .kf-feltnavn")).toMatch(/font-weight:\s*var\(--v-brod\)/);
+        expect(regel(".kf-felter .kf-vaerdi")).toMatch(/font-weight:\s*var\(--v-etiket\)/);
         expect(regel(".kf-gruppe td")).toMatch(/color:\s*var\(--dash-ink\);/);
         expect(regel(".kf-gruppe td")).toMatch(/padding-top:\s*18px/);
     });

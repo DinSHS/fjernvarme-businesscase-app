@@ -53,7 +53,7 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
                 <Kort titel="Enheder" afgraensning={`${enheder.length} i værket`} budskab={enhederBudskab(enheder)}
                     handling={<Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/ny-enhed`)}>Ny enhed</Knap>}
                     fod={<>Klik på en enhed for at se og redigere alle dens felter. Virkn. = virkningsgrad η (brændsel → varme). Effekt i MW varme; solvarmens maks. er nameplate, og loftet er profilen. Balance: kun aktive el-enheder byder; grå flag har ingen virkning.<Kildelinje kilder={[{ navn: "BALANCEMARKED", sti: "doc/BALANCEMARKED.md", linjer: ["7-8"] }]} link={KILDELINK} /></>}>
-                    <Tabel rækker={enheder} nøgle={(x) => x.navn} valgt={valgtObj?.navn}
+                    <Tabel stablet rækker={enheder} nøgle={(x) => x.navn} valgt={valgtObj?.navn}
                         onVælg={(x) => gåTil(`konfiguration/${kode}/enheder/${x.navn}`)}
                         tom="Værket har ingen enheder."
                         kolonner={[
