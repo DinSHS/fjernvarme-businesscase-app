@@ -35,7 +35,7 @@ datarepoet og uploades aldrig. (Kilde: KONTRAKT §6d)
 Et værk og en tidsserie oprettes af arket, og importen viser sin status og log. Hvad der skal stå hvor, står i
 *Information → Hvilke data skal med?*. (Kilde: KONTRAKT §6d)
 
-**Ret et værk i Excel:** tryk **Eksportér værksark (.xlsx)** på værkets side (eller i værkslisten). Appen udfylder
+**Ret et værk i Excel:** tryk **Åbn værksark** på værkets side (eller i værkslisten) og hent arket. Appen udfylder
 modellens egen skabelon med værket og tilføjer fire faner, som er appens egne: **Læs først** (forrest: hvilket værk
 arket hører til, hvad fanerne og farverne betyder, og hvor modellens faner ikke viser det, modellen bruger), **Start og
 drift** (værkets nettilslutning og modelperiode, og pr. enhed i drift, tændt ved
@@ -73,7 +73,7 @@ veje til en blok, og de giver de samme felter:
    Enhedsnavnene er værkets egne. Appen viser hele blokken felt for felt med fil og linje i modelrepoet; tallene fra
    kilden er eksempler og kan rettes, før du bekræfter. Blokken gemmes som én revision, og de valgte enheder markeres
    som prækvalificeret til både aFRR og mFRR (feltet kan rettes pr. marked bagefter under Enheder).
-2. **I værksarket:** eksportér værket (*Eksportér værksark*), udfyld fanen **Balancemarked**, og upload arket. En
+2. **I værksarket:** eksportér værket (*Åbn værksark*), udfyld fanen **Balancemarked**, og upload arket. En
    udfyldt fane lægger blokken ind. Hvad en tom celle i fanen betyder, står øverst i fanen.
 
 **Fjern balancemarkedet…** sletter blokken igen (ikke mens et scenarie ændrer et felt i den); prækvalifikationen på

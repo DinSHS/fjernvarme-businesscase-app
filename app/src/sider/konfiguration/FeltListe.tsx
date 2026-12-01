@@ -28,10 +28,12 @@ export interface Redigering {
     sæt: (sti: string, k: Kladde | null) => void;
 }
 
-export function FeltMaerker({ b }: { b: VistBlad }) {
+/** `samlet`: hele feltets gruppe er markeret [BEKRÆFT], og gruppens række bærer mærket. Rækken beholder ordet (det er
+ *  modelrepoets markør), men som dæmpet tekst uden prik; 24 ens mærker under hinanden druknede de øvrige. */
+export function FeltMaerker({ b, samlet = false }: { b: VistBlad; samlet?: boolean }) {
     return (
         <span className="kf-maerker">
-            {b.bekraeft && <Maerke tone="advarsel">[BEKRÆFT]</Maerke>}
+            {b.bekraeft && (samlet ? <span className="kf-bekraeft">[BEKRÆFT]</span> : <Maerke tone="advarsel">[BEKRÆFT]</Maerke>)}
             {b.post && !b.post.laeses_af_koden && <Maerke tone="fejl">læses ikke af modellen</Maerke>}
             {b.post?.avanceret && b.post.laeses_af_koden && <Maerke>avanceret</Maerke>}
             {b.ukendt && <Maerke tone="advarsel">ikke i kataloget</Maerke>}
@@ -47,7 +49,10 @@ function visFeltDansk(b: VistBlad): string {
     return v;
 }
 
-export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, tom = "Ingen felter i dette afsnit." }: {
+/** Antal felter i en fortløbende gruppe, og hvor mange af dem der er markeret [BEKRÆFT]. */
+interface GruppeTal { i_alt: number; bekraeft: number }
+
+export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, skjulEnkeltGrupper, tom = "Ingen felter i dette afsnit." }: {
     blade: readonly VistBlad[];
     visAlle: boolean;
     red: Redigering;
@@ -56,6 +61,9 @@ export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, tom = 
     valg?: (b: VistBlad) => readonly string[] | undefined;
     /** Overskrift som bladene grupperes under (fortløbende), fx "aFRR" eller enhedens navn. */
     gruppe?: (b: VistBlad) => string;
+    /** Skjul gruppeoverskriften over en gruppe med ét felt, når feltets eget navn bærer gruppens navn (Priser: "Halm" over
+     *  "Halmpris" gentog blot feltnavnet). Et brændsel uden for kataloget står kun som "value" og beholder overskriften. */
+    skjulEnkeltGrupper?: (b: VistBlad) => boolean;
     tom?: string;
 }) {
     const værdikilde = useContext(VaerdikildeKontekst);
@@ -70,14 +78,28 @@ export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, tom = 
     if (synlige.length === 0) return <p className="fjv-tilstand">{tom}</p>;
     // Gruppeoverskrift ved hvert skift (beregnet før render, ikke ved at mutere under map).
     const grupper = synlige.map((b) => gruppe?.(b));
+    // Tal pr. fortløbende gruppe (samme afgrænsning som overskrifterne): er hele gruppen markeret [BEKRÆFT], står mærket
+    // én gang i gruppens række i stedet for i hver række.
+    const tilGruppe: GruppeTal[] = [];
+    synlige.forEach((b, i) => {
+        const t = i === 0 || grupper[i] !== grupper[i - 1] ? { i_alt: 0, bekraeft: 0 } : tilGruppe[i - 1];
+        t.i_alt += 1;
+        if (b.bekraeft) t.bekraeft += 1;
+        tilGruppe.push(t);
+    });
+    const samlet = (t: GruppeTal) => t.i_alt > 1 && t.bekraeft === t.i_alt;
     return (
         <div className="fjv-tabelrul">
             <table className="fjv-tabel kf-felter" data-layout="tabel" role="table">
                 <thead role="rowgroup"><tr role="row"><th role="columnheader">Felt</th><th role="columnheader" className="fjv-h">Værdi</th><th role="columnheader">Enhed</th></tr></thead>
                 <tbody role="rowgroup">
                     {synlige.map((b, i) => {
-                        const g = grupper[i];
-                        const overskrift: ReactNode = g !== undefined && (i === 0 || g !== grupper[i - 1]) ? <tr className="kf-gruppe" role="row"><td role="cell" colSpan={3}>{g}</td></tr> : null;
+                        const g = grupper[i], gt = tilGruppe[i];
+                        const vis = g !== undefined && (i === 0 || g !== grupper[i - 1]) && !(gt.i_alt === 1 && skjulEnkeltGrupper?.(b));
+                        const fælles = g !== undefined && samlet(gt);
+                        const overskrift: ReactNode = vis
+                            ? <tr className="kf-gruppe" role="row"><td role="cell" colSpan={3}>{g}{fælles && <span className="kf-bekraeft-gruppe"> ({gt.bekraeft} af {gt.i_alt} [BEKRÆFT])</span>}</td></tr>
+                            : null;
                         const k = red.udkast.get(b.sti);
                         const egneFund = fund.filter((f) => f.sti === b.sti);
                         const lang = b.vaerdi_json.length > 40;
@@ -91,7 +113,7 @@ export function FeltListe({ blade, visAlle, red, fund = [], valg, gruppe, tom = 
                                         <span className="kf-feltnavn">{feltnavn(b)}</span>
                                         <button type="button" className="fjv-hjaelp kf-mere-knap" aria-expanded={vist} aria-controls={vist ? mereId : undefined}
                                             aria-label={`Forklaring og kilde: ${feltnavn(b)}`} onClick={() => skift(b.sti)}><span aria-hidden="true">i</span></button>
-                                        <FeltMaerker b={b} />
+                                        <FeltMaerker b={b} samlet={fælles} />
                                         {egneFund.map((f) => <div key={f.besked} className="kf-felt-fejl" data-alvor={f.alvor}>{f.alvor === "fejl" ? "Fejl" : "Advarsel"}: {f.besked}</div>)}
                                     </td>
                                     <td role="cell" className="fjv-h">
