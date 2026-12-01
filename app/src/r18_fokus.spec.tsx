@@ -39,15 +39,54 @@ function Redigering() {
     return <RedigerKnapper rt={rt} />;
 }
 
-describe("Redigér / Fortryd i Konfiguration", () => {
-    it("Redigér: fokus flytter til Fortryd (Gem er slået fra uden ændringer); Fortryd: tilbage til Redigér", () => {
+describe("Redigér / Kassér i Konfiguration", () => {
+    it("Redigér: fokus flytter til Kassér (Gem er slået fra uden ændringer); Kassér: tilbage til Redigér", () => {
         render(<Redigering />);
         const red = screen.getByRole("button", { name: "Redigér" });
         red.focus();
         act(() => { fireEvent.click(red); });
-        expect(fokus()).toBe(screen.getByRole("button", { name: "Fortryd" }));          // før: <body>
-        act(() => { fireEvent.click(screen.getByRole("button", { name: "Fortryd" })); });
+        expect(fokus()).toBe(screen.getByRole("button", { name: "Kassér" }));           // før: <body>
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "Kassér" })); });
         expect(fokus()).toBe(screen.getByRole("button", { name: "Redigér" }));          // før: <body>
+    });
+
+    // Runde 19: med ændringer i udkastet kasserer første tryk ikke; knappen spørger, til den mister fokus eller Escape.
+    function MedUdkast() {
+        const rt = useRedigering({ id: "v1", revision: 1 }, blade, "a@example.org");
+        return <>
+            <RedigerKnapper rt={rt} />
+            <button type="button" onClick={() => rt.red.sæt("prices.co2_eua.value", { tekst: "700", json: "700.0", fejl: null })}>ret</button>
+        </>;
+    }
+    it("Kassér med ændringer: første tryk spørger, Escape og blur trækker spørgsmålet tilbage, andet tryk kasserer", () => {
+        render(<MedUdkast />);
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "Redigér" })); });
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "ret" })); });
+        const kassér = screen.getByRole("button", { name: "Kassér" });
+        act(() => { kassér.focus(); fireEvent.click(kassér); });
+        expect(kassér).toHaveTextContent("Kassér 1 ændring?");
+        expect(kassér).toHaveAttribute("data-variant", "fare");
+        act(() => { fireEvent.keyDown(kassér, { key: "Escape" }); });
+        expect(kassér).toHaveTextContent(/^Kassér$/);
+        act(() => { fireEvent.click(kassér); });
+        act(() => { fireEvent.blur(kassér); });
+        expect(kassér).toHaveTextContent(/^Kassér$/);
+        expect(screen.getByRole("button", { name: "Gem 1 ændring" })).toBeInTheDocument();   // udkastet står endnu
+        act(() => { fireEvent.click(kassér); });
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "Kassér 1 ændring?" })); });
+        expect(fokus()).toBe(screen.getByRole("button", { name: "Redigér" }));
+    });
+
+    it("beforeunload-vagten står kun, mens udkastet har ændringer", () => {
+        render(<MedUdkast />);
+        const hændelse = () => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; };
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "Redigér" })); });
+        expect(hændelse()).toBe(false);
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "ret" })); });
+        expect(hændelse()).toBe(true);
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "Kassér" })); });
+        act(() => { fireEvent.click(screen.getByRole("button", { name: "Kassér 1 ændring?" })); });
+        expect(hændelse()).toBe(false);
     });
 });
 

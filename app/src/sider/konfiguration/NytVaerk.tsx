@@ -15,7 +15,7 @@ import { KWH_PR_M3_K } from "./gruppering";
 import { NYT_VAERK_SKABELON } from "./nyt-vaerk.data";
 import {
     TRIN, bygVaerk, effektAf, enhedsværdi, foreslåKode, kapacitet, prisfelter, skalerVarmelast, startUdkast, talAf, tjekTrin,
-    RESERVEREDE_KODER, type NytVaerkSkabelon, type TrinId, type Udkast,
+    KODE_MANGLER, NAVN_MANGLER, RESERVEREDE_KODER, type NytVaerkSkabelon, type TrinId, type Udkast,
 } from "./nyt-vaerk";
 import { trinFod } from "./nyt-vaerk-tekster";
 import { opretVaerk } from "@/lib/data/skriv";
@@ -47,6 +47,12 @@ function Guide({ gåTil, bruger, s }: OmraadeProps & { s: NytVaerkSkabelon }) {
     const [svar, setSvar] = useState<{ ok: boolean; tekst: string }>();
     const i = TRIN.findIndex((t) => t.id === trin);
     const fejl = tjekTrin(trin, u, s, ctx);
+    // Runde 19: guiden lyste rødt fra start, fordi tomme felter blev vist som fejl. Tomme felter står nu som neutral
+    // tekst; kun det, der er forkert (format, reserveret eller optaget kode, længde), får fejlfarven. Næste er spærret
+    // i begge tilfælde.
+    const mangler: string[] = fejl.filter((f) => f === NAVN_MANGLER || f === KODE_MANGLER);
+    const forkert = fejl.filter((f) => !mangler.includes(f));
+    const manglerTekst = mangler.length === 2 ? "Navn og kode mangler." : mangler[0] === NAVN_MANGLER ? "Navnet mangler." : mangler.length ? "Koden mangler." : null;
     const opdater = (f: (x: Udkast) => Udkast) => setU((x) => f(x));
     const vaerk = useMemo(() => (trin === "gennemse" ? bygVaerk(u, s) : null), [trin, u, s]);
 
@@ -68,7 +74,7 @@ function Guide({ gåTil, bruger, s }: OmraadeProps & { s: NytVaerkSkabelon }) {
             handlinger={<a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration")}>Annullér</a>}>
             <Gitter form="3-9">
                 <Kort titel="Trin" afgraensning={`${i + 1} af ${TRIN.length}`}
-                    budskab={fejl.length ? `${fejl.length} ${fejl.length === 1 ? "ting" : "ting"} mangler på dette trin.` : "Trinnet er udfyldt."}
+                    budskab={fejl.length ? `${fejl.length} ting mangler på dette trin.` : "Trinnet er udfyldt."}
                     fod={`Skabelon: ${s.kilde}`}>
                     <ol className="kf-trin">
                         {TRIN.map((t, j) => {
@@ -85,7 +91,7 @@ function Guide({ gåTil, bruger, s }: OmraadeProps & { s: NytVaerkSkabelon }) {
                     </ol>
                 </Kort>
                 <Kort titel={TRIN[i].navn} afgraensning={u.kode || "nyt værk"} budskab={trinBudskab(trin, u, s)}
-                    fod={fejl.length ? <span className="kf-fund">{fejl.map((f) => <span key={f} className="kf-felt-fejl">{f}</span>)}</span> : trinFod(trin, s)}>
+                    fod={fejl.length ? <span className="kf-fund">{manglerTekst && <span>{manglerTekst}</span>}{forkert.map((f) => <span key={f} className="kf-felt-fejl">{f}</span>)}</span> : trinFod(trin, s)}>
                     {trin === "navn" && <TrinNavn u={u} opdater={opdater} />}
                     {trin === "klima" && <TrinKlima u={u} s={s} opdater={opdater} />}
                     {trin === "varme" && <TrinVarme u={u} s={s} opdater={opdater} />}

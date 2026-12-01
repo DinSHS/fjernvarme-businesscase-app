@@ -1,26 +1,38 @@
-// Redigér / Gem / Fortryd og svaret fra gem — fælles for alle afsnit.
-import { useRef } from "react";
+// Redigér / Gem / Kassér og svaret fra gem — fælles for alle afsnit.
+import { useRef, useState } from "react";
 import { Knap } from "@/components/layout";
 import { useFokusVedSkift } from "@/lib/fokus";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import type { RedigeringsTilstand } from "./useRedigering";
 
 export function RedigerKnapper({ rt }: { rt: RedigeringsTilstand }) {
-    // Runde 18 (ultracode-reviewet): Redigér, Gem og Fortryd forsvinder eller slås fra, når man trykker på dem, og fokus
-    // faldt til <body>. Fokus flytter nu til den første knap, der kan bruges: Fortryd efter Redigér (Gem er slået fra uden
-    // ændringer), Redigér efter Gem og Fortryd, Gem igen efter et fejlet gem.
+    // Runde 18 (ultracode-reviewet): Redigér, Gem og Kassér forsvinder eller slås fra, når man trykker på dem, og fokus
+    // faldt til <body>. Fokus flytter nu til den første knap, der kan bruges: Kassér efter Redigér (Gem er slået fra uden
+    // ændringer), Redigér efter Gem og Kassér, Gem igen efter et fejlet gem.
     const boks = useRef<HTMLSpanElement>(null);
+    // Runde 19: "Fortryd" smed hele udkastet væk i ét tryk. Med ændringer i udkastet spørger knappen nu først
+    // ("Kassér N ændringer?"), og spørgsmålet står, til knappen mister fokus eller der trykkes Escape. Ingen timer:
+    // en tidsgrænse er uheldig for tastatur og skærmlæser.
+    const [bekræft, setBekræft] = useState(false);
     useFokusVedSkift(`${rt.red.aktiv}|${rt.sender}`, () => boks.current?.querySelector<HTMLElement>("button:not(:disabled)"));
     if (!rt.red.aktiv) return <span className="kf-handlinger" ref={boks}><Knap variant="sekundaer" onClick={rt.start}>Redigér</Knap></span>;
     const n = rt.ændringer.length;
     const blokeret = rt.blokerende.length > 0 || rt.inputFejl.length > 0;
+    const spørg = bekræft && n > 0;
+    const kassér = () => {
+        if (n === 0 || spørg) { setBekræft(false); rt.fortryd(); } else setBekræft(true);
+    };
     return (
         <span className="kf-handlinger" ref={boks}>
             <Knap onClick={rt.gem} disabled={n === 0 || blokeret || rt.sender}
                 title={blokeret ? "Ret fejlene først" : n === 0 ? "Ingen ændringer endnu" : undefined}>
                 {rt.sender ? "Gemmer…" : n === 0 ? "Gem" : `Gem ${n} ${n === 1 ? "ændring" : "ændringer"}`}
             </Knap>
-            <Knap variant="sekundaer" onClick={rt.fortryd} disabled={rt.sender}>Fortryd</Knap>
+            <button type="button" className="fjv-knap" data-variant={spørg ? "fare" : "sekundaer"} disabled={rt.sender}
+                onClick={kassér} onBlur={() => setBekræft(false)}
+                onKeyDown={(e) => { if (e.key === "Escape" && spørg) { e.preventDefault(); setBekræft(false); } }}>
+                {spørg ? `Kassér ${n} ${n === 1 ? "ændring" : "ændringer"}?` : "Kassér"}
+            </button>
         </span>
     );
 }

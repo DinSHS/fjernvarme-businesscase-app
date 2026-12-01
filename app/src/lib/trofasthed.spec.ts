@@ -59,7 +59,7 @@ describe("afdrift mellem et repoværk og casefilen ved den pinnede commit (V1)",
     it("et værk, der er casen felt for felt, har ingen afdrift", () => {
         const a = afdrift({ kode: "andeby", kilde: "repo", revision: 1, repo_commit: SPEJL_COMMIT }, blade());
         expect(harAfdrift(a)).toBe(false);
-        expect(modelrepoBudskab({ kode: "andeby", kilde: "repo", revision: 1 }, a, "andeby")).toMatch(/^Værket er cases\/andeby\.yaml ved den pinnede modelversion 939228a/);
+        expect(modelrepoBudskab({ kode: "andeby", kilde: "repo", revision: 1 }, a, "andeby")).toBe("Værket svarer felt for felt til cases/andeby.yaml @ 939228a. Modelrepoet kører casen uden balancemarked og med syntetisk varmelast (linje 9).");
     });
     it("Fabric-databasen 27/10 (målt): importeret ved b49aeb0, og co2_eua.unit er den gamle", () => {
         const b = blade();

@@ -24,7 +24,7 @@ export function ModelrepoKort({ vaerk, blade, rod }: {
         <Gitter>
             <Kort titel="Modelrepoet" afgraensning={c ? `${c.fil} @ ${kort(SPEJL_COMMIT)}` : "egen antagelse"}
                 budskab={<>{harAfdrift(a) && <Maerke tone="advarsel">Afviger fra modelrepoet</Maerke>} {modelrepoBudskab(vaerk, a, rod)}</>}
-                fod="Modelrepoet er sandheden: værdierne læses fra casefilen ved den pinnede commit, og standardkørslen (balancemarked og varmelast) er modelrepoets egen kommando for casen. Hvor appen afviger, står der 'egen antagelse'.">
+                fod="Værdierne er læst fra casefilen ved den pinnede commit. Standardkørslen (balancemarked og varmelast) er modelrepoets egen kommando for casen. Hvor appen afviger, står der »egen antagelse«.">
                 {rækker.length > 0 && (
                     <Tabel rækker={rækker.slice(0, 50)} nøgle={(r) => r.sti}
                         kolonner={[{ navn: "Felt", vis: (r) => <span className="kf-sti">{r.sti}</span> },
