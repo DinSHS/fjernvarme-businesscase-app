@@ -102,7 +102,7 @@ om <værk>?". Værket står øverst; har installationen flere værker, skiftes d
 2. **Læs forslaget, og kør.** Forslaget står lige under spørgsmålet (på en bred skærm ved siden af). Appen regner
    værket to gange med samme periode og data: **Som i dag** (referencen) og **Ændret** (scenariet), så kun spørgsmålet
    er forskelligt. Start med et kort vindue: vinter 5.–16. januar 2026 eller sommer 8.–19. juni 2026. Periode,
-   balancemarked og varmelast ændres under *Justér*. (Kilde: doc/KOERSEL.md:109-110) Tryk **Bekræft og kør**:
+   balancemarked og varmelast ændres under *Justér*. (Kilde: doc/KOERSEL.md:109-110) Tryk **Regn begge**:
    referencen bestilles først. Er referencen regnet før med samme input, genbruges den, og kun scenariet bestilles.
 
 **Regnet før.** Er netop det par regnet før — begge kørsler færdige med præcis samme input, data og modelversion — viser
@@ -136,7 +136,7 @@ Typiske regnetider målt i Fabric: et vindue på 12 døgn ca. 10 sekunder; Billu
 1½ minut uden og knap 3 minutter med balancemarked; Andeby et helt år uden balancemarked knap 5
 minutter og med balancemarked op til en time. (Kilde: README.md:157-160; demo_scenarier.json)
 
-Status opdateres, mens fanen er åben og du har en kørsel i gang. Tryk **Opdatér** (ved navigationen),
+Status opdateres, mens fanen er åben og du har en kørsel i gang. Tryk **Hent data igen** (ved navigationen),
 hvis du har været væk. (Kilde: KONTRAKT §6)
 
 ## 4. Analyser — læs svaret

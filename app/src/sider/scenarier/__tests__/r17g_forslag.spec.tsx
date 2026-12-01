@@ -44,12 +44,12 @@ describe("forslaget står lige efter det valgte spørgsmål", () => {
         expect(f).toBe(forslag());                                                    // før: ingen .fs-forslag
         expect(f).toHaveAttribute("data-layout", "kort");
         expect(within(f).getByRole("heading", { level: 2 })).toHaveTextContent("Hvad er tanken værd?");
-        expect(within(f).getByRole("button", { name: "Bekræft og kør begge" })).toBeEnabled();
+        expect(within(f).getByRole("button", { name: "Regn begge (2 kørsler)" })).toBeEnabled();
     });
     it("uden et valgt spørgsmål er der intet forslag", () => {
         side(["nyt", "andeby"]);
         expect(forslag()).toBeNull();
-        expect(screen.queryByRole("button", { name: /Bekræft og kør/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: /Regn (begge|scenariet)/ })).toBeNull();
     });
     it("et andet valg flytter forslaget hen under det nye spørgsmål", () => {
         side(["nyt", "andeby", "tankens_vaerdi", "vinter"]);

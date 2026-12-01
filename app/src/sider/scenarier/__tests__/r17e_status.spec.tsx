@@ -65,7 +65,7 @@ function laesekilde(status: (nr: number, id: string) => string | Promise<string>
 
 const side = () => <Scenarier sti={["nyt", "andeby", "tankens_vaerdi", "vinter"]} gåTil={() => {}} bruger="a@example.org" />;
 const ro = async () => { for (let i = 0; i < 8; i++) await act(async () => { await Promise.resolve(); }); };
-const bestilKnap = () => screen.getAllByRole("button").find((k) => /Bekræft og kør/.test(k.textContent ?? ""))!;
+const bestilKnap = () => screen.getAllByRole("button").find((k) => /Regn (begge|scenariet)/.test(k.textContent ?? ""))!;
 const forloeb = () => screen.getAllByRole("group").filter((g) => g.classList.contains("fs-forloeb")).map((g) => g.getAttribute("aria-label"));
 const frem = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); await ro(); };
 

@@ -89,7 +89,7 @@ python -m fjernvarme_app arbejder  (startes af serveren) ──► fjv.arbejder.
 ```
 
 * **Én solver ad gangen** (KONTRAKT §6c) med en OS-fillås (`<data>/fjv_solver.lock`) i stedet for SQL-applocken:
-  dør arbejderen, frigiver operativsystemet låsen. `afstem` (ved start og "Opdatér") sætter kørsler uden levende
+  dør arbejderen, frigiver operativsystemet låsen. `afstem` (ved start og "Hent data igen") sætter kørsler uden levende
   arbejder til `fejl` efter 5 minutter uden hjerteslag og starter en ny arbejder, hvis der er kø.
 * **Identitet:** intet login. Brugeren er `--bruger` (standard `<login>@lokal`); bag en reverse proxy kan den komme
   fra en header (`--bruger-header X-Forwarded-Email`) — den header er KUN betroet bag en proxy, der selv logger ind og

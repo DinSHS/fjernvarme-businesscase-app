@@ -84,15 +84,15 @@ beforeEach(() => nulstilParbestillinger());
 afterEach(cleanup);
 
 describe("på spørgsmålssiden (I5)", () => {
-    it("»Bekræft og kør begge« er spærret med perioden 12.–13. januar og den aktive serie med hullet", () => {
+    it("»Regn begge (2 kørsler)« er spærret med perioden 12.–13. januar og den aktive serie med hullet", () => {
         render(<Scenarier sti={["nyt", "andeby", "tankens_vaerdi", "2026-01-12_2026-01-13"]} gåTil={() => {}} bruger="a@example.org" />);
         const forslag = document.querySelector<HTMLElement>(".fs-forslag")!;
-        expect(within(forslag).getByRole("button", { name: "Bekræft og kør begge" })).toBeDisabled();   // før: aktiv
+        expect(within(forslag).getByRole("button", { name: "Regn begge (2 kørsler)" })).toBeDisabled();   // før: aktiv
         expect(forslag.textContent).toMatch(/kørslens 48 timer/);
     });
     it("samme serie med perioden 20.–31. januar: knappen er aktiv", () => {
         render(<Scenarier sti={["nyt", "andeby", "tankens_vaerdi", "2026-01-20_2026-01-31"]} gåTil={() => {}} bruger="a@example.org" />);
         const forslag = document.querySelector<HTMLElement>(".fs-forslag")!;
-        expect(within(forslag).getByRole("button", { name: "Bekræft og kør begge" })).toBeEnabled();
+        expect(within(forslag).getByRole("button", { name: "Regn begge (2 kørsler)" })).toBeEnabled();
     });
 });

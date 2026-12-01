@@ -12,10 +12,11 @@
 //-----------------------------------------------------------------------
 
 import { useMemo, useState } from "react";
-import { DataTilstand, Gitter, Knap, Kort, Segment, Side, VisFlere } from "@/components/layout";
+import { DataTilstand, Gitter, Knap, Kort, LinkKnap, Segment, Side, Tom, VisFlere } from "@/components/layout";
 import { useKoerselStatus } from "@/lib/data/hooks";
 import { STATUS_TEKST } from "@/lib/data/koersel-status";
 import { flertal } from "@/lib/format";
+import { rutehref } from "@/lib/rute";
 import { useVistAntal } from "@/lib/vist-antal";
 import { KOERSEL_STATUSSER } from "../../../rayfin/data/fjv.constants";
 import type { OmraadeProps } from "../typer";
@@ -85,7 +86,13 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
 
     const tæl = (t: string) => filtreret.filter((r) => r.rolle.type === t).length;
     const erFiltreret = !!(filtre.vaerkId || filtre.oprindelse || filtre.markeder || filtre.status);
-    const budskab = !alle ? undefined : alle.length === 0 ? "Der er ingen kørsler endnu — bestil en under Scenarier."
+    /**
+     * Slet ingen kørsler, røgtests medregnet (runde 19, designplanen punkt 17): så er der intet at vælge, sortere eller
+     * sammenligne. Siden viser kun vejen videre; værktøjsrækken, Anbefalinger og Sammenlign kommer med den første kørsel.
+     * Giver et filter 0 kørsler, bliver alt stående, så filteret kan slås fra igen.
+     */
+    const ingen = alle?.length === 0;
+    const budskab = !alle ? undefined : ingen ? "Der er ingen kørsler endnu. Bestil en under Scenarier."
         : filtreret.length === 0 ? "Ingen kørsler passer til filtrene."
             : `${flertal(filtreret.length, "kørsel", "kørsler")}${erFiltreret ? " passer til filtrene" : ""}: ${flertal(tæl("scenarie"), "scenarie", "scenarier")} med en reference, ${flertal(tæl("reference"), "reference", "referencer")}, ${flertal(tæl("gentagelse"), "gentagelse", "gentagelser")} og ${flertal(tæl("enkelt"), "enkeltkørsel", "enkeltkørsler")}${!visRoegtest && roegtests ? ` — ${flertal(roegtests, "røgtest", "røgtests")} er skjult` : ""}.`;
     const sortNavn = aktiv ? KOLONNER.find((k) => k.id === aktiv.kolonne)?.navn.toLowerCase() : null;
@@ -97,10 +104,10 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
 
     return (
         <Side omraade="Analyser" titel="Kørsler" budskab={budskab}
-            handlinger={<>
-                <Knap onClick={() => gåTil("analyser/anbefalinger")} title="Alle reference/scenarie-par med anbefaling og historie">Anbefalinger — hvad bør vi gøre?</Knap>
+            handlinger={ingen ? <LinkKnap href={rutehref("scenarier", "nyt")} variant="primaer">Stil et spørgsmål</LinkKnap> : <>
+                <Knap onClick={() => gåTil("analyser/anbefalinger")} title="Alle reference/scenarie-par med anbefaling og historie">Anbefalinger</Knap>
                 <Knap variant="sekundaer" disabled={!par || ikkeFærdig} onClick={() => par && gåTil(`analyser/sammenlign/${par[0]}/${par[1]}`)}
-                    title={!par ? "Vælg to kørsler i tabellen" : ikkeFærdig ? "Begge kørsler skal være færdige" : "Scenariet er den kørsel, der bærer ændringen i forhold til værket; ellers er den først modtagne referencen"}>
+                    title={!par ? "Vælg to kørsler i tabellen" : ikkeFærdig ? "Begge kørsler skal være færdige" : "Sammenlign de to valgte kørsler"}>
                     Sammenlign {valgte.length}/2
                 </Knap>
                 {valgte.length > 0 && <Knap variant="stille" onClick={() => setValgte([])}>Ryd valg</Knap>}
@@ -110,15 +117,16 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
             </Gitter>
             <Gitter>
                 <Kort titel="Alle kørsler" afgraensning={afgraensning}
-                    budskab={par ? (ikkeFærdig ? "Begge valgte kørsler skal være færdige, før de kan sammenlignes." : "To kørsler valgt — scenariet er den, der bærer ændringen i forhold til værket; bærer begge eller ingen en ændring, bliver den først modtagne referencen.")
+                    // Uden kørsler siger sidens budskab og tomteksten det samme; kortet gentager det ikke.
+                    budskab={ingen ? undefined : par ? (ikkeFærdig ? "Begge valgte kørsler skal være færdige, før de kan sammenlignes." : "To kørsler valgt. Scenariet er den, der har en ændring i forhold til værket; har begge eller ingen en ændring, er den først modtagne referencen.")
                         : kronologisk ? "Sortér efter spørgsmål for at samle reference, scenarier og gentagelser; klik på en række for at åbne kørslen."
                             : `${familier} ${familier === 1 ? "gruppe" : "grupper"} med reference og scenarier; sortér med en overskrift eller "Sortér efter", og klik på en række for at åbne kørslen.`}
-                    fod={<>Δ er scenariet minus parrets reference. Parrene er de samme som under Anbefalinger: to direkte sammenlignelige kørsler, der kun
+                    fod={ingen ? undefined : <>Δ er scenariet minus parrets reference. Parrene er de samme som under Anbefalinger: to direkte sammenlignelige kørsler, der kun
                         adskiller sig ved én knap. En gentagelse er en kørsel af samme scenarie i samme periode (samme værk, værksrevision, navn og periode). ⓘ ved en overskrift forklarer kolonnen
                         og linker til ordlisten. Status opdateres automatisk hvert 20. sekund, så længe en kørsel er i gang og fanen er synlig.</>}>
-                    <div className="fjv-a-filtre">
+                    {!ingen && <div className="fjv-a-filtre">
                         {/* Runde 17 (A17): visningen er et valg, ikke en handling — segmentet, ikke to knapper, hvor den valgte var
-                            udfyldt som sidens primærknap ("Anbefalinger — hvad bør vi gøre?" lige over). */}
+                            udfyldt som sidens primærknap ("Anbefalinger" lige over). */}
                         <Segment navn="Visning" valgt={kronologisk ? "kronologisk" : "grupperet"}
                             onVælg={(v) => gåTil(sorteringsRute(v === "kronologisk", sortering))}
                             valg={[
@@ -171,10 +179,13 @@ export default function Liste({ gåTil, kronologisk = false, sortering = null }:
                             {flere ? "Færre kolonner" : "Flere kolonner"}
                         </Knap>
                         {sortering && <Knap variant="sekundaer" onClick={() => setSortering(null)}>{kronologisk ? "Nyeste først" : "Standardrækkefølge"}</Knap>}
-                    </div>
+                    </div>}
                     <DataTilstand h={h} højde={260}>
                         {() => (filtreret.length === 0
-                            ? <p className="fjv-tilstand">{erFiltreret ? "Ingen kørsler passer til filtrene." : "Ingen kørsler endnu."}</p>
+                            ? <Tom>{ingen ? "Ingen kørsler endnu. Et spørgsmål under Scenarier bestiller en reference og et scenarie; svaret er forskellen."
+                                : erFiltreret ? "Ingen kørsler passer til filtrene."
+                                    // Kun røgtests: de er skjult som standard, og "ingen kørsler endnu" ville være forkert.
+                                    : `Der er kun ${flertal(roegtests, "røgtest", "røgtests")}, og de er skjult. Vis dem med Vis røgtests.`}</Tom>
                             : <>
                                 <KoerselTabel grupper={delG ? delG.viste : null} raekker={delR.viste} flere={flere} sortering={aktiv}
                                     onSorter={sorterEfter} valgte={valgte} onVaelg={vælg} onAabn={(id) => gåTil(`analyser/${id}`)} levende={levende} />

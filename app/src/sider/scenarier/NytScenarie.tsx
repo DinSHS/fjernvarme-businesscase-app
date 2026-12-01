@@ -7,7 +7,7 @@
 // der en sammenlignelig referencekørsel af samme værksrevision, genbruges den.
 //-----------------------------------------------------------------------
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DataTilstand, Gitter, Kort, Knap, LinkKnap, Maerke, Side, Tabel, Tom } from "@/components/layout";
 import { useKoersler, useKoerselInput, useKoerselStatusAf, useMotor, useScenarier, useVaerker } from "@/lib/data/hooks";
 import { læsÉn } from "@/lib/data/laes";
@@ -334,7 +334,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
         : !vaerk ? undefined
         // Driftens sprog (del G, trin 6; fund 5): før "reference og scenarie regnes med samme periode og gab, så kun knappen er
         // forskellig" — knap er appens interne ord for spørgsmålet.
-        : "Vælg et spørgsmål. Appen regner værket to gange — som i dag og med én ting ændret — og forskellen er svaret.";
+        : "Vælg et spørgsmål. Værket regnes to gange: som i dag og med én ændring. Forskellen er svaret.";
 
     // Forslaget (del G, trin 5; fund 1–3): ÉT kort lige efter det valgte spørgsmål — DOM-rækkefølgen er telefonens, og fra
     // 1100 px lægger listens gitter det i højre spalte (Spoergsmaalsliste.tsx). Før: tre spalter og en trinlinje med fire
@@ -349,6 +349,19 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
             ? `1 ny kørsel (scenariet); referencen genbruges fra ${tidspunkt(genbrug.fundet.bestilt)} (${genbrug.fundet.status === "faerdig" ? "færdig" : genbrug.fundet.status === "koe" ? "i kø" : "i gang"})`
             : "2 nye kørsler, referencen først"
         : "–";
+    // Resuméet over knappen (runde 19, designplanen punkt 16): periode, antal nye kørsler og tid pr. kørsel på én linje, så
+    // bestillingen kan læses uden at gå til listen under knappen. "Skift periode" åbner Justér-folden og flytter fokus til
+    // periodevalget (en knap, ikke et link: hash-ruterne ville læse et anker som en adresse).
+    const resumé = par.par && periodeSvar?.doegn
+        ? `${periodeTekst(periodeSvar.start, periodeSvar.slut, periodeSvar.doegn)} · ${genbrug.fundet ? "1 ny kørsel" : "2 nye kørsler"} · ${varighed(par.par.scenarie)} pr. kørsel (appens skøn)`
+        : undefined;
+    const justér = useRef<HTMLDetailsElement>(null);
+    const skiftPeriode = () => {
+        const d = justér.current;
+        if (!d) return;
+        d.open = true;
+        d.querySelector<HTMLElement>("#fs-periode-valg")?.focus();
+    };
     // Knappens advarsler i driftssprog (del I, I2): appens gengivelse, én pr. advarsel i knapper.json (byg_viden.py tjekker).
     const advarslerDrift = (knap && SPOERGSMAAL_VISNING.advarsler[knap.id]) ?? [];
     const forslagNode = knap && blade && vaerk ? (
@@ -413,6 +426,11 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 <Fundliste fund={fund.filter((f) => f.niveau === "fejl")} />
                 {/* Handlingen lige efter sætningen og svaret (del H, P3.5; H7): ved 320 × 568 lå Se svaret 753 px og Bekræft og kør
                     623 px under spørgsmålet, efter Som i dag/Ændret og detaljelisten. */}
+                {!færdig && resumé && (
+                    <p className="fs-lille">
+                        {resumé}{" "}<Knap variant="stille" onClick={skiftPeriode}>Skift periode</Knap>
+                    </p>
+                )}
                 {!færdig && (
                     <div className="fs-raekke">
                         {/* Er spørgsmålet regnet før med et entydigt svar, er svaret hovedhandlingen; at bestille det samme igen er
@@ -471,12 +489,12 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </div>
                 )}
                 {/* Åben fra start, når perioden er egen eller linkets periode ikke kunne læses: så står fejlen ved feltet. */}
-                <details className="fs-fold" open={periode.type === "egen" || !!rutePeriode.ugyldig}>
+                <details className="fs-fold" ref={justér} open={periode.type === "egen" || !!rutePeriode.ugyldig}>
                     <summary>Justér periode, balancemarked og varmelast</summary>
                     <p className="fs-lille">Standard: {knapStyrerVarmelast(knap) || !aktivSerie(serier) ? koerselskilde(rod) : "værkets aktive tidsserie."}</p>
                     <div className="fs-felter">
                         <Felt etiket="Periode" hjælp={periode.type === "vindue" ? FASTE_VINDUER[periode.i].note : periode.type === "vaerk" ? "Værkets egen time-blok." : "Datoerne er inklusive."}>
-                            <select className="fjv-felt" value={periode.type === "vindue" ? `v${periode.i}` : periode.type}
+                            <select id="fs-periode-valg" className="fjv-felt" value={periode.type === "vindue" ? `v${periode.i}` : periode.type}
                                 onChange={(e) => {
                                     const x = e.target.value;
                                     setPeriode(x === "vaerk" ? { type: "vaerk" } : x === "egen" ? { type: "egen", start: datoTilFelt(pf.start), slut: datoTilFelt(pf.slut) } : { type: "vindue", i: Number(x.slice(1)) });
@@ -514,7 +532,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     <div className="fs-blok">
                         <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>
                         {knap.advarsler?.length ? (
-                            <div className="fs-tekst"><span className="fs-overskrift">Appens tekniske advarsler (efter modelrepoet, med kilder)</span>
+                            <div className="fs-tekst"><span className="fs-overskrift">Samme advarsler med modellens feltnavne</span>
                                 <ul className="fs-lille">{knap.advarsler.map((a) => <li key={a}>{a}</li>)}</ul>
                             </div>
                         ) : null}
@@ -531,7 +549,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
     const skiftVaerk = (kode: string) => { setVaerkKode(kode); setKnapId(undefined); setMedBal(undefined); setVarmelast(""); nyt(); };
 
     return (
-        <Side omraade="Scenarier" titel={vaerk ? `Hvad vil du vide om ${vaerk.navn}?` : "Nyt scenarie fra et spørgsmål"} budskab={budskab}
+        <Side omraade="Scenarier" titel={vaerk ? `Hvad vil du vide om ${kortNavn(vaerk.navn)}?` : "Nyt scenarie fra et spørgsmål"} budskab={budskab}
             handlinger={<Knap variant="sekundaer" onClick={() => gåTil("scenarier")}>Tilbage til oversigten</Knap>}>
             {ingenVaerker ? (
                 // Én tom-tilstand med en vej videre i stedet for et skelet, der aldrig forsvinder, og en tom liste at vælge i.
@@ -592,6 +610,14 @@ export function Parforskel({ par, blade, serier, mk, standardVarmelast }: { par:
                 { navn: "Scenarie", vis: (r) => <span className={r.scen !== r.ref ? "fs-ny" : undefined}>{r.scen}</span> },
             ]} />
     );
+}
+
+/**
+ * Værkets navn uden undertitel til sidens overskrift (runde 19): "Andeby — fiktivt referenceværk" gav "Hvad vil du vide om
+ * Andeby — fiktivt referenceværk?". Det fulde navn står i værkvælgeren lige under.
+ */
+function kortNavn(navn: string): string {
+    return navn.split(" — ")[0];
 }
 
 function stort(s: string): string {

@@ -95,19 +95,20 @@ function felter(input: ParInput, f: Forslag, navn: string, beskrivelse: string):
 }
 
 /**
- * Teksterne i trinnet "Bekræft og kør" (runde 15, fund 3.6): knappen hed "Bekræft og kør begge" og kortet "to
- * kørsler", også når referencen blev genbrugt, og kun scenariet blev bestilt.
+ * Teksterne ved bestillingsknappen (runde 15, fund 3.6): knappen hed "Bekræft og kør begge" og kortet "to
+ * kørsler", også når referencen blev genbrugt, og kun scenariet blev bestilt. Runde 19 (designplanen, afsnit 4): knappen
+ * siger, hvad der regnes, og hvor mange kørsler det giver — "Regn begge (2 kørsler)" / "Regn scenariet (1 kørsel)".
  */
 export function parTekster(referenceGenbruges: boolean, referenceAktiv = false): { knap: string; afgraensning: string; bestilt: string; fod: string } {
     // Foden følger genbruget som resten (runde 17, del G, fund 9): den sagde fast "Referencen bestilles først", også når
     // budskabet over den sagde, at referencen allerede var regnet.
     return referenceGenbruges
-        ? { knap: "Bekræft og kør scenariet", afgraensning: "én kørsel — referencen genbruges", bestilt: "Scenariet er bestilt; referencen er genbrugt — følg det på scenariets side.",
+        ? { knap: "Regn scenariet (1 kørsel)", afgraensning: "én kørsel, referencen genbruges", bestilt: "Scenariet er bestilt, og referencen er genbrugt. Følg det på scenariets side.",
             // Del H, P3.6: en genbrugt reference i kø eller under kørsel er ikke "regnet før".
             fod: referenceAktiv
                 ? "Referencen er bestilt og regnes allerede; den genbruges, og kun scenariet kommer i køen. Status opdateres på scenariets side."
                 : "Referencen er regnet før og genbruges; kun scenariet står i køen. Status opdateres på scenariets side." }
-        : { knap: "Bekræft og kør begge", afgraensning: "to kørsler", bestilt: "Begge er bestilt — følg dem på scenariets side.",
+        : { knap: "Regn begge (2 kørsler)", afgraensning: "to kørsler", bestilt: "Begge er bestilt. Følg dem på scenariets side.",
             fod: "Referencen bestilles først, så køen regner den først. Status opdateres på scenariets side." };
 }
 

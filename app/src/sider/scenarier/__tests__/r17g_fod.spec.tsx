@@ -36,13 +36,13 @@ describe("foden følger genbruget", () => {
     it("siden med en genbrugelig reference siger kun, at scenariet bestilles", () => {
         kørsler.liste = [REF];
         side();
-        expect(screen.getByRole("button", { name: "Bekræft og kør scenariet" })).toBeEnabled();   // genbruget er fundet
+        expect(screen.getByRole("button", { name: "Regn scenariet (1 kørsel)" })).toBeEnabled();   // genbruget er fundet
         expect(document.body.textContent).not.toMatch(/Referencen bestilles først/);              // før: stod i foden
     });
     it("kontrol: uden en reference at genbruge står det, at referencen bestilles først", () => {
         kørsler.liste = [];
         side();
-        expect(screen.getByRole("button", { name: "Bekræft og kør begge" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Regn begge (2 kørsler)" })).toBeEnabled();
         expect(document.body.textContent).toMatch(/Referencen bestilles først/);
     });
 });

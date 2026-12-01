@@ -44,13 +44,14 @@ describe("3.6: advarsel, når modelkoden ikke kommer fra en zip", () => {
 });
 
 describe("3.6: knapteksten følger, hvad der faktisk bestilles", () => {
-    it("ny reference: to kørsler, 'Bekræft og kør begge'", () => {
-        expect(parTekster(false)).toMatchObject({ knap: "Bekræft og kør begge", afgraensning: "to kørsler", bestilt: "Begge er bestilt — følg dem på scenariets side." });
+    // Runde 19: knappen hedder "Regn …" og siger antallet af kørsler (før: "Bekræft og kør begge/scenariet").
+    it("ny reference: to kørsler, 'Regn begge (2 kørsler)'", () => {
+        expect(parTekster(false)).toMatchObject({ knap: "Regn begge (2 kørsler)", afgraensning: "to kørsler", bestilt: "Begge er bestilt. Følg dem på scenariets side." });
     });
-    it("genbrugt reference: én kørsel, 'Bekræft og kør scenariet' (før: 'Bekræft og kør begge')", () => {
+    it("genbrugt reference: én kørsel, 'Regn scenariet (1 kørsel)' (før runde 15: samme tekst som for to kørsler)", () => {
         const t = parTekster(true);
-        expect(t.knap).toBe("Bekræft og kør scenariet");
-        expect(t.afgraensning).toBe("én kørsel — referencen genbruges");
-        expect(t.bestilt).toMatch(/^Scenariet er bestilt; referencen er genbrugt/);
+        expect(t.knap).toBe("Regn scenariet (1 kørsel)");
+        expect(t.afgraensning).toBe("én kørsel, referencen genbruges");
+        expect(t.bestilt).toMatch(/^Scenariet er bestilt, og referencen er genbrugt/);
     });
 });

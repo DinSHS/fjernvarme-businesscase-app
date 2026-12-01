@@ -68,10 +68,10 @@ describe("skinnen: arbejdsgangen først, opslagene for sig", () => {
         expect(screen.queryByRole("navigation", { name: "Områder" })).toBeNull();
     });
 
-    it("har Opdatér og tema i skinnen, og 'Spring til indhold' er stadig første fokusstop", async () => {
+    it("har Hent data igen og tema i skinnen, og 'Spring til indhold' er stadig første fokusstop", async () => {
         const { container } = await visApp("#/analyser");
         const skinne = container.querySelector<HTMLElement>(".fjv-skinne")!;
-        expect(within(skinne).getByRole("button", { name: "Opdatér" })).toBeInTheDocument();
+        expect(within(skinne).getByRole("button", { name: "Hent data igen" })).toBeInTheDocument();
         expect(within(skinne).getByRole("button", { name: /Tema:/ })).toBeInTheDocument();
         const første = container.querySelector<HTMLElement>("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])");
         expect(første?.textContent).toBe("Spring til indhold");

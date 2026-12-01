@@ -1,5 +1,5 @@
 //-----------------------------------------------------------------------
-// #/analyser/anbefalinger — "hvad bør vi gøre?" på én side (brief 15 A pkt. 2):
+// #/analyser/anbefalinger — anbefalingerne på én side (brief 15 A pkt. 2):
 // alle sammenlignelige reference/scenarie-par (seneste pr. scenarie), sorteret
 // efter kategori og værdi, med historien som én linje pr. par.
 //-----------------------------------------------------------------------
@@ -28,12 +28,12 @@ export default function Anbefalinger({ gåTil }: Pick<OmraadeProps, "gåTil">) {
     }, [h.data]);
     const tæl = (k: string) => (rækker ?? []).filter((x) => x.v.kategori === k).length;
     const budskab = !rækker ? undefined : rækker.length === 0
-        ? "Der er endnu ingen sammenlignelige reference/scenarie-par — bestil et under Scenarier."
+        ? "Der er endnu ingen sammenlignelige reference/scenarie-par. Bestil et under Scenarier."
         : `${rækker.length} par: ${[["anbefalet", "anbefalet"], ["undersoeg_naermere", "bør undersøges nærmere"], ["fraraades", "frarådes"], ["foelsomhed", "følsomheder"], ["kan_ikke_afgoeres", "kan ikke afgøres"]]
             .filter(([k]) => tæl(k)).map(([k, t]) => `${tæl(k)} ${t === "følsomheder" && tæl(k) === 1 ? "følsomhed" : t}`).join(", ")}.`;
     const alt = (rækker ?? []).map((x) => `${x.v.maerke}: ${x.p.scen.navn}\n${x.h}`).join("\n\n");
     return (
-        <Side omraade="Analyser" titel="Anbefalinger — hvad bør vi gøre?" budskab={budskab}
+        <Side omraade="Analyser" titel="Anbefalinger" budskab={budskab}
             handlinger={<>
                 <Knap variant="sekundaer" onClick={() => gåTil("analyser")}>Alle kørsler</Knap>
                 {rækker && rækker.length > 0 && <KopierKnap tekst={alt} etiket="Kopiér alle som tekst" />}

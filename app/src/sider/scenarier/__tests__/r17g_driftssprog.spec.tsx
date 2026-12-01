@@ -52,7 +52,7 @@ describe("forslaget: Som i dag og Ændret, tid og kørsler, så knappen", () => 
         const dl = forslag().querySelector(".fs-dl")!;
         expect([...dl.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(["Periode", "Tid", "Kørsler", "Balancemarked", "Varmelast", "Dine pladser i køen"]);
         expect(dl.textContent).toMatch(/appens skøn/);                                      // forventetVarighed er appens eget skøn
-        const knap = within(forslag()).getByRole("button", { name: "Bekræft og kør begge" });
+        const knap = within(forslag()).getByRole("button", { name: "Regn begge (2 kørsler)" });
         expect(knap.compareDocumentPosition(dl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
     it("Justér og Grundlag og antagelser er foldet sammen; knappen står før dem", () => {
@@ -63,7 +63,7 @@ describe("forslaget: Som i dag og Ændret, tid og kørsler, så knappen", () => 
         expect(grundlag.open).toBe(false);
         expect(within(justér).getByRole("combobox", { name: /Periode/ })).toBeInTheDocument();
         expect(within(justér).getByRole("checkbox", { name: /Med balancering/ })).toBeInTheDocument();
-        const knap = within(forslag()).getByRole("button", { name: "Bekræft og kør begge" });
+        const knap = within(forslag()).getByRole("button", { name: "Regn begge (2 kørsler)" });
         expect(knap.compareDocumentPosition(justér) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
     it("modelrepoets forklaring og kilde og gabet som egen antagelse står under Grundlag og antagelser", () => {
