@@ -34,7 +34,10 @@ describe("feltetiket og hjælpetekst", () => {
     });
 
     it("lader feltets værdi stå i brødtekstens vægt, selv om etiketten omslutter feltet", () => {
-        expect(layout).toMatch(/\.fjv-felt\s*\{\s*font-weight:\s*400;\s*\}/);
+        const m = layout.match(/:is\(([^)]*)\)\s*\.fjv-felt\s*\{\s*font-weight:\s*400;\s*\}/);
+        expect(m, ":is(...) .fjv-felt { font-weight: 400; }").not.toBeNull();
+        const liste = m![1].split(",").map((v) => v.trim());
+        for (const v of [".fjv-etiket", ".kf-formular label", ".fjv-a-filtre label", ".kf-liste-gitter label"]) expect(liste, v).toContain(v);
     });
 
     it("sætter et eksempel under feltet, men enheden ved etiketten", () => {
@@ -77,5 +80,20 @@ describe("fejlskærmen", () => {
         expect(screen.getByRole("heading", { name: "Noget gik galt" })).toBeTruthy();
         expect(container.querySelector("pre.fjv-mono")!.textContent).toBe("Kunne ikke læse værket");
         expect(screen.getByRole("button", { name: "Prøv igen" }).getAttribute("data-variant")).toBe("sekundaer");
+    });
+
+    it("holder ikonet ved overskriften, også når meddelelsen er lang", () => {
+        // Med flex-basis auto fik en lang pre hele bredden som basis og blev brudt ned under ikonet.
+        const k = krop(layout, ".fjv-rod .fjv-fejl-tekst {");
+        expect(k).toMatch(/flex:\s*1 1 0;/);
+        expect(k).toMatch(/min-width:\s*min\(100%, 14rem\)/);
+        expect(krop(layout, ".fjv-rod .fjv-fejl {")).toMatch(/flex-wrap:\s*wrap/);
+    });
+
+    it("giver ikke meddelelsesfeltet et navn uden rolle", () => {
+        const { container } = render(<ErrorFallback error={new Error("Cannot read properties of undefined (reading 'x')")} resetErrorBoundary={() => {}} />);
+        const pre = container.querySelector("pre.fjv-mono")!;
+        expect(pre.hasAttribute("aria-label")).toBe(false);
+        expect(pre.getAttribute("tabindex")).toBe("0");
     });
 });

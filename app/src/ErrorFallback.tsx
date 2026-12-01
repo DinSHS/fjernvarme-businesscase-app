@@ -19,13 +19,14 @@ export const ErrorFallback = ({ error, resetErrorBoundary }: { error: unknown; r
 
     // Runde 20: appens egen fejlblok (.fjv-fejl), ikke en løs Tailwind-boks. Meddelelsen står synligt i mono, så den kan
     // læses op for support; boksen ruller ved en lang meddelelse og kan derfor nås med tastaturet.
+    // Ingen aria-label på pre: elementet har ingen rolle, der må have et navn, og role="alert" læser allerede meddelelsen op.
     return (
         <main className="fjv-rod">
             <div className="fjv-fejl" role="alert">
                 <CircleAlert size={16} strokeWidth={2} aria-hidden="true" />
                 <div className="fjv-fejl-tekst">
                     <h1>Noget gik galt</h1>
-                    <pre className="fjv-mono" tabIndex={0} aria-label="Fejlmeddelelse">{message}</pre>
+                    <pre className="fjv-mono" tabIndex={0}>{message}</pre>
                 </div>
                 <button type="button" className="fjv-knap" data-variant="sekundaer" onClick={resetErrorBoundary}>
                     <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />Prøv igen

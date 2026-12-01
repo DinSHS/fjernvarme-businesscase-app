@@ -441,6 +441,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
 .fjv-rod { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
 .fjv-rod > * { width: 100%; max-width: 480px; }
 .fjv-rod .fjv-fejl { flex-wrap: wrap; }
+/* Teksten krymper i stedet for at bryde væk fra ikonet; kun knappen går på ny linje, når pladsen er for smal. */
+.fjv-rod .fjv-fejl-tekst { flex: 1 1 0; min-width: min(100%, 14rem); }
 .fjv-rod .fjv-fejl-tekst h1 { margin: 0; font-size: inherit; line-height: inherit; font-weight: 600; color: var(--dash-neg); }
 .fjv-rod pre.fjv-mono { margin: 4px 0 0; max-height: 8rem; overflow: auto; white-space: pre-wrap; color: var(--dash-ink-2); }
 .fjv-skelet { border-radius: var(--r-felt); background: linear-gradient(90deg, var(--dash-elevated) 0%, var(--color-hover) 50%, var(--dash-elevated) 100%) 0 0 / 200% 100%;
