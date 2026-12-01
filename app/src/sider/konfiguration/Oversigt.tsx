@@ -1,9 +1,9 @@
 //-----------------------------------------------------------------------
-// #/konfiguration — alle værker, og de tre veje til et nyt værk: guiden
-// "Nyt værk fra bunden", "Kopiér værk" og "Upload værksark" (KONTRAKT §6d).
+// #/konfiguration — alle værker, og de tre veje til et nyt værk: knappen
+// "Start guiden" i sidehovedet, kortene "Kopiér værk" og "Upload værksark" (KONTRAKT §6d).
 //-----------------------------------------------------------------------
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { DataTilstand, Gitter, Knap, Kort, Maerke, Side, StatusMaerke, Tabel } from "@/components/layout";
 import { useKoersler, useObjekttal, useVaerker } from "@/lib/data/hooks";
 import { kopierVaerk } from "@/lib/data/skriv";
@@ -12,15 +12,16 @@ import { tidspunkt } from "@/lib/format";
 import { MAKS } from "../../../rayfin/data/fjv.constants";
 import type { OmraadeProps } from "../typer";
 import { NAVN_MOENSTER } from "./redigering";
-import { RESERVEREDE_KODER } from "./nyt-vaerk";
+import { RESERVEREDE_KODER, TRIN } from "./nyt-vaerk";
 import { rutehref } from "@/lib/rute";
-import { senesteKoersel } from "./oversigt-logik";
+import { kopiForslag, senesteKoersel } from "./oversigt-logik";
 import { budskabForTabel } from "./budskaber";
 import { VaerksarkKort } from "./Vaerksark";
 import { NYT_VAERK_SKABELON } from "./nyt-vaerk.data";
 
 export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
     const [medArkiverede, setMedArkiverede] = useState(false);
+    const hjaelpId = useId();
     const vaerker = useVaerker(medArkiverede);
     const koersler = useKoersler();
     // Fundamentets optælling (ét pagineret kald for alle værker; et objekt uden enabled-blad tæller som slået til).
@@ -40,7 +41,12 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
 
     return (
         <Side omraade="Konfiguration" titel="Værker" budskab={budskab}
-            handlinger={<a className="fjv-knap" href={rutehref("konfiguration", "nyt")}>Nyt værk fra bunden</a>}>
+            handlinger={<>
+                {/* Runde 19: guiden havde to indgange (sidehovedet og et kort med én sætning og 400 px tom flade).
+                    Kortets fakta står nu som hjælpelinje ved den eneste knap. */}
+                <a className="fjv-knap" href={rutehref("konfiguration", "nyt")} aria-describedby={hjaelpId}>Start guiden</a>
+                <span id={hjaelpId} className="kf-kilde kf-guidehjaelp">{guideHjaelp()}</span>
+            </>}>
             <Gitter>
                 <Kort titel="Værker" afgraensning={medArkiverede ? "inkl. arkiverede" : "aktive"}
                     budskab={vaerker.data && objekter.data ? budskabForTabel(liste.map((v) => tal.get(v.id))) : undefined}
@@ -54,21 +60,22 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                                     // E7 (break-ui): en kode på 60 tegn og et navn på 200 gjorde tabellen bredere end kortet, så "Eksportér" var skåret af.
                                     { navn: "Kode", vis: (v) => <span className="fjv-mono kf-bryd">{v.kode}</span> },
                                     { navn: "Navn", vis: (v) => <span className="kf-bryd">{v.navn}{v.arkiveret && <> <Maerke>arkiveret</Maerke></>}</span> },
-                                    { navn: "Kilde", vis: (v) => <Maerke>{v.kilde === "repo" ? "Modelrepo" : "Appen"}</Maerke> },
+                                    // Runde 19: kilden er en egenskab, ikke en status; et mærke i hver række var pynt.
+                                    { navn: "Kilde", vis: (v) => <span className="kf-kildetekst">{v.kilde === "repo" ? "Modelrepo" : "Appen"}</span> },
                                     { navn: "Rev.", vis: (v) => v.revision, tal: true },
                                     { navn: "Enheder", vis: (v) => { const t = tal.get(v.id); return t ? `${t.enhederTil}/${t.enheder}` : "–"; }, tal: true },
                                     { navn: "Lagre", vis: (v) => tal.get(v.id)?.lagre ?? "–", tal: true },
                                     { navn: "Seneste kørsel", fast: true, vis: (v) => { const k = seneste.get(v.id); return k ? <>{tidspunkt(k.bestilt)} <StatusMaerke status={k.status} /></> : "Ingen"; } },
                                     // Runde 12: arket hentes fra værkets eksportfane (listen "ikke med i arket" vises først).
-                                    { navn: "Værksark", vis: (v) => <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", v.kode, "eksport")}
-                                        onClick={(e) => e.stopPropagation()} aria-label={`Eksportér værksark (.xlsx) for ${v.navn}`}>Eksportér (.xlsx)</a> },
+                                    // Runde 19: et link, ikke en knap. "Eksportér (.xlsx)" lovede en fil, men linket åbner kun fanen.
+                                    { navn: "Værksark", vis: (v) => <a className="fjv-lnk" href={rutehref("konfiguration", v.kode, "eksport")}
+                                        onClick={(e) => e.stopPropagation()} aria-label={`Til eksport af værksarket for ${v.navn}`}>Til eksport</a> },
                                 ]} />
                         )}
                     </DataTilstand>
                 </Kort>
             </Gitter>
-            <Gitter form="4-4-4">
-                <NytVaerkKort />
+            <Gitter form="6-6" hoejde="egen">
                 <KopierKort vaerker={liste} bruger={bruger} gåTil={gåTil} />
                 <VaerksarkKort vaerker={liste} bruger={bruger} />
             </Gitter>
@@ -77,25 +84,26 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
 }
 
 
-function NytVaerkKort() {
+/** Guidens fakta som én hjælpelinje ved sidehovedets knap; fejltilstanden, hvis skabelonen mangler. */
+function guideHjaelp(): string {
     const blade = NYT_VAERK_SKABELON?.blade ?? [];
+    if (!blade.length) return "Skabelonen mangler, så guiden kan ikke bruges.";
     const bekræft = blade.filter((b) => b.bekraeft).length;
-    return (
-        <Kort titel="Nyt værk fra bunden" afgraensning="guide i 7 trin"
-            budskab={blade.length ? `Guiden starter fra skabelonens ${blade.length} felter (${bekræft} er skøn, der skal bekræftes) og slutter med en prøvekørsel på 2 døgn.` : "Skabelonen mangler — guiden kan ikke bruges."}
-            fod="Navn, klima og priszone, varmebehov, enheder, lager, priser og tarif — og et overblik, før værket oprettes.">
-            <div className="kf-handlinger"><a className="fjv-knap" href={rutehref("konfiguration", "nyt")}>Start guiden</a></div>
-        </Kort>
-    );
+    return `Guiden bygger et nyt værk fra bunden i ${TRIN.length} trin og slutter med en prøvekørsel på 2 døgn. `
+        + `${bekræft} af skabelonens ${blade.length} felter er skøn, der skal bekræftes.`;
 }
 
 function KopierKort({ vaerker, bruger, gåTil }: { vaerker: { id: string; kode: string; navn: string; revision: number }[]; bruger: string | undefined; gåTil: (s: string) => void }) {
     const [fraId, setFraId] = useState("");
-    const [kode, setKode] = useState("");
-    const [navn, setNavn] = useState("");
+    // Runde 19: felterne står forudfyldt med et forslag, der følger "Kopiér fra" og listen, indtil feltet er rørt.
+    const [egenKode, setKode] = useState<string>();
+    const [egetNavn, setNavn] = useState<string>();
     const [sender, setSender] = useState(false);
     const [svar, setSvar] = useState<{ ok: boolean; tekst: string }>();
     const fra = vaerker.find((v) => v.id === fraId) ?? vaerker[0];
+    const forslag = useMemo(() => (fra ? kopiForslag(fra, new Set([...vaerker.map((v) => v.kode), ...RESERVEREDE_KODER]), MAKS) : { navn: "", kode: "" }), [fra, vaerker]);
+    const kode = egenKode ?? forslag.kode;
+    const navn = egetNavn ?? forslag.navn;
     const kodeFejl = kode && (!NAVN_MOENSTER.test(kode) ? "Kun små bogstaver, cifre og _." : kode.length > MAKS.kode ? `Højst ${MAKS.kode} tegn.` : vaerker.some((v) => v.kode === kode) ? "Koden er i brug." : RESERVEREDE_KODER.includes(kode) ? "Koden er reserveret af appen." : null);
     const kan = !!fra && !!kode && !kodeFejl && !!navn.trim() && !!bruger && !sender;
 
@@ -117,20 +125,20 @@ function KopierKort({ vaerker, bruger, gåTil }: { vaerker: { id: string; kode: 
     return (
         <Kort titel="Kopiér værk" afgraensning="nyt værk"
             budskab={fra ? `Et nyt værk oprettes som kopi af ${fra.navn} (revision ${fra.revision}) og starter på revision 1.` : "Der er intet værk at kopiere."}
-            fod={<>Kopien får kilde 'Appen' og har ingen kildefil i modelrepoet; dens scenarier og kørsler starter forfra. Har du intet værk at kopiere fra: <a href={rutehref("konfiguration", "nyt")}>Nyt værk fra bunden</a>.</>}>
+            fod={<>Kopien får kilde 'Appen' og har ingen kildefil i modelrepoet; dens scenarier og kørsler starter forfra. Har du intet værk at kopiere fra, så <a className="fjv-lnk" href={rutehref("konfiguration", "nyt")}>start guiden</a>.</>}>
             <div className="kf-formular">
                 <label>Kopiér fra
                     <select className="fjv-felt" value={fra?.id ?? ""} onChange={(e) => setFraId(e.target.value)}>
                         {vaerker.map((v) => <option key={v.id} value={v.id}>{v.navn} ({v.kode})</option>)}
                     </select>
                 </label>
-                <label>Ny kode <small>små bogstaver, cifre og _ — fx {fra ? `${fra.kode}_kopi` : "mit_vaerk"}</small>
-                    <input className="fjv-felt" value={kode} maxLength={MAKS.kode} aria-invalid={kodeFejl ? true : undefined}
-                        onChange={(e) => setKode(e.target.value.trim())} />
-                    {kodeFejl && <span className="kf-felt-fejl">{kodeFejl}</span>}
-                </label>
                 <label>Navn
                     <input className="fjv-felt" value={navn} maxLength={MAKS.navn} onChange={(e) => setNavn(e.target.value)} />
+                </label>
+                <label>Ny kode <small>små bogstaver, cifre og _</small>
+                    <input className="fjv-felt fjv-mono" value={kode} maxLength={MAKS.kode} aria-invalid={kodeFejl ? true : undefined}
+                        onChange={(e) => setKode(e.target.value.trim())} />
+                    {kodeFejl && <span className="kf-felt-fejl">{kodeFejl}</span>}
                 </label>
                 <div className="kf-handlinger">
                     <Knap onClick={kopiér} disabled={!kan}>{sender ? "Kopierer…" : "Kopiér værk"}</Knap>

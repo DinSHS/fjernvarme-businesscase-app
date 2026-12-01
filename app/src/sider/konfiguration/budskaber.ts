@@ -30,11 +30,12 @@ export function enhederBudskab(e: readonly Enhed[]): string {
     // Kun el-enheder byder, uanset flagene (doc/BALANCEMARKED.md:7-8).
     const byder = til.filter((x) => x.kanByde);
     const virkningsløse = til.filter((x) => (x.afrr || x.mfrr) && x.fuel !== "electricity");
+    // Runde 19: antal slået til og effekten står allerede i sidens budskab (vaerkBudskab); kortet siger kun det nye.
     const bud = byder.length
         ? `${flertal(byder.length, "el-enhed", "el-enheder")} kan byde i balancemarkedet (${byder.map((x) => x.navn).join(", ")})`
-        : "ingen el-enhed kan byde i balancemarkedet";
+        : "Ingen el-enhed kan byde i balancemarkedet";
     const uden = virkningsløse.length ? `; aFRR/mFRR-flaget på ${virkningsløse.map((x) => x.navn).join(", ")} har ingen virkning` : "";
-    return `${til.length} af ${flertal(e.length, "enhed", "enheder")} er slået til: ${effektTekst(til)}; ${bud}${uden}.`;
+    return `${bud}${uden}.`;
 }
 
 export function copTekst(e: Enhed): string | null {

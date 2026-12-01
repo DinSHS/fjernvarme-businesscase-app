@@ -83,6 +83,12 @@
 .kf-kommentar { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); margin-top: 2px; white-space: pre-wrap;
   border-left: 2px solid var(--dash-hairline); padding-left: 6px; max-width: 70ch; }
 .kf-kilde { font-size: var(--t-fodnote); color: var(--dash-ink-3); }
+/* Runde 19: guidens hjælpelinje ved sidehovedets knap holder sig til en læselinje og bryder ved siden af knappen. */
+.kf-guidehjaelp { flex: 1 1 32ch; min-width: 0; max-width: 60ch; }
+/* Kun for skærmlæsere (fx Kassér-knappens spørgsmål). */
+.kf-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Runde 19: værkslistens kilde (Modelrepo/Appen) er en egenskab, ikke en status; derfor tekst og ikke et mærke. */
+.kf-kildetekst { color: var(--dash-ink-2); }
 .kf-maerker { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-left: 6px; vertical-align: middle; }
 /* Gruppen adskilles med luft over sig og står i ink; før stod den i ink-3 tættere på rækken ovenfor. */
 .kf-gruppe td { font-size: var(--t-tabelhoved); font-weight: 650; color: var(--dash-ink);

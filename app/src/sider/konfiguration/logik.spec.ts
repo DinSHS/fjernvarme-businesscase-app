@@ -12,7 +12,7 @@ import { enhed, feltnavn, grupper, objektnavne, opslag } from "./gruppering";
 import { enhedBudskab, elBudskab, kortDato, priserBudskab, tidBudskab, vaerkBudskab } from "./budskaber";
 import { nyeFejl } from "./useRedigering";
 import { filtrerLog, revisioner } from "./historik-logik";
-import { senesteKoersel } from "./oversigt-logik";
+import { kopiForslag, senesteKoersel } from "./oversigt-logik";
 import { visFelt, redigerbarTekst } from "./vis";
 
 const fx = læsFixture();
@@ -292,5 +292,24 @@ describe("oversigt og revisionslog", () => {
         expect(r[0].resume).toBe("2 ret i units.a, prices");
         expect(filtrerLog(log, "UNITS.A", false).map((x) => x.id)).toEqual(["2"]);
         expect(filtrerLog(log, "", true)).toHaveLength(3);
+    });
+});
+
+describe("Kopiér værk: forslag til navn og kode (runde 19)", () => {
+    const maks = { navn: 200, kode: 60 };
+    it("navn (kopi) og kode_kopi; løbenummer, når koden er optaget eller reserveret", () => {
+        expect(kopiForslag({ navn: "Andeby", kode: "andeby" }, new Set(["andeby"]), maks)).toEqual({ navn: "Andeby (kopi)", kode: "andeby_kopi" });
+        expect(kopiForslag({ navn: "Andeby", kode: "andeby" }, new Set(["andeby", "andeby_kopi", "andeby_kopi_2"]), maks)).toEqual({ navn: "Andeby (kopi 3)", kode: "andeby_kopi_3" });
+        expect(kopiForslag({ navn: "Ny", kode: "ny" }, new Set(["ny_kopi"]), maks).kode).toBe("ny_kopi_2");
+    });
+    it("afkorter før løbenummeret, så halen aldrig skæres af, og en afkortet kode ender ikke på _", () => {
+        const lang = { navn: "N".repeat(200), kode: `${"a".repeat(54)}_bbbbb` };
+        const f = kopiForslag(lang, new Set(), maks);
+        expect(f.kode).toBe(`${"a".repeat(54)}_kopi`);
+        expect(f.kode.length).toBeLessThanOrEqual(60);
+        expect(f.navn).toBe(`${"N".repeat(193)} (kopi)`);
+        const f2 = kopiForslag(lang, new Set([f.kode]), maks);
+        expect(f2.kode).toBe(`${"a".repeat(53)}_kopi_2`);
+        expect(f2.navn.length).toBe(200);
     });
 });

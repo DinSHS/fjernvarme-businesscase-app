@@ -43,8 +43,7 @@ describe("K2 (Høj) — kun el-enheder byder i balancemarkedet (doc/BALANCEMARKE
     });
     it("budskabet navngiver de to el-enheder og siger at gasmotorens flag ikke virker", () => {
         expect(enhederBudskab(enheder)).toBe(
-            "6 af 8 enheder er slået til: 51 MW styrbar varme + 22 MW solvarme (profilbundet); "
-            + "2 el-enheder kan byde i balancemarkedet (vp_luft_vand, elkedel_ny); aFRR/mFRR-flaget på gasmotor har ingen virkning.",
+            "2 el-enheder kan byde i balancemarkedet (vp_luft_vand, elkedel_ny); aFRR/mFRR-flaget på gasmotor har ingen virkning.",
         );
     });
 });
