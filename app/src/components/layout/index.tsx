@@ -4,7 +4,7 @@
 // tokens (src/styles/temaer/*.json, se app/TEMAER.md).
 //-----------------------------------------------------------------------
 
-import { useEffect, useRef, type ReactNode, type Ref } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import type { Farvning } from "@/lib/tabelfarve";
 import { CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import type { Hentet } from "@/lib/data/hooks";
@@ -116,11 +116,47 @@ export interface Kolonne<T> {
  * til tabeller, hvor dommen står i en af de sidste kolonner og før blev skåret af på telefon uden tegn på rul ("Ens?",
  * ΔRef, Status). Rollerne sættes da udtrykkeligt: `display: block` på tabellens dele fjerner dem ellers i nogle browsere.
  */
-export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ingen rækker.", stablet }: {
+/** Er viewporten en telefon (under 640 px, tabellernes brudpunkt)? Kun når `aktiv`; uden matchMedia (jsdom) nej. */
+function useTelefon(aktiv: boolean): boolean {
+    const mq = aktiv && typeof window !== "undefined" && typeof window.matchMedia === "function" ? "(max-width: 639px)" : null;
+    const [smal, setSmal] = useState(() => (mq ? window.matchMedia(mq).matches : false));
+    useEffect(() => {
+        if (!mq) return;
+        const m = window.matchMedia(mq);
+        const l = () => setSmal(m.matches);
+        m.addEventListener("change", l);
+        l();
+        return () => m.removeEventListener("change", l);
+    }, [mq]);
+    return smal;
+}
+
+/**
+ * `linje` (runde 20): under 640 px står hver række som én linje i en liste i stedet for tabellen, til lister, hvor en
+ * række kan siges i én sætning (værkerne). En valgbar linje er en knap.
+ */
+export function Tabel<T>({ rækker, kolonner, nøgle, valgt, onVælg, tom = "Ingen rækker.", stablet, linje }: {
     rækker: readonly T[]; kolonner: readonly Kolonne<T>[]; nøgle: (r: T) => string;
-    valgt?: string; onVælg?: (r: T) => void; tom?: string; stablet?: boolean;
+    valgt?: string; onVælg?: (r: T) => void; tom?: string; stablet?: boolean; linje?: (r: T) => ReactNode;
 }) {
+    const telefon = useTelefon(linje !== undefined);
     if (rækker.length === 0) return <Tom>{tom}</Tom>;
+    if (linje && telefon) {
+        return (
+            <ul className="fjv-linjeliste" data-layout="tabel">
+                {rækker.map((r) => {
+                    const n = nøgle(r);
+                    return (
+                        <li key={n} data-noegle={n}>
+                            {onVælg
+                                ? <button type="button" className="fjv-linje" aria-current={valgt === n ? "true" : undefined} onClick={() => onVælg(r)}>{linje(r)}</button>
+                                : <div className="fjv-linje">{linje(r)}</div>}
+                        </li>
+                    );
+                })}
+            </ul>
+        );
+    }
     const rolle = <R extends string>(r: R): R | undefined => (stablet ? r : undefined);
     return (
         <div className="fjv-tabelrul">

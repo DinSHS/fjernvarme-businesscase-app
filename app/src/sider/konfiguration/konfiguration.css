@@ -9,7 +9,7 @@
 /* Fra 900 px ombrydes fanerne til to linjer i stedet for at rulle (del D, leads afgørelse 7): mellem 1180 og 1381 px
    skjulte linjen de sidste faner uden tegn på rul (ved 1280 px manglede 102 px). Kun på telefon ruller den. */
 @media (min-width: 900px) { .kf-faner { flex-wrap: wrap; overflow-x: visible; } }
-.kf-faner a { font-size: var(--t-brod); font-weight: 600; color: var(--dash-ink-2); padding: 6px 8px; white-space: nowrap;
+.kf-faner a { font-size: var(--t-brod); font-weight: var(--v-etiket); color: var(--dash-ink-2); padding: 6px 8px; white-space: nowrap;
   text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 @media (hover: hover) { .kf-faner a:hover { color: var(--dash-ink); } }
 .kf-faner a[aria-current="page"] { color: var(--dash-ink); border-bottom-color: var(--dash-navy); }
@@ -21,7 +21,7 @@
 .kf-felter { width: auto; min-width: min(100%, 26rem); }
 .kf-felter td:first-child { max-width: 46ch; }
 .kf-felter td.fjv-h { padding-left: 28px; }
-.kf-felter .kf-vaerdi { font-weight: 600; }
+.kf-felter .kf-vaerdi { font-weight: var(--v-etiket); }
 /* Runde 19: ⓘ står dæmpet i hver række og først fuldt frem, når rækken er i brug. Den skjules ikke: den er eneste vej
    til sti og kilde. Dæmpningen er ringen, ikke opacity: tegnet står i ink-3, det laveste målte teksttoken, og en
    opacity-tone ville lave et par, intet token beskriver (tema.spec.ts › F10). På touch er der ingen hover, så ringen står. */
@@ -35,6 +35,8 @@
 /* E7 (break-ui): lange koder og navne ombrydes i stedet for at skubbe handlingen ud af kortet. Mindstebredden hører
    med: uden den gør "anywhere" kolonnen så smal, den kan blive ("billund_sporA" stod over fem linjer — set i billedet). */
 .kf-bryd { display: inline-block; min-width: min(18ch, 60vw); overflow-wrap: anywhere; }
+/* Værkets navn under koden i værkslisten (kun når navnet siger mere end koden). */
+.kf-vaerknavn { display: block; color: var(--dash-ink-2); }
 /* ---- inspektør: enhedens felter ved siden af enhedstabellen ---- */
 .kf-spalte { display: flex; flex-direction: column; gap: var(--l-gap); min-width: 0; }
 /* Inspektøren går UNDER tabellen, når der ikke er plads til begge uden vandret rul (del E, B2). Enhedstabellens otte
@@ -74,10 +76,10 @@
   .kf-felter tr:has(+ .kf-mere) { border-bottom: 0; padding-bottom: 2px; }
 }
 /* ---- feltlistens indhold ---- */
-.kf-feltnavn { font-weight: 650; color: var(--dash-ink); }
+.kf-feltnavn { font-weight: var(--v-etiket); color: var(--dash-ink); }
 /* I feltlisten er værdien rækkens tydeligste tal, ikke navnet (runde 19). Kun her: .kf-feltnavn bruges også i Historik,
    KomIGang, NytVaerk og BalancemarkedFane. */
-.kf-felter .kf-feltnavn { font-weight: 400; }
+.kf-felter .kf-feltnavn { font-weight: var(--v-brod); }
 .kf-sti { font-family: var(--font-monospace); font-size: var(--t-fodnote); color: var(--dash-ink-3); word-break: break-all; }
 .kf-forklaring { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); margin-top: 2px; max-width: 70ch; }
 .kf-kommentar { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); margin-top: 2px; white-space: pre-wrap;
@@ -94,15 +96,24 @@
 .kf-gruppe td { font-size: var(--t-tabelhoved); font-weight: 650; color: var(--dash-ink);
   padding-top: 18px; }
 /* [BEKRÆFT] for en hel gruppe står én gang i gruppens række; rækkerne beholder ordet som dæmpet tekst uden prik. */
-.kf-bekraeft-gruppe { font-weight: 400; color: var(--dash-ink-2); }
+.kf-bekraeft-gruppe { font-weight: var(--v-brod); color: var(--dash-ink-2); }
 .kf-bekraeft { font-size: var(--t-fodnote); color: var(--dash-ink-3); }
 /* Mærker er til status (runde 19). Til/Fra er tekst, og "Fra" er afvigelsen; kode, revision og "beregnet" er noter. */
 .kf-til { color: var(--dash-ink-2); }
-.kf-fra { color: var(--dash-ink); font-weight: 600; }
-.kf-note { font-size: var(--t-fodnote); font-weight: 400; color: var(--dash-ink-3); white-space: nowrap; }
-/* En lukket fold under feltlisten (El: tarifprofilens tidsintervaller, som også står i ugeskemaet). */
-.kf-feltfold { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-.kf-feltfold > summary { cursor: pointer; font-size: var(--t-brod); color: var(--dash-ink-2); padding: 2px 0; min-height: 28px; align-content: center; }
+.kf-fra { color: var(--dash-ink); font-weight: var(--v-etiket); }
+.kf-note { font-size: var(--t-fodnote); font-weight: var(--v-brod); color: var(--dash-ink-3); white-space: nowrap; }
+/* En lukket fold i feltlisten (El: tarifprofilens tidsintervaller, som også står i ugeskemaet) er en rækkegruppe i SAMME
+   tabel (runde 20). Før var den en tabel for sig med egne kolonnebredder, og værdikolonnen sprang, når den blev åbnet.
+   Knappen og foldens overskrifter tæller ikke med i tabellens bredde (contain): kun felterne bestemmer kolonnerne. */
+.kf-foldrad td { padding: 10px 10px 2px; border-top: 1px solid var(--dash-hairline); border-bottom: 0; }
+.kf-foldknap { display: flex; align-items: center; gap: 8px; width: 100%; contain: inline-size; min-height: 28px; padding: 2px 0; border: 0; background: none;
+  font: inherit; font-size: var(--t-brod); color: var(--dash-ink-2); text-align: left; cursor: pointer; }
+.kf-foldknap::before { content: "\203A"; flex: none; }
+.kf-foldknap[aria-expanded="true"]::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) { .kf-foldknap::before { transition: transform 200ms var(--kurve-ud, cubic-bezier(.23, 1, .32, 1)); } }
+@media (hover: hover) { .kf-foldknap:hover { color: var(--dash-ink); } }
+.kf-foldraekker .kf-gruppetekst { display: block; contain: inline-size; }
+@media (max-width: 639px) { .kf-felter tr.kf-foldrad { display: block; } }
 .kf-vaerdi { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kf-vaerdi[data-lang="true"] { white-space: normal; word-break: break-word; font-family: var(--font-monospace); font-size: var(--t-fodnote); }
 .kf-aendret { background: var(--color-accent); }
@@ -186,7 +197,8 @@
   font-size: var(--t-mærke); font-weight: 650; border: 1px solid var(--fjv-streg-felt); color: var(--dash-ink-2); flex: none; }
 .kf-trinnr[data-ok="true"] { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
 .kf-gruppefelt { border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.kf-gruppefelt legend { font-size: var(--t-kort-titel); font-weight: 650; color: var(--dash-ink); padding: 0 4px; }
+/* Guidens grupper og nøgletallene står i 14 px for sig: et trin under kortets titel (15), som de står inde i. */
+.kf-gruppefelt legend { font-size: 14px; font-weight: var(--v-etiket); color: var(--dash-ink); padding: 0 4px; }
 .kf-smal { width: auto; }
 
 /* ---- tidsserier ---- */
@@ -207,28 +219,28 @@
 .kf-tabelramme { overflow-x: auto; max-width: 100%; }
 .kf-tabelramme table { border-collapse: collapse; font-size: var(--t-fodnote); font-family: var(--font-monospace); }
 .kf-tabelramme th, .kf-tabelramme td { padding: 3px 8px; border-bottom: 1px solid var(--dash-hairline); text-align: left; white-space: nowrap; }
-.kf-tabelramme th { color: var(--dash-ink-3); font-weight: 600; }
+.kf-tabelramme th { color: var(--dash-ink-3); font-weight: var(--v-etiket); }
 .kf-tabelramme td[data-tal="true"] { text-align: right; }
 .kf-tabelramme tr[data-valgt="true"] td { background: var(--color-accent); }
 .kf-noegletal { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
 .kf-noegletal div { display: flex; flex-direction: column; min-width: 0; }
-.kf-noegletal strong { font-size: var(--t-kort-titel); font-family: var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--dash-ink); }
+.kf-noegletal strong { font-size: 14px; font-family: var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--dash-ink); }
 .kf-noegletal span { font-size: var(--t-fodnote); color: var(--dash-ink-3); }
 .kf-hash { font-family: var(--font-monospace); font-size: var(--t-fodnote); word-break: break-all; color: var(--dash-ink-2); }
 .kf-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .kf-slip { position: relative; cursor: pointer; }
 .kf-noegletal strong { overflow-wrap: anywhere; }
-.kf-formular label.kf-kontakt { flex-direction: row; font-weight: 400; }
+.kf-formular label.kf-kontakt { flex-direction: row; font-weight: var(--v-brod); }
 
 /* Runde 12: eksport til værksark og genupload som revision. */
 .kf-ikke-med { display: flex; flex-direction: column; gap: 6px; }
 .kf-ikke-med details > summary { cursor: pointer; font-size: var(--t-brod); padding: 2px 0; min-height: 28px; align-content: center; }
 .kf-ikke-med table, .kf-diff table { width: 100%; border-collapse: collapse; font-size: var(--t-fodnote); margin: 4px 0 8px; table-layout: fixed; }
 .kf-ikke-med th, .kf-ikke-med td, .kf-diff th, .kf-diff td { padding: 3px 8px; border-bottom: 1px solid var(--dash-hairline); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.kf-ikke-med th, .kf-diff th { color: var(--dash-ink-3); font-weight: 600; }
+.kf-ikke-med th, .kf-diff th { color: var(--dash-ink-3); font-weight: var(--v-etiket); }
 .kf-ikke-med td .kf-sti { display: block; }
 .kf-diff td[data-tal="true"] { font-variant-numeric: tabular-nums; }
-.kf-diff ins { text-decoration: none; font-weight: 600; }
+.kf-diff ins { text-decoration: none; font-weight: var(--v-etiket); }
 
 /* Runde 14c: "Tilføj et felt" under et afsnits felter (fold ud). */
 .kf-tilfoej { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }

@@ -32,7 +32,7 @@
   background: var(--color-popover); color: var(--color-popover-foreground); border: 1px solid var(--dash-hairline);
   border-radius: var(--r-felt); padding: 6px 8px; font-size: var(--t-tabel); line-height: var(--t-tabel-lh);
   box-shadow: var(--fjv-skygge-tip); }
-.fjv-a-tip-titel { font-weight: 650; margin-bottom: 2px; }
+.fjv-a-tip-titel { font-weight: var(--v-etiket); margin-bottom: 2px; }
 .fjv-a-tip-rk { display: flex; align-items: baseline; gap: 6px; }
 .fjv-a-tip-rk > :nth-child(2) { flex: 1; color: var(--dash-ink-2); }
 .fjv-a-tip-rk > :last-child { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; }
@@ -50,21 +50,21 @@
 .fjv-a-svar-delta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fjv-a-svar-navn { margin: 0; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
 .fjv-a-svar-linje { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
-.fjv-a-svar-tal { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; font-size: 32px; line-height: 36px; font-weight: 700; color: var(--dash-ink); white-space: nowrap; }
+.fjv-a-svar-tal { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; font-size: 32px; line-height: 36px; font-weight: var(--v-titel); color: var(--dash-ink); white-space: nowrap; }
 .fjv-a-svar-enhed { font-size: var(--t-budskab); color: var(--dash-ink-2); margin-right: 4px; }
 .fjv-a-svar-anbefaling { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; flex: 1 1 320px; min-width: 0; padding-left: 32px; border-left: 1px solid var(--dash-hairline); }
-.fjv-a-svar-saetning { margin: 0; flex: 1 1 240px; font-size: var(--t-budskab); line-height: var(--t-budskab-lh, 22px); font-weight: 650; color: var(--dash-ink); max-width: var(--l-tekst-maks); }
+.fjv-a-svar-saetning { margin: 0; flex: 1 1 240px; font-size: var(--t-budskab); line-height: var(--t-budskab-lh, 22px); font-weight: var(--v-titel); color: var(--dash-ink); max-width: var(--l-tekst-maks); }
 @media (max-width: 899px) { .fjv-a-svar-anbefaling { padding-left: 0; border-left: 0; padding-top: 10px; border-top: 1px solid var(--dash-hairline); flex-basis: 100%; } }
 /* Sektioner med ankre: en overskrift over hver gruppe af kort og en "På siden"-linje øverst. */
 .fjv-a-sektion { display: flex; flex-direction: column; gap: var(--l-gap); min-width: 0; }
-.fjv-a-sektion-titel { margin: 8px 0 -4px; font-size: var(--t-budskab); line-height: var(--t-budskab-lh); font-weight: 650; color: var(--dash-ink); }
+.fjv-a-sektion-titel { margin: 8px 0 -4px; font-size: var(--t-budskab); line-height: var(--t-budskab-lh); font-weight: var(--v-titel); color: var(--dash-ink); }
 .fjv-a-ankre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: var(--t-brod); line-height: var(--t-brod-lh); }
-.fjv-a-ankre-navn { color: var(--dash-ink-2); font-weight: 600; }
+.fjv-a-ankre-navn { color: var(--dash-ink-2); font-weight: var(--v-etiket); }
 .fjv-a-ankre ul { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
 .fjv-a-ankre a { display: inline-flex; align-items: center; min-height: 28px; min-width: 28px; }
-.fjv-a-ankre a[aria-current="location"] { color: var(--dash-ink); font-weight: 650; text-decoration: none; }
-.fjv-a-helt { font-family: var(--font-numeric); font-size: var(--t-sidetitel); line-height: var(--t-sidetitel-lh); font-weight: 700; color: var(--dash-ink); }
-.fjv-a-helt small { font-size: var(--t-budskab); font-weight: 400; color: var(--dash-ink-2); margin-left: 4px; }
+.fjv-a-ankre a[aria-current="location"] { color: var(--dash-ink); font-weight: var(--v-etiket); text-decoration: none; }
+.fjv-a-helt { font-family: var(--font-numeric); font-size: var(--t-sidetitel); line-height: var(--t-sidetitel-lh); font-weight: var(--v-titel); color: var(--dash-ink); }
+.fjv-a-helt small { font-size: var(--t-budskab); font-weight: var(--v-brod); color: var(--dash-ink-2); margin-left: 4px; }
 .fjv-a-fakta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; font-size: var(--t-brod); line-height: var(--t-brod-lh); }
 .fjv-a-fakta dt { color: var(--dash-ink-2); }
 .fjv-a-fakta dd { color: var(--dash-ink); min-width: 0; overflow-wrap: anywhere; }
@@ -88,7 +88,7 @@
 .fjv-a-neg { color: var(--dash-neg); }
 .fjv-a-svag { color: var(--dash-ink-2); }
 .fjv-a-raekke { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-.fjv-a-panel-titel { font-size: var(--t-fodnote); font-weight: 650; color: var(--dash-ink-2); margin-top: 4px; }
+.fjv-a-panel-titel { font-size: var(--t-fodnote); font-weight: var(--v-etiket); color: var(--dash-ink-2); margin-top: 4px; }
 .fjv-a-to { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--l-gap); }
 @media (max-width: 899px) { .fjv-a-to { grid-template-columns: minmax(0, 1fr); } }
 
@@ -101,7 +101,7 @@
 a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-offset: -2px; }
 .fjv-a-kand-rk[data-deaktiveret="true"] { opacity: 0.75; }
 .fjv-a-kand-tekst { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.fjv-a-kand-navn { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; }
+.fjv-a-kand-navn { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: var(--v-etiket); }
 .fjv-a-kand-meta { font-size: var(--t-tabel); line-height: var(--t-tabel-lh); color: var(--dash-ink); overflow-wrap: anywhere; }
 .fjv-a-kand-tal { flex: 0 1 260px; text-align: right; font-size: var(--t-tabel); line-height: var(--t-tabel-lh); }
 @media (max-width: 899px) { .fjv-a-kand-tal { text-align: left; flex-basis: 100%; } }
@@ -147,7 +147,7 @@ a.fjv-a-kand-rk:focus-visible { outline: 2px solid var(--dash-series); outline-o
 .fjv-a-kl-delta { display: inline-flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
 .fjv-a-kl-navn[data-dybde] { border-left: 2px solid var(--dash-grid); padding-left: 8px; }
 .fjv-a-kl-navn { display: flex; flex-direction: column; gap: 1px; }
-.fjv-a-kl-titel { font-weight: 650; }
+.fjv-a-kl-titel { font-weight: var(--v-etiket); }
 /* Runde 16: navnet er et link (rækken kan åbnes med tastaturet). Runde 17 (A26): det SER også ud som et link — appens
    ene linkstil (.fjv-lnk i layout.css) — i stedet for sort fed tekst, der først fik en streg under musen. */
 a.fjv-a-kl-titel { align-self: flex-start; }
@@ -157,10 +157,10 @@ a.fjv-a-kl-titel:focus-visible { outline: 2px solid var(--dash-series); outline-
 .fjv-a-kl-fil { overflow-wrap: anywhere; max-width: 160px; }
 .fjv-a-kl-stak { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .fjv-a-kl-gruppe th { background: var(--color-muted); color: var(--dash-ink); text-transform: none; letter-spacing: 0;
-  font-size: var(--t-tabel); font-weight: 400; padding: 8px 10px; border-bottom: 1px solid var(--dash-grid); }
-.fjv-a-kl-gruppe-titel { font-weight: 650; }
+  font-size: var(--t-tabel); font-weight: var(--v-brod); padding: 8px 10px; border-bottom: 1px solid var(--dash-grid); }
+.fjv-a-kl-gruppe-titel { font-weight: var(--v-etiket); }
 .fjv-a-kl tr[data-oprindelse="roegtest"] td { color: var(--dash-ink-2); }
-.fjv-a-kl tbody[data-gruppe="roegtest"] .fjv-a-kl-titel { font-weight: 400; }
+.fjv-a-kl tbody[data-gruppe="roegtest"] .fjv-a-kl-titel { font-weight: var(--v-brod); }
 .fjv-a-visuelt-skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .fjv-a-kl-afkryds { min-height: 24px; flex-direction: row !important; align-items: center; gap: 6px !important; color: var(--dash-ink) !important; font-size: var(--t-brod) !important; }
 
@@ -170,7 +170,7 @@ a.fjv-a-kl-titel:focus-visible { outline: 2px solid var(--dash-series); outline-
 .fjv-a-kl-kort[data-oprindelse="roegtest"] { border-style: dashed; border-color: var(--fjv-streg-felt); background: var(--dash-elevated); }
 .fjv-a-kl-kort[aria-selected="true"] { background: var(--color-accent); }
 .fjv-a-kl-kort-top { display: flex; align-items: flex-start; gap: 8px; }
-.fjv-a-kl-kort-navn { font-weight: 650; overflow-wrap: anywhere; font-size: var(--t-brod); }
+.fjv-a-kl-kort-navn { font-weight: var(--v-etiket); overflow-wrap: anywhere; font-size: var(--t-brod); }
 .fjv-a-kl-kort-fakta { font-size: var(--t-tabel); }
 .fjv-a-kl-kort-gruppe { font-size: var(--t-tabel); padding: 8px 2px 0; border-top: 1px solid var(--dash-ink); }
 @media (max-width: 699px) {

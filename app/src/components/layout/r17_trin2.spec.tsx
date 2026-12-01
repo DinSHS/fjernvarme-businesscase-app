@@ -74,7 +74,8 @@ describe("ændret er ikke et link (S2, E4)", () => {
     it("markerer en ændret værdi i tekstfarven med vægt og en form — ikke i linkfarven", () => {
         const ny = scen.filter((r) => /^\.fs-ny$/.test(r.vaelger)).map((r) => r.krop).join(" ");
         expect(ny).toMatch(/color:\s*var\(--dash-ink\)/);
-        expect(ny).toMatch(/font-weight:\s*650/);
+        // Runde 20: vægten er etikettens token (600); 650 var et fjerde trin, der runder op til 700 på statisk skrift.
+        expect(ny).toMatch(/font-weight:\s*var\(--v-etiket\)/);
         expect(ny).not.toMatch(/--dash-series/);
         // Formen bærer betydningen, så den ikke kun står i vægten: en lille firkant foran værdien.
         expect(scen.some((r) => /^\.fs-ny::before$/.test(r.vaelger) && /content:/.test(r.krop))).toBe(true);

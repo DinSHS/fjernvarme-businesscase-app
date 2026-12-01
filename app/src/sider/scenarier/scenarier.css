@@ -61,10 +61,10 @@
 .fs-spm-fold:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
 .fs-spm-indhold { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fs-spm-ikke { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 4px 12px 4px 30px; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); }
-.fs-spm-ikke strong { color: var(--dash-ink); font-weight: 650; }
+.fs-spm-ikke strong { color: var(--dash-ink); font-weight: var(--v-etiket); }
 /* Værket som sidens kontekst (del G, trin 3): én linje med etiket og navn — eller et select, når der er flere værker. */
 .fs-vaerk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: var(--l-kontrol-h); font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); }
-.fs-vaerk > span, .fs-vaerk-valg > span { font-weight: 650; color: var(--dash-ink-2); }
+.fs-vaerk > span, .fs-vaerk-valg > span { font-weight: var(--v-etiket); color: var(--dash-ink-2); }
 .fs-vaerk-valg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
 .fs-vaerk-valg select { max-width: 100%; width: auto; }
 /* Siden (del G, trin 5): værket og listen; forslaget står i listen efter det valgte spørgsmål. */
@@ -78,12 +78,12 @@
 .fs-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 12px; border: 1px solid var(--dash-hairline); border-radius: var(--r-felt);
   font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink); overflow-wrap: break-word; }
 .fs-side[data-side="aendret"] { border-color: var(--fjv-valgt-markoer); background: var(--color-accent); }
-.fs-side-navn { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: 650; color: var(--dash-ink-2); }
-.fs-side-navn small { font-weight: 400; font-size: inherit; }
+.fs-side-navn { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); font-weight: var(--v-etiket); color: var(--dash-ink-2); }
+.fs-side-navn small { font-weight: var(--v-brod); font-size: inherit; }
 /* Regnet før (trin 7): modellens differens for et færdigt par med samme frosne input. */
 .fs-svar-foer { margin: 0; padding: 10px 12px; border-radius: var(--r-felt); background: var(--color-hover); color: var(--dash-ink);
   font-size: var(--t-brod); line-height: var(--t-brod-lh); }
-.fs-svar-foer b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.fs-svar-foer b { font-weight: var(--v-etiket); font-variant-numeric: tabular-nums; }
 /* Knappens advarsler før knappen (del H, P3.9): fodnotens størrelse, så handlingen stadig står inden for ét vindue på
    en smal telefon (R8 ved 320 × 568). */
 .fs-forslag .fs-vaerd-at-vide { gap: 2px; }
@@ -116,11 +116,11 @@
 }
 /* Forløbet efter bestilling: I kø › Regner › Færdig for hver kørsel. */
 .fs-forloeb { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; }
-.fs-forloeb-navn { font-weight: 650; color: var(--dash-ink); }
+.fs-forloeb-navn { font-weight: var(--v-etiket); color: var(--dash-ink); }
 .fs-forloeb ol { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3); }
 .fs-forloeb li { padding-top: 5px; border-top: 3px solid var(--dash-grid); }
 .fs-forloeb li[data-tilstand="klaret"] { border-top-color: var(--dash-navy); color: var(--dash-ink-2); }
-.fs-forloeb li[data-tilstand="nu"] { border-top-color: var(--dash-navy); border-top-style: dashed; color: var(--dash-ink); font-weight: 650; }
+.fs-forloeb li[data-tilstand="nu"] { border-top-color: var(--dash-navy); border-top-style: dashed; color: var(--dash-ink); font-weight: var(--v-etiket); }
 .fs-forloeb .fjv-maerke { grid-column: 2; grid-row: 1; }
 
 /* Nøgle/værdi-liste (kø, kørselskort). */
@@ -134,10 +134,10 @@
 .fs-lille { font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-3); }
 /* Ændret (runde 17, S2 og E4): tekstfarven med vægt og en lille firkant foran — ikke linkfarven. Før stod "tank_lav",
    "0,02 %" og "fra" i samme blå, fede skrift som linkene "Se" og "Sammenlign" ved siden af. Linkstilen står i layout.css. */
-.fs-ny { color: var(--dash-ink); font-weight: 650; }
+.fs-ny { color: var(--dash-ink); font-weight: var(--v-etiket); }
 /* Firkanten er et TEGN fulgt af et hårdt mellemrum, ikke en boks: en boks giver et linjeskift mellem mærke og værdi, så
    mærket blev stående alene på første linje i en smal celle (målt ved 390 px: "▪" / "05-01-2026 – 16-01-2026"). */
-.fs-ny::before { content: "\25AA\00A0"; font-weight: 400; }
+.fs-ny::before { content: "\25AA\00A0"; font-weight: var(--v-brod); }
 .fs-gammel { color: var(--dash-ink-3); }
 .fs-blok { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fs-skillelinje { border: 0; border-top: 1px solid var(--dash-grid); margin: 2px 0; }

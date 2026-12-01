@@ -4,6 +4,8 @@
 
 import { visVaerdi, værditype } from "@/lib/data/vaerdi";
 import { parseJV, type JV } from "./jsontekst";
+import { BRAENDSEL, enhedstypeNavn } from "./katalog";
+import { baandNavn } from "./tarif";
 
 const nf = (d: number) => new Intl.NumberFormat("da-DK", { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -15,6 +17,12 @@ export function dk(v: number | null | undefined, d = 1): string {
 /** Tal med de decimaler det har brug for (højst `maks`): 12 -> "12", 0.96 -> "0,96". */
 export function dkFri(v: number | null | undefined, maks = 3): string {
     return v === null || v === undefined || !Number.isFinite(v) ? "–" : new Intl.NumberFormat("da-DK", { maximumFractionDigits: maks }).format(v);
+}
+
+/** Katalogets enhed til visning: "DKK/MWh el" står som "kr./MWh el". Kun i visningen; kataloget er genereret og bærer
+ *  modellens skrivemåde. */
+export function visEnhed(enhed: string | null | undefined): string {
+    return enhed ? enhed.replace(/^DKK(?![A-Za-z])/, "kr.") : "";
 }
 
 /** Andel som procent: 0.001 -> "0,1 %". */
@@ -59,4 +67,17 @@ export function redigerbarTekst(json: string | null | undefined): string {
     if (t === "heltal" || t === "decimaltal") return visVaerdi(json);
     if (t === "sand/falsk") return json.trim() === "true" ? "ja" : "nej";
     return json;
+}
+
+/** Enhedsværdier, casen skriver som nøgle (tarifprofilens `unit`). */
+const ENHEDSNOEGLE: Readonly<Record<string, string>> = { kr_per_mwh: "kr./MWh" };
+
+/** Visningsværdi med dansk navn for enhedstype, brændsel, tarifbånd og enhedsnøgle. Den rå værdi står i foldet (ⓘ). */
+export function visFeltDansk(b: { sti: string; vaerdi_json: string }): string {
+    const v = visFelt(b.vaerdi_json);
+    if (/^units\.[^.]+\.type$/.test(b.sti)) return enhedstypeNavn(v);
+    if (/^units\.[^.]+\.fuel$/.test(b.sti)) return BRAENDSEL[v] ?? v;
+    if (/\.net_tariff\.seasons\.[^.]+\.(weekday|weekend)\.[^.]+$/.test(b.sti)) return baandNavn(v);
+    if (/\.unit$/.test(b.sti)) return ENHEDSNOEGLE[v] ?? v;
+    return v;
 }
