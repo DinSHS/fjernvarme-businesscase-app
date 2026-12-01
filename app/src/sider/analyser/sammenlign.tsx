@@ -524,7 +524,7 @@ export function InputForskel({ a, b }: { a: Pakke; b: Pakke }) {
     }
     const diff = inputDiff(a.input, b.input);
     const tanke = diff.some((x) => /^storage\.[^.]+\.enabled$/.test(x.sti));
-    const budskab = diff.length === 0 ? "Det frosne input er ens — forskelle i resultatet er solverstøj eller miljø."
+    const budskab = diff.length === 0 ? "Det frosne input er ens. Forskelle i resultatet er solverstøj eller miljø."
         : `${diff.length} værdi${diff.length > 1 ? "er" : ""} afviger: ${diff.slice(0, 2).map((x) => aendringTekst(x.sti, x.a, x.b).replace(/^./, (c) => c.toLowerCase())).join("; ")}${diff.length > 2 ? " …" : ""}.`;
     return (
         <Kort titel="Hvad blev ændret" afgraensning="frosset input, reference → scenarie" budskab={budskab}

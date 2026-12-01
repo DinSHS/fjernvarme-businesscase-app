@@ -35,6 +35,9 @@ export interface Udgangspunkt {
     navn: string;
     /** Linjerne i modelrepoet, blokken er bygget af: "doc/BUDSTRATEGI.md:224-239, 256-262 @ 939228a". */
     kilde: string;
+    /** De samme linjer som rå felter (fil og intervaller uden commit), så en kildelinje kan samle dem med andre linjer i samme fil. */
+    fil: string;
+    linjer: string[];
     /** Blokkens kendetegn, læst af dens egne blade (foresight, settle, budtærskel …). */
     resume: string;
 }
@@ -99,6 +102,7 @@ export function udgangspunkter(): Udgangspunkt[] {
     const ud: Udgangspunkt[] = [{
         id: "andeby", navn: "Som Andeby (modelrepoets referenceværk)",
         kilde: kildeMedCommit(`${spejlcase("andeby")!.fil}:${interval([a[0].linje, a[a.length - 1].linje])}`), resume: resume(a),
+        fil: spejlcase("andeby")!.fil, linjer: [interval([a[0].linje, a[a.length - 1].linje])],
     }];
     for (const n of PROFILER) {
         const p = profilBlok(n);
@@ -106,6 +110,7 @@ export function udgangspunkter(): Udgangspunkt[] {
         ud.push({
             id: `profil${n}` as UdgangspunktId, navn: `Bud${p.titel.charAt(0).toLowerCase()}${p.titel.slice(1)} (BUDSTRATEGI.md)`,
             kilde: kildeMedCommit(`${BUDSTRATEGI.fil}:${interval(fælles.linjer)}, ${interval(p.linjer)}`), resume: resume(skabelon(`profil${n}` as UdgangspunktId)),
+            fil: BUDSTRATEGI.fil, linjer: [interval(fælles.linjer), interval(p.linjer)],
         });
     }
     return ud;

@@ -39,3 +39,6 @@
 .fjv-md-tabel td:first-child { min-width: 14ch; }
 /* Kildehenvisningerne samlet i kortets fod (runde 20, tekst 3.3.2): egen linje under fodens sætning. */
 .fjv-md-kilder { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+/* I Dokumentations lange tekster står kilderne under hvert afsnit (gennemgangen af runde 20): dæmpet, i fodnotens trin. */
+.fjv-md-afsnitkilder { color: var(--dash-ink-2); font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); }
+.fjv-md-afsnitkilder .fjv-md-kilder { margin-top: 0; }

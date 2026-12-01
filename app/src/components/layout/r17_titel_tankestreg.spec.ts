@@ -25,34 +25,39 @@ function tekster(n: ts.Node): string[] {
     return ud;
 }
 
-function fund(): string[] {
+/** Fundene i én kildetekst: "—" i titel eller afgrænsning på Side eller Kort, som "sti:linje attribut". */
+function fund(tekst: string, sti = "x.tsx"): string[] {
     const ud: string[] = [];
-    for (const sti of filer(SRC)) {
-        const kilde = ts.createSourceFile(sti, readFileSync(sti, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-        const gå = (n: ts.Node) => {
-            if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && /^(Side|Kort)$/.test(n.tagName.getText(kilde))) {
-                for (const a of n.attributes.properties) {
-                    if (!ts.isJsxAttribute(a) || !a.initializer || !/^(titel|afgraensning)$/.test(a.name.getText(kilde))) continue;
-                    if (tekster(a.initializer).some((t) => t.includes("—"))) {
-                        const linje = kilde.getLineAndCharacterOfPosition(a.getStart(kilde)).line + 1;
-                        ud.push(`${relative(SRC, sti).replace(/\\/g, "/")}:${linje} ${a.getText(kilde)}`);
-                    }
+    const kilde = ts.createSourceFile(sti, tekst, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const gå = (n: ts.Node) => {
+        if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && /^(Side|Kort)$/.test(n.tagName.getText(kilde))) {
+            for (const a of n.attributes.properties) {
+                if (!ts.isJsxAttribute(a) || !a.initializer || !/^(titel|afgraensning)$/.test(a.name.getText(kilde))) continue;
+                if (tekster(a.initializer).some((t) => t.includes("—"))) {
+                    const linje = kilde.getLineAndCharacterOfPosition(a.getStart(kilde)).line + 1;
+                    ud.push(`${sti}:${linje} ${a.getText(kilde)}`);
                 }
             }
-            n.forEachChild(gå);
-        };
-        gå(kilde);
-    }
+        }
+        n.forEachChild(gå);
+    };
+    gå(kilde);
     return ud;
 }
 
 describe("titler uden tankestreg", () => {
     it("ingen Side eller Kort har '—' i titel eller afgrænsning", () => {
-        expect(fund()).toEqual([]);
+        const alle = filer(SRC).flatMap((sti) => fund(readFileSync(sti, "utf8"), relative(SRC, sti).replace(/\\/g, "/")));
+        expect(alle).toEqual([]);
     });
 
-    it("testen fanger et indskud, også i en skabelonstreng", () => {
-        const kilde = ts.createSourceFile("x.tsx", "const x = <Kort titel={`Anbefalinger — ${n}`} />;", ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-        expect(tekster(kilde).some((t) => t.includes("—"))).toBe(true);
+    it("reglen fanger et indskud i titel og afgrænsning på Kort og Side, også i en skabelonstreng", () => {
+        expect(fund("const x = <Kort titel={`A — ${n}`} />;")).toHaveLength(1);
+        expect(fund('const x = <Side afgraensning="a — b">c</Side>;')).toHaveLength(1);
+    });
+
+    it("reglen ser ikke på andre attributter eller andre komponenter", () => {
+        expect(fund('const x = <Kort budskab="a — b" />;')).toEqual([]);
+        expect(fund('const x = <IbcsFigur titel="a — b" />;')).toEqual([]);
     });
 });

@@ -3,7 +3,7 @@
 Arbejdet går i tre trin: find et værk under **Konfiguration**, stil et spørgsmål under **Scenarier**, og
 læs svaret under **Analyser**. **Information** og **Dokumentation** er opslag.
 
-## 1. Konfiguration og værkerne
+## 1. Konfiguration
 
 **Konfiguration** viser alle værker: Andeby (et fiktivt referenceværk) og Billund-værkerne fra
 rapport v4. Værkets kode er skrevet med små bogstaver, fx `billund_spora` for casefilen
@@ -28,7 +28,7 @@ Tryk "Kopiér værk" på Andeby og ret kopien. Gå felterne igennem i den række
 
 ### Værkets egne data
 
-Under fanen **Tidsserier** ligger værkets egne tidsserier, fx målt varmelast og målt solvarme. Træk en CSV-fil ind,
+Under fanen **Tidsserier** ligger værkets egne tidsserier: målt varmelast og målt solvarme. Træk en CSV-fil ind,
 vælg rolle og om tidsstemplet er timens *start* eller *slut*, se de første rækker og tryk upload. Filen tjekkes straks
 (kolonner, enhed, opløsning, dækning, huller, plausibilitet), og den får status *gyldig* eller *afvist* med en
 forklaring. Højst én tidsserie er **aktiv** pr. værk og rolle. Det er den, scenarier bruger, medmindre de vælger en
@@ -113,7 +113,7 @@ Står alle enheder med start/stop-logik til slukket ved start, som værksarkets 
 kørsel så blive uløselig (målt i januar 2026 på værker fra værksarket). Sæt **Tændt ved periodens start** til tændt på
 den enhed, der kører, når perioden begynder: 1 under Konfiguration › Enheder, *ja* i værksarkets fane *Start og drift*.
 
-## 2. Scenarier og spørgsmålet
+## 2. Scenarier
 
 Tryk **Nyt scenarie** under Scenarier, eller **Stil et spørgsmål** på værkets side. Siden spørger "Hvad vil du vide
 om <værk>?". Værket står øverst; har installationen flere værker, skiftes det dér. Så er der to ting at gøre:
@@ -147,7 +147,7 @@ egne felter på scenariet. Skal der en ny enhed, et nyt felt eller en blok til, 
 Til differenser: brug gabet 0,0002 og det absolutte gab 100 kr. i både reference og scenarie; det
 absolutte gab må ikke binde før det relative. (Kilde: doc/KOERSEL.md:57-60; src/config.py:744-753; knapper.json)
 
-## 3. Kø og status for kørslen
+## 3. Kørslen
 
 Kørslen fryses med de værdier, der gælder, når du trykker. Retter nogen værket bagefter, påvirker
 det ikke din kørsel. Kørsler regnes én ad gangen i den rækkefølge, de er modtaget; hver bruger kan
@@ -162,7 +162,7 @@ minutter og med balancemarked op til en time. (Kilde: README.md:157-160; demo_sc
 Status opdateres, mens fanen er åben og du har en kørsel i gang. Tryk **Hent data igen** (ved navigationen),
 hvis du har været væk. (Kilde: KONTRAKT §6)
 
-## 4. Analyser og svaret
+## 4. Analyser
 
 Under **Analyser** ligger alle kørsler. Én kørsel viser samlet driftsomkostning (objektivet) med
 opnået gab, produktionen pr. enhed, måned for måned, balancemarkedet pr. marked og produkt, tanken og

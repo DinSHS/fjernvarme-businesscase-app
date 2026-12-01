@@ -19,9 +19,9 @@ import { DOKUMENTER, GRUPPER, dokument, erLaesbar, type Dok } from "./dokumenter
 import { KILDELINJE, MODELREPO, githubUrl } from "./kilde";
 import { delAnker, useAktivtAfsnit, useMarkdown, useRulTilAnker } from "./hjaelp";
 import { Indholdsliste, LinkKnap } from "./komponenter";
-import { Kildelinje, MarkdownBlokke, type LinkOmskriver } from "./markdown/Markdown";
+import { MarkdownAfsnit, MarkdownBlokke } from "./markdown/Markdown";
 import { kontekstFor, linkOmskriver } from "./markdown/links";
-import { laesetid, overskrifter, udenKilder, type Blok, type Kilde } from "./markdown/parse";
+import { laesetid, overskrifter, udenKilderPrAfsnit, type Blok } from "./markdown/parse";
 import { OmOgKredit } from "./OmOgKredit";
 import "./dokumentation.css";
 
@@ -99,7 +99,7 @@ function Indeks() {
 
 //-- læsevisning ----------------------------------------------------------
 
-function kildeFod(d: Dok, kilder: readonly Kilde[], link: LinkOmskriver) {
+function kildeFod(d: Dok) {
     if (d.kilde === "modelrepo") {
         return (
             <>
@@ -108,17 +108,17 @@ function kildeFod(d: Dok, kilder: readonly Kilde[], link: LinkOmskriver) {
             </>
         );
     }
-    const linje = <Kildelinje kilder={kilder} link={link} />;
-    if (d.kilde === "viden") return <>Skrevet til appen af fagsiden.{d.note && <> {d.note}</>}{linje}</>;
-    return <>Skrevet til appen.{linje}</>;
+    if (d.kilde === "viden") return <>Skrevet til appen af fagsiden.{d.note && <> {d.note}</>}</>;
+    return <>Skrevet til appen.</>;
 }
 
 function Laesevisning({ dok, anker }: { dok: Dok; anker: string | undefined }) {
     const md = useMarkdown(dok.fil);
     const link = useMemo(() => linkOmskriver(kontekstFor(dok)), [dok]);
     useRulTilAnker(anker, dok.id, md.data !== undefined);
-    // Runde 20 (tekst 3.3.2): appens egne tekster får "(Kilde: …)" samlet i foden; modelrepoets dokumenter vises uændret.
-    const delt = useMemo(() => (md.data && dok.kilde !== "modelrepo" ? udenKilder(md.data.blokke) : undefined), [md.data, dok.kilde]);
+    // Runde 20 (tekst 3.3.2): appens egne tekster får "(Kilde: …)" samlet under hvert ##-afsnit, ikke i én fod under hele
+    // dokumentet (gennemgangen: 23 poster under brugervejledningen skilte påstand og kilde). Modelrepoets dokumenter vises uændret.
+    const afsnit = useMemo(() => (md.data && dok.kilde !== "modelrepo" ? udenKilderPrAfsnit(md.data.blokke) : undefined), [md.data, dok.kilde]);
 
     const alle = md.data ? overskrifter(md.data.blokke) : [];
     const toc = alle.filter((o) => o.niveau >= 2 && o.niveau <= 3);
@@ -135,12 +135,12 @@ function Laesevisning({ dok, anker }: { dok: Dok; anker: string | undefined }) {
         </>
     );
     const tekst = (
-        <Kort titel={dok.titel} afgraensning={dok.gruppe} budskab={budskab} fod={kildeFod(dok, delt?.kilder ?? [], link)}>
+        <Kort titel={dok.titel} afgraensning={dok.gruppe} budskab={budskab} fod={kildeFod(dok)}>
             {dok.rettelse && (
                 <p className="fjv-dok-rettelse" role="note"><strong>Rettelse i forhold til kilden:</strong> {dok.rettelse}</p>
             )}
             <DataTilstand h={md as Hentet<{ blokke: Blok[] }>} højde={320}>
-                {(d) => <MarkdownBlokke blokke={delt?.blokke ?? d.blokke} link={link} />}
+                {(d) => (afsnit ? <MarkdownAfsnit afsnit={afsnit} link={link} /> : <MarkdownBlokke blokke={d.blokke} link={link} />)}
             </DataTilstand>
         </Kort>
     );

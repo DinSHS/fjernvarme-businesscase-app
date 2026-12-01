@@ -185,7 +185,7 @@ function Objektiv({ d }: { d: Pakke }) {
     const ok = (d.k.solve_status ?? "").toLowerCase() === "optimal";
     return (
         <Kort titel="Driftsomkostning" afgraensning="objektiv, hele perioden, t.kr."
-            budskab={g.kr === null ? "Usikkerheden kendes ikke. Brug tallet varsomt i differenser." : `Tallet er ${gabTekst(g)}; ${loesningTekst(d.k.solve_status)}.`}
+            budskab={g.kr === null ? "Usikkerheden kendes ikke. Brug tallet varsomt i differenser." : `Tallet er ${gabTekst(g)}. Solverens status: ${loesningTekst(d.k.solve_status)}.`}
             fod={NOEGLETAL_TEKST.objektiv_dkk?.forklaring}>
             <div className="fjv-a-helt">{tkr(obj)}<small>t.kr.</small></div>
             <div className="fjv-a-raekke"><Maerke tone={ok ? "ok" : "advarsel"}>{ok ? "Optimal" : d.k.solve_status ?? "ukendt status"}</Maerke></div>

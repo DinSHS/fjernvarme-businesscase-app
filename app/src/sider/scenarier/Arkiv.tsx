@@ -131,7 +131,7 @@ function EksportérFamilie({ scenarieId, bruger }: { scenarieId: string; bruger:
             <DataTilstand h={{ ...koersler, data: familie === undefined ? undefined : koersler.data }}>
                 {() => familie === null ? <Fejl titel="Scenariet findes ikke">Intet scenarie med id {scenarieId}.</Fejl> : (
                     <div className="fs-blok">
-                        <Tabel rækker={kørsler} nøgle={(k) => k.id} tom="Ingen kørsler — kun scenarierne eksporteres."
+                        <Tabel rækker={kørsler} nøgle={(k) => k.id} tom="Ingen kørsler. Kun scenarierne eksporteres."
                             kolonner={[
                                 { navn: "Med", vis: (k) => <input type="checkbox" aria-label="Med i arkivet" disabled={!afsluttet(k.status)} checked={afsluttet(k.status) && !fravalgt.has(k.id)}
                                     onChange={(e) => setFravalgt((f) => { const n = new Set(f); if (e.target.checked) n.delete(k.id); else n.add(k.id); return n; })} /> },
