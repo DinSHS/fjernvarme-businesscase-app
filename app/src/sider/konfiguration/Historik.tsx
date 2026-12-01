@@ -79,7 +79,7 @@ export function Revisionslog({ vaerk }: { vaerk: VaerkInfo }) {
                     </DataTilstand>
                 </Kort>
                 <Kort titel="Anmodninger" afgraensning="status og svar"
-                    budskab={anmodninger.data ? (anmodninger.data.length ? `${anmodninger.data.filter((a) => a.status === "afvist").length} af ${anmodninger.data.length} anmodninger er afvist.` : "Ingen anmodninger endnu — importen gik uden om dem.") : undefined}
+                    budskab={anmodninger.data ? (anmodninger.data.length ? `${anmodninger.data.filter((a) => a.status === "afvist").length} af ${anmodninger.data.length} anmodninger er afvist.` : "Ingen anmodninger endnu. Importen gik uden om dem.") : undefined}
                     fod="Svaret er udfoerAendring's egen tekst, ordret.">
                     <DataTilstand h={anmodninger}>
                         {(rk) => (

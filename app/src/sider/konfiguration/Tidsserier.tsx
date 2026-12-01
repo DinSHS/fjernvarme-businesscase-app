@@ -133,7 +133,7 @@ function Detalje({ vaerk, r, blade, bruger, alle, genindlæs }: {
                 <Kort titel={r.navn} afgraensning={`${ROLLE_NAVN[r.rolle]} · ${KILDE_NAVN[r.kilde]}`}
                     budskab={r.status === "gyldig"
                         ? `${r.aktiv ? "Aktiv" : "Ikke aktiv"} ${rolleNavn}: ${dkFri(r.antal_raekker ?? 0)} ${r.oploesning === "15min" ? "kvarterer" : "timer"} fra ${r.start ? dkTid(ms(r.start), false) : "–"} til ${r.slut ? dkTid(ms(r.slut), false) : "–"}${r.antal_huller ? `, ${dkFri(r.antal_huller)} huller` : ", ingen huller"}.`
-                        : r.status === "afvist" ? "Filen blev afvist og kan ikke bruges i en kørsel — se grunden til højre." : "Filen valideres."}
+                        : r.status === "afvist" ? "Filen blev afvist og kan ikke bruges i en kørsel. Grunden står til højre." : "Filen valideres."}
                     handling={<a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", vaerk.kode, "tidsserier")}>Alle tidsserier</a>}>
                     <div className="kf-noegletal">
                         <div><strong>{r.filnavn}</strong><span>oprindelig fil</span></div>
@@ -283,7 +283,7 @@ function Upload({ vaerk, blade, gåTil, bruger, eksisterende }: {
                     )}
                 </Kort>
                 <Kort titel="Indstillinger og forhåndstjek" afgraensning="samme regler som appen"
-                    budskab={!fil ? "Vælg en fil." : mangler.length ? `Vælg ${mangler.join(", ")} — det gættes ikke.` : fejl.length ? `${fejl.length} ${fejl.length === 1 ? "fejl" : "fejl"} skal rettes i filen eller valgene.` : `Klar til upload${fund.some((f) => f.niveau === "advarsel") ? " med advarsler" : ""}.`}
+                    budskab={!fil ? "Vælg en fil." : mangler.length ? `Vælg ${mangler.join(", ")}. Appen gætter ikke selv.` : fejl.length ? `${fejl.length} ${fejl.length === 1 ? "fejl" : "fejl"} skal rettes i filen eller valgene.` : `Klar til upload${fund.some((f) => f.niveau === "advarsel") ? " med advarsler" : ""}.`}
                     fod="Forhåndstjekket er fv-data's regler (data_krav.json), kørt i browseren. Appen validerer filen igen ved upload, og den validering står på tidsserien bagefter.">
                     <div className="kf-formular">
                         <label>Hvad er det?

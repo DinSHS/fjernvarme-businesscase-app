@@ -454,6 +454,163 @@ export function udenTitel(blokke: readonly Blok[]): Blok[] {
     return blokke[0]?.t === "overskrift" && blokke[0].niveau === 1 ? blokke.slice(1) : [...blokke];
 }
 
+//-- kildehenvisninger -----------------------------------------------------
+
+/** Én kilde i kortets fod: en fil med linjer ("README" 10-11, 157-169) eller en henvisning som tekst ("rapport v4 §1"). */
+export interface Kilde {
+    navn: string;
+    /** Repo-stien, når henvisningen er en fil. Visningen linker kun, hvor der findes en intern side. */
+    sti?: string;
+    linjer: string[];
+}
+
+const KILDE_START = /\(Kilder?:\s*/g;
+const KILDE_FIL = /^(?:[^:/]+:\s+)?([\w./-]+\.(?:md|py|yaml|yml|json))(?::(\d+(?:-\d+)?))?$/;
+
+/** Slutparentesen til "(Kilde:" ved position `fra`, med indlejrede parenteser talt med. */
+function kildeSlut(s: string, fra: number): number {
+    let dybde = 0;
+    for (let i = fra; i < s.length; i++) {
+        if (s[i] === "(") dybde++;
+        else if (s[i] === ")" && --dybde === 0) return i;
+    }
+    return -1;
+}
+
+/** Deler henvisningen ved ";" uden for parenteser: "rapport v4 §1; README.md:10-11". */
+function kildeDele(s: string): string[] {
+    const ud: string[] = [];
+    let dybde = 0, start = 0;
+    for (let i = 0; i < s.length; i++) {
+        if (s[i] === "(") dybde++;
+        else if (s[i] === ")") dybde--;
+        else if (s[i] === ";" && dybde === 0) { ud.push(s.slice(start, i)); start = i + 1; }
+    }
+    ud.push(s.slice(start));
+    return ud.map((d) => d.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+
+/**
+ * Linjeintervallerne sorteret og flettet: et interval, der er indeholdt i eller overlapper et andet, slås sammen med det
+ * ("157-160" og "157-169" bliver "157-169"; "27-34" og "34" bliver "27-34"). Gennemgangen af runde 20 fandt foden
+ * "README 1-11, 157-160, 157-169", som læste som en ubehandlet liste.
+ */
+export function flettedeLinjer(linjer: readonly string[]): string[] {
+    const iv = linjer.map((l) => l.split("-").map((x) => parseInt(x, 10)))
+        .filter((t) => t.every(Number.isFinite))
+        .map((t) => [t[0], t[t.length - 1]] as [number, number])
+        .sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const ud: [number, number][] = [];
+    for (const [fra, til] of iv) {
+        const sidst = ud[ud.length - 1];
+        if (sidst && fra <= sidst[1]) sidst[1] = Math.max(sidst[1], til);
+        else ud.push([fra, til]);
+    }
+    return ud.map(([fra, til]) => (fra === til ? `${fra}` : `${fra}-${til}`));
+}
+
+/** Forleddet i en teksthenvisning: alt før første "§" eller ", bilag" ("KONTRAKT §6c" → "KONTRAKT", "§6c"). */
+const KILDE_FORLED = /^(.+?)(?:\s+(§.*)|,\s+(bilag\b.*))$/;
+
+/** Paragraffer før bilag, ellers naturlig orden: §3.9 før §3.10, §6 før §6c. */
+function delOrden(a: string, b: string): number {
+    const pa = a.startsWith("§") ? 0 : 1, pb = b.startsWith("§") ? 0 : 1;
+    return pa - pb || a.localeCompare(b, "da", { numeric: true });
+}
+
+function tilfoejKilde(kilder: Kilde[], del: string) {
+    const m = KILDE_FIL.exec(del);
+    if (!m) {
+        // Teksthenvisninger samles på fælles forled (gennemgangen af runde 20: "KONTRAKT §1; KONTRAKT §5.1; …" seks gange).
+        const f = KILDE_FORLED.exec(del);
+        const navn = f ? f[1].trim() : del;
+        let k = kilder.find((x) => x.sti === undefined && x.navn === navn);
+        if (!k) { k = { navn, linjer: [] }; kilder.push(k); }
+        const rest = f ? (f[2] ?? f[3]).trim() : undefined;
+        if (rest && !k.linjer.includes(rest)) {
+            // "§4.3" er indeholdt i "§4.3, tabel 4.3": kun den længste står.
+            if (!k.linjer.some((x) => x.startsWith(`${rest},`))) {
+                k.linjer = k.linjer.filter((x) => !rest.startsWith(`${x},`));
+                k.linjer.push(rest);
+                k.linjer.sort(delOrden);
+            }
+        }
+        return;
+    }
+    const sti = m[1];
+    const navn = sti.endsWith(".md") ? sti.split("/").pop()!.replace(/\.md$/, "") : sti;
+    let k = kilder.find((x) => x.sti === sti);
+    if (!k) { k = { navn, sti, linjer: [] }; kilder.push(k); }
+    if (m[2]) k.linjer = flettedeLinjer([...k.linjer, m[2]]);
+}
+
+/** Fjerner "(Kilde: …)" fra en inline-række og lægger henvisningerne i `kilder`. Kun hele henvisninger i én tekstbid. */
+function udenKilderInline(b: readonly Inline[], kilder: Kilde[]): Inline[] {
+    const ud: Inline[] = [];
+    for (const n of b) {
+        if (n.t === "fed" || n.t === "kursiv" || n.t === "streg" || n.t === "link") { ud.push({ ...n, b: udenKilderInline(n.b, kilder) }); continue; }
+        if (n.t !== "tekst") { ud.push(n); continue; }
+        let v = "", i = 0;
+        KILDE_START.lastIndex = 0;
+        let m: RegExpExecArray | null;
+        while ((m = KILDE_START.exec(n.v))) {
+            const slut = kildeSlut(n.v, m.index);
+            if (slut < 0) break;
+            v += n.v.slice(i, m.index).replace(/[ \t\n]+$/, "");
+            for (const d of kildeDele(n.v.slice(m.index + m[0].length, slut))) tilfoejKilde(kilder, d);
+            i = slut + 1;
+            KILDE_START.lastIndex = i;
+        }
+        v += n.v.slice(i);
+        if (v !== "") ud.push({ t: "tekst", v });
+    }
+    // Står henvisningen først eller sidst i afsnittet, må der ikke blive et mellemrum eller linjeskift tilbage.
+    const først = ud[0], sidst = ud[ud.length - 1];
+    if (først?.t === "tekst") først.v = først.v.replace(/^\s+/, "");
+    if (sidst?.t === "tekst") sidst.v = sidst.v.replace(/\s+$/, "");
+    return ud.filter((x) => !(x.t === "tekst" && x.v === ""));
+}
+
+function udenKilderBlokke(blokke: readonly Blok[], kilder: Kilde[]): Blok[] {
+    const ud: Blok[] = [];
+    for (const b of blokke) {
+        if (b.t === "afsnit") {
+            const ny = udenKilderInline(b.b, kilder);
+            if (ny.length) ud.push({ t: "afsnit", b: ny });
+        } else if (b.t === "liste") {
+            ud.push({ ...b, punkter: b.punkter.map((p) => udenKilderBlokke(p, kilder)) });
+        } else if (b.t === "citat") {
+            ud.push({ ...b, b: udenKilderBlokke(b.b, kilder) });
+        } else if (b.t === "tabel") {
+            ud.push({ ...b, raekker: b.raekker.map((r) => r.map((c) => udenKilderInline(c, kilder))) });
+        } else ud.push(b);
+    }
+    return ud;
+}
+
+/**
+ * Teksten uden "(Kilde: …)"-henvisninger og henvisningerne samlet pr. fil, i den rækkefølge de først står. Kilderne i
+ * markdown-filerne rettes ikke (specs låser dem); det er visningen, der flytter dem ud af brødteksten og ned i foden.
+ */
+export function udenKilder(blokke: readonly Blok[]): { blokke: Blok[]; kilder: Kilde[] } {
+    const kilder: Kilde[] = [];
+    return { blokke: udenKilderBlokke(blokke, kilder), kilder };
+}
+
+/**
+ * Som udenKilder, men pr. ##-afsnit: hvert afsnit (fra en overskrift på niveau 1 eller 2 til den næste) får sine egne
+ * kilder. Til de lange tekster i Dokumentation, hvor én samlet fod med 15-23 poster under mange skærmhøjder skilte
+ * påstanden fra kilden (gennemgangen af runde 20). Teksten før første overskrift er sit eget afsnit.
+ */
+export function udenKilderPrAfsnit(blokke: readonly Blok[]): { blokke: Blok[]; kilder: Kilde[] }[] {
+    const dele: Blok[][] = [];
+    for (const b of blokke) {
+        if (dele.length === 0 || (b.t === "overskrift" && b.niveau <= 2 && dele[dele.length - 1].length > 0)) dele.push([]);
+        dele[dele.length - 1].push(b);
+    }
+    return dele.map((d) => udenKilder(d));
+}
+
 const FORKORTELSER = new Set(["mio", "mia", "kr", "ca", "fx", "bl", "dvs", "osv", "pr", "evt", "nr", "jf", "inkl", "ekskl", "max", "min", "dkk"]);
 
 /**

@@ -542,16 +542,18 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                 <details className="fs-fold fjv-fold" data-glid>
                     <summary>Grundlag og antagelser</summary>
                     <div className="fs-blok">
+                        {/* Runde 20 (tekst 3.3.7): først tabellen over reference og scenarie, så forklaringen og advarslerne, og
+                            kildelinjen sidst i dæmpet tekst. */}
+                        {par.par && <Parforskel par={par.par} blade={blade} serier={serier} mk={mk} standardVarmelast={standardVarmelast} />}
                         <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>
                         {knap.advarsler?.length ? (
                             <div className="fs-tekst"><span className="fs-overskrift">Samme advarsler med modellens feltnavne</span>
                                 <ul className="fs-lille">{knap.advarsler.map((a) => <li key={a}>{a}</li>)}</ul>
                             </div>
                         ) : null}
-                        {par.par && <Parforskel par={par.par} blade={blade} serier={serier} mk={mk} standardVarmelast={standardVarmelast} />}
-                        <p className="fs-lille">{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. — egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
                         {fund.some((f) => f.tekst.includes(UDFYLDNING)) && <p className="fs-lille">{UDFYLDNING_KILDE}</p>}
                         <p className="fs-lille">Ét spørgsmål ad gangen: kombineres flere, kan bidragene ikke skilles ad (doc/KOERSEL.md). De korte forklaringer i listen og udvælgelsen Mest brugt er appens egne (egen antagelse).</p>
+                        <p className="fs-lille">{`Kilde: ${knap.kilde}. Gab: ${gabProcent(STRAMT_GAB.mip_rel_gap)} (modelrepoet: --mip-gap 0.0002 til differenser, README.md:161) og højst ${tal(STRAMT_GAB.mip_abs_gap)} kr. Egen antagelse: ${ANBEFALET_GAB.egen_antagelse}`}</p>
                     </div>
                 </details>
             </div>

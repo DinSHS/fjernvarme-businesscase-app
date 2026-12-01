@@ -6,7 +6,7 @@
 
 import { Fragment, type ReactNode } from "react";
 import { erUdelt } from "@/lib/format";
-import { ANKER_PREFIX, inlineTekst, type Blok, type Inline, type Justering } from "./parse";
+import { ANKER_PREFIX, inlineTekst, type Blok, type Inline, type Justering, type Kilde } from "./parse";
 import "./markdown.css";
 
 export interface LinkSvar { href: string; ekstern: boolean }
@@ -87,4 +87,46 @@ function Blokke({ b, link, tæt }: { b: readonly Blok[]; link: LinkOmskriver; t�
 
 export function MarkdownBlokke({ blokke, link }: { blokke: readonly Blok[]; link: LinkOmskriver }) {
     return <div className="fjv-md fjv-brod"><Blokke b={blokke} link={link} /></div>;
+}
+
+/**
+ * Teksten afsnit for afsnit med hvert afsnits kilder som dæmpet slutlinje under det (udenKilderPrAfsnit), så læseren
+ * kan se, hvilken påstand der bygger på hvilken kilde. Bruges i Dokumentations læsevisning af appens egne tekster.
+ */
+export function MarkdownAfsnit({ afsnit, link }: { afsnit: readonly { blokke: readonly Blok[]; kilder: readonly Kilde[] }[]; link: LinkOmskriver }) {
+    return (
+        <div className="fjv-md fjv-brod">
+            {afsnit.map((a, i) => (
+                <Fragment key={i}>
+                    <Blokke b={a.blokke} link={link} />
+                    {a.kilder.length > 0 && <p className="fjv-md-afsnitkilder"><Kildelinje kilder={a.kilder} link={link} /></p>}
+                </Fragment>
+            ))}
+        </div>
+    );
+}
+
+/**
+ * Kortets fodlinje med tekstens kildehenvisninger: "Kilder: README 10-11, 157-169; rapport v4 §1." Et dokument linkes
+ * kun, hvor appen har en intern side til det (README, KOERSEL …); stier i modellens kode og rapporten er ren tekst.
+ * `commit`: modelrepoets commit, når alle kilderne er læst ved den, sat én gang til sidst ("… 218, 220 @ 939228a.").
+ */
+export function Kildelinje({ kilder, link, commit }: { kilder: readonly Kilde[]; link: LinkOmskriver; commit?: string }) {
+    if (kilder.length === 0) return null;
+    return (
+        <span className="fjv-md-kilder">
+            {kilder.length === 1 ? "Kilde: " : "Kilder: "}
+            {kilder.map((k, i) => {
+                const l = k.sti?.endsWith(".md") ? link(k.sti) : undefined;
+                const navn = l && !l.ekstern ? <a className="fjv-lnk" href={l.href}>{k.navn}</a> : k.navn;
+                return (
+                    <Fragment key={i}>
+                        {i > 0 && "; "}
+                        {navn}{k.linjer.length > 0 && ` ${k.linjer.join(", ")}`}
+                    </Fragment>
+                );
+            })}
+            {commit && ` @ ${commit}`}.
+        </span>
+    );
 }

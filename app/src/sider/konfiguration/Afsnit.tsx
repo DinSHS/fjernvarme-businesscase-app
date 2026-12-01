@@ -184,7 +184,7 @@ export function ElTarif({ g, rt, visAlle }: Fælles) {
                     )}
                 </Kort>
                 <Kort titel="Elafgift" afgraensning="paritetsreglen"
-                    budskab={paritetOk ? "electricity_tax og elafgift_net er ens — casen accepteres." : "electricity_tax og elafgift_net afviger — modellen afviser casen."}
+                    budskab={paritetOk ? "electricity_tax og elafgift_net er ens, så casen accepteres." : "electricity_tax og elafgift_net afviger, så modellen afviser casen."}
                     fod="src/tariff.py:165-184: elafgift_net er dokumentation og indgår ikke i tariffen; electricity_tax lægges til separat. Findes elafgift_net, skal den være lig electricity_tax, ellers afvises casen.">
                     <div className="kf-tal-raekke">
                         <div><strong>{dkFri(t.elafgift, 2)}</strong><span>electricity_tax · kr./MWh</span></div>

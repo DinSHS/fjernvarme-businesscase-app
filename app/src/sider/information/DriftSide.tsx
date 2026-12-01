@@ -36,7 +36,7 @@ export function DatadaekningSide({ emne, emner, anker }: Props) {
             <Gitter form="6-6" hoejde="egen">
                 <EmneTekstKort emne={emne} emner={emner} tekst={tekst} />
                 <Kort titel="Versioner i kørslerne" afgraensning="kode og data"
-                    budskab={v ? (v.length > 1 ? `Kørslerne er ikke regnet på samme version — sammenlign kun kørsler med ens versioner.` : "Alle kørsler bruger samme version af kode og data.") : undefined}
+                    budskab={v ? (v.length > 1 ? `Kørslerne er ikke regnet på samme version. Sammenlign kun kørsler med ens versioner.` : "Alle kørsler bruger samme version af kode og data.") : undefined}
                     fod={<>df-data opdateres hver mandag; notebooken bruger en bestemt version, som skiftes bevidst. Hver kørsel gemmer de fulde versionsnumre. Kilder: <a className="fjv-lnk" href={DATAREPO_URL} target="_blank" rel="noopener noreferrer">df-data</a> · <a className="fjv-lnk" href={MODELREPO.url} target="_blank" rel="noopener noreferrer">modelrepoet</a>.</>}>
                     <DataTilstand h={koersler} højde={160}>
                         {() => v && v.length > 0 ? (
@@ -76,7 +76,7 @@ export function FabricSide({ emne, emner, anker }: Props) {
         <EmneRamme emne={emne} emner={emner} budskab={kap ? udloebsTekst(nu, kap) : tekst.budskab}>
             <Gitter form="12">
                 <Kort titel="Hvor regnes der" afgraensning="arkitektur"
-                    budskab={færdige !== undefined ? `${flertal(færdige, "færdig kørsel", "færdige kørsler")} — alle regnet i notebooken; browseren har kun bestilt og læst.` : "Modellen regner i notebooken, aldrig i browseren."}>
+                    budskab={færdige !== undefined ? `${flertal(færdige, "færdig kørsel", "færdige kørsler")}, alle regnet i notebooken. Browseren har kun bestilt og læst dem.` : "Modellen regner i notebooken, aldrig i browseren."}>
                     <Arkitekturdiagram />
                 </Kort>
             </Gitter>
@@ -86,7 +86,7 @@ export function FabricSide({ emne, emner, anker }: Props) {
                 <div className="fjv-emne-hoved">
                     {kap && dage !== null && (
                         <Kort titel="Kapaciteten" afgraensning={kap.navn || "udløb"}
-                            budskab={dage >= 0 ? `Udløber om ${dage} dage — ${udloebsdag(kap)}.` : `Udløb for ${-dage} dage siden — ${udloebsdag(kap)}.`}
+                            budskab={dage >= 0 ? `Udløber om ${dage} dage, den ${udloebsdag(kap)}.` : `Udløb for ${-dage} dage siden, den ${udloebsdag(kap)}.`}
                             fod="Datoen er oplyst af dem, der driver installationen. Hvad der sker med appen, databasen og de gemte kørsler ved udløb, skal afklares med Fabric-administratoren i god tid.">
                             <p className="fjv-brod">
                                 {dage > 14 ? <Maerke tone="ok">{dage} dage tilbage</Maerke> : dage >= 0 ? <Maerke tone="advarsel">{dage} dage tilbage</Maerke> : <Maerke tone="fejl">udløbet</Maerke>}

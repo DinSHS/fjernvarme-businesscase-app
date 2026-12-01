@@ -298,7 +298,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
             </Gitter>
             <Gitter form="8-4">
                 <Kort titel="Indstillinger" afgraensning={`${vaerk.navn} · revision ${vaerk.revision}`}
-                    budskab={blokeret ? `${fund.filter((f) => f.niveau === "fejl").length} ting skal rettes, før scenariet kan gemmes.` : ændret ? "Ændret — husk at gemme, før du kører." : "Scenariet er gemt og kan køres."}
+                    budskab={blokeret ? `${fund.filter((f) => f.niveau === "fejl").length} ting skal rettes, før scenariet kan gemmes.` : ændret ? "Ændret, men ikke gemt. Gem, før du kører." : "Scenariet er gemt og kan køres."}
                     fod="Tom periode = værkets egen time-blok. Tomme gab og tidsgrænse = værkets (ellers modellens 0,5 % / 5.000 kr. / 600 s).">
                     <div className="fs-felter">
                         <Felt etiket="Navn" bred>
@@ -380,7 +380,7 @@ function Redigering({ s, aendringer, vaerk, vaerker, blade, bekraeft, serier, se
             </Gitter>
             <Gitter form="6-6">
                 <Kort titel="Ændringer" afgraensning="i forhold til værket"
-                    budskab={æSvar.ændringer.length === 0 ? "Ingen ændringer — scenariet regner værket, som det står." : `${Object.keys(k.tilFra).length} til/fra og ${k.sæt.length} ${k.sæt.length === 1 ? "værdi" : "værdier"} ændret.`}
+                    budskab={æSvar.ændringer.length === 0 ? "Ingen ændringer. Scenariet regner værket, som det står." : `${Object.keys(k.tilFra).length} til/fra og ${k.sæt.length} ${k.sæt.length === 1 ? "værdi" : "værdier"} ændret.`}
                     fod="Et scenarie kan kun ændre eksisterende værdier; nye enheder og blokke er en værksændring (Konfiguration). Slå en enhed fra i stedet for at sætte kapaciteten til 0.">
                     <span className="fs-overskrift">Enheder og lagre i drift</span>
                     <div className="fs-felter">

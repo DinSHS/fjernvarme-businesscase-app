@@ -89,7 +89,7 @@ export default function Sammenlign({ a, b, sektion, gåTil }: { a: string; b: st
             </>}>
             <DataTilstand h={h} højde={300}>
                 {([da, db]) => !da || !db
-                    ? <Kort titel="Kørslen findes ikke" budskab={`${!da ? "Den første" : "Den anden"} kørsel i linket findes ikke — linket kan være forkert.`} />
+                    ? <Kort titel="Kørslen findes ikke" budskab={`${!da ? "Den første" : "Den anden"} kørsel i linket findes ikke. Linket kan være forkert.`} />
                     : da.k.status !== "faerdig" || db.k.status !== "faerdig" || !roller
                         ? <IkkeKlar a={da} b={db} />
                         : <Indhold a={roller.ref} b={roller.scen} byttet={roller.byttet} grund={roller.grund} sektion={sektion} href={(id) => rutehref("analyser", "sammenlign", a, b, id)} />}
@@ -349,7 +349,7 @@ export function DeltaObjektiv({ a, b, udenTal = false }: { a: Pakke; b: Pakke; u
         // Fund E: ingen afledt Δ ved en ukendt dom (før: tallet stod der stadig, under et advarselsmærke). De to
         // driftsomkostninger står hver for sig med deres egen periode; mærket er neutralt — det er ikke en afvisning.
         return (
-            <Kort titel="Driftsomkostning" afgraensning="reference og scenarie side om side, t.kr. — ingen differens"
+            <Kort titel="Driftsomkostning" afgraensning="reference og scenarie side om side i t.kr., uden differens"
                 budskab={`${dom.tekst} Der regnes derfor ingen differens.`}
                 handling={<Maerke>Kan ikke afgøres</Maerke>}
                 fod="Differensmetoden kræver, at kun det, scenariet ændrer, er forskelligt. Så længe grundlaget ikke kendes for begge kørsler, vises de to driftsomkostninger hver for sig med deres egen periode.">
@@ -362,7 +362,7 @@ export function DeltaObjektiv({ a, b, udenTal = false }: { a: Pakke; b: Pakke; u
     }
     if (dom.status !== "ja") {
         return (
-            <Kort titel="Δ driftsomkostning" afgraensning="scenarie − reference, t.kr. — ikke en differens efter differensmetoden"
+            <Kort titel="Δ driftsomkostning" afgraensning="scenarie − reference i t.kr., ikke en differens efter differensmetoden"
                 budskab={`${dom.tekst} ${ikkeEtResultat(dom)}`}
                 handling={<Maerke tone="advarsel">Ikke sammenlignelige</Maerke>}
                 fod="Differensmetoden kræver, at kun det, scenariet ændrer, er forskelligt. Tallet er de to driftsomkostninger trukket fra hinanden og kan hverken læses som en besparelse eller en meromkostning.">
@@ -524,7 +524,7 @@ export function InputForskel({ a, b }: { a: Pakke; b: Pakke }) {
     }
     const diff = inputDiff(a.input, b.input);
     const tanke = diff.some((x) => /^storage\.[^.]+\.enabled$/.test(x.sti));
-    const budskab = diff.length === 0 ? "Det frosne input er ens — forskelle i resultatet er solverstøj eller miljø."
+    const budskab = diff.length === 0 ? "Det frosne input er ens. Forskelle i resultatet er solverstøj eller miljø."
         : `${diff.length} værdi${diff.length > 1 ? "er" : ""} afviger: ${diff.slice(0, 2).map((x) => aendringTekst(x.sti, x.a, x.b).replace(/^./, (c) => c.toLowerCase())).join("; ")}${diff.length > 2 ? " …" : ""}.`;
     return (
         <Kort titel="Hvad blev ændret" afgraensning="frosset input, reference → scenarie" budskab={budskab}
@@ -652,7 +652,7 @@ export function MaanedDelta({ a, b }: { a: Pakke; b: Pakke }) {
     if (dom.status === "ukendt") {
         // Hele kortet er et ΔRef pr. måned; uden det henvises til niveauet (sammensætningen i Ref og Scen) ovenfor.
         return (
-            <Kort titel="Måned for måned" afgraensning="varmeproduktion pr. enhed og måned — ingen differens"
+            <Kort titel="Måned for måned" afgraensning="varmeproduktion pr. enhed og måned, uden differens"
                 budskab={`${dom.tekst} Der regnes ingen differens pr. måned; sammensætningen pr. måned i de to kørsler står i kortet ovenfor.`} />
         );
     }

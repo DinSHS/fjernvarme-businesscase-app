@@ -20,6 +20,11 @@ import type { RedigeringsTilstand } from "./useRedigering";
 import { RedigerKnapper, RedigerSvar } from "./RedigerKnapper";
 import { dk, dkFri } from "./vis";
 import { TilfoejFelt } from "./TilfoejFelt";
+import { Kildelinje } from "../dokumentation/markdown/Markdown";
+import { linkOmskriver } from "../dokumentation/markdown/links";
+
+/** Runde 20 (tekst 3.3.2): kildehenvisningen står som dæmpet slutlinje i foden, ikke midt i sætningen. */
+const KILDELINK = linkOmskriver({ rute: "konfiguration", mappe: "" });
 
 export interface ScenarieRef { id: string; navn: string }
 
@@ -47,7 +52,7 @@ export function Enheder({ g, rt, visAlle, kode, valgt, blade, scenarieAendringer
             <div className="kf-spalte">
                 <Kort titel="Enheder" afgraensning={`${enheder.length} i værket`} budskab={enhederBudskab(enheder)}
                     handling={<Knap variant="sekundaer" onClick={() => gåTil(`konfiguration/${kode}/ny-enhed`)}>Ny enhed</Knap>}
-                    fod="Klik på en enhed for at se og redigere alle dens felter. Virkn. = virkningsgrad η (brændsel → varme). Effekt i MW varme; solvarmens maks. er nameplate — loftet er profilen. Balance: kun aktive el-enheder byder (doc/BALANCEMARKED.md:7-8); grå flag har ingen virkning.">
+                    fod={<>Klik på en enhed for at se og redigere alle dens felter. Virkn. = virkningsgrad η (brændsel → varme). Effekt i MW varme; solvarmens maks. er nameplate, og loftet er profilen. Balance: kun aktive el-enheder byder; grå flag har ingen virkning.<Kildelinje kilder={[{ navn: "BALANCEMARKED", sti: "doc/BALANCEMARKED.md", linjer: ["7-8"] }]} link={KILDELINK} /></>}>
                     <Tabel rækker={enheder} nøgle={(x) => x.navn} valgt={valgtObj?.navn}
                         onVælg={(x) => gåTil(`konfiguration/${kode}/enheder/${x.navn}`)}
                         tom="Værket har ingen enheder."

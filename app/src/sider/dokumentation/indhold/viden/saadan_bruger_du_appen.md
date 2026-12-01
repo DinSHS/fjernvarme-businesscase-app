@@ -3,7 +3,7 @@
 Arbejdet går i tre trin: find et værk under **Konfiguration**, stil et spørgsmål under **Scenarier**, og
 læs svaret under **Analyser**. **Information** og **Dokumentation** er opslag.
 
-## 1. Konfiguration — værkerne
+## 1. Konfiguration
 
 **Konfiguration** viser alle værker: Andeby (et fiktivt referenceværk) og Billund-værkerne fra
 rapport v4. Værkets kode er skrevet med små bogstaver, fx `billund_spora` for casefilen
@@ -14,60 +14,80 @@ Tid, data og solver, Meta, samt Revisionslog, Ændringer siden kørsel og Kildef
 felt står en dansk forklaring og enheden. Felter markeret **[BEKRÆFT]** er antagelser, som ingen
 har besluttet; de skal erstattes med jeres egne tal. (Kilde: cases/andeby.yaml:43-46)
 
-**Ret et værk:** tryk "Redigér", ret felterne på tværs af faner, og tryk "Gem". Ændringerne gemmes
-samlet med revisionsspor: hvem, hvornår, gammel og ny værdi. Har en anden gemt imens, afvises din
-ændring, og dit udkast bevares. (Kilde: KONTRAKT §3.3b)
+### Ret et værk
 
-**Jeres eget værk:** tryk "Kopiér værk" på Andeby og ret kopien. Gå felterne igennem i den
-rækkefølge, Andeby selv anbefaler: data (klimaområde og priszone), tid, varmelast, enheder, lagre,
-priser, el og tarif, og til sidst balancemarkedet. (Kilde: cases/andeby.yaml:16-40)
+Tryk "Redigér", ret felterne på tværs af faner, og tryk "Gem". Ændringerne gemmes samlet med revisionsspor: hvem,
+hvornår, gammel og ny værdi. Har en anden gemt imens, afvises din ændring, og dit udkast bevares.
+(Kilde: KONTRAKT §3.3b)
 
-**Værkets egne data:** under fanen **Tidsserier** ligger værkets egne tidsserier — målt varmelast og målt
-solvarme. Træk en CSV-fil ind, vælg rolle og om tidsstemplet er timens *start* eller *slut*, se de første rækker
-og tryk upload. Filen tjekkes straks (kolonner, enhed, opløsning, dækning, huller, plausibilitet); den får status
-*gyldig* eller *afvist* med en forklaring. Højst én tidsserie er **aktiv** pr. værk og rolle — det er den, scenarier
-bruger, medmindre de vælger en anden. Fanen viser også serien: profil over tid, varighedskurve, måneds- og årssummer,
-huller og — for varmelast — målt mod den syntetiske. Markeds- og vejrdata (spotpris, aFRR, mFRR, DMI) kommer fra
-datarepoet og uploades aldrig. (Kilde: KONTRAKT §6d)
+### Jeres eget værk
 
-**Nyt værk fra regneark:** under *Upload værksark* kan du i stedet uploade modellens regneark `vaerksdata_skabelon.xlsx`.
-Et værk og en tidsserie oprettes af arket, og importen viser sin status og log. Hvad der skal stå hvor, står i
+Tryk "Kopiér værk" på Andeby og ret kopien. Gå felterne igennem i den rækkefølge, Andeby selv anbefaler: data
+(klimaområde og priszone), tid, varmelast, enheder, lagre, priser, el og tarif, og til sidst balancemarkedet.
+(Kilde: cases/andeby.yaml:16-40)
+
+### Værkets egne data
+
+Under fanen **Tidsserier** ligger værkets egne tidsserier: målt varmelast og målt solvarme. Træk en CSV-fil ind,
+vælg rolle og om tidsstemplet er timens *start* eller *slut*, se de første rækker og tryk upload. Filen tjekkes straks
+(kolonner, enhed, opløsning, dækning, huller, plausibilitet), og den får status *gyldig* eller *afvist* med en
+forklaring. Højst én tidsserie er **aktiv** pr. værk og rolle. Det er den, scenarier bruger, medmindre de vælger en
+anden. Fanen viser også serien: profil over tid, varighedskurve, måneds- og årssummer, huller og, for varmelast, målt
+mod den syntetiske. Markeds- og vejrdata (spotpris, aFRR, mFRR, DMI) kommer fra datarepoet og uploades aldrig.
+(Kilde: KONTRAKT §6d)
+
+### Nyt værk fra regneark
+
+Under *Upload værksark* kan du i stedet uploade modellens regneark `vaerksdata_skabelon.xlsx`. Et værk og en
+tidsserie oprettes af arket, og importen viser sin status og log. Hvad der skal stå hvor, står i
 *Information → Hvilke data skal med?*. (Kilde: KONTRAKT §6d)
 
-**Ret et værk i Excel:** tryk **Åbn værksark** på værkets side (eller i værkslisten) og hent arket. Appen udfylder
-modellens egen skabelon med værket og tilføjer fire faner, som er appens egne: **Læs først** (forrest: hvilket værk
-arket hører til, hvad fanerne og farverne betyder, og hvor modellens faner ikke viser det, modellen bruger), **Start og
-drift** (værkets nettilslutning og modelperiode, og pr. enhed i drift, tændt ved
-start, start/stop-logik, CO₂-faktor og idriftsættelsesår pr. enhed; indhold ved start og varmetab pr. tank),
-**Balancemarked** (metode, budstrategi, lofter og reservationsregler) og **Øvrige felter** (resten, med sti, værdi og
-forklaring). Modellens script læser ikke de tre faner; appen læser dem ved upload og lægger værdierne oven på det,
-scriptet læser — det står øverst i hver fane, i importens log og i værkets revisionsspor. Før du henter arket, viser
-appen en liste over det, arket stadig *ikke* kan bære; for de fleste værker er den tom. I appens faner betyder en tom
-celle, at appen ikke rører feltet; *(findes ikke)* betyder, at feltet ikke sættes. Ret arket i Excel, og upload
-det under *Upload værksark*: appen genkender det, viser hvert ændret felt (gammel → ny) og timedata som en
-opsummering, og gemmer det som
-**næste revision af samme værk**. Kun det, du har ændret, ændres; felterne på listen røres ikke. En rettet time i
-timedata eller solvarme er også en ny revision. Felter, der ikke gemmes ved genupload (fx årsproduktionen i Timedata og
-værkets navn), markeres *gemmes ikke*, før du bekræfter. Er værket ændret, siden du eksporterede, afvises arket —
-eksportér igen. Uden appens markering (det skjulte ark `_app`) bliver arket et nyt
-værk — med hele indholdet, også appens faner. En række i arket med et navn, men uden type eller volumen, afviser
-importen med rækkenummer; modellens script ville springe den over uden besked. Står alle enheder til slukket ved
-start, advarer importens log: uden tank kan værket ikke dække den første time. (Kilde: KONTRAKT §6d; doc/EGNE_DATA.md)
+### Ret et værk i Excel
 
-**Enheder:** "Ny enhed" laver en enhed ud fra en skabelon for typen: varmepumpe, elkedel, biomassekedel, gaskedel,
-oliekedel, gasmotor, solvarme eller overskudsvarme. Bruger enheden et brændsel, værket ikke har en pris for (fx
-fyringsolie til en oliekedel), spørger formularen om prisen og gemmer den sammen med enheden; modellen kan ikke regne
-enheden uden. Skabelonens tal er pladsholdere, som du retter til værkets egne. "Fjern enheden" kan kun bruges,
-når intet scenarie bruger enheden. Vil du bare regne uden en enhed, så brug et scenarie i stedet —
-så forbliver værket urørt. (Kilde: doc/EGET_VAERK.md:31-36; viden/enhedstyper.json)
+1. **Hent arket.** Tryk **Åbn værksark** på værkets side (eller i værkslisten). Appen udfylder modellens egen skabelon
+   med værket og tilføjer fire faner, som er appens egne: **Læs først** (forrest: hvilket værk arket hører til, hvad
+   fanerne og farverne betyder, og hvor modellens faner ikke viser det, modellen bruger), **Start og drift** (værkets
+   nettilslutning og modelperiode, og pr. enhed i drift, tændt ved start, start/stop-logik, CO₂-faktor og
+   idriftsættelsesår; indhold ved start og varmetab pr. tank), **Balancemarked** (metode, budstrategi, lofter og
+   reservationsregler) og **Øvrige felter** (resten, med sti, værdi og forklaring).
+2. **Se listen over det, arket ikke kan bære.** Appen viser den, før du henter arket. For de fleste værker er den tom.
+3. **Ret arket i Excel.** Kun det, du ændrer, ændres; felterne på listen røres ikke. En rettet time i timedata eller
+   solvarme er også en ny revision.
+4. **Upload det under *Upload værksark*.** Appen genkender arket, viser hvert ændret felt (gammel → ny) og timedata
+   som en opsummering, og gemmer det som **næste revision af samme værk**.
 
-**Balancemarked på et værk uden:** værkets balancing-blok beskriver, *hvordan* værket byder; *om* der regnes med
-balancemarked, vælger du på scenariet. Uden blok kan scenarier ikke regne med balancemarkedet. Et værk, der er oprettet
-af modellens egen skabelon `vaerksdata_skabelon.xlsx`, har ingen blok — modellens script skriver den ikke. Der er to
-veje til en blok, og de giver de samme felter:
+Modellens script læser ikke appens faner. Appen læser dem ved upload og lægger værdierne oven på det, scriptet læser.
+Det står øverst i hver fane, i importens log og i værkets revisionsspor. Ved upload gælder også disse regler:
 
-1. **I appen:** under fanen **Balancering** står **Tilføj balancemarked…**. Vælg et udgangspunkt — Andebys blok eller
-   en af budprofilerne 1–4 i modellens `doc/BUDSTRATEGI.md` — og tag stilling til det, der er værkets eget: hvilke
+- I appens faner betyder en tom celle, at appen ikke rører feltet; *(findes ikke)* betyder, at feltet ikke sættes.
+- Felter, der ikke gemmes ved genupload (fx årsproduktionen i Timedata og værkets navn), markeres *gemmes ikke*, før
+  du bekræfter.
+- Er værket ændret, siden du eksporterede, afvises arket. Eksportér igen.
+- Uden appens markering (det skjulte ark `_app`) bliver arket et nyt værk med hele indholdet, også appens faner.
+- En række i arket med et navn, men uden type eller volumen, afviser importen med rækkenummer. Modellens script ville
+  springe den over uden besked.
+- Står alle enheder til slukket ved start, advarer importens log: uden tank kan værket ikke dække den første time.
+
+(Kilde: KONTRAKT §6d; doc/EGNE_DATA.md)
+
+### Enheder
+
+"Ny enhed" laver en enhed ud fra en skabelon for typen: varmepumpe, elkedel, biomassekedel, gaskedel, oliekedel,
+gasmotor, solvarme eller overskudsvarme. Bruger enheden et brændsel, værket ikke har en pris for (fx fyringsolie til en
+oliekedel), spørger formularen om prisen og gemmer den sammen med enheden; modellen kan ikke regne enheden uden.
+Skabelonens tal er pladsholdere, som du retter til værkets egne. "Fjern enheden" kan kun bruges, når intet scenarie
+bruger enheden. Vil du bare regne uden en enhed, så brug et scenarie i stedet. Så forbliver værket urørt.
+(Kilde: doc/EGET_VAERK.md:31-36; viden/enhedstyper.json)
+
+### Balancemarked på et værk uden
+
+Værkets balancing-blok beskriver, *hvordan* værket byder; *om* der regnes med balancemarked, vælger du på scenariet.
+Uden blok kan scenarier ikke regne med balancemarkedet. Et værk, der er oprettet af modellens egen skabelon
+`vaerksdata_skabelon.xlsx`, har ingen blok, fordi modellens script ikke skriver den. Der er to veje til en blok, og de
+giver de samme felter:
+
+1. **I appen:** under fanen **Balancering** står **Tilføj balancemarked…**. Vælg et udgangspunkt (Andebys blok eller
+   en af budprofilerne 1–4 i modellens `doc/BUDSTRATEGI.md`), og tag stilling til det, der er værkets eget: hvilke
    el-enheder der er prækvalificeret, loftet pr. enhed og, for budprofil 4, den enhed budprisen regnes for.
    Enhedsnavnene er værkets egne. Appen viser hele blokken felt for felt med fil og linje i modelrepoet; tallene fra
    kilden er eksempler og kan rettes, før du bekræfter. Blokken gemmes som én revision, og de valgte enheder markeres
@@ -78,18 +98,22 @@ veje til en blok, og de giver de samme felter:
 **Fjern balancemarkedet…** sletter blokken igen (ikke mens et scenarie ændrer et felt i den); prækvalifikationen på
 enhederne står urørt. (Kilde: doc/BUDSTRATEGI.md:216-305; scripts/vaerksark_til_yaml.py)
 
-**Et felt, værket ikke har:** under hvert afsnits felter og under den valgte enhed kan **Tilføj et felt, værket ikke
-har** lægge et af modellens kendte felter til (fx en enheds budfelter, idriftsættelsesår eller den flade
-forbrugstarif), med forklaringen og modellens standardværdi som udgangspunkt. Med standardværdien regner modellen som
-før; feltet kan bagefter rettes og bruges i scenarier. Felter i en blok, hvis blotte tilstedeværelse ændrer regningen
-(COP-kurven, tarifprofilen, nettab), tilbydes ikke enkeltvis.
+### Et felt, værket ikke har
 
-**Starttilstand:** står alle enheder med start/stop-logik til slukket ved start, som værksarkets script sætter dem
-(scripts/vaerksark_til_yaml.py:873), viser værkets side en advarsel: uden tank, eller med tanken slået fra, kan en kørsel så blive uløselig (målt i januar
-2026 på værker fra værksarket). Sæt **Tændt ved periodens start** til tændt på den enhed, der kører, når perioden
-begynder: 1 under Konfiguration › Enheder, *ja* i værksarkets fane *Start og drift*.
+Under hvert afsnits felter og under den valgte enhed kan **Tilføj et felt, værket ikke har** lægge et af modellens
+kendte felter til (fx en enheds budfelter, idriftsættelsesår eller den flade forbrugstarif), med forklaringen og
+modellens standardværdi som udgangspunkt. Med standardværdien regner modellen som før; feltet kan bagefter rettes og
+bruges i scenarier. Felter i en blok, hvis blotte tilstedeværelse ændrer regningen (COP-kurven, tarifprofilen,
+nettab), tilbydes ikke enkeltvis.
 
-## 2. Scenarier — stil et spørgsmål
+### Starttilstand
+
+Står alle enheder med start/stop-logik til slukket ved start, som værksarkets script sætter dem
+(scripts/vaerksark_til_yaml.py:873), viser værkets side en advarsel: uden tank, eller med tanken slået fra, kan en
+kørsel så blive uløselig (målt i januar 2026 på værker fra værksarket). Sæt **Tændt ved periodens start** til tændt på
+den enhed, der kører, når perioden begynder: 1 under Konfiguration › Enheder, *ja* i værksarkets fane *Start og drift*.
+
+## 2. Scenarier
 
 Tryk **Nyt scenarie** under Scenarier, eller **Stil et spørgsmål** på værkets side. Siden spørger "Hvad vil du vide
 om <værk>?". Værket står øverst; har installationen flere værker, skiftes det dér. Så er der to ting at gøre:
@@ -123,7 +147,7 @@ egne felter på scenariet. Skal der en ny enhed, et nyt felt eller en blok til, 
 Til differenser: brug gabet 0,0002 og det absolutte gab 100 kr. i både reference og scenarie; det
 absolutte gab må ikke binde før det relative. (Kilde: doc/KOERSEL.md:57-60; src/config.py:744-753; knapper.json)
 
-## 3. Kørslen — kø og status
+## 3. Kørslen
 
 Kørslen fryses med de værdier, der gælder, når du trykker. Retter nogen værket bagefter, påvirker
 det ikke din kørsel. Kørsler regnes én ad gangen i den rækkefølge, de er modtaget; hver bruger kan
@@ -138,7 +162,7 @@ minutter og med balancemarked op til en time. (Kilde: README.md:157-160; demo_sc
 Status opdateres, mens fanen er åben og du har en kørsel i gang. Tryk **Hent data igen** (ved navigationen),
 hvis du har været væk. (Kilde: KONTRAKT §6)
 
-## 4. Analyser — læs svaret
+## 4. Analyser
 
 Under **Analyser** ligger alle kørsler. Én kørsel viser samlet driftsomkostning (objektivet) med
 opnået gab, produktionen pr. enhed, måned for måned, balancemarkedet pr. marked og produkt, tanken og

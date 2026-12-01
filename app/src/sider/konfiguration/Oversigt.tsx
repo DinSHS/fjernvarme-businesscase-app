@@ -48,7 +48,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
         <span className="fjv-budskab-plads">
             {vaerker.data
                 ? liste.length === 0
-                    ? "Der er ingen værker endnu — de importeres af notebooken fjv_importer_vaerker."
+                    ? "Der er ingen værker endnu. De importeres af notebooken fjv_importer_vaerker."
                     : `${liste.length} ${liste.length === 1 ? "værk" : "værker"}: ${fraRepo} importeret fra modelrepoet, ${liste.length - fraRepo} oprettet i appen. Senest ændret: ${sidst.navn} (${tidspunkt(sidst.aendret)}).`
                 : henter ? "Henter værkerne …" : "Værkerne kunne ikke hentes."}
         </span>
@@ -70,7 +70,7 @@ export default function Oversigt({ gåTil, bruger }: OmraadeProps) {
                     <DataTilstand h={vaerker} raekker={4}>
                         {(rækker) => (
                             <Tabel stablet rækker={rækker} nøgle={(v) => v.kode} onVælg={(v) => gåTil(`konfiguration/${v.kode}`)}
-                                tom="Ingen værker endnu — de importeres af notebooken fjv_importer_vaerker."
+                                tom="Ingen værker endnu. De importeres af notebooken fjv_importer_vaerker."
                                 kolonner={[
                                     // E7 (break-ui): en kode på 60 tegn og et navn på 200 gjorde tabellen bredere end kortet, så "Eksportér" var skåret af.
                                     { navn: "Kode", vis: (v) => <span className="fjv-mono kf-bryd">{v.kode}</span> },

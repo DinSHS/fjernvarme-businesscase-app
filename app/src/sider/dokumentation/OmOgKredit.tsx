@@ -59,7 +59,7 @@ export function OmOgKredit() {
 
     return (
         <Side omraade="Dokumentation" titel="Om og kredit"
-            budskab={`Appen er en brugerflade til den åbne driftsmodel fjernvarme-businesscase — modellen, metoden, valideringen og referencetallene er forfatterens. Pinnet ved model ${MODELREPO.kort} og data ${DATAREPO.kort}.`}
+            budskab={`Appen er en brugerflade til den åbne driftsmodel fjernvarme-businesscase. Modellen, metoden, valideringen og referencetallene er forfatterens. Pinnet ved model ${MODELREPO.kort} og data ${DATAREPO.kort}.`}
             handlinger={<LinkKnap href={rutehref("dokumentation")}>← Alle dokumenter</LinkKnap>}>
             <Gitter form="8-4">
                 <Kort titel="Hvad appen er, og hvad den ikke er" afgraensning="en brugerflade til modellen"
@@ -104,7 +104,7 @@ export function OmOgKredit() {
                     </div>
                 </Kort>
                 <Kort titel="Kredit for data" afgraensning={DATAREPO.navn}
-                    budskab="Markeds- og vejrdata kommer fra datarepoet df-data — og dets oprindelige kilder er Energinet og DMI."
+                    budskab="Markeds- og vejrdata kommer fra datarepoet df-data. De oprindelige kilder er Energinet og DMI."
                     fod={<>Citat fra df-datas README og LICENSE ved commit {DATAREPO.kort}. <a className="fjv-lnk" href={DATAREPO.url} target="_blank" rel="noopener noreferrer">Åbn df-data</a></>}>
                     <Md kilde={dataIndledning} />
                     {dataKilde && <div className="fjv-md fjv-brod"><p>Modelrepoet skriver om kilden: <q>{dataKilde}</q></p></div>}

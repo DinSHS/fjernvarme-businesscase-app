@@ -64,10 +64,10 @@ export default function Kandidatliste({ pakke, alle }: { pakke: Pakke; alle: Hen
                 const { anbefalet, andre } = kandidater(denne, liste);
                 const top = anbefalet[0];
                 const budskab = top
-                    ? `${anbefalet.length} ${anbefalet.length === 1 ? "kørsel kan" : "kørsler kan"} sammenlignes direkte med denne. ${top.naturlig ? "Naturlig reference" : "Øverst"}: "${top.navn}" — ${deltaTekst(top.delta)}.`
+                    ? `${anbefalet.length} ${anbefalet.length === 1 ? "kørsel kan" : "kørsler kan"} sammenlignes direkte med denne. ${top.naturlig ? "Naturlig reference" : "Øverst"}: "${top.navn}", ${deltaTekst(top.delta)}.`
                     : `Der er ingen anden kørsel af ${pakke.vaerkNavn} ved samme værksrevision i samme periode (${periode}) med samme data, modelversion og gab.`;
                 return (
-                    <Kort titel="Hvad skal denne kørsel sammenlignes med?" afgraensning="vælg en reference — differensen er produktet"
+                    <Kort titel="Hvad skal denne kørsel sammenlignes med?" afgraensning="vælg en reference til differensen"
                         budskab={budskab}
                         fod={<>Direkte sammenlignelig = samme værk og værksrevision, periode, opløsning, data, modelversion og ønsket gab (differensmetoden). Den naturlige
                             reference er scenariets egen reference, ellers værket som det er med samme balancering. På sammenligningssiden er
