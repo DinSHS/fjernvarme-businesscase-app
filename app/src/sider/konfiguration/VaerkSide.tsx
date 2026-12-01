@@ -5,7 +5,7 @@
 // "Gem" altid er ÉN anmodning med alle ændrede blade.
 //-----------------------------------------------------------------------
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DataTilstand, Gitter, Kort, LinkKnap, Maerke, Side } from "@/components/layout";
 import { useScenarieAendringerForVaerk, useVaerker, useVaerkParametre } from "@/lib/data/hooks";
 import { rutehref } from "@/lib/rute";
@@ -32,6 +32,8 @@ const EKSTRA = [
     { id: "log", navn: "Revisionslog" },
     { id: "aendringer", navn: "Ændringer siden kørsel" },
     { id: "kilde", navn: "Kildefil" },
+    // Runde 20 (designplanen 3.5.2): eksporten var kun en knap i sidehovedet, så fanerne viste ikke, hvor man stod.
+    { id: "eksport", navn: "Værksark" },
 ] as const;
 
 export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; fane: string | undefined; valg: string | undefined; gåTil: (s: string) => void; bruger: string | undefined }) {
@@ -47,6 +49,18 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
     const enheder = useMemo(() => g.efterId("enheder").objekter.map(enhed), [g]);
     const lagre = useMemo(() => g.efterId("lagre").objekter.map(lager), [g]);
     const aktiv = fane ?? "enheder";
+    // På telefon ruller fanelinjen vandret, og den aktive fane (fx Værksark fra hovedets knap) kunne ligge uden for
+    // skærmen. Linjen rulles, så fanen ses; kun vandret, så siden ikke flytter sig.
+    const fanelinje = useRef<HTMLElement>(null);
+    useEffect(() => {
+        const nav = fanelinje.current;
+        const a = nav?.querySelector('[aria-current="page"]');
+        if (!nav || !a || nav.scrollWidth <= nav.clientWidth) return;
+        const n = nav.getBoundingClientRect();
+        const r = a.getBoundingClientRect();
+        if (r.left < n.left) nav.scrollLeft -= n.left - r.left;
+        else if (r.right > n.right) nav.scrollLeft += r.right - n.right;
+    }, [aktiv, g]);
 
     if (vaerker.data && !vaerk) {
         return (
@@ -87,13 +101,13 @@ export function VaerkSide({ kode, fane, valg, gåTil, bruger }: { kode: string; 
                     skubbede fanerne ned på telefon. Findes værket ikke, viser siden "Værket findes ikke" i stedet. */}
                 <a className="fjv-knap" href={nytScenarieHref(kode)}>Stil et spørgsmål</a>
                 <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration")}>Alle værker</a>
-                <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}
-                    aria-current={aktiv === "eksport" ? "page" : undefined}>Åbn værksark</a>
+                {/* Fanen Værksark bærer aria-current; to "page" på samme side ville læses som to steder. */}
+                <a className="fjv-knap" data-variant="sekundaer" href={rutehref("konfiguration", kode, "eksport")}>Åbn værksark</a>
                 <label className="kf-kontakt"><input type="checkbox" checked={visAlle} onChange={(e) => setVisAlle(e.target.checked)} />Vis alle felter</label>
                 {vaerk && <span className="kf-note">{vaerk.kode} · revision {vaerk.revision}</span>}
                 {rt.red.aktiv && <Maerke tone="advarsel">Redigerer — {rt.ændringer.length} {rt.ændringer.length === 1 ? "ændring" : "ændringer"} i udkastet</Maerke>}
             </>}>
-            <nav className="kf-faner" aria-label="Værkets afsnit">
+            <nav ref={fanelinje} className="kf-faner" aria-label="Værkets afsnit">
                 {faner.map((f) => (
                     <a key={f.id} href={rutehref("konfiguration", kode, f.id)} aria-current={aktiv === f.id || (aktiv === "ny-enhed" && f.id === "enheder") ? "page" : undefined}>
                         {f.navn}{kladderPrAfsnit.get(f.id) ? " •" : ""}

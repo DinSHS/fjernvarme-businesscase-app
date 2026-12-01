@@ -154,6 +154,14 @@ describe("mærker kun til status", () => {
         expect(note.classList.contains("kf-note")).toBe(true);
         expect(note.closest(".fjv-maerke")).toBeNull();
         expect(document.querySelector(".kf-antal")).toBeNull();
+        // Runde 20 (designplanen 3.5.2): værksarket er også en fane, så man kan se, hvor man står.
+        const fane = screen.getByRole("navigation", { name: "Værkets afsnit" }).querySelector('a[href="#/konfiguration/andeby/eksport"]');
+        expect(fane?.textContent).toBe("Værksark");
+    });
+    it("på fanen Værksark bærer kun fanen aria-current", () => {
+        render(<VaerkSide kode="andeby" fane="eksport" valg={undefined} gåTil={() => {}} bruger="a@example.org" />);
+        const aktuelle = [...document.querySelectorAll('[aria-current="page"]')];
+        expect(aktuelle.map((a) => a.textContent)).toEqual(["Værksark"]);
     });
 });
 

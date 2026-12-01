@@ -57,6 +57,10 @@ describe("eksportfanen", () => {
         expect(screen.getByText(/Målt solvarme \(arket Solvarme\): 8\.760 timer; 6\.624 timer er ikke med/)).toBeTruthy();
         fireEvent.click(knap);
         expect(createObjectURL).toHaveBeenCalledTimes(1);
+        // Runde 20 (designplanen 3.5.2): vejen tilbage til upload står ved knappen, ikke kun i fodnoten.
+        const tilbage = screen.getByRole("link", { name: "Upload rettet ark" });
+        expect(tilbage.getAttribute("href")).toBe("#/konfiguration");
+        expect(knap.parentElement).toBe(tilbage.parentElement);
     }, 30_000);
     it("et værk, arket ikke kan bære, nægtes med grunden", async () => {
         // (Slåede-fra tanke nægtes ikke længere: fra runde 14 står de i arket med "i drift: nej".)

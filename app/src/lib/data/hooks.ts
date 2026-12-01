@@ -304,7 +304,7 @@ const abonnérSynlighed = (l: () => void) => {
     return () => document.removeEventListener("visibilitychange", l);
 };
 
-function useFaneSynlig(): boolean {
+export function useFaneSynlig(): boolean {
     return useSyncExternalStore(abonnérSynlighed, () => document.visibilityState === "visible", () => true);
 }
 

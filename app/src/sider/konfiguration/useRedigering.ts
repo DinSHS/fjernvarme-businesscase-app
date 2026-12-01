@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { gemVaerksaendringer, type Parameterændring } from "@/lib/data/skriv";
 import { opdaterAlt } from "@/lib/data/opdatering";
 import { kvitter } from "@/lib/kvittering";
+import { meldVagt, type Rute } from "@/lib/rute";
 import { opslag, type Blad } from "./gruppering";
 import { validerVaerk, type Fund } from "./validering";
 import { anmodningsLængde, anvend, ændringerFraUdkast, MAKS_ANMODNING, type Kladde } from "./redigering";
@@ -21,7 +22,17 @@ export function nyeFejl(før: readonly Fund[], efter: readonly Fund[]): Fund[] {
     return efter.filter((f) => f.alvor === "fejl" && !gamle.has(nøgle(f)));
 }
 
-export function useRedigering(vaerk: { id: string; revision: number } | undefined, blade: readonly Blad[] | undefined, bruger: string | undefined) {
+/** Fører skiftet fra en side i værket `kode` til en side uden for det? */
+export function forladerVaerk(kode: string, fra: Rute, til: Rute): boolean {
+    const iVaerket = (r: Rute) => r.omraade === "konfiguration" && r.sti[0] === kode;
+    return iVaerket(fra) && !iVaerket(til);
+}
+
+export function forladSpoergsmaal(antal: number, navn: string): string {
+    return `Du har ${antal} ${antal === 1 ? "ugemt ændring" : "ugemte ændringer"} i ${navn}. Forlad siden og kassér ${antal === 1 ? "den" : "dem"}?`;
+}
+
+export function useRedigering(vaerk: { id: string; revision: number; kode?: string; navn?: string } | undefined,blade: readonly Blad[] | undefined, bruger: string | undefined) {
     const [aktiv, setAktiv] = useState(false);
     const [udkast, setUdkast] = useState<Map<string, Kladde>>(new Map());
     const [svar, setSvar] = useState<Svar | undefined>();
@@ -35,7 +46,6 @@ export function useRedigering(vaerk: { id: string; revision: number } | undefine
     const blokerende = useMemo(() => nyeFejl(grundFund, fund), [grundFund, fund]);
 
     // Runde 19: et udkast forsvandt tavst, når fanen blev lukket eller genindlæst. Browseren spørger nu først.
-    // (Ruteskift inde i appen er ikke dækket her; det kræver en vagt i lib/rute.ts.)
     const harUdkast = udkast.size > 0;
     useEffect(() => {
         if (!harUdkast) return;
@@ -43,6 +53,15 @@ export function useRedigering(vaerk: { id: string; revision: number } | undefine
         window.addEventListener("beforeunload", vagt);
         return () => window.removeEventListener("beforeunload", vagt);
     }, [harUdkast]);
+    // Runde 20 (designplanen 3.5.1): også et ruteskift inde i appen spørger, når det fører ud af værket. Fanerne inden for
+    // samme værk deler udkastet og er undtaget.
+    const kode = vaerk?.kode;
+    const navn = vaerk?.navn ?? kode;
+    const antal = udkast.size;
+    useEffect(() => {
+        if (!antal || !kode) return;
+        return meldVagt((fra, til) => (forladerVaerk(kode, fra, til) ? forladSpoergsmaal(antal, navn ?? kode) : null));
+    }, [antal, kode, navn]);
 
     const sæt = useCallback((sti: string, k: Kladde | null) => {
         setUdkast((m) => { const n = new Map(m); if (k) n.set(sti, k); else n.delete(sti); return n; });
