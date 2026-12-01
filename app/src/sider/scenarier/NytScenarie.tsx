@@ -493,7 +493,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                     </div>
                 )}
                 {/* Åben fra start, når perioden er egen eller linkets periode ikke kunne læses: så står fejlen ved feltet. */}
-                <details className="fs-fold" ref={justér} open={periode.type === "egen" || !!rutePeriode.ugyldig}>
+                <details className="fs-fold fjv-fold" ref={justér} open={periode.type === "egen" || !!rutePeriode.ugyldig}>
                     <summary>Justér periode, balancemarked og varmelast</summary>
                     <p className="fs-lille">Standard: {knapStyrerVarmelast(knap) || !aktivSerie(serier) ? koerselskilde(rod) : "værkets aktive tidsserie."}</p>
                     <div className="fs-felter">
@@ -531,7 +531,7 @@ export default function NytScenarie({ sti, gåTil, bruger }: OmraadeProps) {
                         )}
                     </div>
                 </details>
-                <details className="fs-fold">
+                <details className="fs-fold fjv-fold">
                     <summary>Grundlag og antagelser</summary>
                     <div className="fs-blok">
                         <p className="fs-tekst"><span className="fs-overskrift">Modelrepoets forklaring</span> {knap.forklaring}</p>

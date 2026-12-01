@@ -102,7 +102,6 @@
 .kf-note { font-size: var(--t-fodnote); font-weight: 400; color: var(--dash-ink-3); white-space: nowrap; }
 /* En lukket fold under feltlisten (El: tarifprofilens tidsintervaller, som også står i ugeskemaet). */
 .kf-feltfold { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-.kf-feltfold > summary { cursor: pointer; font-size: var(--t-brod); color: var(--dash-ink-2); padding: 2px 0; min-height: 28px; align-content: center; }
 .kf-vaerdi { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kf-vaerdi[data-lang="true"] { white-space: normal; word-break: break-word; font-family: var(--font-monospace); font-size: var(--t-fodnote); }
 .kf-aendret { background: var(--color-accent); }
@@ -182,9 +181,6 @@
 @media (hover: hover) { .kf-trinknap:hover:not(:disabled) { background: var(--dash-elevated); color: var(--dash-ink); } }
 .kf-trinknap:disabled { opacity: 1; color: var(--dash-ink-3); cursor: not-allowed; }
 .kf-trin li[aria-current="step"] .kf-trinknap { color: var(--dash-ink); font-weight: 650; background: var(--color-accent); }
-.kf-trinnr { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px;
-  font-size: var(--t-mærke); font-weight: 650; border: 1px solid var(--fjv-streg-felt); color: var(--dash-ink-2); flex: none; }
-.kf-trinnr[data-ok="true"] { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
 .kf-gruppefelt { border: 1px solid var(--dash-hairline); border-radius: var(--r-felt); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .kf-gruppefelt legend { font-size: var(--t-kort-titel); font-weight: 650; color: var(--dash-ink); padding: 0 4px; }
 .kf-smal { width: auto; }
@@ -222,15 +218,14 @@
 
 /* Runde 12: eksport til værksark og genupload som revision. */
 .kf-ikke-med { display: flex; flex-direction: column; gap: 6px; }
-.kf-ikke-med details > summary { cursor: pointer; font-size: var(--t-brod); padding: 2px 0; min-height: 28px; align-content: center; }
-.kf-ikke-med table, .kf-diff table { width: 100%; border-collapse: collapse; font-size: var(--t-fodnote); margin: 4px 0 8px; table-layout: fixed; }
-.kf-ikke-med th, .kf-ikke-med td, .kf-diff th, .kf-diff td { padding: 3px 8px; border-bottom: 1px solid var(--dash-hairline); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-.kf-ikke-med th, .kf-diff th { color: var(--dash-ink-3); font-weight: 600; }
+/* Tabellerne er layoutets .fjv-tabel (runde 20; før egne regler i 12 px med grå hoveder). Her står kun det særlige: faste
+   kolonner, så en lang sti eller JSON-værdi brydes i stedet for at gøre tabellen bredere end kortet. Foldene er .fjv-fold. */
+.kf-ikke-med table, .kf-diff table { table-layout: fixed; margin: 4px 0 8px; }
+.kf-ikke-med td, .kf-diff td { vertical-align: top; overflow-wrap: anywhere; }
 .kf-ikke-med td .kf-sti { display: block; }
 .kf-diff td[data-tal="true"] { font-variant-numeric: tabular-nums; }
 .kf-diff ins { text-decoration: none; font-weight: 600; }
 
 /* Runde 14c: "Tilføj et felt" under et afsnits felter (fold ud). */
 .kf-tilfoej { border-top: 1px solid var(--dash-hairline); margin-top: 10px; padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-.kf-tilfoej > summary { cursor: pointer; font-size: var(--t-brod); color: var(--dash-ink-2); padding: 2px 0; min-height: 28px; align-content: center; }
 .kf-tilfoej[open] { gap: 10px; }

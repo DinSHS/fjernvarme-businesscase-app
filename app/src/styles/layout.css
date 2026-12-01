@@ -107,11 +107,18 @@
   color: var(--dash-ink-2); text-decoration: none; white-space: nowrap; transition: background-color var(--overgang), color var(--overgang); }
 @media (hover: hover) { .fjv-skinne nav a:hover { color: var(--dash-ink); background: var(--color-hover); } }
 /* Det aktive punkt er en FLADE — ikke primærknappens udfyldte farve (I13: "her er du" og "tryk her" så ens ud). Teksten er
-   tekstfarven på den valgte flade (målt ≥ 10:1 i alle temaer); trinnummeret er udfyldt i primærfarven. */
+   tekstfarven på den valgte flade (målt ≥ 10:1 i alle temaer). Trinnummeret er et tal uden cirkel (runde 20): fodnotens
+   farve, og tekstfarven på det aktive punkt. Fyldte cirkler er forbeholdt .fjv-nr med en tilstand. */
 .fjv-skinne nav a[aria-current="page"] { color: var(--dash-ink); background: var(--color-accent); }
-.fjv-skinne-nr { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--r-maerke); border: 1px solid var(--fjv-streg-felt); font: 600 12px/1 var(--font-numeric); color: var(--dash-ink-2); }
-.fjv-skinne nav a[aria-current="page"] .fjv-skinne-nr { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
+.fjv-skinne-nr { flex: none; min-width: 1ch; font: 600 var(--t-mærke)/1 var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--dash-ink-3); }
+.fjv-skinne nav a[aria-current="page"] .fjv-skinne-nr { color: var(--dash-ink); }
 .fjv-skinne-fod { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+/* Skinnens fod (runde 20): fra 900 px står Hent data igen og temaet på én række uden ramme, i ink-2, så de ikke konkurrerer
+   med navigationen. Temaets navn står i knappens title og aria-label, ikke i skinnen. */
+@media (min-width: 900px) {
+  .fjv-skinne-fod .fjv-knap, .fjv-skinne-fod .fjv-ikonknap { border-color: transparent; background: transparent; color: var(--dash-ink-2); }
+}
+.fjv-skinne .fjv-tema-navn { display: none; }
 
 .fjv-hoved { grid-area: 2 / 1; min-width: 0; display: flex; flex-direction: column; }
 .fjv-kontekst { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; min-height: var(--l-top-h); padding: 6px var(--l-side-pad); background: var(--color-card); border-bottom: 1px solid var(--dash-hairline);
@@ -143,9 +150,7 @@
   .fjv-skinne-gruppe { display: block; }
   .fjv-skinne-trin, .fjv-skinne-opslag { flex-direction: column; }
   .fjv-skinne nav a { min-height: 36px; }
-  .fjv-skinne-fod { margin: auto 0 0; flex-direction: column; align-items: stretch; }
-  .fjv-skinne-fod .fjv-knap, .fjv-skinne-fod .fjv-ikonknap { width: 100%; justify-content: center; }
-  .fjv-skinne-fod .fjv-tema { display: block; }
+  .fjv-skinne-fod { margin: auto 0 0; }
 }
 /* Smal skærm: siden må aldrig blive bredere end skærmen — kun en tabel må rulle, inde i sit kort (.fjv-tabelrul). */
 @media (max-width: 899px) {
@@ -187,6 +192,29 @@
   .fjv-titelblok > span + span::before { content: " | "; white-space: pre; }
 }
 .fjv-side-handlinger { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+/* Metalinjen under budskabet (Side meta, runde 20): hvor sidens tal kommer fra, i fodnotens størrelse. Før stod det i et
+   kort med én sætning og en fodnote. */
+.fjv-side-meta { margin-top: 4px; max-width: var(--l-tekst-maks); font-size: var(--t-fodnote); line-height: var(--t-fodnote-lh); color: var(--dash-ink-2); text-wrap: pretty; }
+.fjv-side-meta .fjv-maerke { margin-right: 6px; vertical-align: baseline; }
+
+/* ---------------- Nummer: ÉN form (runde 20) ---------------- */
+/* Før tre fyldte cirkler med tre betydninger (skinnen, guiden, analysens trin). Nu en ring; kun en tilstand fylder den. */
+.fjv-nr { flex: none; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: var(--r-maerke); border: 1px solid var(--fjv-streg-felt);
+  font: 600 var(--t-mærke)/1 var(--font-numeric); font-variant-numeric: tabular-nums; color: var(--dash-ink-2); }
+.fjv-nr:is([data-tilstand="aktiv"], [data-tilstand="klaret"]) { background: var(--dash-navy); border-color: var(--dash-navy); color: var(--color-primary-foreground); }
+
+/* ---------------- Fold: ÉN stil (runde 20) ---------------- */
+/* <details class="fjv-fold">. Før seks udtryk: linkblå uden streg, grå, fed, med og uden pil. Blandet indhold i summary
+   pakkes i ét <span>, så flex-mellemrummet ikke falder midt i en sætning. data-vaegt="let" er en nedtonet fold. */
+.fjv-fold > summary { display: flex; align-items: center; gap: 8px; list-style: none; min-height: 28px; cursor: pointer;
+  font-size: var(--t-brod); line-height: var(--t-brod-lh); font-weight: 650; color: var(--dash-ink); }
+.fjv-fold > summary > span { min-width: 0; }
+.fjv-fold > summary::-webkit-details-marker { display: none; }
+.fjv-fold > summary::before { content: "›"; display: inline-block; flex: none; width: 12px; color: var(--dash-ink-2); transition: transform var(--overgang); }
+.fjv-fold[open] > summary::before { transform: rotate(90deg); }
+.fjv-fold > summary:focus-visible { outline: 2px solid var(--fjv-fokus); outline-offset: 2px; }
+.fjv-fold[open] > summary { margin-bottom: 8px; }
+.fjv-fold[data-vaegt="let"] > summary { font-weight: 400; color: var(--dash-ink-2); }
 
 /* ---------------- Gitter: ét 12-spalte-gitter ---------------- */
 /* Formerne er spænd på de 12 spalter. Under 900 px: én spalte. Kort i samme række er lige høje. */
@@ -413,10 +441,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
 .fjv-tilstand[data-tone="fejl"] { color: var(--dash-neg); white-space: pre-wrap; }
 /* Advarsel (runde 15): teksten beholder brødtekstens farve (kontrast), en ravfarvet kant bærer tonen. */
 .fjv-tilstand[data-tone="advarsel"] { border-left: 3px solid var(--dash-amber); padding-left: 10px; margin: 6px 0; }
-/* Tom: en rolig ramme, der viser, hvor indholdet kommer — ikke en hvid plet. */
-.fjv-tom { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 1px dashed var(--dash-hairline); border-radius: var(--r-felt);
-  font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); background: var(--dash-elevated); }
-.fjv-tom svg { flex: none; color: var(--dash-ink-3); }
+/* Tom liste eller tabel (Tom): en linje tekst på kortets flade. Runde 20: før et indbakke-ikon i en grå, stiplet boks —
+   pynt, der ikke bar information. Inde i et kort med andet indhold bruges .fjv-tilstand. */
+.fjv-tom { padding: 8px 0; border: 0; background: none;
+  font-size: var(--t-brod); line-height: var(--t-brod-lh); color: var(--dash-ink-2); }
 /* Fejl: tonet flade + ikon + forklaring + handling. */
 .fjv-fejl { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--r-felt);
   border: 1px solid var(--fjv-fejl-kant); background: var(--fjv-fejl-bg);
@@ -460,8 +488,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--dash-navy); }
 .fjv-kort-hoved:has(> .fjv-farvevalg-raekke) > .fjv-kort-titelblok { flex: 1 1 320px; }
 /* Farvevalg + farvesæt (runde 10) side om side; på smal skærm bryder farvesættet under farvevalget. */
 .fjv-farvevalg-raekke { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: flex-start; }
-/* Smal skærm: kun ikonet i knappen. */
-@media (max-width: 899px) { .fjv-tema-navn { display: none; } }
 
 /* ---------------- Hjælp og kvittering (runde 17, del C, trin 4) ---------------- */
 /* ⓘ med popover (components/layout/Hjaelp.tsx, base-ui). Klikmålet er 24 × 24 px (WCAG 2.5.8); tegnet er en ring på 16 px.

@@ -2,8 +2,6 @@
 /* Dokumentets titel er et link i appens ene linkstil (.fjv-lnk, layout.css); her står kun vægten. */
 .fjv-dok-titel { font-weight: 650; }
 .fjv-dok-hvad { display: block; color: var(--dash-ink-2); font-size: var(--t-tabel); line-height: var(--t-tabel-lh); margin-top: 2px; }
-.fjv-licens > summary { cursor: pointer; font-size: var(--t-brod); font-weight: 650; color: var(--dash-series); padding: 4px 0; }
-.fjv-licens[open] > summary { margin-bottom: 8px; }
 .fjv-md q { quotes: "«" "»"; }
 
 /* Rettelsesforbehold over en ordret kildetekst (Codex K7-F3). */

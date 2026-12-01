@@ -25,7 +25,7 @@ function Md({ kilde }: { kilde: string | undefined }) {
 
 function Licenstekst({ titel, tekst }: { titel: string; tekst: string | undefined }) {
     return (
-        <details className="fjv-licens">
+        <details className="fjv-fold">
             <summary>{titel}</summary>
             {tekst ? <pre className="fjv-md-pre" tabIndex={0}>{tekst}</pre> : <div className="fjv-skelet" style={{ height: 80 }} aria-busy="true" />}
         </details>

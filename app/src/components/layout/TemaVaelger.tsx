@@ -23,6 +23,9 @@ export function TemaVaelger() {
     const [TemaPanel, setTemaPanel] = useState(() => lazy(hentPanel));
     const knap = useRef<HTMLButtonElement>(null);
     const id = useId();
+    // Et uofficielt tema må ikke bære organisationens navn i sidehovedet (brief 22).
+    const navn = tema.uofficielt ? "Tema" : tema.navn;
+    const lysMoerk = modus === "moerk" ? "mørk" : "lys";
 
     return (
         <div className="fjv-tema">
@@ -30,12 +33,12 @@ export function TemaVaelger() {
                 forhåndshentning, sker der intet her: fejlen kommer igen, når panelet tegnes, og fanges af grænsen. */}
             <button ref={knap} type="button" className="fjv-ikonknap" aria-expanded={aaben} aria-controls={aaben ? `${id}-panel` : undefined}
                 aria-label={`Tema: ${tema.uofficielt ? "uofficielt" : tema.navn}, ${modus === "moerk" ? "mørk" : "lys"}. Skift tema`}
-                title="Tema og lys/mørk" onPointerEnter={() => void hentPanel().catch(() => {})} onFocus={() => void hentPanel().catch(() => {})} onClick={() => setAaben((a) => !a)}
+                title={`${navn}, ${lysMoerk}. Skift tema og lys/mørk`} onPointerEnter={() => void hentPanel().catch(() => {})} onFocus={() => void hentPanel().catch(() => {})} onClick={() => setAaben((a) => !a)}
                 onKeyDown={(e) => { if (e.key === "Escape" && aaben) setAaben(false); }}
                 onBlur={() => { if (aaben && !document.getElementById(`${id}-panel`)) setAaben(false); }}>
                 <Palette size={16} strokeWidth={1.75} aria-hidden="true" />
-                {/* Et uofficielt tema må ikke bære organisationens navn i sidehovedet (brief 22). */}
-                <span className="fjv-tema-navn">{tema.uofficielt ? "Tema" : tema.navn}</span>
+                {/* Runde 20: navnet står ikke synligt i skinnen (layout.css), men i title og aria-label. */}
+                <span className="fjv-tema-navn">{navn}</span>
             </button>
             {aaben && (
                 <DovenGraense vedFejl={() => { setAaben(false); setTemaPanel(() => lazy(hentPanel)); }}>

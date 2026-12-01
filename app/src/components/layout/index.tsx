@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, type ReactNode, type Ref } from "react";
 import type { Farvning } from "@/lib/tabelfarve";
-import { CircleAlert, Inbox, RefreshCw } from "lucide-react";
+import { CircleAlert, RefreshCw } from "lucide-react";
 import type { Hentet } from "@/lib/data/hooks";
 import { STATUS_TEKST, STATUS_TONE } from "@/lib/data/koersel-status";
 import type { KoerselStatus } from "../../../rayfin/data/fjv.constants";
@@ -29,9 +29,13 @@ export { Kvitteringer } from "./Kvitteringer";
  */
 export interface Titelblok { hvem: ReactNode; hvad: ReactNode; hvornaar: ReactNode }
 
-/** Sidens ramme: område-mærke, titel, budskab (én sætning), IBCS-titelblok, handlinger, indhold. */
-export function Side({ omraade, titel, budskab, titelblok, handlinger, children }: {
-    omraade: string; titel: string; budskab?: ReactNode; titelblok?: Titelblok; handlinger?: ReactNode; children: ReactNode;
+/**
+ * Sidens ramme: område-mærke, titel, budskab (én sætning), IBCS-titelblok, handlinger, indhold.
+ * `meta` (runde 20): en linje i fodnotens størrelse under budskabet om, hvor sidens tal kommer fra (fx modelrepoet). Før
+ * stod sådan en sætning i sit eget kort.
+ */
+export function Side({ omraade, titel, budskab, meta, titelblok, handlinger, children }: {
+    omraade: string; titel: string; budskab?: ReactNode; meta?: ReactNode; titelblok?: Titelblok; handlinger?: ReactNode; children: ReactNode;
 }) {
     // Skallens kontekstlinje viser, hvor man er (runde 17): siden melder sit område og sin titel (lib/sidekontekst.ts).
     useEffect(() => {
@@ -45,6 +49,7 @@ export function Side({ omraade, titel, budskab, titelblok, handlinger, children 
                 <span className="fjv-side-omraade">{omraade}</span>
                 <h1 className="fjv-side-titel">{titel}</h1>
                 {budskab && <p className="fjv-side-budskab">{budskab}</p>}
+                {meta && <p className="fjv-side-meta">{meta}</p>}
                 {titelblok && (
                     <div className="fjv-titelblok" data-layout="titelblok">
                         <span data-linje="hvem">{titelblok.hvem}</span>
@@ -226,9 +231,12 @@ export function VisFlere({ vist, iAlt, navn, trin, onFlere, onAlle, fokusNy }: {
     );
 }
 
-/** Tom tilstand: viser roligt, hvor indholdet kommer, i stedet for en hvid plet. */
+/**
+ * Tom liste eller tabel: én linje tekst, der siger, hvorfor der intet er. Runde 20: uden ikon og boks. Brug den altid til en
+ * tom liste eller tabel; inde i et kort med andet indhold bruges `.fjv-tilstand`.
+ */
 export function Tom({ children }: { children: ReactNode }) {
-    return <div className="fjv-tom"><Inbox size={16} strokeWidth={1.75} aria-hidden="true" /><span>{children}</span></div>;
+    return <div className="fjv-tom">{children}</div>;
 }
 
 /** Fejltilstand: hvad gik galt (systemets besked) og hvad man kan gøre. */

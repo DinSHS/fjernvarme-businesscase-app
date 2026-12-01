@@ -78,8 +78,8 @@ export default function Kandidatliste({ pakke, alle }: { pakke: Pakke; alle: Hen
                             : <p className="fjv-brod">Bestil en reference under <a className="fjv-lnk" href={rutehref("scenarier")}>Scenarier</a> —
                                 samme værk og periode uden ændringer, og med samme gab som denne kørsel.</p>}
                         {andre.length > 0 && (
-                            <details open={anbefalet.length === 0}>
-                                <summary className="fjv-a-svag" style={{ cursor: "pointer" }}>Andre kørsler — {andre.some((c) => c.status === "ukendt") ? "kan ikke sammenlignes direkte, eller det kan ikke afgøres" : "kan ikke sammenlignes direkte"} ({andre.length})</summary>
+                            <details className="fjv-fold" data-vaegt="let" open={anbefalet.length === 0}>
+                                <summary><span>Andre kørsler: {andre.some((c) => c.status === "ukendt") ? "kan ikke sammenlignes direkte, eller det kan ikke afgøres" : "kan ikke sammenlignes direkte"} ({andre.length})</span></summary>
                                 <ul className="fjv-a-kand">{andre.map((c) => <Raekke key={c.k.id} c={c} denne={pakke.k.id} />)}</ul>
                             </details>
                         )}

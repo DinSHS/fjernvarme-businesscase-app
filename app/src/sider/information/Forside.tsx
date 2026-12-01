@@ -72,15 +72,18 @@ export function Forside({ emner }: { emner: readonly Emne[] }) {
                     </DataTilstand>
                 </Kort>
             </Gitter>
-            <Gitter form="4-4-4">
+            {/* Vejene videre (runde 20): én sektion i tre spalter under en hårstreg. Før tre lige høje kort, hvor det
+                korteste stod med en tom flade under listen. */}
+            <section className="fjv-veje-blok" aria-label="Emner">
                 {gruppeInddelt(emner).filter((g) => VEJE.includes(g.gruppe)).map((g) => (
-                    <Kort key={g.gruppe} titel={g.gruppe} budskab={`${flertal(g.emner.length, "emne", "emner")}`}>
+                    <div key={g.gruppe}>
+                        <h2 className="fjv-veje-titel">{g.gruppe} <span>· {flertal(g.emner.length, "emne", "emner")}</span></h2>
                         <ul className="fjv-veje">
                             {g.emner.map((e) => <li key={e.id}><a href={emneHref(e.id)}>{e.titel}</a></li>)}
                         </ul>
-                    </Kort>
+                    </div>
                 ))}
-            </Gitter>
+            </section>
         </Side>
     );
 }

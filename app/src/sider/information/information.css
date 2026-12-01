@@ -3,6 +3,12 @@
 .fjv-emne-hoved > * { min-width: 0; }
 .fjv-emne-hoved > .fjv-kort { flex: 1 1 auto; }
 
+/* Forsidens veje videre (runde 20): tre spalter under en hårstreg, ikke tre kort. */
+.fjv-veje-blok { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px var(--l-gap); padding-top: 12px; border-top: 1px solid var(--dash-hairline); }
+@media (min-width: 900px) { .fjv-veje-blok { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fjv-veje-blok > div { min-width: 0; }
+.fjv-veje-titel { margin: 0 0 6px; font-family: var(--font-heading); font-size: var(--t-kort-titel); line-height: var(--t-kort-titel-lh); font-weight: 650; color: var(--dash-ink); }
+.fjv-veje-titel span { font-family: var(--font-base); font-weight: 400; color: var(--dash-ink-2); }
 .fjv-veje { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--t-brod); line-height: var(--t-brod-lh); }
 .fjv-veje a { display: block; padding: 4px 8px; margin: 0 -8px; border-radius: var(--r-felt); }
 @media (hover: hover) { .fjv-veje a:hover { background: var(--dash-elevated); } }

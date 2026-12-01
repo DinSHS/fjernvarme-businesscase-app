@@ -30,7 +30,7 @@ export function TilfoejFelt({ rt, sektioner, objekt }: { rt: RedigeringsTilstand
     const liste = k?.post.tilladte?.map(String) ?? (k?.post.type === "boolean" ? ["ja", "nej"] : undefined);
 
     return (
-        <details className="kf-tilfoej" data-layout="tilfoej-felt">
+        <details className="kf-tilfoej fjv-fold" data-vaegt="let" data-layout="tilfoej-felt">
             <summary>Tilføj et felt, værket ikke har ({kandidater.length})</summary>
             <div className="kf-formular" data-spalter="2">
                 <label>Felt

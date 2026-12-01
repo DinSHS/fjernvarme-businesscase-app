@@ -89,20 +89,20 @@ export function EksportKort({ vaerk }: { vaerk: Vaerkhoved }) {
                         {p.udfyldes.length > 0 && (
                             <li>
                                 <Maerke tone="advarsel">udfyldes</Maerke>
-                                <details>
+                                <details className="fjv-fold" data-vaegt="let">
                                     <summary>{dkFri(p.udfyldes.length, 0)} {p.udfyldes.length === 1 ? "time" : "timer"} i solprofilen, som modelscriptet selv udfylder ved upload som nyt værk</summary>
-                                    <table aria-label="Timer, modelscriptet udfylder">
-                                        <thead><tr><th>Time (UTC, start)</th><th>MW, som scriptet skriver</th><th>Hvordan</th></tr></thead>
+                                    <div className="fjv-tabelrul"><table className="fjv-tabel" data-layout="tabel" aria-label="Timer, modelscriptet udfylder">
+                                        <thead><tr><th>Time (UTC, start)</th><th className="fjv-h">MW, som scriptet skriver</th><th>Hvordan</th></tr></thead>
                                         <tbody>
                                             {p.udfyldes.map((u) => (
                                                 <tr key={u.ms}>
-                                                    <td>{new Date(u.ms).toISOString().slice(0, 16).replace("T", " ")}</td>
-                                                    <td data-tal="true">{u.v.toFixed(6).replace(".", ",")}</td>
+                                                    <td className="fjv-fast">{new Date(u.ms).toISOString().slice(0, 16).replace("T", " ")}</td>
+                                                    <td className="fjv-h">{u.v.toFixed(6).replace(".", ",")}</td>
                                                     <td>{u.hvordan === "nat" ? "nattetime i enden: 0" : "lineært mellem nabotimerne"}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
-                                    </table>
+                                    </table></div>
                                 </details>
                             </li>
                         )}
@@ -113,10 +113,10 @@ export function EksportKort({ vaerk }: { vaerk: Vaerkhoved }) {
                 <Kort titel="Her bruger modellen ikke det, modellens faner viser" afgraensning={`${p.lagafvigelser.length} ${p.lagafvigelser.length === 1 ? "sted" : "steder"} · står også i fanen Læs først`}
                     budskab="Retter du en af disse celler i modellens faner, gælder rettelsen; ellers gælder cellen til højre."
                     fod="Regnet af forskellen mellem modelscriptets læsning af modellens faner og det værk, appen gemmer ved upload.">
-                    <table aria-label="Hvor modellens faner ikke viser det, modellen bruger">
+                    <div className="fjv-tabelrul"><table className="fjv-tabel" data-layout="tabel" aria-label="Hvor modellens faner ikke viser det, modellen bruger">
                         <thead><tr><th>Hvor</th><th>Hvad der gælder i stedet</th><th>Cellen, der gælder</th></tr></thead>
-                        <tbody>{p.lagafvigelser.map((x) => <tr key={x.hvor}><td>{x.hvor}</td><td>{x.hvad}</td><td className="fjv-mono">{x.celle}</td></tr>)}</tbody>
-                    </table>
+                        <tbody>{p.lagafvigelser.map((x) => <tr key={x.hvor}><td>{x.hvor}</td><td>{x.hvad}</td><td><span className="fjv-mono fjv-fast">{x.celle}</span></td></tr>)}</tbody>
+                    </table></div>
                 </Kort>
             )}
             {p && n > 0 && (
@@ -125,9 +125,9 @@ export function EksportKort({ vaerk }: { vaerk: Vaerkhoved }) {
                     fod="Listen er regnet i browseren ud fra modelscriptets egne regler og appens faner; gaten uploader eksporten af hvert værk i kataloget som et nyt værk gennem importens egen kode og kræver, at listen er præcis forskellen (viden/vaerktoej/tjek_eksport_rundtur.py).">
                     <div className="kf-ikke-med">
                         {grupper.map(([g, liste]) => (
-                            <details key={g} open={grupper.length <= 6}>
-                                <summary><strong>{g}</strong> · {liste.length} {liste.length === 1 ? "felt" : "felter"}{liste[0].grund ? ` — ${liste[0].grund}` : ""}</summary>
-                                <table>
+                            <details key={g} className="fjv-fold" data-vaegt="let" open={grupper.length <= 6}>
+                                <summary><span><strong>{g}</strong> · {liste.length} {liste.length === 1 ? "felt" : "felter"}{liste[0].grund ? `: ${liste[0].grund}` : ""}</span></summary>
+                                <div className="fjv-tabelrul"><table className="fjv-tabel" data-layout="tabel">
                                     <thead><tr><th>Felt</th><th>Værket</th><th>Nyt værk fra arket</th></tr></thead>
                                     <tbody>
                                         {liste.map((t) => (
@@ -138,7 +138,7 @@ export function EksportKort({ vaerk }: { vaerk: Vaerkhoved }) {
                                             </tr>
                                         ))}
                                     </tbody>
-                                </table>
+                                </table></div>
                             </details>
                         ))}
                     </div>
